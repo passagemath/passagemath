@@ -4,7 +4,12 @@ graft bin
 graft sage_root
 # Without the following line, sage_root/build/bin is missing when run on ubuntu-24.04
 graft sage_root/build/bin
-# Exclude what is shipped by passagemath-bootstrap
+# Exclude what is shipped by passagemath-bootstrap; setup.py copies it from the
+# installed distribution into the SAGE_ROOT that it builds (see BOOTSTRAP_TREES
+# and BOOTSTRAP_COMMANDS there)
+prune sage_root/.upstream.d
+prune sage_root/build/pkgs
+prune sage_root/build/sage_bootstrap
 exclude sage_root/build/bin/sage-download-file
 exclude sage_root/build/bin/sage-get-system-packages
 exclude sage_root/build/bin/sage-guess-package-system
@@ -12,8 +17,8 @@ exclude sage_root/build/bin/sage-package
 exclude sage_root/build/bin/sage-print-system-package-command
 exclude sage_root/build/bin/sage-spkg-info
 exclude sage_root/build/bin/sage-uncompress-spkg
-prune sage_root/.upstream.d
-prune sage_root/build/pkgs
+# Exclude the test suite of passagemath-bootstrap
+prune sage_root/build/test
 prune sage_root/build/.tox
 prune sage_root/pkgs
 # Except for this one because config.status writes there
@@ -51,3 +56,4 @@ global-exclude __pycache__
 global-exclude *.py[co]
 global-exclude *.so
 global-exclude .DS_Store
+global-exclude *.egg-info
