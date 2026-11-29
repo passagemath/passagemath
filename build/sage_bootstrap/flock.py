@@ -33,10 +33,10 @@ class FileType(argparse.FileType):
     def __call__(self, string):
         if self._makedirs and string != '-':
             dirname = os.path.dirname(string)
-            try:
-                os.makedirs(dirname)
-            except OSError as exc:
-                if not os.path.isdir(dirname):
+            if dirname:
+                try:
+                    os.makedirs(dirname, exist_ok=True)
+                except OSError as exc:
                     raise argparse.ArgumentTypeError(
                         "can't create '{0}': {1}".format(dirname, exc))
 
