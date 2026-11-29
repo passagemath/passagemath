@@ -110,6 +110,12 @@ def run(argv=None):
         fcntl.flock(lock, locktype)
         sys.stderr.write("ok\n")
 
+    # The command has to inherit the locked file descriptor: open() created it
+    # non-inheritable (PEP 446), so execvp would close it and drop the lock
+    # before the command runs.
+    if not isinstance(lock, int):
+        os.set_inheritable(lock.fileno(), True)
+
     if not (args.unlock or isinstance(lock, int)):
         os.execvp(command[0], command)
 
