@@ -1286,7 +1286,8 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
       Setting this automatically uses the ``'maxima_taylor'`` algorithm.
     - ``algorithm`` -- (default: ``'maxima'``) the backend algorithm to use.
       Options include ``'maxima'``, ``'maxima_taylor'``, ``'sympy'``,
-      ``'giac'``, ``'fricas'``, ``'mathematica_free'``, ``'mathics3'``.
+      ``'giac'``, ``'fricas'``, ``'mathematica_free'``, ``'mathics3'``,
+      ``'mathilda'``.
     - ``**kwargs`` -- (optional) single named parameter. Required for the
       ``limit(expr, v=a)`` syntax to specify variable and limit point.
 
@@ -1507,6 +1508,13 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
 
         sage: limit(pi+log(x)/x,x=oo, algorithm='mathematica_free') # optional - internet
         pi
+
+    With the optional package Mathilda::
+
+        sage: limit((1 + 1/x)^x, x=oo, algorithm='mathilda')                    # needs sage.libs.mathilda
+        e
+        sage: limit(e^(-1/x), x=0, dir='left', algorithm='mathilda')            # needs sage.libs.mathilda
+        +Infinity
 
     TESTS::
 
@@ -1757,6 +1765,8 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
         l = mma_free_limit(ex, v, a, dir)
     elif effective_algorithm == 'mathics3':
         l = mathics3_limit(ex, v, a, dir)
+    elif effective_algorithm == 'mathilda':
+        l = mathilda_limit(ex, v, a, dir)
     else:
         raise ValueError("Unknown algorithm: %s" % effective_algorithm)
 
@@ -1862,6 +1872,76 @@ def mathics3_limit(expression, v, a, dir=None):
     except TypeError:
         raise ValueError("Mathics3 cannot make sense of: %s" % input)
     return result.sage()
+
+
+def mathilda_limit(expression, v, a, dir=None):
+    """
+    Limit using Mathilda.
+
+    INPUT:
+
+    - ``expression`` -- symbolic expression
+    - ``v`` -- variable
+    - ``a`` -- value where the variable goes to
+    - ``dir`` -- ``'+'``, ``'-'`` or ``None`` (default: ``None``)
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import mathilda_limit
+        sage: mathilda_limit(sin(x)/x, x, a=0)                                  # needs sage.libs.mathilda
+        1
+
+    Another simple limit::
+
+        sage: mathilda_limit(e^-x, x, a=oo)                                     # needs sage.libs.mathilda
+        0
+
+    Mathilda is told the direction explicitly::
+
+        sage: mathilda_limit(1/x, x, a=0, dir='+')                              # needs sage.libs.mathilda
+        +Infinity
+        sage: mathilda_limit(1/x, x, a=0, dir='-')                              # needs sage.libs.mathilda
+        -Infinity
+
+    Two of Mathilda's answers have no counterpart among symbolic expressions
+    and are translated to the values that the other backends report: its
+    ``ComplexInfinity`` becomes ``Infinity`` (complex infinity) and its
+    ``Indeterminate`` becomes ``und``::
+
+        sage: mathilda_limit(1/x, x, a=0)                                       # needs sage.libs.mathilda
+        Infinity
+        sage: mathilda_limit(sin(1/x), x, a=0)                                  # needs sage.libs.mathilda
+        und
+    """
+    from sage.interfaces.mathilda import mathilda
+    from sage.symbolic.constants import unsigned_infinity
+    expression, v, a = SR(expression), SR(v), SR(a)
+    dir_plus = ['plus', '+', 'above', 'right']
+    dir_minus = ['minus', '-', 'below', 'left']
+    if dir is None:
+        direction = ""
+    elif dir in dir_plus:
+        direction = ', Direction -> "FromAbove"'
+    elif dir in dir_minus:
+        direction = ', Direction -> "FromBelow"'
+    else:
+        raise ValueError('wrong input for limit')
+    input = "Limit[%s, %s -> %s%s]" % (expression._mathilda_init_(),
+                                       v._mathilda_init_(),
+                                       a._mathilda_init_(),
+                                       direction)
+    # Quiet: an indeterminate limit is reported by the value returned below,
+    # the accompanying diagnostic would only land in the caller's output.
+    result = mathilda("Quiet[%s]" % input)
+    output = str(result).strip()
+    if output == 'ComplexInfinity':
+        return unsigned_infinity
+    if output == 'Indeterminate':
+        return SR('und')
+    try:
+        return result.sage()
+    except TypeError:
+        raise ValueError("Mathilda cannot make sense of: %s" % input)
 
 
 ###################################################################
