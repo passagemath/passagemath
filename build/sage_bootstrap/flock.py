@@ -14,6 +14,7 @@ import fcntl
 import os
 import sys
 import argparse
+import errno
 
 from sage_bootstrap.compat import quote
 
@@ -35,10 +36,11 @@ class FileType(argparse.FileType):
             dirname = os.path.dirname(string)
             if dirname:
                 try:
-                    os.makedirs(dirname, exist_ok=True)
+                    os.makedirs(dirname)
                 except OSError as exc:
-                    raise argparse.ArgumentTypeError(
-                        "can't create '{0}': {1}".format(dirname, exc))
+                    if exc.errno != errno.EEXIST:
+                        raise argparse.ArgumentTypeError(
+                            "can't create '{0}': {1}".format(dirname, exc))
 
     def __call__(self, string):
         self._make_dirs(string)
@@ -60,12 +62,14 @@ class LockFileType(FileType):
         self._make_dirs(string)
         try:
             return open(string, 'r+')
-        except PermissionError:
-            # No write access; a shared lock only needs to read the file.
-            return open(string, 'r')
-        except FileNotFoundError:
-            # Create it; appending never truncates.
-            return open(string, 'a')
+        except (IOError, OSError) as exc:
+            if exc.errno == errno.ENOENT:
+                # Create it; appending never truncates.
+                return open(string, 'a')
+            if exc.errno in (errno.EACCES, errno.EPERM):
+                # No write access; a shared lock only needs to read the file.
+                return open(string, 'r')
+            raise
 
 
 class IntOrFileType(LockFileType):
@@ -143,10 +147,11 @@ def run(argv=None):
         sys.stderr.write("ok\n")
         sys.stderr.flush()
 
-    # The command has to inherit the locked file descriptor: open() created it
-    # non-inheritable (PEP 446), so execvp would close it and drop the lock
-    # before the command runs.
-    if not isinstance(lock, int):
+    # The command has to inherit the locked file descriptor: Python 3 opens
+    # files non-inheritable (PEP 446), so execvp would close it and drop the
+    # lock before the command runs.  Python 2 knows nothing of this and
+    # inherits the descriptor anyway.
+    if not isinstance(lock, int) and hasattr(os, 'set_inheritable'):
         os.set_inheritable(lock.fileno(), True)
 
     if not (args.unlock or isinstance(lock, int)):
