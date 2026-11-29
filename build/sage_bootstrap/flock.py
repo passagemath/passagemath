@@ -138,8 +138,10 @@ def run(argv=None):
 
         sys.stderr.write("Waiting for {0} lock to run {1} ... ".format(
             kind, ' '.join(quote(arg) for arg in command)))
+        sys.stderr.flush()
         fcntl.flock(lock, locktype)
         sys.stderr.write("ok\n")
+        sys.stderr.flush()
 
     # The command has to inherit the locked file descriptor: open() created it
     # non-inheritable (PEP 446), so execvp would close it and drop the lock
