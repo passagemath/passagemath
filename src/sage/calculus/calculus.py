@@ -475,6 +475,8 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
 
       - ``'mathics3'`` -- (optional) use Mathics3
 
+      - ``'mathilda'`` -- (optional) use Mathilda
+
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
@@ -583,6 +585,11 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
         sage: symbolic_sum(1/(1+k^2), k, -oo, oo, algorithm='mathics3')     # optional - mathics3
         pi/tanh(pi)
 
+    Mathilda performs the one-sided version of it::
+
+        sage: symbolic_sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')     # needs sage.libs.mathilda
+        1/2*pi*coth(pi) - 1/2
+
     An example of this summation with Giac::
 
         sage: # needs giac
@@ -672,6 +679,18 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
             result = mathics3(sum)
         except TypeError:
             raise ValueError("Mathics3 cannot make sense of: %s" % sum)
+        return result.sage()
+
+    elif algorithm == 'mathilda':
+        try:
+            sum = "Sum[%s, {%s, %s, %s}]" % tuple([SR(expr)._mathilda_init_() for expr in (expression, v, a, b)])
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of input")
+        from sage.interfaces.mathilda import mathilda
+        try:
+            result = mathilda(sum)
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of: %s" % sum)
         return result.sage()
 
     elif algorithm == 'maple':
@@ -882,6 +901,8 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
 
       - ``'mathics3'`` -- (optional) use Mathics3
 
+      - ``'mathilda'`` -- (optional) use Mathilda
+
     - ``hold`` -- boolean (default: ``False``); if ``True``, don't evaluate
 
     EXAMPLES::
@@ -905,6 +926,12 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         1/factorial(n + 1)
         sage: symbolic_product(f(i), i, 1, n).log().log_expand()
         sum(log(f(i)), i, 1, n)
+
+    A product computed by Mathilda::
+
+        sage: x = var('x')                                                              # needs sage.symbolic
+        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda
+        5040
 
     TESTS:
 
@@ -938,7 +965,7 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         try:
             result = mathematica(prod)
         except TypeError:
-            raise ValueError("Mathematica cannot make sense of: %s" % sum)
+            raise ValueError("Mathematica cannot make sense of: %s" % prod)
         return result.sage()
 
     elif str(algorithm) in ("mathics3", "Mathics3"):
@@ -950,7 +977,19 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         try:
             result = mathics3(prod)
         except TypeError:
-            raise ValueError("Mathics3 cannot make sense of: %s" % sum)
+            raise ValueError("Mathics3 cannot make sense of: %s" % prod)
+        return result.sage()
+
+    elif algorithm == 'mathilda':
+        try:
+            prod = "Product[%s, {%s, %s, %s}]" % tuple([SR(expr)._mathilda_init_() for expr in (expression, v, a, b)])
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of input")
+        from sage.interfaces.mathilda import mathilda
+        try:
+            result = mathilda(prod)
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of: %s" % prod)
         return result.sage()
 
     elif algorithm == 'giac':

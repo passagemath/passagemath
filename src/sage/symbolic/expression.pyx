@@ -12974,6 +12974,7 @@ cdef class Expression(Expression_abc):
           - ``'maxima'`` -- use Maxima (the default)
           - ``'maple'`` -- (optional) use Maple
           - ``'mathematica'`` -- (optional) use Mathematica
+          - ``'mathilda'`` -- (optional) use Mathilda
           - ``'giac'`` -- (optional) use Giac
           - ``'sympy'`` -- use SymPy
 
@@ -13067,6 +13068,11 @@ cdef class Expression(Expression_abc):
 
             sage: (1/(1+k^2)).sum(k, -oo, oo, algorithm = 'mathematica')     # optional - mathematica
             pi*coth(pi)
+
+        The same summation, one-sided, using Mathilda::
+
+            sage: (1/(1+k^2)).sum(k, 1, oo, algorithm = 'mathilda')          # needs sage.libs.mathilda
+            1/2*pi*coth(pi) - 1/2
 
         Use Giac to perform this summation::
 
