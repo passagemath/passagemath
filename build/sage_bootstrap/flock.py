@@ -30,7 +30,7 @@ class FileType(argparse.FileType):
         super(FileType, self).__init__(mode=mode)
         self._makedirs = makedirs
 
-    def __call__(self, string):
+    def _make_dirs(self, string):
         if self._makedirs and string != '-':
             dirname = os.path.dirname(string)
             if dirname:
@@ -40,12 +40,37 @@ class FileType(argparse.FileType):
                     raise argparse.ArgumentTypeError(
                         "can't create '{0}': {1}".format(dirname, exc))
 
+    def __call__(self, string):
+        self._make_dirs(string)
+
         return super(FileType, self).__call__(string)
 
 
-class IntOrFileType(FileType):
+class LockFileType(FileType):
     """
-    Like FileType but also accepts an int (e.g. for a file descriptor).
+    Like FileType, but opens a lock file the way locking wants it: without
+    truncating an existing file, and with read access alone when the file
+    cannot be written, since a shared lock needs no write access either.
+    """
+
+    def __call__(self, string):
+        if string == '-':
+            return super(LockFileType, self).__call__(string)
+
+        self._make_dirs(string)
+        try:
+            return open(string, 'r+')
+        except PermissionError:
+            # No write access; a shared lock only needs to read the file.
+            return open(string, 'r')
+        except FileNotFoundError:
+            # Create it; appending never truncates.
+            return open(string, 'a')
+
+
+class IntOrFileType(LockFileType):
+    """
+    Like LockFileType but also accepts an int (e.g. for a file descriptor).
     """
 
     def __call__(self, string):
@@ -68,7 +93,7 @@ def run(argv=None):
     group.add_argument('-u', '--unlock', action='store_true',
                        help='remove an existing lock')
     parser.add_argument('lock', metavar='LOCK',
-                        type=IntOrFileType('w+', makedirs=True),
+                        type=IntOrFileType(makedirs=True),
                         help='filename of the lock an integer file descriptor')
     parser.add_argument('command', metavar='COMMAND', nargs=argparse.REMAINDER,
                         help='command to run with the lock including any '
