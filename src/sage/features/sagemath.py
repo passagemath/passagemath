@@ -1380,7 +1380,6 @@ class sage__symbolic(JoinFeature):
                               PythonModule('sage.geometry.riemannian_manifolds'),
                               PythonModule('sage.geometry.hyperbolic_space'),
                               PythonModule('sage.dynamics.complex_dynamics'),
-                              PythonModule('sage.interfaces.fricas'),
                               PythonModule('sage.interfaces.magma'),
                               PythonModule('sage.interfaces.magma_free'),
                               PythonModule('sage.interfaces.maple'),
