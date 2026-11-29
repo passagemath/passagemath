@@ -14,6 +14,7 @@ import fcntl
 import os
 import sys
 import argparse
+import errno
 
 from sage_bootstrap.compat import quote
 
@@ -30,22 +31,50 @@ class FileType(argparse.FileType):
         super(FileType, self).__init__(mode=mode)
         self._makedirs = makedirs
 
-    def __call__(self, string):
+    def _make_dirs(self, string):
         if self._makedirs and string != '-':
             dirname = os.path.dirname(string)
-            try:
-                os.makedirs(dirname)
-            except OSError as exc:
-                if not os.path.isdir(dirname):
-                    raise argparse.ArgumentTypeError(
-                        "can't create '{0}': {1}".format(dirname, exc))
+            if dirname:
+                try:
+                    os.makedirs(dirname)
+                except OSError as exc:
+                    if exc.errno != errno.EEXIST:
+                        raise argparse.ArgumentTypeError(
+                            "can't create '{0}': {1}".format(dirname, exc))
+
+    def __call__(self, string):
+        self._make_dirs(string)
 
         return super(FileType, self).__call__(string)
 
 
-class IntOrFileType(FileType):
+class LockFileType(FileType):
     """
-    Like FileType but also accepts an int (e.g. for a file descriptor).
+    Like FileType, but opens a lock file the way locking wants it: without
+    truncating an existing file, and with read access alone when the file
+    cannot be written, since a shared lock needs no write access either.
+    """
+
+    def __call__(self, string):
+        if string == '-':
+            return super(LockFileType, self).__call__(string)
+
+        self._make_dirs(string)
+        try:
+            return open(string, 'r+')
+        except (IOError, OSError) as exc:
+            if exc.errno == errno.ENOENT:
+                # Create it; appending never truncates.
+                return open(string, 'a')
+            if exc.errno in (errno.EACCES, errno.EPERM):
+                # No write access; a shared lock only needs to read the file.
+                return open(string, 'r')
+            raise
+
+
+class IntOrFileType(LockFileType):
+    """
+    Like LockFileType but also accepts an int (e.g. for a file descriptor).
     """
 
     def __call__(self, string):
@@ -66,9 +95,9 @@ def run(argv=None):
     group.add_argument('-x', '--exclusive', action='store_true',
                        help='create an exclusive lock (the default)')
     group.add_argument('-u', '--unlock', action='store_true',
-                       help='remove an existing lock')
+                       help='release a lock held on the given file descriptor')
     parser.add_argument('lock', metavar='LOCK',
-                        type=IntOrFileType('w+', makedirs=True),
+                        type=IntOrFileType(makedirs=True),
                         help='filename of the lock an integer file descriptor')
     parser.add_argument('command', metavar='COMMAND', nargs=argparse.REMAINDER,
                         help='command to run with the lock including any '
@@ -90,6 +119,12 @@ def run(argv=None):
         parser.error('sage-flock does not accept a command when passed '
                      'a file descriptor number')
 
+    if args.unlock and not isinstance(lock, int):
+        parser.error('sage-flock -u can only release a lock on a file '
+                     'descriptor inherited from the process that took it; '
+                     'a lock on a lock file is released when the process '
+                     'holding it exits')
+
     # First try a non-blocking lock such that we can give an informative
     # message while the user is waiting.
     try:
@@ -107,8 +142,17 @@ def run(argv=None):
 
         sys.stderr.write("Waiting for {0} lock to run {1} ... ".format(
             kind, ' '.join(quote(arg) for arg in command)))
+        sys.stderr.flush()
         fcntl.flock(lock, locktype)
         sys.stderr.write("ok\n")
+        sys.stderr.flush()
+
+    # The command has to inherit the locked file descriptor: Python 3 opens
+    # files non-inheritable (PEP 446), so execvp would close it and drop the
+    # lock before the command runs.  Python 2 knows nothing of this and
+    # inherits the descriptor anyway.
+    if not isinstance(lock, int) and hasattr(os, 'set_inheritable'):
+        os.set_inheritable(lock.fileno(), True)
 
     if not (args.unlock or isinstance(lock, int)):
         os.execvp(command[0], command)
