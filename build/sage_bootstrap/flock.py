@@ -91,7 +91,7 @@ def run(argv=None):
     group.add_argument('-x', '--exclusive', action='store_true',
                        help='create an exclusive lock (the default)')
     group.add_argument('-u', '--unlock', action='store_true',
-                       help='remove an existing lock')
+                       help='release a lock held on the given file descriptor')
     parser.add_argument('lock', metavar='LOCK',
                         type=IntOrFileType(makedirs=True),
                         help='filename of the lock an integer file descriptor')
@@ -114,6 +114,12 @@ def run(argv=None):
     if isinstance(lock, int) and command:
         parser.error('sage-flock does not accept a command when passed '
                      'a file descriptor number')
+
+    if args.unlock and not isinstance(lock, int):
+        parser.error('sage-flock -u can only release a lock on a file '
+                     'descriptor inherited from the process that took it; '
+                     'a lock on a lock file is released when the process '
+                     'holding it exits')
 
     # First try a non-blocking lock such that we can give an informative
     # message while the user is waiting.
