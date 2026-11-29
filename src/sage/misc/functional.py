@@ -434,6 +434,8 @@ def symbolic_sum(expression, *args, **kwds):
 
       - ``'mathematica'`` -- (optional) use Mathematica
 
+      - ``'mathilda'`` -- (optional) use Mathilda
+
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
@@ -559,6 +561,11 @@ def symbolic_sum(expression, *args, **kwds):
 
         sage: sum(1/(1+k^2), k, -oo, oo, algorithm='mathematica')       # optional - mathematica, needs sage.symbolic
         pi*coth(pi)
+
+    Mathilda performs the one-sided version of it::
+
+        sage: sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')            # needs sage.libs.mathilda, needs sage.symbolic
+        1/2*pi*coth(pi) - 1/2
 
     Use Maple as a backend for summation::
 

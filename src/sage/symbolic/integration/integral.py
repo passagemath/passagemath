@@ -31,6 +31,7 @@ available_integrators['mathematica_free'] = external.mma_free_integrator
 available_integrators['fricas'] = external.fricas_integrator
 available_integrators['giac'] = external.libgiac_integrator
 available_integrators['libgiac'] = external.libgiac_integrator
+available_integrators['mathilda'] = external.mathilda_integrator
 
 ######################################################
 #
@@ -490,6 +491,8 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
       - ``'libgiac'`` -- use libgiac (alias for ``'giac'``)
 
+      - ``'mathilda'`` -- use Mathilda (the optional mathilda spkg has to be installed)
+
     To prevent automatic evaluation, use the ``hold`` argument.
 
     .. SEEALSO::
@@ -701,6 +704,13 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
         1/8*sqrt(x)*gamma(1/4)*gamma(-1/4)^2*hypergeometric((-1/4, -1/4, 1/4),
                                                             (1/2, 3/4),
                                                             -1/x^2)/(pi*gamma(3/4))
+
+    Mathilda integrates it as well::
+
+        sage: integrate(1/(x^2 + 6), x, algorithm='mathilda')                           # needs sage.libs.mathilda
+        1/6*sqrt(6)*arctan(1/6*sqrt(6)*x)
+        sage: integrate(1/(x^2 + 6), x, -oo, oo, algorithm='mathilda')                  # needs sage.libs.mathilda
+        1/6*sqrt(6)*pi
 
     The following definite integral is not found by maxima::
 

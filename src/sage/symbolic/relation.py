@@ -763,7 +763,9 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     - ``algorithm`` -- string (default: ``'maxima'``); to use SymPy's
       solvers set this to 'sympy'. Note that SymPy is always used
       for diophantine equations. Another choice, if it is installed,
-      is 'giac'.
+      is 'giac' or 'mathilda'. Mathilda solves equations only, not
+      inequalities, and does not support ``multiplicities`` or
+      ``to_poly_solve``.
 
     - ``domain`` -- string (default: ``'complex'``); setting this to 'real'
       changes the way SymPy solves single equations; inequalities
@@ -1098,6 +1100,17 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         sage: solve([x + y - 4, x*y - 3], [x,y], algorithm='giac')
         [[1, 3], [3, 1]]
 
+    Mathilda solves equations, and reports the solutions as equations::
+
+        sage: x, y = var('x, y')
+        sage: solve(x^2 - 5*x + 6, x, algorithm='mathilda')                             # needs sage.libs.mathilda
+        [x == 2, x == 3]
+        sage: solve([x + y == 3, x - y == 1], [x, y], algorithm='mathilda')             # needs sage.libs.mathilda
+        [[x == 2, y == 1]]
+        sage: solve([x + y == 3, x - y == 1], [x, y], algorithm='mathilda',             # needs sage.libs.mathilda
+        ....:       solution_dict=True)
+        [{x: 2, y: 1}]
+
     TESTS::
 
         sage: # needs sage.libs.maxima
@@ -1312,6 +1325,9 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     if algorithm == 'giac':
         return _giac_solver(f, x, solution_dict)
 
+    if algorithm == 'mathilda':
+        return _mathilda_solver(f, x, solution_dict)
+
     from sage.calculus.calculus import maxima
     m = maxima(f)
 
@@ -1464,6 +1480,10 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
                 return sympy_set_to_list(ret, sympy_vars)
             elif algorithm == 'giac':
                 return _giac_solver(f, x, solution_dict)
+            elif algorithm == 'mathilda':
+                raise NotImplementedError("algorithm='mathilda' solves equations "
+                                          "only; Mathilda's Solve does not handle "
+                                          "inequalities")
             else:
                 try:
                     return solve_ineq(f)  # trying solve_ineq_univar
@@ -1509,6 +1529,12 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
 
     if algorithm == 'giac':
         return _giac_solver(f, x, solution_dict)
+
+    if algorithm == 'mathilda':
+        if multiplicities or to_poly_solve:
+            raise NotImplementedError("algorithm='mathilda' does not support "
+                                      "multiplicities or to_poly_solve")
+        return _mathilda_solver(f, x, solution_dict, domain=domain)
 
     # from here on, maxima is used for solution
     m = f._maxima_()
@@ -1654,6 +1680,93 @@ def _giac_solver(f, x, solution_dict=False):
             return [dict(zip(x, solution)) for solution in sols]
         return [{x: sx} for sx in sols]
     return sols
+
+
+def _mathilda_solver(f, x, solution_dict=False, domain=None):
+    r"""
+    Solve an equation or a system of equations using Mathilda.
+
+    INPUT:
+
+    - ``f`` -- equation or list of equations
+    - ``x`` -- variable or list of variables
+    - ``solution_dict`` -- boolean (default: ``False``)
+    - ``domain`` -- string (default: ``None``); ``'real'`` asks Mathilda for
+      real solutions only
+
+    Mathilda's ``Solve`` answers with a list of replacement rules, so the
+    solution values are read off by applying the rules to the variables.
+
+    EXAMPLES::
+
+        sage: from sage.symbolic.relation import _mathilda_solver
+        sage: x = SR.var('x')
+        sage: _mathilda_solver(x^2 - 5*x + 6 == 0, x)                       # needs sage.libs.mathilda
+        [x == 2, x == 3]
+        sage: _mathilda_solver(x^2 - 5*x + 6 == 0, x, solution_dict=True)   # needs sage.libs.mathilda
+        [{x: 2}, {x: 3}]
+
+        sage: x, y = SR.var('x,y')
+        sage: _mathilda_solver([x + y == 3, x - y == 1], [x, y])            # needs sage.libs.mathilda
+        [[x == 2, y == 1]]
+
+    An equation without a solution in the requested domain::
+
+        sage: _mathilda_solver(x^2 == -2, x, domain='real')                 # needs sage.libs.mathilda
+        []
+
+    Solution families, which Mathilda reports as conditional expressions, and
+    inequalities are not converted::
+
+        sage: _mathilda_solver(sin(x) == 0, x)                              # needs sage.libs.mathilda
+        Traceback (most recent call last):
+        ...
+        NotImplementedError: Mathilda describes these solutions as conditional
+        expressions, which cannot be converted to Sage
+    """
+    from sage.symbolic.ring import SR
+    from sage.interfaces.mathilda import mathilda
+    if not isinstance(x, (list, tuple)):
+        x = [x]
+    variables = [SR(v) for v in x]
+    if not isinstance(f, (list, tuple)):
+        f = [f]
+    equations = [SR(eq) for eq in f]
+    # Mathilda's Solve takes equations; a bare expression is not taken to be
+    # one side of "== 0" the way Maxima and Giac do.
+    equations = [eq if eq.is_relational() else eq == 0 for eq in equations]
+    if len(equations) == 1:
+        equations_str = equations[0]._mathilda_init_()
+    else:
+        equations_str = "{%s}" % ", ".join(eq._mathilda_init_() for eq in equations)
+    if len(variables) == 1:
+        variables_str = variables[0]._mathilda_init_()
+    else:
+        variables_str = "{%s}" % ", ".join(v._mathilda_init_() for v in variables)
+    domain_str = ", Reals" if domain == 'real' else ""
+    solved = str(mathilda("Quiet[Solve[%s, %s%s]]"
+                          % (equations_str, variables_str, domain_str))).strip()
+    if 'ConditionalExpression' in solved:
+        raise NotImplementedError("Mathilda describes these solutions as "
+                                  "conditional expressions, which cannot be "
+                                  "converted to Sage")
+    if 'Solve' in solved or solved == '{}':
+        # Mathilda could not solve it; the other backends report no solutions
+        return []
+    values = str(mathilda("Quiet[%s /. %s]" % (variables_str, solved))).strip()
+    bound = {str(v): v for v in variables}
+    for eq in equations:
+        for v in eq.variables():
+            bound.setdefault(str(v), v)
+    values = mathilda(values).sage(locals=bound)
+    if solution_dict:
+        if len(variables) == 1:
+            return [{variables[0]: value} for value in values]
+        return [dict(zip(variables, solution)) for solution in values]
+    if len(variables) == 1:
+        return [variables[0] == value for value in values]
+    return [[var == value for var, value in zip(variables, solution)]
+            for solution in values]
 
 
 def solve_mod(eqns, modulus, solution_dict=False):
