@@ -10618,6 +10618,9 @@ cdef class Expression(Expression_abc):
             - ``fricas`` : converts the expression to ``fricas``,
               simplifies it, and converts the result to Sage
 
+            - ``mathilda`` : converts the expression to ``mathilda``,
+              simplifies it, and converts the result to Sage
+
         .. SEEALSO::
 
            :meth:`simplify_full`, :meth:`simplify_trig`,
@@ -10663,6 +10666,13 @@ cdef class Expression(Expression_abc):
             sage: expr = (-1/5*(2*sqrt(6)*(sqrt(5) - 5) + 11*sqrt(5) - 11)/(2*sqrt(6)*sqrt(5) - 11))
             sage: expr.simplify(algorithm='sympy')
             1/5*sqrt(5) - 1/5
+
+        With Mathilda::
+
+            sage: ((x^2 - 1)/(x - 1)).simplify(algorithm='mathilda')                    # needs sage.libs.mathilda
+            x + 1
+            sage: (sin(x)^2 + cos(x)^2).simplify(algorithm='mathilda')                  # needs sage.libs.mathilda
+            1
         """
         if algorithm == "maxima":
             return self._parent(self._maxima_())
@@ -10672,6 +10682,12 @@ cdef class Expression(Expression_abc):
             return self._giac_().simplify()._sage_()
         if algorithm == "fricas":
             return self._fricas_().simplify()._sage_()
+        if algorithm == "mathilda":
+            from sage.interfaces.mathilda import mathilda
+            result = mathilda("Quiet[Simplify[%s]]" % self._mathilda_init_())
+            # The simplified form is still a function of the variables of self.
+            return self._parent(result.sage(
+                locals={str(v): v for v in self.variables()}))
         raise ValueError(f"algorithm {algorithm} unknown to simplify")
 
     def simplify_full(self):
