@@ -75,6 +75,17 @@ Assignment and clearing go through the interface::
     sage: mathilda.get('u')
     'u'
 
+Sage's constants are sent in the name Mathilda uses for them, and the ones
+Mathilda leaves symbolic come back as the same Sage constant::
+
+    sage: from sage.symbolic.constants import euler_gamma, golden_ratio
+    sage: mathilda(pi)
+    Pi
+    sage: mathilda(golden_ratio)
+    GoldenRatio
+    sage: mathilda(euler_gamma).sage()
+    euler_gamma
+
 The kernel is shared with :mod:`sage.libs.mathilda`, so both spellings address
 the same state::
 
@@ -115,7 +126,13 @@ _FUNCTION_NAMES = {
 
 #: Constants whose Sage spelling differs from Mathilda's.
 _CONSTANTS = {'E': 'e', 'Pi': 'pi', 'I': 'I', 'Infinity': 'oo',
-              'True': 'True', 'False': 'False'}
+              'True': 'True', 'False': 'False',
+              # Constants that Mathilda leaves symbolic: the name it echoes
+              # comes back as the Sage constant of that name.
+              'NaN': 'NaN', 'GoldenRatio': 'golden_ratio',
+              'EulerGamma': 'euler_gamma', 'Catalan': 'catalan',
+              'Glaisher': 'glaisher', 'Khinchin': 'khinchin',
+              'TwinPrime': 'twinprime', 'Mertens': 'mertens'}
 
 _NUMBER = re.compile(r'[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?'
                      r'|\.[0-9]+(?:[eE][-+]?[0-9]+)?')

@@ -265,3 +265,59 @@ def libgiac_integrator(expression, v, a=None, b=None):
         return expression.integrate(v, a, b, hold=True)
     else:
         return result.sage()
+
+
+def mathilda_integrator(expression, v, a=None, b=None):
+    r"""
+    Integration using Mathilda.
+
+    Mathilda runs inside the Sage process (see
+    :mod:`sage.interfaces.mathilda`), so this integrator starts no external
+    process.  Its input syntax is Mathematica's, and the integral is assembled
+    from the ``_mathilda_init_`` hooks.
+
+    EXAMPLES::
+
+        sage: from sage.symbolic.integration.external import mathilda_integrator
+        sage: mathilda_integrator(sin(x), x)                                            # needs sage.libs.mathilda
+        -cos(x)
+        sage: mathilda_integrator(x^2, x, 0, 1)                                         # needs sage.libs.mathilda
+        1/3
+        sage: mathilda_integrator(1/(x^2 + 6), x, -oo, oo)                              # needs sage.libs.mathilda
+        1/6*sqrt(6)*pi
+
+    An integrand that has no elementary antiderivative comes back unevaluated
+    instead of as an echo of the Mathilda input::
+
+        sage: mathilda_integrator(e^(-x^2)*log(x), x)                                   # needs sage.libs.mathilda
+        integrate(e^(-x^2)*log(x), x)
+
+    Only one endpoint given is an error::
+
+        sage: mathilda_integrator(x, x, 0)                                              # needs sage.libs.mathilda
+        Traceback (most recent call last):
+        ...
+        ValueError: a(=0) and b(=None) should be both None or both defined
+    """
+    from sage.interfaces.mathilda import mathilda
+    expression, v = SR(expression), SR(v)
+    if a is None and b is None:
+        code = "Integrate[%s, %s]" % (expression._mathilda_init_(),
+                                      v._mathilda_init_())
+    elif a is not None and b is not None:
+        code = "Integrate[%s, {%s, %s, %s}]" % (expression._mathilda_init_(),
+                                                v._mathilda_init_(),
+                                                SR(a)._mathilda_init_(),
+                                                SR(b)._mathilda_init_())
+    else:
+        raise ValueError('a(={}) and b(={}) should be both None'
+                         ' or both defined'.format(a, b))
+    result = mathilda("Quiet[%s]" % code)
+    if 'Integrate' in str(result):
+        # Mathilda returns the integral unevaluated when it finds no
+        # antiderivative, announcing that on stdout; Quiet keeps that
+        # announcement out of the caller's output, and the held integral
+        # below says the same thing.  Converting the echo instead would
+        # run it back through another integrator.
+        return expression.integrate(v, a, b, hold=True)
+    return result.sage()

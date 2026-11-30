@@ -45,8 +45,9 @@ SAGE_ROOT_LOGS = logs
 %::
 	@if [ -x relocate-once.py ]; then ./relocate-once.py; fi
 	@$(MAKE) --no-print-directory build/make/Makefile --stop
-	+build/bin/sage-logger \
-		"cd build/make && ./install $@" logs/install.log
+	+build/bin/sage-bootstrap-python build/bin/sage-flock -x ./sage_root.lock \
+		build/bin/sage-logger \
+			"cd build/make && ./install $@" logs/install.log
 
 # CONFIG_FILES lists all files that appear in AC_CONFIG_FILES in configure.ac;
 # except for build/make/Makefile-auto, which is unused by the build system

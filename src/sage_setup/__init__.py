@@ -42,9 +42,6 @@ def sage_setup(distributions, *,
     from setuptools.dist import Distribution
     from sage_setup.command.sage_build_ext_minimal import sage_build_ext_minimal
     from sage_setup.command.sage_build_py import sage_build_py
-    from sage_setup.cython_options import compiler_directives, compile_time_env_variables
-    from sage_setup.extensions import create_extension
-    from sage_setup.find import find_python_sources, find_extra_files
 
     # Work around a Cython problem in Python 3.8.x on macOS
     # https://github.com/cython/cython/issues/3262
@@ -100,6 +97,9 @@ def sage_setup(distributions, *,
         python_modules = []
         python_packages = []
     else:
+        from sage_setup.cython_options import compiler_directives, compile_time_env_variables
+        from sage_setup.extensions import create_extension
+        from sage_setup.find import find_python_sources, find_extra_files
 
         if spkgs:
             try:

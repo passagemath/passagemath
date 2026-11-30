@@ -475,6 +475,8 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
 
       - ``'mathics3'`` -- (optional) use Mathics3
 
+      - ``'mathilda'`` -- (optional) use Mathilda
+
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
@@ -583,6 +585,11 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
         sage: symbolic_sum(1/(1+k^2), k, -oo, oo, algorithm='mathics3')     # optional - mathics3
         pi/tanh(pi)
 
+    Mathilda performs the one-sided version of it::
+
+        sage: symbolic_sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')     # needs sage.libs.mathilda
+        1/2*pi*coth(pi) - 1/2
+
     An example of this summation with Giac::
 
         sage: # needs giac
@@ -672,6 +679,18 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
             result = mathics3(sum)
         except TypeError:
             raise ValueError("Mathics3 cannot make sense of: %s" % sum)
+        return result.sage()
+
+    elif algorithm == 'mathilda':
+        try:
+            sum = "Sum[%s, {%s, %s, %s}]" % tuple([SR(expr)._mathilda_init_() for expr in (expression, v, a, b)])
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of input")
+        from sage.interfaces.mathilda import mathilda
+        try:
+            result = mathilda(sum)
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of: %s" % sum)
         return result.sage()
 
     elif algorithm == 'maple':
@@ -882,6 +901,8 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
 
       - ``'mathics3'`` -- (optional) use Mathics3
 
+      - ``'mathilda'`` -- (optional) use Mathilda
+
     - ``hold`` -- boolean (default: ``False``); if ``True``, don't evaluate
 
     EXAMPLES::
@@ -905,6 +926,12 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         1/factorial(n + 1)
         sage: symbolic_product(f(i), i, 1, n).log().log_expand()
         sum(log(f(i)), i, 1, n)
+
+    A product computed by Mathilda::
+
+        sage: x = var('x')                                                              # needs sage.symbolic
+        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda
+        5040
 
     TESTS:
 
@@ -938,7 +965,7 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         try:
             result = mathematica(prod)
         except TypeError:
-            raise ValueError("Mathematica cannot make sense of: %s" % sum)
+            raise ValueError("Mathematica cannot make sense of: %s" % prod)
         return result.sage()
 
     elif str(algorithm) in ("mathics3", "Mathics3"):
@@ -950,7 +977,19 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         try:
             result = mathics3(prod)
         except TypeError:
-            raise ValueError("Mathics3 cannot make sense of: %s" % sum)
+            raise ValueError("Mathics3 cannot make sense of: %s" % prod)
+        return result.sage()
+
+    elif algorithm == 'mathilda':
+        try:
+            prod = "Product[%s, {%s, %s, %s}]" % tuple([SR(expr)._mathilda_init_() for expr in (expression, v, a, b)])
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of input")
+        from sage.interfaces.mathilda import mathilda
+        try:
+            result = mathilda(prod)
+        except TypeError:
+            raise ValueError("Mathilda cannot make sense of: %s" % prod)
         return result.sage()
 
     elif algorithm == 'giac':
@@ -1247,7 +1286,8 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
       Setting this automatically uses the ``'maxima_taylor'`` algorithm.
     - ``algorithm`` -- (default: ``'maxima'``) the backend algorithm to use.
       Options include ``'maxima'``, ``'maxima_taylor'``, ``'sympy'``,
-      ``'giac'``, ``'fricas'``, ``'mathematica_free'``, ``'mathics3'``.
+      ``'giac'``, ``'fricas'``, ``'mathematica_free'``, ``'mathics3'``,
+      ``'mathilda'``.
     - ``**kwargs`` -- (optional) single named parameter. Required for the
       ``limit(expr, v=a)`` syntax to specify variable and limit point.
 
@@ -1468,6 +1508,13 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
 
         sage: limit(pi+log(x)/x,x=oo, algorithm='mathematica_free') # optional - internet
         pi
+
+    With the optional package Mathilda::
+
+        sage: limit((1 + 1/x)^x, x=oo, algorithm='mathilda')                    # needs sage.libs.mathilda
+        e
+        sage: limit(e^(-1/x), x=0, dir='left', algorithm='mathilda')            # needs sage.libs.mathilda
+        +Infinity
 
     TESTS::
 
@@ -1718,6 +1765,8 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
         l = mma_free_limit(ex, v, a, dir)
     elif effective_algorithm == 'mathics3':
         l = mathics3_limit(ex, v, a, dir)
+    elif effective_algorithm == 'mathilda':
+        l = mathilda_limit(ex, v, a, dir)
     else:
         raise ValueError("Unknown algorithm: %s" % effective_algorithm)
 
@@ -1825,6 +1874,76 @@ def mathics3_limit(expression, v, a, dir=None):
     return result.sage()
 
 
+def mathilda_limit(expression, v, a, dir=None):
+    """
+    Limit using Mathilda.
+
+    INPUT:
+
+    - ``expression`` -- symbolic expression
+    - ``v`` -- variable
+    - ``a`` -- value where the variable goes to
+    - ``dir`` -- ``'+'``, ``'-'`` or ``None`` (default: ``None``)
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import mathilda_limit
+        sage: mathilda_limit(sin(x)/x, x, a=0)                                  # needs sage.libs.mathilda
+        1
+
+    Another simple limit::
+
+        sage: mathilda_limit(e^-x, x, a=oo)                                     # needs sage.libs.mathilda
+        0
+
+    Mathilda is told the direction explicitly::
+
+        sage: mathilda_limit(1/x, x, a=0, dir='+')                              # needs sage.libs.mathilda
+        +Infinity
+        sage: mathilda_limit(1/x, x, a=0, dir='-')                              # needs sage.libs.mathilda
+        -Infinity
+
+    Two of Mathilda's answers have no counterpart among symbolic expressions
+    and are translated to the values that the other backends report: its
+    ``ComplexInfinity`` becomes ``Infinity`` (complex infinity) and its
+    ``Indeterminate`` becomes ``und``::
+
+        sage: mathilda_limit(1/x, x, a=0)                                       # needs sage.libs.mathilda
+        Infinity
+        sage: mathilda_limit(sin(1/x), x, a=0)                                  # needs sage.libs.mathilda
+        und
+    """
+    from sage.interfaces.mathilda import mathilda
+    from sage.symbolic.constants import unsigned_infinity
+    expression, v, a = SR(expression), SR(v), SR(a)
+    dir_plus = ['plus', '+', 'above', 'right']
+    dir_minus = ['minus', '-', 'below', 'left']
+    if dir is None:
+        direction = ""
+    elif dir in dir_plus:
+        direction = ', Direction -> "FromAbove"'
+    elif dir in dir_minus:
+        direction = ', Direction -> "FromBelow"'
+    else:
+        raise ValueError('wrong input for limit')
+    input = "Limit[%s, %s -> %s%s]" % (expression._mathilda_init_(),
+                                       v._mathilda_init_(),
+                                       a._mathilda_init_(),
+                                       direction)
+    # Quiet: an indeterminate limit is reported by the value returned below,
+    # the accompanying diagnostic would only land in the caller's output.
+    result = mathilda("Quiet[%s]" % input)
+    output = str(result).strip()
+    if output == 'ComplexInfinity':
+        return unsigned_infinity
+    if output == 'Indeterminate':
+        return SR('und')
+    try:
+        return result.sage()
+    except TypeError:
+        raise ValueError("Mathilda cannot make sense of: %s" % input)
+
+
 ###################################################################
 # Laplace transform
 ###################################################################
@@ -1860,6 +1979,8 @@ def laplace(ex, t, s, algorithm='maxima'):
       - ``'sympy'`` -- use SymPy
 
       - ``'giac'`` -- use Giac (optional)
+
+      - ``'mathilda'`` -- use Mathilda (optional)
 
     .. NOTE::
 
@@ -2005,6 +2126,13 @@ def laplace(ex, t, s, algorithm='maxima'):
         sage: laplace(t^n, t, s, algorithm='giac')
         laplace(t^n, t, s)
 
+    Testing Mathilda::
+
+        sage: laplace(sin(t), t, s, algorithm='mathilda')                               # needs sage.libs.mathilda
+        1/(s^2 + 1)
+        sage: laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s, algorithm='mathilda')      # needs sage.libs.mathilda
+        laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s)
+
     Testing SymPy::
 
         sage: n = SR.var('n')
@@ -2073,6 +2201,21 @@ def laplace(ex, t, s, algorithm='maxima'):
         else:
             return result.sage()
 
+    elif algorithm == 'mathilda':
+        from sage.interfaces.mathilda import mathilda
+        t, s = SR(t), SR(s)
+        input = "LaplaceTransform[%s, %s, %s]" % (ex._mathilda_init_(),
+                                                  t._mathilda_init_(),
+                                                  s._mathilda_init_())
+        # Quiet: Mathilda announces an unevaluated transform on stdout, and the
+        # formal wrapper returned below already says the same.
+        result = mathilda("Quiet[%s]" % input)
+        if 'LaplaceTransform' in str(result):
+            return dummy_laplace(ex, t, s)
+        # A transform is a function of s, and Mathilda hands back a free symbol
+        # for it (and for any parameter of ex); _sage_ needs those bound.
+        return result.sage(locals={str(v): v for v in ex.variables() + (t, s)})
+
     else:
         raise ValueError("Unknown algorithm: %s" % algorithm)
 
@@ -2112,6 +2255,9 @@ def inverse_laplace(ex, s, t, algorithm='maxima'):
       - ``'sympy'`` -- use SymPy
 
       - ``'giac'`` -- use Giac (optional)
+
+      - ``'mathilda'`` -- use Mathilda (optional); Mathilda 0.6764 has no
+        inverse Laplace transform, so this returns the formal wrapper
 
     .. SEEALSO::
 
@@ -2223,6 +2369,12 @@ def inverse_laplace(ex, s, t, algorithm='maxima'):
         sage: # needs giac
         sage: inverse_laplace(cos(s), s, t, algorithm='giac')
         ilt(cos(s), t, s)
+
+    Mathilda knows no inverse Laplace transform (as of 0.6764), so it returns
+    the formal wrapper, as Maxima does::
+
+        sage: inverse_laplace(1/(s^2 + 1), s, t, algorithm='mathilda')                  # needs sage.libs.mathilda
+        ilt(1/(s^2 + 1), s, t)
     """
     if not isinstance(ex, Expression):
         ex = SR(ex)
@@ -2256,6 +2408,19 @@ def inverse_laplace(ex, s, t, algorithm='maxima'):
             return dummy_inverse_laplace(ex, t, s)
         else:
             return result.sage()
+
+    elif algorithm == 'mathilda':
+        from sage.interfaces.mathilda import mathilda
+        s, t = SR(s), SR(t)
+        input = "InverseLaplaceTransform[%s, %s, %s]" % (ex._mathilda_init_(),
+                                                         s._mathilda_init_(),
+                                                         t._mathilda_init_())
+        result = mathilda("Quiet[%s]" % input)
+        if 'InverseLaplaceTransform' in str(result):
+            # Mathilda (0.6764) knows LaplaceTransform but no inverse of it, so
+            # it echoes the call for every input.
+            return dummy_inverse_laplace(ex, s, t)
+        return result.sage(locals={str(v): v for v in ex.variables() + (s, t)})
 
     else:
         raise ValueError("Unknown algorithm: %s" % algorithm)

@@ -205,6 +205,18 @@ Check that :issue:`8237` is fixed::
     +Infinity
     sage: maxima('minf').sage()
     -Infinity
+
+Each constant knows the name Mathilda uses for it (see
+:mod:`sage.interfaces.mathilda`); Mathilda leaves most of them symbolic, and
+:func:`~sage.interfaces.mathilda._to_sage` maps those names back::
+
+    sage: from sage.symbolic.constants import constants_name_table
+    sage: sorted("%s=%s" % (name, c._mathilda_init_())
+    ....:        for name, c in constants_name_table.items()
+    ....:        if hasattr(c, '_conversions'))                                     # needs sage.libs.mathilda
+    ['NaN=NaN', 'catalan=Catalan', 'euler_gamma=EulerGamma', 'glaisher=Glaisher',
+     'golden_ratio=GoldenRatio', 'khinchin=Khinchin', 'log2=Log[2]',
+     'mertens=Mertens', 'pi=Pi', 'twinprime=TwinPrime']
 """
 ###############################################################################
 #   Sage: Open Source Mathematical Software
@@ -234,7 +246,8 @@ I = init_pynac_I()
 register_symbol(infinity, {'maxima': 'inf'}, 0)
 register_symbol(minus_infinity, {'maxima': 'minf'}, 0)
 register_symbol(unsigned_infinity, {'maxima': 'infinity'}, 0)
-register_symbol(I, {'mathematica': 'I',
+register_symbol(I, {'mathilda': 'I',
+                    'mathematica': 'I',
                     'mathics3': 'I'}, 0)
 register_symbol(True, {'giac': 'true',
                        'mathematica': 'True',
@@ -563,8 +576,8 @@ class Pi(Constant):
         """
         conversions = dict(axiom='%pi', fricas='%pi', maxima='%pi', giac='pi',
                            gp='Pi', kash='PI',
-                           mathics3='Pi', mathematica='Pi', matlab='pi', maple='Pi',
-                           octave='pi', pari='Pi', pynac='Pi')
+                           mathics3='Pi', mathematica='Pi', mathilda='Pi', matlab='pi',
+                           maple='Pi', octave='pi', pari='Pi', pynac='Pi')
         Constant.__init__(self, name, conversions=conversions,
                           latex=r"\pi", mathml="<mi>&pi;</mi>",
                           domain='positive')
@@ -705,7 +718,7 @@ class NotANumber(Constant):
             sage: loads(dumps(NaN))
             NaN
         """
-        conversions = dict(matlab='NaN')
+        conversions = dict(mathilda='NaN', matlab='NaN')
         Constant.__init__(self, name, conversions=conversions)
 
     def __float__(self):
@@ -784,7 +797,8 @@ class GoldenRatio(Constant):
             sage: loads(dumps(golden_ratio))
             golden_ratio
         """
-        conversions = dict(mathics3='(1+Sqrt[5])/2', mathematica='(1+Sqrt[5])/2', gp='(1+sqrt(5))/2',
+        conversions = dict(mathics3='(1+Sqrt[5])/2', mathematica='(1+Sqrt[5])/2',
+                           mathilda='GoldenRatio', gp='(1+sqrt(5))/2',
                            maple='(1+sqrt(5))/2', maxima='(1+sqrt(5))/2',
                            pari='(1+sqrt(5))/2', octave='(1+sqrt(5))/2',
                            kash='(1+Sqrt(5))/2', giac='(1+sqrt(5))/2')
@@ -901,7 +915,8 @@ class Log2(Constant):
             sage: loads(dumps(log2))
             log2
         """
-        conversions = dict(mathics3='Log[2]', mathematica='Log[2]', kash='Log(2)',
+        conversions = dict(mathics3='Log[2]', mathematica='Log[2]', mathilda='Log[2]',
+                           kash='Log(2)',
                            maple='log(2)', maxima='log(2)', gp='log(2)',
                            pari='log(2)', octave='log(2)', giac='log(2)')
         Constant.__init__(self, name, conversions=conversions,
@@ -969,7 +984,8 @@ class EulerGamma(Constant):
             euler_gamma
         """
         conversions = dict(kash='EulerGamma(R)', maple='gamma',
-                           mathics3='EulerGamma', mathematica='EulerGamma', pari='Euler',
+                           mathics3='EulerGamma', mathematica='EulerGamma',
+                           mathilda='EulerGamma', pari='Euler',
                            maxima='%gamma', pynac='Euler', giac='euler_gamma',
                            fricas='-digamma(1)')
         Constant.__init__(self, name, conversions=conversions,
@@ -1039,7 +1055,8 @@ class Catalan(Constant):
             catalan
         """
         # kash: R is default prec
-        conversions = dict(mathics3='Catalan', mathematica='Catalan', kash='Catalan(R)',
+        conversions = dict(mathics3='Catalan', mathematica='Catalan', mathilda='Catalan',
+                           kash='Catalan(R)',
                            maple='Catalan', maxima='catalan',
                            pynac='Catalan')
         Constant.__init__(self, name, conversions=conversions,
@@ -1115,7 +1132,7 @@ class Khinchin(Constant):
             khinchin
         """
         conversions = dict(maxima='khinchin', mathics3='Khinchin', mathematica='Khinchin',
-            pynac='Khinchin')
+            mathilda='Khinchin', pynac='Khinchin')
         Constant.__init__(self, name, conversions=conversions,
                           domain='positive')
 
@@ -1163,7 +1180,7 @@ class TwinPrime(Constant):
             sage: loads(dumps(twinprime))
             twinprime
         """
-        conversions = dict(maxima='twinprime', pynac='TwinPrime')
+        conversions = dict(maxima='twinprime', mathilda='TwinPrime', pynac='TwinPrime')
         Constant.__init__(self, name, conversions=conversions,
                           domain='positive')
 
@@ -1211,7 +1228,7 @@ class Mertens(Constant):
             sage: loads(dumps(mertens))
             mertens
         """
-        conversions = dict(maxima='mertens', pynac='Mertens')
+        conversions = dict(maxima='mertens', mathilda='Mertens', pynac='Mertens')
         Constant.__init__(self, name, conversions=conversions,
                           domain='positive')
 
@@ -1263,7 +1280,7 @@ class Glaisher(Constant):
             sage: loads(dumps(glaisher))
             glaisher
         """
-        conversions = dict(maxima='glaisher', pynac='Glaisher',
+        conversions = dict(maxima='glaisher', pynac='Glaisher', mathilda='Glaisher',
             mathics3='Glaisher', mathematica='Glaisher')
         Constant.__init__(self, name, conversions=conversions,
                           domain='positive')
