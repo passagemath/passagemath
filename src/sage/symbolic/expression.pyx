@@ -4761,6 +4761,7 @@ cdef class Expression(Expression_abc):
 
           * ``'ginac'``
           * ``'maxima'``
+          * ``'mathilda'``
 
         OUTPUT: a power series
 
@@ -4875,11 +4876,41 @@ cdef class Expression(Expression_abc):
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
             sage: ((1 - x)^-x).series(x, 8, algorithm="ginac")
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
+            sage: sin(x).series(x, 6, algorithm="mathilda")                              # needs sage.libs.mathilda
+            1*x + (-1/6)*x^3 + 1/120*x^5 + Order(x^6)
         """
         if algorithm == "maxima":
             # call series() again to convert the result (a rational function in the symbol)
             # to a SymbolicSeries with the correct order
             return self.taylor(symbol, 0, order-1).series(symbol, order, algorithm="ginac")
+        if algorithm == "mathilda":
+            from sage.interfaces.mathilda import mathilda
+            if order is infinity:
+                raise ValueError("invalid order")
+            if order is None:
+                from sage.misc.defaults import series_precision
+                order = series_precision()
+            if symbol.is_relational():
+                var, point = symbol.lhs(), symbol.rhs()
+            else:
+                var, point = symbol, 0
+            # Mathilda's Series takes the highest power, whereas Sage's order
+            # counts the terms; Normal drops Mathilda's O() term, the Order term
+            # that a series carries is added below.
+            code = "Normal[Series[%s, {%s, %s, %s}]]" % (self._mathilda_init_(),
+                                                        var._mathilda_init_(),
+                                                        self.parent()(point)._mathilda_init_(),
+                                                        order - 1)
+            expanded = str(mathilda("Quiet[%s]" % code)).strip()
+            if 'Series' in expanded:
+                raise ValueError("Mathilda cannot expand %s in %s" % (self, var))
+            bound = {str(v): v for v in self.variables()}
+            bound[str(var)] = var
+            polynomial = mathilda(expanded).sage(locals=bound)
+            # ginac only has to attach the Order term to the polynomial that
+            # Mathilda returned, so the result is a series like the other
+            # algorithms produce
+            return polynomial.series(symbol, order)
         if algorithm != "ginac":
             raise ValueError("invalid algorithm")
         cdef Expression symbol0 = self.coerce_in(symbol)
@@ -10587,6 +10618,9 @@ cdef class Expression(Expression_abc):
             - ``fricas`` : converts the expression to ``fricas``,
               simplifies it, and converts the result to Sage
 
+            - ``mathilda`` : converts the expression to ``mathilda``,
+              simplifies it, and converts the result to Sage
+
         .. SEEALSO::
 
            :meth:`simplify_full`, :meth:`simplify_trig`,
@@ -10632,6 +10666,13 @@ cdef class Expression(Expression_abc):
             sage: expr = (-1/5*(2*sqrt(6)*(sqrt(5) - 5) + 11*sqrt(5) - 11)/(2*sqrt(6)*sqrt(5) - 11))
             sage: expr.simplify(algorithm='sympy')
             1/5*sqrt(5) - 1/5
+
+        With Mathilda::
+
+            sage: ((x^2 - 1)/(x - 1)).simplify(algorithm='mathilda')                    # needs sage.libs.mathilda
+            x + 1
+            sage: (sin(x)^2 + cos(x)^2).simplify(algorithm='mathilda')                  # needs sage.libs.mathilda
+            1
         """
         if algorithm == "maxima":
             return self._parent(self._maxima_())
@@ -10641,6 +10682,12 @@ cdef class Expression(Expression_abc):
             return self._giac_().simplify()._sage_()
         if algorithm == "fricas":
             return self._fricas_().simplify()._sage_()
+        if algorithm == "mathilda":
+            from sage.interfaces.mathilda import mathilda
+            result = mathilda("Quiet[Simplify[%s]]" % self._mathilda_init_())
+            # The simplified form is still a function of the variables of self.
+            return self._parent(result.sage(
+                locals={str(v): v for v in self.variables()}))
         raise ValueError(f"algorithm {algorithm} unknown to simplify")
 
     def simplify_full(self):
@@ -12974,6 +13021,7 @@ cdef class Expression(Expression_abc):
           - ``'maxima'`` -- use Maxima (the default)
           - ``'maple'`` -- (optional) use Maple
           - ``'mathematica'`` -- (optional) use Mathematica
+          - ``'mathilda'`` -- (optional) use Mathilda
           - ``'giac'`` -- (optional) use Giac
           - ``'sympy'`` -- use SymPy
 
@@ -13067,6 +13115,11 @@ cdef class Expression(Expression_abc):
 
             sage: (1/(1+k^2)).sum(k, -oo, oo, algorithm = 'mathematica')     # optional - mathematica
             pi*coth(pi)
+
+        The same summation, one-sided, using Mathilda::
+
+            sage: (1/(1+k^2)).sum(k, 1, oo, algorithm = 'mathilda')          # needs sage.libs.mathilda
+            1/2*pi*coth(pi) - 1/2
 
         Use Giac to perform this summation::
 

@@ -1,3 +1,20 @@
+### In passagemath, this top-level pyproject.toml:
+###
+### - does not define a distribution package;
+###
+### - instead, it defines a uv workspace populated with the
+###   modularized distribution packages defined in pkgs/
+###   (https://docs.astral.sh/uv/concepts/projects/workspaces/).
+###
+### As in upstream SageMath, this pyproject.toml also:
+###
+### - sets version constraints for various Python packages,
+###   which are parsed by the "bootstrap" machinery along
+###   with the version constraints defined in the files
+###   build/pkgs/*/version_requirements.txt;
+###
+### - configures various linters and other tools.
+###
 [build-system]
 build-backend = 'uv_build'
 # Minimum requirements for the build system to execute.

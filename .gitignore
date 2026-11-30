@@ -4,6 +4,7 @@
 /dist
 /local
 /logs
+/sage_root.lock
 /upstream
 /wheelhouse
 /sagemath.egg-info
