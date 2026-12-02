@@ -21,7 +21,8 @@ and Mathematical Software Communities." It was created in October 2024 with the 
 * [building a professional, respectful, inclusive community](https://groups.google.com/g/sage-devel/c/xBzaINHWwUQ),
 * [empowering Sage users to participate in the scientific Python ecosystem](https://github.com/passagemath/passagemath/issues/248) by publishing packages,
 * developing a port to WebAssembly ([Pyodide](https://pyodide.org/en/stable/), [emscripten-forge](https://emscripten-forge.org/)) for serverless deployment with Javascript,
-  - passagemath 10.8.1 (February 2026) published the first packages in the prefix.dev [emscripten-forge-4x channel](https://prefix.dev/channels/emscripten-forge-4x),
+  - passagemath 10.8.1 (February 2026) published the first Wasm32 packages in the prefix.dev [emscripten-forge channels](https://prefix.dev/channels/@emscripten-forge/4x),
+  - passagemath 10.8.13 (November 2026) published the first Wasm64 packages in the prefix.dev [emscripten-forge/6x channel](https://prefix.dev/channels/@emscripten-forge/6x),
 * developing a [native Windows port](https://github.com/passagemath/passagemath/issues/1044),
   - passagemath 10.6.1 (July 2025) published the first pip-installable wheel packages for native Windows on x86_64,
   - passagemath packages became available in the [MSYS2 software distribution](https://packages.msys2.org/search?t=pkg&q=passagemath) in November 2025.
@@ -112,18 +113,18 @@ A part of the functionality is also available on Windows using MSYS2.
 Use of the full functionality on Windows currently requires the use of Windows
 Subsystem for Linux (WSL) or virtualization.
 
-| Version                                                                      | CPython   | Toolchains        | Operating Systems           | Architectures | Notes                      |
-|------------------------------------------------------------------------------|-----------|-------------------|-----------------------------|---------------|----------------------------|
-| [10.4.x](https://github.com/passagemath/passagemath/tree/passagemath-10.4.x) | 3.9–3.12  | GCC 8.4–14, clang | Linux, macOS, Windows (WSL) | x86_64, ARM   | EOL 2024-12                |
-| [10.5.x](https://github.com/passagemath/passagemath/tree/passagemath-10.5.x) | 3.9–3.13  | GCC 9–14, clang   | Linux, macOS, Windows (WSL) | x86_64, ARM   | EOL 2025-10                |
-| [10.6.x](https://github.com/passagemath/passagemath/tree/passagemath-10.6.x) | 3.10–3.14 | GCC 9–15, clang   | Linux, macOS, Windows (WSL) | x86_64, ARM   | EOL 2026-10                |
-|                                                                              |           | mingw32 + MSVC    | Windows                     | x86_64, ARM   | *partial functionality*    |
-|                                                                              |           | mingw32           | Windows (MSYS2)             | x86_64, ARM   | *partial functionality*    |
-| [10.8.x](https://github.com/passagemath/passagemath/tree/passagemath-10.8.x) | 3.11–3.14 | GCC 9–16, clang   | Linux, macOS, Windows (WSL) | x86_64, ARM   | stable                     |
-|                                                                              |           | mingw32 + MSVC    | Windows                     | x86_64, ARM   | *partial functionality*    |
-|                                                                              |           | mingw32           | Windows (MSYS2)             | x86_64, ARM   | *partial functionality*    |
-|                                                                              |           | Emscripten        | any                         | Wasm32        | *partial functionality*    |
-| 10.10.x <br>([main](https://github.com/passagemath/passagemath))             | 3.12–3.15 |                   |                             |               | development                |
+| Version                                                                      | CPython   | Toolchains        | Operating Systems           | Architectures  | Notes                      |
+|------------------------------------------------------------------------------|-----------|-------------------|-----------------------------|----------------|----------------------------|
+| [10.4.x](https://github.com/passagemath/passagemath/tree/passagemath-10.4.x) | 3.9–3.12  | GCC 8.4–14, clang | Linux, macOS, Windows (WSL) | x86_64, ARM    | EOL 2024-12                |
+| [10.5.x](https://github.com/passagemath/passagemath/tree/passagemath-10.5.x) | 3.9–3.13  | GCC 9–14, clang   | Linux, macOS, Windows (WSL) | x86_64, ARM    | EOL 2025-10                |
+| [10.6.x](https://github.com/passagemath/passagemath/tree/passagemath-10.6.x) | 3.10–3.14 | GCC 9–15, clang   | Linux, macOS, Windows (WSL) | x86_64, ARM    | EOL 2026-10                |
+|                                                                              |           | mingw32 + MSVC    | Windows                     | x86_64, ARM    | *partial functionality*    |
+|                                                                              |           | mingw32           | Windows (MSYS2)             | x86_64, ARM    | *partial functionality*    |
+| [10.8.x](https://github.com/passagemath/passagemath/tree/passagemath-10.8.x) | 3.11–3.14 | GCC 9–16, clang   | Linux, macOS, Windows (WSL) | x86_64, ARM    | stable                     |
+|                                                                              |           | mingw32 + MSVC    | Windows                     | x86_64, ARM    | *partial functionality*    |
+|                                                                              |           | mingw32           | Windows (MSYS2)             | x86_64, ARM    | *partial functionality*    |
+|                                                                              |           | Emscripten        | any                         | Wasm32, Wasm64 | *partial functionality*    |
+| 10.10.x <br>([main](https://github.com/passagemath/passagemath))             | 3.12–3.15 |                   |                             |                | development                |
 
 Detailed information on supported platforms for a specific version of passagemath
 can be found in the
@@ -190,7 +191,7 @@ The modularized design also enables productive porting efforts to new platforms.
 - Packages marked ‹Windows› are available on PyPI as binary wheels for native Windows.
 - Packages marked ‹MSYS2› are available in the [MSYS2 software distribution](https://www.msys2.org/) on Windows.
 - Packages marked ‹Wasm› are available in the prefix.dev
-[emscripten-forge-4x channel](https://prefix.dev/channels/emscripten-forge-4x) for serverless in-browser use via WebAssembly.
+[emscripten-forge/4x](https://prefix.dev/channels/@emscripten-forge/4x) and [6x](https://prefix.dev/channels/@emscripten-forge/6x) channels for serverless in-browser use via WebAssembly.
 
 Here is an overview of the distribution packages of passagemath.
 
