@@ -135,6 +135,9 @@ Available as extras, from other distributions
 ``pip install "passagemath-symbolics[mathics3]"``
  Computer algebra system `Mathics3 <https://passagemath.org/docs/latest/html/en/reference/spkg/mathics3.html>`_
 
+``pip install "passagemath-symbolics[mathilda]"``
+ Computer algebra system `Mathilda <https://passagemath.org/docs/latest/html/en/reference/spkg/mathilda.html>`_, via `passagemath-mathilda <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_mathilda.html>`_
+
 ``pip install "passagemath-symbolics[maxima]"``
  Computer algebra system `Maxima <https://passagemath.org/docs/latest/html/en/reference/spkg/maxima.html>`_ via `passagemath-maxima <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_maxima.html>`_
 
