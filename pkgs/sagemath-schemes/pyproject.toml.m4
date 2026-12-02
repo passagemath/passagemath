@@ -61,6 +61,7 @@ primecountpy = [SPKG_INSTALL_REQUIRES_primecountpy]
 # extras by packages (specific to sagemath-schemes)
 
 eclib   = [SPKG_INSTALL_REQUIRES_sagemath_eclib]
+grobx   = [SPKG_INSTALL_REQUIRES_grobx_sage]
 lcalc   = [SPKG_INSTALL_REQUIRES_sagemath_lcalc]
 msolve  = [SPKG_INSTALL_REQUIRES_sagemath_msolve]
 palp    = [SPKG_INSTALL_REQUIRES_sagemath_palp]
