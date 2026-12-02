@@ -10619,7 +10619,8 @@ cdef class Expression(Expression_abc):
               simplifies it, and converts the result to Sage
 
             - ``mathilda`` : converts the expression to ``mathilda``,
-              simplifies it, and converts the result to Sage
+              simplifies it under the assumptions Sage holds on its
+              variables, and converts the result to Sage
 
         .. SEEALSO::
 
@@ -10673,6 +10674,33 @@ cdef class Expression(Expression_abc):
             x + 1
             sage: (sin(x)^2 + cos(x)^2).simplify(algorithm='mathilda')                  # needs sage.libs.mathilda
             1
+
+        Mathilda is told the assumptions Sage holds on the variables of the
+        expression, as ``Simplify``'s second argument::
+
+            sage: x, y = var('x, y')
+            sage: forget()
+            sage: log(x^2).simplify(algorithm='mathilda')                               # needs sage.libs.mathilda
+            log(x^2)
+            sage: assume(x > 0)
+            sage: log(x^2).simplify(algorithm='mathilda')                               # needs sage.libs.mathilda
+            2*log(x)
+            sage: forget()
+
+        A domain assumption is passed as the domain::
+
+            sage: assume(x, 'integer')
+            sage: (cos(pi*x)^2).simplify(algorithm='mathilda')                          # needs sage.libs.mathilda
+            1
+            sage: forget()
+
+        An assumption on a variable the expression does not contain does not
+        travel with it::
+
+            sage: assume(y > 0)
+            sage: log(x^2).simplify(algorithm='mathilda')                               # needs sage.libs.mathilda
+            log(x^2)
+            sage: forget()
         """
         if algorithm == "maxima":
             return self._parent(self._maxima_())
@@ -10683,11 +10711,17 @@ cdef class Expression(Expression_abc):
         if algorithm == "fricas":
             return self._fricas_().simplify()._sage_()
         if algorithm == "mathilda":
-            from sage.interfaces.mathilda import mathilda
-            result = mathilda("Quiet[Simplify[%s]]" % self._mathilda_init_())
-            # The simplified form is still a function of the variables of self.
+            from sage.interfaces.mathilda import mathilda, mathilda_assumptions
+            assumptions, assumption_variables = mathilda_assumptions(self)
+            if assumptions:
+                assumptions = ", " + assumptions
+            result = mathilda("Quiet[Simplify[%s%s]]"
+                              % (self._mathilda_init_(), assumptions))
+            # The simplified form is still a function of the variables of self,
+            # and of the ones the assumptions mention when Mathilda uses them.
+            variables = self.variables() + assumption_variables
             return self._parent(result.sage(
-                locals={str(v): v for v in self.variables()}))
+                locals={str(v): v for v in variables}))
         raise ValueError(f"algorithm {algorithm} unknown to simplify")
 
     def simplify_full(self):
