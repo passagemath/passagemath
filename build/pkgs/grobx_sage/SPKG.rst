@@ -9,6 +9,8 @@ Fast reduced Gröbner (Groebner) bases for SageMath polynomial ideals, computed 
 License
 -------
 
+GPL-3.0-only
+
 Upstream Contact
 ----------------
 
