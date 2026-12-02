@@ -47,6 +47,7 @@ fricas          = [SPKG_INSTALL_REQUIRES_sagemath_fricas]
 giac            = [SPKG_INSTALL_REQUIRES_sagemath_giac]
 ginac           = []  # no extra needed, same as pynac
 mathics3        = ["mathics3"]
+mathilda        = [SPKG_INSTALL_REQUIRES_sagemath_mathilda]
 maxima          = [SPKG_INSTALL_REQUIRES_sagemath_maxima]
 ntl             = []  # no extra needed
 primecount      = [SPKG_INSTALL_REQUIRES_primecountpy]
