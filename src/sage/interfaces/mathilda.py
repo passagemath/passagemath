@@ -134,6 +134,13 @@ _CONSTANTS = {'E': 'e', 'Pi': 'pi', 'I': 'I', 'Infinity': 'oo',
               'Glaisher': 'glaisher', 'Khinchin': 'khinchin',
               'TwinPrime': 'twinprime', 'Mertens': 'mertens'}
 
+#: Sage's generic assumptions that name a domain Mathilda knows; the features
+#: a domain does not capture are left out.  An even or odd integer is an
+#: integer, which is as much of the parity as a domain can carry.
+_ASSUMPTION_DOMAINS = {'integer': 'Integers', 'rational': 'Rationals',
+                       'real': 'Reals', 'complex': 'Complexes',
+                       'even': 'Integers', 'odd': 'Integers'}
+
 _NUMBER = re.compile(r'[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?'
                      r'|\.[0-9]+(?:[eE][-+]?[0-9]+)?')
 
@@ -278,6 +285,87 @@ def _to_sage(expr):
         prev_atom = False
         i += 1
     return ''.join(out)
+
+
+def mathilda_assumptions(expr):
+    r"""
+    Translate the assumptions Sage holds on the variables of ``expr`` into
+    Mathilda's notation.
+
+    Mathilda takes the facts it may use as the second argument of ``Simplify``,
+    so the global assumption database (see
+    :func:`sage.symbolic.assumptions.assume`) can be passed along with an
+    expression.  Assumptions are sent for the variables that occur in
+    ``expr``; an assumption on a variable of its own is left out.
+
+    Relations are sent as they are, and the features of
+    :class:`~sage.symbolic.assumptions.GenericDeclaration` that name a domain
+    become an :class:`Element` statement.  Features with no Mathilda
+    counterpart (``analytic``, ``increasing``, ...) are dropped.
+
+    INPUT:
+
+    - ``expr`` -- a symbolic expression
+
+    OUTPUT: a pair ``(assumptions, variables)``: the assumption text, empty
+    when there is nothing to pass, and the variables it mentions, so that a
+    caller can bind them when reading Mathilda's answer back.
+
+    EXAMPLES::
+
+        sage: from sage.interfaces.mathilda import mathilda_assumptions
+        sage: x, y = var('x, y')
+        sage: forget()
+        sage: mathilda_assumptions(sqrt(x^2))
+        ('', ())
+        sage: assume(x > 0)
+        sage: mathilda_assumptions(sqrt(x^2))
+        ('x > 0', (x,))
+        sage: assume(y, 'integer')
+        sage: mathilda_assumptions(x^2 + y^2)
+        ('x > 0 && Element[y, Integers]', (x, y))
+        sage: mathilda_assumptions(y^2)
+        ('Element[y, Integers]', (y,))
+        sage: forget()
+
+    Assumptions on variables ``expr`` does not contain do not travel with it,
+    and a feature that is not a domain is dropped::
+
+        sage: forget()
+        sage: assume(x, 'increasing')
+        sage: mathilda_assumptions(x^2)
+        ('', ())
+        sage: assume(y > 0)
+        sage: mathilda_assumptions(x^2 + y^2)
+        ('y > 0', (y,))
+        sage: forget()
+    """
+    from sage.symbolic.assumptions import GenericDeclaration, assumptions
+
+    variables = expr.variables()
+    if not variables:
+        return '', ()
+    facts = []
+    mentioned = {}
+    for statement in assumptions(*variables):
+        if isinstance(statement, GenericDeclaration):
+            domain = _ASSUMPTION_DOMAINS.get(statement._assumption)
+            if domain is None:
+                continue
+            fact = 'Element[%s, %s]' % (statement._var._mathilda_init_(),
+                                        domain)
+            fact_variables = statement._var.variables()
+        else:
+            fact = statement._mathilda_init_()
+            fact_variables = statement.variables()
+        if fact in facts:
+            continue
+        facts.append(fact)
+        # Under an equation such as ``x == y``, Sage evaluates ``y == x`` to
+        # True, so comparing expressions to find duplicates is not reliable.
+        for v in fact_variables:
+            mentioned.setdefault(str(v), v)
+    return ' && '.join(facts), tuple(mentioned.values())
 
 
 class Mathilda(ExtraTabCompletion, Interface):
