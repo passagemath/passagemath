@@ -1,6 +1,6 @@
 # sage_setup: distribution = sagemath-environment
 r"""
-Check for Khoca
+Feature for testing the presence of Khoca
 """
 from . import PythonModule
 
