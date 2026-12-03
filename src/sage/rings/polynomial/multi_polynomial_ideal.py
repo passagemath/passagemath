@@ -4354,6 +4354,9 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
         ``'msolve'``
             :ref:`optional package msolve <spkg_msolve>` (degrevlex order)
 
+        ``'grobx'``
+            :ref:`optional package grobx_sage <spkg_grobx_sage>` (over `\QQ` and `\GF{p}`)
+
         ``'magma:GroebnerBasis'``
             Magma's ``Groebnerbasis`` command (if available)
 
@@ -4488,6 +4491,20 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
             sage: I.groebner_basis('msolve')                    # optional - msolve
             [a + 2*b + 2*c - 1, b*c - 19*c^2 + 10*b + 40*c,
              b^2 - 41*c^2 + 20*b - 20*c, c^3 + 28*c^2 - 37*b + 13*c]
+
+        Over `\QQ` or prime fields `\GF{p}` (`p < 2^{64}`), we can also use
+        the :ref:`optional package grobx_sage <spkg_grobx_sage>`::
+
+            sage: R.<a,b,c> = PolynomialRing(GF(101), 3)
+            sage: I = sage.rings.ideal.Katsura(R, 3)  # regenerate to prevent caching
+            sage: I.groebner_basis('grobx')                     # optional - grobx_sage
+            [c^3 + 28*c^2 - 37*b + 13*c, b^2 - 41*c^2 + 20*b - 20*c,
+             b*c - 19*c^2 + 10*b + 40*c, a + 2*b + 2*c - 1]
+
+            sage: P.<a,b,c> = PolynomialRing(QQ, 3, order='lex')
+            sage: I = sage.rings.ideal.Katsura(P, 3)  # regenerate to prevent caching
+            sage: I.groebner_basis('grobx')                     # optional - grobx_sage
+            [a - 60*c^3 + 158/7*c^2 + 8/7*c - 1, b + 30*c^3 - 79/7*c^2 + 3/7*c, c^4 - 10/21*c^3 + 1/84*c^2 + 1/84*c]
 
         ::
 
@@ -4712,6 +4729,15 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
             Traceback (most recent call last):
             ...
             NotImplementedError: msolve only supports the degrevlex order (use transformed_basis())
+
+        grobx does not support ``deg_bound``, ``mult_bound``, or ``prot``::
+
+            sage: R.<x,y> = QQ[]
+            sage: I = R*[x^3 + y^2, x^2*y + 1]
+            sage: I.groebner_basis('grobx', deg_bound=2)        # optional - grobx_sage
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: unsupported options for grobx
         """
         from sage.rings.polynomial.multi_polynomial_sequence import \
             PolynomialSequence
@@ -4807,6 +4833,11 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
                 raise NotImplementedError("unsupported options for msolve")
             from . import msolve
             return msolve.groebner_basis_degrevlex(self, *args, **kwds)
+        elif algorithm.lower() == 'grobx':
+            if not (deg_bound is mult_bound is None) or prot:
+                raise NotImplementedError("unsupported options for grobx")
+            import grobx_sage
+            return grobx_sage.groebner_basis(self, *args, **kwds)
         else:
             raise NameError("Algorithm '%s' unknown." % algorithm)
 
