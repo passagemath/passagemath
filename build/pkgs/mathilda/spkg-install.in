@@ -14,6 +14,10 @@ export SYSTEM_PREFIX=
 # Link libdl for dladdr on older glibc systems
 sed -i.bak '/foreach/s/readline/readline dl/' kernel/CMakeLists.txt
 
+# Patch out use of -Werror=unused-function for platforms using clang
+# https://github.com/passagemath/passagemath/issues/3092
+sed -i.bak 's/-Werror=unused-function//' makefile
+
 # Seed the rpath of both the executable and the shared library with
 # $SAGE_LOCAL/lib. Nothing there is on the dynamic loader's default search path
 # (Sage binaries carry DT_RUNPATH; /etc/ld.so.conf.d is empty and the image's
