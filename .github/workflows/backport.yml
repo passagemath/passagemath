@@ -22,6 +22,13 @@ on:
   workflow_run:
     workflows: ["Backport trigger"]
     types: [completed]
+  # For a backport that the automatic trigger did not produce, e.g. after a
+  # failed run.  The labels of the pull request still decide the targets.
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Number of the merged pull request to backport"
+        required: true
 
 permissions:
   actions: read # to download the artifact of the trigger run
@@ -31,10 +38,11 @@ permissions:
 jobs:
   backport:
     name: Backport PR
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Download pull request number
+        if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@v8
         with:
           name: pull-request
@@ -47,12 +55,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          INPUT_PR: ${{ inputs.pr }}
         run: |
           set -euo pipefail
-          # Untrusted: take only the number, and read the rest from the API.
-          number=$(tr -d '[:space:]' < trigger/pull-request.txt 2> /dev/null || true)
+          if [[ -n ${INPUT_PR:-} ]]; then
+              # From `workflow_dispatch`: a maintainer typed the number.
+              number=$(tr -d '[:space:]' <<< "$INPUT_PR")
+          elif [[ -r trigger/pull-request.txt ]]; then
+              # Untrusted: take only the number, and read the rest from the API.
+              number=$(tr -d '[:space:]' < trigger/pull-request.txt)
+          else
+              number=
+          fi
           if ! [[ $number =~ ^[1-9][0-9]*$ ]]; then
-              echo "::notice::No pull request number in the trigger run, nothing to do"
+              echo "::notice::No valid pull request number given, nothing to do"
               echo 'run=false' >> "$GITHUB_OUTPUT"
               exit 0
           fi
