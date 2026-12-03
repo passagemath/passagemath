@@ -323,17 +323,33 @@ def load_wrap(filename, attach=False):
     EXAMPLES::
 
         sage: sage.repl.load.load_wrap('foo.py', True)
-        'sage.repl.load.load(sage.repl.load.base64.b64decode("Zm9vLnB5"),globals(),True)'
+        '__import__("sage.repl.load",fromlist=["load"]).load(__import__("base64").b64decode("Zm9vLnB5"),globals(),True)'
         sage: sage.repl.load.load_wrap('foo.sage')
-        'sage.repl.load.load(sage.repl.load.base64.b64decode("Zm9vLnNhZ2U="),globals(),False)'
+        '__import__("sage.repl.load",fromlist=["load"]).load(__import__("base64").b64decode("Zm9vLnNhZ2U="),globals(),False)'
         sage: m = sage.repl.load.base64.b64decode("Zm9vLnNhZ2U=")
         sage: m == b'foo.sage'
         True
+
+    The code does not need the name ``sage`` to be defined in the
+    namespace where it is run::
+
+        sage: t = tmp_filename(ext='.py')
+        sage: with open(t, 'w') as f:
+        ....:     _ = f.write("print('hello world'); x = 42")
+        sage: namespace = {}
+        sage: exec(sage.repl.load.load_wrap(t), namespace)
+        hello world
+        sage: 'sage' in namespace
+        False
+        sage: namespace['x']
+        42
     """
     if isinstance(filename, Path):
         filename = str(filename)
     # Note: In Python 3, b64encode only accepts bytes, and returns bytes.
     b64 = base64.b64encode(str_to_bytes(filename, FS_ENCODING,
                                         "surrogateescape"))
-    txt = 'sage.repl.load.load(sage.repl.load.base64.b64decode("{}"),globals(),{})'
+    # Import the modules in the code itself, so that it works even if
+    # ``sage`` is not defined in the namespace where it is run
+    txt = '__import__("sage.repl.load",fromlist=["load"]).load(__import__("base64").b64decode("{}"),globals(),{})'
     return txt.format(bytes_to_str(b64, 'ascii'), attach)
