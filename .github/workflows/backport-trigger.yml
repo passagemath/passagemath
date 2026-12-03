@@ -1,0 +1,50 @@
+# Trigger for the automatic backport (see backport.yml).
+#
+# The backport needs a GITHUB_TOKEN that may push branches and open pull
+# requests, and a workflow triggered by `pull_request` does not get one for a
+# pull request from a fork.  The `pull_request_target` event, which was used for
+# this until December 2026, does get one, but GitHub now blocks that event by
+# default in public repositories:
+# https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
+#
+# So this workflow does not do the work.  All it does is record the number of
+# the pull request in an artifact (empty when this event is of no interest);
+# backport.yml, which runs on `workflow_run` in the context of the default
+# branch, reads the number back, reads everything else about the pull request
+# from the API, and backports it there.
+#
+# No code from the pull request is checked out or run, here or there.
+
+name: Backport trigger
+
+on:
+  pull_request:
+    types: ["labeled", "closed"]
+
+jobs:
+  record:
+    name: Record pull request number
+    runs-on: ubuntu-latest
+    steps:
+      # `closed` for merged pull requests; `labeled` only for backport labels.
+      # Everything else leaves the artifact empty rather than skipping this job,
+      # so that backport.yml always finds an artifact to download.
+      - name: Write pull request number
+        env:
+          APPLICABLE: ${{ github.event.action != 'labeled' || startsWith(github.event.label.name, 'backport-to-') }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [[ $APPLICABLE == true ]]; then
+              echo "$NUMBER"
+          fi > pull-request.txt
+
+      # Artifacts are uploaded with the runtime token, not with GITHUB_TOKEN,
+      # so this needs no write permission (which a pull request from a fork
+      # does not have anyway).
+      - name: Upload pull request number
+        uses: actions/upload-artifact@v7
+        with:
+          name: pull-request
+          path: pull-request.txt
+          retention-days: 1
