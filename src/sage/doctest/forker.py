@@ -1152,6 +1152,45 @@ class SageDocTestRunner(doctest.DocTestRunner):
             ['a', 'doctest_var']
             sage: set(ex2.predecessors) == set([ex0,ex1])
             True
+
+        TESTS:
+
+        The display hook is wrapped only while the example runs. It is
+        restored when the example finishes or raises an exception, and also
+        after a nested run, but a display hook installed by the example
+        itself is kept::
+
+            sage: def run_source(source):
+            ....:     ex = doctest.Example(source, '')
+            ....:     ex.optional_tags = frozenset()
+            ....:     ex.probed_tags = False
+            ....:     g = RecordingDict(run_source=run_source, my_hook=my_hook, sys=sys)
+            ....:     DTR.compile_and_execute(ex, lambda ex: compile(ex.source, '<test>', 'single'), g)
+            sage: def my_hook(value):
+            ....:     print('my hook:', value)
+            sage: def check(source):
+            ....:     hook = sys.displayhook
+            ....:     try:
+            ....:         run_source(source)
+            ....:     except ZeroDivisionError:
+            ....:         print('ZeroDivisionError')
+            ....:     installed = sys.displayhook
+            ....:     sys.displayhook = hook
+            ....:     if installed is hook:
+            ....:         print('restored')
+            ....:     elif installed is my_hook:
+            ....:         print('kept my_hook')
+            sage: check('1 + 1')
+            2
+            restored
+            sage: check('1/0')
+            ZeroDivisionError
+            restored
+            sage: check('sys.displayhook = my_hook')
+            kept my_hook
+            sage: check('run_source("3 + 4")')
+            7
+            restored
         """
         if isinstance(globs, RecordingDict):
             globs.start()
@@ -1159,14 +1198,38 @@ class SageDocTestRunner(doctest.DocTestRunner):
         if not hasattr(example, 'warnings'):
             example.warnings = []
         self.history.append(example)
+        # The result of an example is stored in ``_`` by the display hook,
+        # which sets it in ``builtins`` and not in ``globs``. To record
+        # which example set ``_``, we watch the calls of the display hook
+        # while the example runs.
+        displayhook = sys.displayhook
+        underscore_set = False
+        underscore_got_before_set = False
+
+        def recording_displayhook(value):
+            nonlocal underscore_set, underscore_got_before_set
+            if value is not None and not underscore_set:
+                underscore_set = True
+                underscore_got_before_set = (isinstance(globs, RecordingDict)
+                                             and '_' in globs.got)
+            return displayhook(value)
+
+        sys.displayhook = recording_displayhook
         timer = Timer().start()
         try:
             compiled = compiler(example)
             timer.start()    # reset timer
             exec(compiled, globs)
         finally:
+            # Keep a display hook that the example has installed itself
+            if sys.displayhook is recording_displayhook:
+                sys.displayhook = displayhook
             timer.stop().annotate(example)
             if isinstance(globs, RecordingDict):
+                if underscore_set and not underscore_got_before_set and '_' not in globs:
+                    # The example only used ``_`` after setting it itself,
+                    # as in ``10; _ + 1``
+                    globs.got.discard('_')
                 example.predecessors = []
                 for name in globs.got:
                     setters_dict = self.setters.get(name)  # setter_optional_tags -> setter
@@ -1191,6 +1254,11 @@ class SageDocTestRunner(doctest.DocTestRunner):
                                                         f"was set only in doctest marked {f_setter_optional_tags}")
                 for name in globs.set:
                     self.setters[name][example.optional_tags] = example
+                if underscore_set and '_' not in globs:
+                    # Unlike ordinary variables, ``_`` is updated whenever
+                    # the result of an expression is displayed, so only the
+                    # example that set it last counts
+                    self.setters['_'] = {example.optional_tags: example}
             else:
                 example.predecessors = None
             self.update_digests(example)

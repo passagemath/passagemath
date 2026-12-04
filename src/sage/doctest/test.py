@@ -630,4 +630,127 @@ Test that random tests are reproducible::
     ----------------------------------------------------------------------
     ...
     0
+
+Test the warnings for using ``_`` after an example with tags::
+
+    sage: subprocess.call(["python3", "-m", "sage.doctest", "--warn-long", "0",    # long time
+    ....:      "--random-seed=0", "--optional=sage,foo", "underscore.rst"], **kwds)
+    Running doctests...
+    Doctesting 1 file.
+    ... --warn-long 0.0 --random-seed=0 underscore.rst
+    **********************************************************************
+    File "underscore.rst", line 12, in sage.doctest.tests.underscore
+    Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
+        _ + 1
+    **********************************************************************
+    File "underscore.rst", line 21, in sage.doctest.tests.underscore
+    Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
+        _ + 1
+    **********************************************************************
+    File "underscore.rst", line 31, in sage.doctest.tests.underscore
+    Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
+        _
+    **********************************************************************
+    File "underscore.rst", line 66, in sage.doctest.tests.underscore
+    Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
+        _ + 1; 30
+    **********************************************************************
+    File "underscore.rst", line 74, in sage.doctest.tests.underscore
+    Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
+        _ + 1
+        [27 tests, ...s wall]
+    ----------------------------------------------------------------------
+    All tests passed!
+    ----------------------------------------------------------------------
+    ...
+    0
+
+Without the feature, the examples with these warnings are the ones that fail::
+
+    sage: subprocess.call(["python3", "-m", "sage.doctest", "--warn-long", "0",    # long time
+    ....:      "--random-seed=0", "--optional=sage", "underscore.rst"], **kwds)
+    Running doctests...
+    Doctesting 1 file.
+    ... --warn-long 0.0 --random-seed=0 underscore.rst
+    **********************************************************************
+    File "underscore.rst", line 12, in sage.doctest.tests.underscore
+    Failed example:
+        _ + 1
+    Expected:
+        3
+    Got:
+        ...
+    **********************************************************************
+    File "underscore.rst", line 21, in sage.doctest.tests.underscore
+    Failed example:
+        _ + 1
+    Expected:
+        4
+    Got:
+        ...
+    **********************************************************************
+    File "underscore.rst", line 66, in sage.doctest.tests.underscore
+    Failed example:
+        _ + 1; 30
+    Expected:
+        4
+        30
+    Got:
+        ...
+    **********************************************************************
+    File "underscore.rst", line 74, in sage.doctest.tests.underscore
+    Failed example:
+        _ + 1
+    Expected:
+        11
+    Got:
+        ...
+    **********************************************************************
+    1 item had failures:
+       4 of  22 in sage.doctest.tests.underscore
+        [15 tests, 4 failures, ...s wall]
+    ----------------------------------------------------------------------
+    ... --warn-long 0.0 --random-seed=0 underscore.rst  # 4 doctests failed
+    ----------------------------------------------------------------------
+    ...
+    1
+
+With ``--probe``, ``_`` is treated like any other variable::
+
+    sage: subprocess.call(["python3", "-m", "sage.doctest", "--warn-long", "0",    # long time
+    ....:      "--random-seed=0", "--optional=sage,foo", "--probe=bar",
+    ....:      "underscore_probe.rst"], **kwds)
+    Running doctests...
+    Doctesting 1 file.
+    ... --warn-long 0.0 --random-seed=0 underscore_probe.rst
+    **********************************************************************
+    File "underscore_probe.rst", line 17, in sage.doctest.tests.underscore_probe
+    Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
+        b + 1  # optional - bar
+    **********************************************************************
+    File "underscore_probe.rst", line 21, in sage.doctest.tests.underscore_probe
+    Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
+        _ + 1  # optional - bar
+    **********************************************************************
+    File "underscore_probe.rst", line 26, in sage.doctest.tests.underscore_probe
+    Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
+        c = 7  # optional - bar
+    **********************************************************************
+    File "underscore_probe.rst", line 27, in sage.doctest.tests.underscore_probe
+    Warning: Variable 'c' referenced here was set only in doctest marked '# optional - bar'
+        c + 1
+    **********************************************************************
+    File "underscore_probe.rst", line 29, in sage.doctest.tests.underscore_probe
+    Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
+        7  # optional - bar
+    **********************************************************************
+    File "underscore_probe.rst", line 31, in sage.doctest.tests.underscore_probe
+    Warning: Variable '_' referenced here was set only in doctest marked '# optional - bar'
+        _ + 1
+        [12 tests, ...s wall]
+    ----------------------------------------------------------------------
+    All tests passed!
+    ----------------------------------------------------------------------
+    ...
+    0
 """
