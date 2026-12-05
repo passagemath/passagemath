@@ -53,10 +53,24 @@ config()
 
 build_singular()
 {
+    if [ -n "$CIBUILDWHEEL" ]; then
+        #
+        # The Singular build system is unsure whether --disable-omalloc
+        # should mean that libomalloc is not used at all, or whether
+        # it should be nerfed (using the dummy implementation in xalloc.h).
+        #
+        # libomalloc is built unconditionally, and the Singular binaries are
+        # linked unconditionally against libomalloc. But omalloc is missing
+        # in the Singular.pc file when --disable-omalloc is used.
+        #
+        sed -i.bak "s/^Requires: /Requires: omalloc /" Singular.pc
+    fi
     sdh_make
     sdh_make_install
 
-    sdh_install omalloc/xalloc.h "$SAGE_LOCAL/include/omalloc/"
+    if [ -n "$CIBUILDWHEEL" ]; then
+        sdh_install omalloc/xalloc.h "$SAGE_LOCAL/include/omalloc/"
+    fi
 
     # Singular tarballs made using "make dist" (without --enable-doc-build) do not contain built documentation.
     if [ ! -e doc/doc.tbz2 ]; then
