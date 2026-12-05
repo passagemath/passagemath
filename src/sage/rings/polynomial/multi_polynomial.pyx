@@ -2181,7 +2181,7 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: q = r * (x*z - y*t)
             sage: gcd(p, q)                                                             # needs sage.libs.singular
             z*t*x*y + 1
-            sage: _.parent()
+            sage: _.parent()                                                            # needs sage.libs.singular
             Multivariate Polynomial Ring in x, y over
              Multivariate Polynomial Ring in z, t over Integer Ring
 
