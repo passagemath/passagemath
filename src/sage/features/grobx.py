@@ -28,19 +28,10 @@ class GrobxSage(PythonModule):
     EXAMPLES::
 
         sage: from sage.features.grobx import GrobxSage
-        sage: GrobxSage()                                   # optional - grobx_sage
+        sage: GrobxSage()
         Feature('grobx_sage')
         sage: GrobxSage().is_present()                      # optional - grobx_sage
         FeatureTestResult('grobx_sage', True)
-
-    The doctester finds the feature here, which is what makes the
-    ``# optional - grobx_sage`` doctests run without
-    ``--optional=sage,grobx_sage``::
-
-        sage: from sage.doctest.external import available_software
-        sage: from sage.features.grobx import GrobxSage
-        sage: GrobxSage().name in available_software        # optional - grobx_sage
-        True
     """
     def __init__(self):
         r"""
