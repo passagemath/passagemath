@@ -56,6 +56,7 @@ Features
    sage/features/giac
    sage/features/graph_generators
    sage/features/graphviz
+   sage/features/grobx
    sage/features/igraph
    sage/features/imagemagick
    sage/features/info
