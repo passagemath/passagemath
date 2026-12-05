@@ -56,6 +56,8 @@ build_singular()
     sdh_make
     sdh_make_install
 
+    sdh_install omalloc/xalloc.h "$SAGE_LOCAL/include/omalloc/"
+
     # Singular tarballs made using "make dist" (without --enable-doc-build) do not contain built documentation.
     if [ ! -e doc/doc.tbz2 ]; then
         (cd doc && make singular.info && sdh_install singular.info "$SAGE_SHARE/info/") || sdh_die "Building documentation failed"
