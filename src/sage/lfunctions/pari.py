@@ -896,11 +896,14 @@ class LFunction(SageObject):
             sage: from sage.lfunctions.pari import lfun_number_field, LFunction
             sage: lf = lfun_number_field(QQ)
             sage: L = LFunction(lf)
+            sage: L._clear_value_cache()  # nothing is cached yet
             sage: L(4)
             1.08232323371114
             sage: L._clear_value_cache()
+            sage: L(4)                    # the value is recomputed
+            1.08232323371114
         """
-        del self.__values
+        self.__values = {}
 
     def __call__(self, s):
         r"""
@@ -929,6 +932,20 @@ class LFunction(SageObject):
             0.00000000000000000000000000000
             sage: L(1 + I)
             -1.3085436607849493358323930438 + 0.81298000036784359634835412129*I
+
+        TESTS::
+
+            The computed value is stored in the evaluation cache::
+
+                sage: from sage.lfunctions.pari import lfun_number_field, LFunction
+                sage: L = LFunction(lfun_number_field(QQ))
+                sage: L(4)
+                1.08232323371114
+                sage: L._LFunction__values  # internal
+                {4.00000000000000: 1.08232323371114}
+                sage: L._clear_value_cache()
+                sage: L._LFunction__values  # internal
+                {}
         """
         s = self._CC(s)
         try:
@@ -943,7 +960,9 @@ class LFunction(SageObject):
             # returning its polar part, a Laurent series, and not a
             # value (this is not an error for PARI)
             raise ArithmeticError('pole here')
-        return self._CC(value)
+        value = self._CC(value)
+        self.__values[s] = value
+        return value
 
     def check_functional_equation(self):
         r"""
