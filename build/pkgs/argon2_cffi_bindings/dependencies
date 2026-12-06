@@ -1,4 +1,4 @@
- | $(PYTHON_TOOLCHAIN) cffi setuptools_scm $(PYTHON)
+cffi | scikit_build_core setuptools_scm
 
 ----------
 All lines of this file are ignored except the first.

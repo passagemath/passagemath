@@ -11,6 +11,14 @@ case $(uname) in
         # from system perl) do not contain -arch flags incompatible
         # with our gcc.
         export ARCHFLAGS=""
+
+        for a in g++-16 g++-15 g++-14; do
+            if $a --version >/dev/null 2>/dev/null; then
+                export CXX="$a"
+                echo "Building with CXX=$a"
+                break
+            fi
+        done
         ;;
 esac
 

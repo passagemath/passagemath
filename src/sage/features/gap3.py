@@ -1,6 +1,6 @@
 # sage_setup: distribution = sagemath-environment
 r"""
-Feature for testing the presence of ``gap3``.
+Feature for testing the presence of ``gap3``
 """
 
 from . import Executable, Feature, FeatureTestResult, PythonModule

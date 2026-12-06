@@ -4,9 +4,12 @@ SAGE_SPKG_CONFIGURE([flint], [
           dnl gr_get_fexpr appears in Flint 3.0
           AC_SEARCH_LIBS([gr_get_fexpr], [flint], [dnl
             dnl Assume Flint 3.7 is too new
-            AC_MSG_CHECKING([whether FLINT version is < 3.7.0])
+            AC_MSG_CHECKING([whether FLINT version is >= 3.4.0, < 3.7.0])
             AC_COMPILE_IFELSE([dnl
               AC_LANG_PROGRAM([[#include <flint/flint.h>
+                                #if __FLINT_RELEASE < 30400
+                                # error "FLINT is too old"
+                                #endif
                                 #if __FLINT_RELEASE > 30699
                                 # error "FLINT 3.7 is too new"
                                 #endif
