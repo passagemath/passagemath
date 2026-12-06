@@ -527,7 +527,7 @@ class DocTestController(SageObject):
                                         'eclib', 'ecm', 'fricas', 'frobby',
                                         'gap_pkg_cddinterface', 'gap_pkg_curlinterface',
                                         'gap_pkg_jupyterkernel', 'gap_pkg_normalizinterface',
-                                        'gap3', 'gfan', 'giac',
+                                        'gap3', 'gfan', 'giac', 'grobx_sage',
                                         'jmol', 'kenzo', 'latte_int', 'lie', 'macaulay2',
                                         'matroid_database', 'mcqd', 'meataxe', 'msolve',
                                         'palp', 'pari_elldata', 'pari_galpol', 'pari_seadata',

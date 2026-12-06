@@ -11,6 +11,12 @@ if [ "x$SAGE_DEBUG" = "xyes" ]; then
     SINGULAR_CONFIGURE="$SINGULAR_CONFIGURE --enable-debug --disable-optimizationflags"
 fi
 
+if [ -n "$CIBUILDWHEEL" ]; then
+    # Cannot have multiple copies of libomalloc
+    # https://github.com/passagemath/passagemath/issues/3148
+    SINGULAR_CONFIGURE="$SINGULAR_CONFIGURE --disable-omalloc"
+fi
+
 # Patch out excessive use of -rpath
 # https://github.com/passagemath/passagemath/issues/1633
 sed -i.bak 's/-Wl,-rpath,[^ ]* //g' **/configure
@@ -47,8 +53,24 @@ config()
 
 build_singular()
 {
+    if [ -n "$CIBUILDWHEEL" ]; then
+        #
+        # The Singular build system is unsure whether --disable-omalloc
+        # should mean that libomalloc is not used at all, or whether
+        # it should be nerfed (using the dummy implementation in xalloc.h).
+        #
+        # libomalloc is built unconditionally, and the Singular binaries are
+        # linked unconditionally against libomalloc. But omalloc is missing
+        # in the Singular.pc file when --disable-omalloc is used.
+        #
+        sed -i.bak "s/^Requires: /Requires: omalloc /" Singular.pc
+    fi
     sdh_make
     sdh_make_install
+
+    if [ -n "$CIBUILDWHEEL" ]; then
+        sdh_install omalloc/xalloc.h "$SAGE_LOCAL/include/omalloc/"
+    fi
 
     # Singular tarballs made using "make dist" (without --enable-doc-build) do not contain built documentation.
     if [ ! -e doc/doc.tbz2 ]; then
