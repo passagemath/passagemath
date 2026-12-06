@@ -650,6 +650,19 @@ class FiniteDimensionalModulesWithBasis(CategoryWithAxiom_over_base_ring):
                 [6 5]
                 [3 2]
 
+            The rows and columns follow the order in which the bases are
+            enumerated; in particular, this agrees with the interpretation of
+            a matrix by :meth:`~Modules.WithBasis.ParentMethods.module_morphism`,
+            even when the basis indices can be sorted in a different order::
+
+                sage: # needs sage.modules
+                sage: X2 = CombinatorialFreeModule(QQ, ['b', 'a'])
+                sage: Y2 = CombinatorialFreeModule(QQ, ['d', 'c'])
+                sage: m2 = matrix(QQ, [[1, 2], [3, 5]])
+                sage: phi2 = X2.module_morphism(matrix=m2, codomain=Y2)
+                sage: phi2.matrix() == m2
+                True
+
             .. TODO::
 
                 Add support for morphisms where the codomain has a
@@ -847,6 +860,21 @@ class FiniteDimensionalModulesWithBasis(CategoryWithAxiom_over_base_ring):
                 Traceback (most recent call last):
                 ...
                 RuntimeError: morphism is not invertible
+
+            The matrix is inverted with respect to the order in which the
+            bases are enumerated, which need not be the sorted order of the
+            basis indices::
+
+                sage: # needs sage.modules
+                sage: X2 = CombinatorialFreeModule(QQ, ['b', 'a'])
+                sage: Y2 = CombinatorialFreeModule(QQ, ['d', 'c'])
+                sage: phi2 = X2.module_morphism(matrix=matrix(QQ, [[1, 2], [3, 5]]),
+                ....:                          codomain=Y2)
+                sage: psi2 = ~phi2
+                sage: [psi2(phi2(x)) == x for x in X2.basis()]
+                [True, True]
+                sage: [phi2(psi2(y)) == y for y in Y2.basis()]
+                [True, True]
             """
             mat = self.matrix()
             try:
