@@ -2460,6 +2460,30 @@ def sage_getsourcelines(obj):
           '                       Ideal_generic):\n',
           '    def __init__(self, ring, gens, coerce=True...):\n',
           ...)
+
+    TESTS:
+
+    If no source can be found, the error names the object that was passed
+    and not the last object of the fallback chain, which is ``object``
+    (:issue:`2152`)::
+
+        sage: sage_getsourcelines(range)
+        Traceback (most recent call last):
+        ...
+        TypeError: could not find the source code of <class 'range'>
+    """
+    return _sage_getsourcelines(obj, obj)
+
+
+def _sage_getsourcelines(obj, top_level_obj):
+    r"""
+    Return the source lines of ``obj``, following the fallback chain of
+    :func:`sage_getsourcelines`.
+
+    ``top_level_obj`` is the object that the caller of
+    :func:`sage_getsourcelines` passed.  It is only used in the error
+    message, so that a failure is reported for that object and not for
+    ``object``, the last object of the chain (see :issue:`2152`).
     """
     # First try the method _sage_src_lines_(), which is meant to give
     # the source lines of an object (not of its type!).
@@ -2483,9 +2507,9 @@ def sage_getsourcelines(obj):
     # Check if we deal with an instance
     if isclassinstance(obj):
         if isinstance(obj, functools.partial):
-            return sage_getsourcelines(obj.func)
+            return _sage_getsourcelines(obj.func, top_level_obj)
         else:
-            return sage_getsourcelines(obj.__class__)
+            return _sage_getsourcelines(obj.__class__, top_level_obj)
 
     # First, we deal with nested classes. Their name contains a dot, and we
     # have a special function for that purpose.
@@ -2511,10 +2535,11 @@ def sage_getsourcelines(obj):
                         except AttributeError:
                             B = None
                         if B is not None and B is not obj:
-                            return sage_getsourcelines(B)
+                            return _sage_getsourcelines(B, top_level_obj)
                     if obj.__class__ != type:
-                        return sage_getsourcelines(obj.__class__)
-                    raise err
+                        return _sage_getsourcelines(obj.__class__, top_level_obj)
+                    raise type(err)("could not find the source code of %r"
+                                    % (top_level_obj,)) from err
 
     (orig, filename, lineno) = pos
     try:
