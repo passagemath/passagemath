@@ -158,8 +158,9 @@ def sage_setup(distributions, *,
 
         if cython_modules:
             # from sage_build_cython:
-            import Cython.Compiler.Options
-            Cython.Compiler.Options.embed_pos_in_docstring = True
+            from sage_setup.cython_options import set_embed_pos_in_docstring
+            nthreads = 4
+            set_embed_pos_in_docstring(parallel=nthreads > 1)
             gdb_debug = os.environ.get('SAGE_DEBUG', None) != 'no'
 
             try:
@@ -175,7 +176,7 @@ def sage_setup(distributions, *,
                         aliases=cython_aliases(),
                         create_extension=create_extension,
                         gdb_debug=gdb_debug,
-                        nthreads=4)
+                        nthreads=nthreads)
             except Exception as exception:
                 log.warn(f"Exception while cythonizing source files: {repr(exception)}")
                 raise
