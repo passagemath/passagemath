@@ -5210,28 +5210,28 @@ class GrowthGroupFactory(UniqueFactory):
             ValueError: 'x^y^z' is an ambiguous substring of
             a growth group description of 'x^y^z'.
             Use parentheses to make it unique.
-            sage: GrowthGroup('(x^y)^z')
+            sage: GrowthGroup('(foo^bar)^baz')
             Traceback (most recent call last):
             ...
-            ValueError: '(x^y)^z' is not a valid substring of (x^y)^z
-            describing a growth group.
-            > *previous* ValueError: Cannot create a parent out of 'x^y'.
-            >> *previous* ValueError: unknown specification x^y
-            >> *and* NameError: name 'x' is not defined
-            > *and* ValueError: Cannot create a parent out of 'z'.
-            >> *previous* ValueError: unknown specification z
-            >> *and* NameError: name 'z' is not defined
-            sage: GrowthGroup('x^(y^z)')
+            ValueError: '(foo^bar)^baz' is not a valid substring of
+            (foo^bar)^baz describing a growth group.
+            > *previous* ValueError: Cannot create a parent out of 'foo^bar'.
+            >> *previous* ValueError: unknown specification foo^bar
+            >> *and* NameError: name 'foo' is not defined
+            > *and* ValueError: Cannot create a parent out of 'baz'.
+            >> *previous* ValueError: unknown specification baz
+            >> *and* NameError: name 'baz' is not defined
+            sage: GrowthGroup('foo^(bar^baz)')
             Traceback (most recent call last):
             ...
-            ValueError: 'x^(y^z)' is not a valid substring of x^(y^z)
-            describing a growth group.
-            > *previous* ValueError: Cannot create a parent out of 'x'.
-            >> *previous* ValueError: unknown specification x
-            >> *and* NameError: name 'x' is not defined
-            > *and* ValueError: Cannot create a parent out of 'y^z'.
-            >> *previous* ValueError: unknown specification y^z
-            >> *and* NameError: name 'y' is not defined
+            ValueError: 'foo^(bar^baz)' is not a valid substring of
+            foo^(bar^baz) describing a growth group.
+            > *previous* ValueError: Cannot create a parent out of 'foo'.
+            >> *previous* ValueError: unknown specification foo
+            >> *and* NameError: name 'foo' is not defined
+            > *and* ValueError: Cannot create a parent out of 'bar^baz'.
+            >> *previous* ValueError: unknown specification bar^baz
+            >> *and* NameError: name 'bar' is not defined
 
         ::
 
