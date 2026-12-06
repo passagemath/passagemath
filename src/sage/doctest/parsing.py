@@ -1531,6 +1531,11 @@ class SageOutputChecker(doctest.OutputChecker):
             got = dup_rpath_regex.sub('', got)
             did_fixup = True
 
+        if "but linking with dylib" in got:
+            dylib_regex = re.compile("ld: warning: building for .*, but linking with dylib '.*' which was built for newer version .*")
+            got = dylib_regex.sub('', got)
+            did_fixup = True
+
         if sys.platform == 'win32' and '\\' in got:
             # Try to transform quoted or unquoted backslashes in Windows pathnames
             backslash_regex = re.compile('\\\\{1,2}')
