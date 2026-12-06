@@ -916,6 +916,10 @@ class LFunction(SageObject):
             evaluation is cached. Call :meth:`_clear_value_cache` to
             clear the evaluation cache.
 
+            If ``s`` is a pole of the completed `L`-function, an
+            ``ArithmeticError`` is raised, because PARI then returns
+            the polar part (a Laurent series) instead of a value.
+
         EXAMPLES::
 
             sage: # needs database_cremona_mini_ellcurve
@@ -933,12 +937,13 @@ class LFunction(SageObject):
             self.__values = {}
         except KeyError:
             pass
-        try:
-            value = self._CC(pari.lfun(self._L, s, precision=self.prec))
-        except NameError:
+        value = pari.lfun(self._L, s, precision=self.prec)
+        if value.type() == 't_SER':
+            # PARI signals a pole of the completed L-function by
+            # returning its polar part, a Laurent series, and not a
+            # value (this is not an error for PARI)
             raise ArithmeticError('pole here')
-        else:
-            return value
+        return self._CC(value)
 
     def check_functional_equation(self):
         r"""
