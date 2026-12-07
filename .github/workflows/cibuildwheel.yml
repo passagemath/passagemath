@@ -322,8 +322,8 @@ jobs:
               printf 'all: $(PACKAGES)\n'
               printf '$(PACKAGES):\n'
               printf '\t@mkdir -p logs .cibuildwheel-status\n'
-              printf '\t@echo "::group::cibuildwheel $@"\n'
-              printf '\t@if $(CIBW) "unpacked/$@" > "logs/$@.log" 2>&1; then echo built > .cibuildwheel-status/$@; $(PRINT) "logs/$@.log"; echo "::endgroup::"; else rc=$$?; echo failed > .cibuildwheel-status/$@; $(PRINT) "logs/$@.log"; echo "::endgroup::"; echo "::error title=$@::cibuildwheel $@ failed with exit status $$rc"; exit $$rc; fi\n'
+              printf '\t@echo "Running cibuildwheel $@"\n'
+              printf '\t@if $(CIBW) "unpacked/$@" > "logs/$@.log" 2>&1; then echo built > .cibuildwheel-status/$@; echo "::group::cibuildwheel $@"; $(PRINT) "logs/$@.log"; echo "::endgroup::"; else rc=$$?; echo failed > .cibuildwheel-status/$@; $(PRINT) "logs/$@.log"; echo "::endgroup::"; echo "::error title=$@::cibuildwheel $@ failed with exit status $$rc"; exit $$rc; fi\n'
               sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e '/:/!d' <<< "$PLAN"
           } > .cibuildwheel.mk
           packages=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/:.*//' <<< "$PLAN" | tr '\n' ' ')
