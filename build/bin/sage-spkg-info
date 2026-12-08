@@ -54,8 +54,8 @@ SYSTEM_NAME_MAP = {
 import argparse
 import logging
 import re
-import subprocess
 from sage_bootstrap.package import Package
+from sage_bootstrap.dependencies import dependencies_text
 from sage_bootstrap.get_system_packages import get_system_packages
 from sage_bootstrap.print_system_package_command import print_system_package_command
 
@@ -101,27 +101,6 @@ def parse_args():
         help="Set logging verbosity (default: WARNING)",
     )
     return parser.parse_args()
-
-
-# To run the Helpers
-
-from sage_bootstrap.compat import quote
-
-if sys.version_info < (3, 7, 0, 0, 0):
-
-    from subprocess import check_output
-
-    def run(cmd, check=True, text=True):
-        logger.debug("Running command: %s", " ".join(map(quote, cmd)))
-        return check_output(cmd).decode('utf8')
-else:
-
-    from subprocess import run as subprocess_run
-
-    def run(cmd, check=True, text=True):
-        # Run the subprocess and log on DEBUG.
-        logger.debug("Running command: %s", " ".join(map(quote, cmd)))
-        return subprocess_run(cmd, capture_output=True, text=text, check=check).stdout
 
 
 # For the purpose of better looking, Output formatting helpers
@@ -208,12 +187,9 @@ def process_spkg_file(pkg_base, pkg_scripts, fmt, out):
 
 def display_dependencies(pkg_base, fmt, out):
     try:
-        result = run(["sage-package", "dependencies",
-                      "--format={}".format("rst" if fmt.rst else "plain"),
-                      pkg_base],
-                     check=True)
-    except subprocess.CalledProcessError as e:
-        logger.warning("Could not get dependencies for %s: %s", pkg_base, e.stderr.strip())
+        result = dependencies_text([pkg_base], format="rst" if fmt.rst else "plain")
+    except Exception as e:
+        logger.warning("Could not get dependencies for %s: %s", pkg_base, e)
         return
 
     print("Dependencies", file=out)
