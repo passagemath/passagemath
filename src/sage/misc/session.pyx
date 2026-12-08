@@ -301,7 +301,7 @@ def save_session(name='sage_session', verbose=False):
 
         sage: from sage.misc.lazy_import import LazyImport
         sage: lazy_ZZ = LazyImport('sage.rings.integer_ring', 'ZZ')
-        sage: save_session(tmp_f, verbose=True)
+        sage: save_session(tmp_f, verbose=True)                                         # needs sage.misc.cython
         ...
         Not saving lazy_ZZ: lazy_ZZ is a lazy import
     """
