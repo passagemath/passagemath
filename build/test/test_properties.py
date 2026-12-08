@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Test the sage-package properties commandline utility, the properties module
-and the data that it provides for SAGE_ROOT/bootstrap
+Test the sage-package properties commandline utility and the properties module
 """
 
 # ****************************************************************************
@@ -19,7 +18,6 @@ import subprocess
 import unittest
 
 from sage_bootstrap.properties import DEFAULT_PROPS, properties_text
-from sage_bootstrap.bootstrap_data import bootstrap_data_text
 from sage_bootstrap.expand_class import PackageClass
 
 PATH = os.path.join(
@@ -28,7 +26,6 @@ PATH = os.path.join(
 )
 
 EXECUTABLE = os.path.join(PATH, 'sage-package')
-BOOTSTRAP_DATA = os.path.join(PATH, 'sage-package-bootstrap-data')
 
 
 class PropertiesTestCase(unittest.TestCase):
@@ -81,61 +78,6 @@ class PropertiesTestCase(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(self.text(stdout), properties_text(
                 PackageClass(':standard:').names, format=format))
-
-
-class BootstrapDataTestCase(unittest.TestCase):
-
-    def run_command(self, *args):
-        env = dict(os.environ)
-        env['PATH'] = PATH + os.pathsep + env.get('PATH', '')
-        proc = subprocess.Popen([EXECUTABLE] + list(args), env=env,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                universal_newlines=True)
-        stdout, stderr = proc.communicate()
-        return proc.returncode, stdout, stderr
-
-    def text(self, output):
-        """Decode the output of a subprocess (Python 2 gives bytes)."""
-        if not isinstance(output, type(u'')):
-            output = output.decode('utf-8')
-        return output
-
-    def test_script(self):
-        env = dict(os.environ)
-        env['PATH'] = PATH + os.pathsep + env.get('PATH', '')
-        proc = subprocess.Popen([BOOTSTRAP_DATA], env=env,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                universal_newlines=True)
-        stdout, stderr = proc.communicate()
-        self.assertEqual(proc.returncode, 0, stderr)
-        self.assertEqual(self.text(stdout), bootstrap_data_text())
-
-    def test_properties_match_commandline(self):
-        text = bootstrap_data_text()
-        index = text.index('spkg_names=')
-        rc, properties, stderr = self.run_command('properties', '--format=shell', ':all:')
-        self.assertEqual(rc, 0)
-        self.assertEqual(text[:index].rstrip('\n'),
-                         self.text(properties).rstrip('\n'))
-
-    def test_name_lists_match_commandline(self):
-        text = bootstrap_data_text()
-        assignments = {}
-        for line in text[text.index('spkg_names='):].splitlines():
-            key, _, value = line.partition('=')
-            self.assertTrue(value.startswith("'") and value.endswith("'"), line)
-            assignments[key] = value[1:-1].split()
-        for variable, args in [('spkg_names', []),
-                               ('spkg_names_standard', [':standard:']),
-                               ('spkg_names_optional_or_experimental',
-                                [':optional:', ':experimental:']),
-                               ('spkg_names_with_spkg_configure',
-                                ['--has-file', 'spkg-configure.m4'])]:
-            rc, names, stderr = self.run_command('list', *args)
-            self.assertEqual(rc, 0)
-            names = self.text(names).split()
-            self.assertTrue(names)
-            self.assertEqual(assignments[variable], names)
 
 
 if __name__ == '__main__':

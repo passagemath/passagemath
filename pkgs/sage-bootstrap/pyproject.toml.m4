@@ -58,13 +58,13 @@ packages = [
     'sage_root',
 ]
 script-files = [
+    'bin/sage-bootstrap-m4',
     'bin/sage-download-file',
     'bin/sage-get-system-packages',
     'bin/sage-guess-package-system',
     'bin/sage-package',
     'bin/sage-print-system-package-command',
     'bin/sage-spkg-info',
-    'bin/sage-spkg-install-requires',
     'bin/sage-uncompress-spkg',
 ]
 include-package-data = false

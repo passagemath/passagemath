@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Test the sage-spkg-install-requires commandline utility and the install_requires module
+Test the module that provides the m4 definitions of the Python package requirements
 """
 
 # ****************************************************************************
@@ -13,39 +13,14 @@ Test the sage-spkg-install-requires commandline utility and the install_requires
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-import os
-import shutil
-import subprocess
-import tempfile
 import unittest
-
-from io import open
 
 from sage_bootstrap.install_requires import (CHANGEQUOTE_BEGIN, CHANGEQUOTE_END,
                                              install_requires, m4_definitions, m4_file_text,
                                              spkgs_with_install_requires)
 
-PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    'bin'
-)
-
-EXECUTABLE = os.path.join(PATH, 'sage-spkg-install-requires')
-
 
 class InstallRequiresTestCase(unittest.TestCase):
-
-    def run_command(self, *args, **kwds):
-        env = dict(os.environ)
-        env.update(kwds.get('env', {}))
-        env['PATH'] = PATH + os.pathsep + env.get('PATH', '')
-        kwds['env'] = env
-        kwds['stdout'] = subprocess.PIPE
-        kwds['stderr'] = subprocess.PIPE
-        kwds['universal_newlines'] = True
-        proc = subprocess.Popen([EXECUTABLE] + list(args), **kwds)
-        stdout, stderr = proc.communicate()
-        return proc.returncode, stdout, stderr
 
     def test_spkgs(self):
         spkgs = spkgs_with_install_requires()
@@ -86,29 +61,6 @@ class InstallRequiresTestCase(unittest.TestCase):
         text = m4_file_text(['define(>>>X<<<, >>>1<<<)dnl'])
         self.assertEqual(text, CHANGEQUOTE_BEGIN + '\ndefine(>>>X<<<, >>>1<<<)dnl\n'
                          + CHANGEQUOTE_END + '\n')
-
-    def test_commandline(self):
-        spkgs = spkgs_with_install_requires()
-        expected_versions, expected_versions_toml, expected_configures = m4_definitions(spkgs)
-        tmpdir = tempfile.mkdtemp()
-        try:
-            versions = os.path.join(tmpdir, 'sage_spkg_versions.m4')
-            versions_toml = os.path.join(tmpdir, 'sage_spkg_versions_toml.m4')
-            rc, stdout, stderr = self.run_command('--versions', versions,
-                                                  '--versions-toml', versions_toml)
-            self.assertEqual(rc, 0)
-            with open(versions, encoding='utf-8') as f:
-                self.assertEqual(f.read(), m4_file_text(expected_versions))
-            with open(versions_toml, encoding='utf-8') as f:
-                self.assertEqual(f.read(), m4_file_text(expected_versions_toml))
-            self.assertEqual(stdout, '\n'.join(expected_configures) + '\n')
-        finally:
-            shutil.rmtree(tmpdir)
-
-    def test_usage(self):
-        rc, stdout, stderr = self.run_command('--help')
-        self.assertEqual(rc, 0)
-        self.assertIn('SPKG_INSTALL_REQUIRES', stdout)
 
 
 if __name__ == '__main__':
