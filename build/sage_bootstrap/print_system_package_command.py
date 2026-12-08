@@ -23,34 +23,8 @@ import os
 import sys
 import textwrap
 
+from sage_bootstrap.compat import quote
 from sage_bootstrap.get_system_packages import get_system_packages, guess_package_system
-
-
-#: The characters that bash's ``printf %q`` leaves unescaped.
-_SHELL_SAFE = frozenset(
-    'abcdefghijklmnopqrstuvwxyz'
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-    '0123456789'
-    '_@%+=:./~#-'
-)
-
-
-def shell_quote(word):
-    """
-    Quote ``word`` for the shell the way ``printf %q`` does.
-
-    A ``~`` or ``#`` in the first position is escaped because it would be
-    special there.
-
-    EXAMPLES::
-
-        >>> shell_quote('4ti2')
-        '4ti2'
-        >>> shell_quote('--no-install-recommends')
-        '--no-install-recommends'
-    """
-    return ''.join('\\' + c if c not in _SHELL_SAFE or (c in '~#' and not i) else c
-                   for i, c in enumerate(word))
 
 
 def print_system_package_command(system, command, packages=(), spkg=False,
@@ -137,7 +111,7 @@ def print_system_package_command(system, command, packages=(), spkg=False,
             words.extend(arg.split())
         quoted = ''
         for word in words:
-            quoted += shell_quote(word) + ' '
+            quoted += quote(word) + ' '
         quoted = quoted.replace('@@MINGW_PACKAGE_PREFIX@', '${MINGW_PACKAGE_PREFIX}')
         if not wrap or len(args) < 6:
             lines.append(prompt + quoted)
