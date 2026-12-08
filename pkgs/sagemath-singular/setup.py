@@ -8,18 +8,27 @@ sys.path.insert(0, os.path.dirname(__file__))
 from setuptools import Extension
 
 from sage_setup import sage_setup
-from sage.env import cython_aliases
 
-if not (len(sys.argv) > 1 and (sys.argv[1] in ["sdist", "egg_info", "dist_info"])):
+
+def ext_modules():
+    """
+    Return the extension modules of this distribution
+
+    This is a callable, not a list, because the flags come from the
+    pkg-config metadata of ``Singular``, which the SPKG ``singular`` provides
+    only when :func:`sage_setup` runs -- the same problem as passagemath
+    issue #2848.
+    """
+    from sage.env import cython_aliases
+
     aliases = cython_aliases(required_modules=('Singular',), optional_modules=())
-    ext_modules = [Extension("PySingular", ["PySingular.cpp"],
-                             extra_compile_args=aliases['SINGULAR_CFLAGS'],
-                             include_dirs=aliases['SINGULAR_INCDIR'],
-                             libraries=aliases['SINGULAR_LIBRARIES'],
-                             library_dirs=aliases['SINGULAR_LIBDIR'],
-                             extra_link_args=aliases['SINGULAR_LIBEXTRA'])]
-else:
-    ext_modules = []
+    return [Extension("PySingular", ["PySingular.cpp"],
+                      extra_compile_args=aliases['SINGULAR_CFLAGS'],
+                      include_dirs=aliases['SINGULAR_INCDIR'],
+                      libraries=aliases['SINGULAR_LIBRARIES'],
+                      library_dirs=aliases['SINGULAR_LIBDIR'],
+                      extra_link_args=aliases['SINGULAR_LIBEXTRA'])]
+
 
 sage_setup(['sagemath-singular'],
            recurse_packages=('sage', 'passagemath_singular'),
