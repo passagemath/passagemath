@@ -69,6 +69,7 @@ build_singular()
     sdh_make_install
 
     if [ -n "$CIBUILDWHEEL" ]; then
+        chmod 644 omalloc/xalloc.h
         sdh_install omalloc/xalloc.h "$SAGE_LOCAL/include/omalloc/"
     fi
 

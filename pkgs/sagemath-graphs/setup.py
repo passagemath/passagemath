@@ -10,4 +10,5 @@ from sage_setup import sage_setup
 sage_setup(['sagemath-graphs'],
            recurse_packages=('sage', 'passagemath_graphs'),
            spkgs=['boost_cropped', 'graphs'],
-           package_data={'sage.ext_data': ['graphs/**', 'kenzo/**']})
+           package_data={'sage.ext_data': ['graphs/**', 'kenzo/**'],
+                         'sage.graphs.generators': ['*.pickle.xz']})

@@ -18,7 +18,8 @@ from setuptools import Command
 
 from sage_setup.util import stable_uniq
 from sage_setup.find import find_extra_files
-from sage_setup.cython_options import compiler_directives, compile_time_env_variables
+from sage_setup.cython_options import (compiler_directives, compile_time_env_variables,
+                                       set_embed_pos_in_docstring)
 
 # Do not put all, but only the most common libraries and their headers
 # (that are likely to change on an upgrade) here:
@@ -149,6 +150,9 @@ class sage_build_cython(Command):
             'debug': self.debug,
             'directives': self.cython_directives,
             'compile_time_env': self.compile_time_env,
+            # A constant, but its presence in the stamp makes build trees
+            # from before the introduction of the option recythonize.
+            'embed_pos_in_docstring': True,
         }, sort_keys=True)
 
         # Read an already written version file if it exists and compare to the
@@ -207,9 +211,8 @@ class sage_build_cython(Command):
         self.sage_include_dirs = sage_include_directories(use_sources=True)
 
         from Cython.Build import cythonize
-        import Cython.Compiler.Options
 
-        Cython.Compiler.Options.embed_pos_in_docstring = True
+        set_embed_pos_in_docstring(parallel=self.parallel > 1)
 
         log.info("Updating Cython code....")
         t = time.time()

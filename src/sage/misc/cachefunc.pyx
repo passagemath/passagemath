@@ -925,6 +925,16 @@ cdef class CachedFunction():
             ....:     return 3
             sage: f.__doc__
             'File: ... (starting at line 1)\n'
+
+        Test that a wrapped function whose source cannot be found keeps its
+        docstring available (:issue:`2152`).  This is the case for Cython
+        functions compiled without Cython's ``embed_pos_in_docstring``
+        option; the documentation build must not fail on them::
+
+            sage: from sage.misc.cachefunc import CachedFunction
+            sage: f = CachedFunction(object.__hash__)
+            sage: f.__doc__ == object.__hash__.__doc__
+            True
         """
         from sage.misc.sageinspect import _extract_embedded_position
         f = self.f
@@ -942,7 +952,12 @@ cdef class CachedFunction():
                 file_info = "File: {} (starting at line {})".format(filename, sourcelines[1]) + os.linesep
 
                 doc = file_info + doc
-            except IOError:
+            except (IOError, TypeError):
+                # IOError: no source file could be read.
+                # TypeError: no source lines could be found, for example
+                # because the wrapped function is a Cython function that was
+                # compiled without the embed_pos_in_docstring option.
+                # In both cases, use the docstring as it is.
                 pass
         return doc
 
