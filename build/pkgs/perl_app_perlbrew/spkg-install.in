@@ -5,6 +5,14 @@ export PERLBREW_ROOT="$SAGE_LOCAL"
 export PERLBREW_HOME="$SAGE_LOCAL"
 rm -f "$SAGE_LOCAL"/bin/perlbrew
 
+# `perlbrew self-install` runs `init`, which needs $SHELL.  When it is unset,
+# App::Perlbrew falls back to reading /proc/$PPID/exe (App/perlbrew.pm:39),
+# which does not exist on macOS; `current_shell` then calls
+# App::Perlbrew::Path->new(undef) and perlbrew dies with "Received an
+# undefined entry as a parameter (all parameters are: )".  make does not
+# export SHELL.
+export SHELL="${SHELL:-/bin/sh}"
+
 # Work around https://github.com/Perl/perl5/issues/24085
 case "$MACOSX_DEPLOYMENT_TARGET" in
     "")  ;;
