@@ -33,9 +33,7 @@ content-type = "text/x-rst"
 
 [project.optional-dependencies]
 test = [
-    dnl passagemath-repl is a hard dependency now: MathildaElement._sage_
-    dnl needs sage.misc.sage_eval.  Kept as an (empty) extra because tox.ini
-    dnl installs `.[test]`.
+    SPKG_INSTALL_REQUIRES_sagemath_symbolics
 ]
 
 jupyterlab      = [
