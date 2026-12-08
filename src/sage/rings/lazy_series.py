@@ -7363,7 +7363,7 @@ class LazySymmetricFunction(LazyCompletionGradedAlgebraElement):
 
         In particular, the number of regular octopuses is::
 
-            sage: [r[n].coefficient([1]*n) for n in range(8)]                           # needs sage.libs.pari sage.combinat sage.modules
+            sage: [r[n].coefficient([1]*n) for n in range(8)]                           # needs sage.libs.pari sage.combinat sage.modules sage.libs.gap
             [0, 1, 3, 8, 42, 144, 1440, 5760]
 
         It is shown in [MM2008]_ that the exponential generating

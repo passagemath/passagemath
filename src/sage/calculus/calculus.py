@@ -930,7 +930,7 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
     A product computed by Mathilda::
 
         sage: x = var('x')                                                              # needs sage.symbolic
-        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda
+        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda sage.libs.maxima
         5040
 
     TESTS:
