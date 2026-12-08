@@ -25,12 +25,14 @@ AUTHORS:
 
 import os
 import re
+import sys
 import logging
 log = logging.getLogger()
 
 from collections import defaultdict
 
 from sage_bootstrap.package import Package
+from sage_bootstrap.dependencies import dependencies_text
 from sage_bootstrap.tarball import Tarball, FileNotMirroredError
 from sage_bootstrap.updater import ChecksumUpdater, PackageUpdater
 from sage_bootstrap.creator import PackageCreator
@@ -131,66 +133,7 @@ class Application(object):
         format = kwds.pop('format', 'plain')
         log.debug('Looking up dependencies')
         pc = PackageClass(*package_classes)
-        if format in ['plain', 'rst']:
-            if types is None:
-                typesets = [['build', 'order_only', 'runtime']]
-            else:
-                typesets = [[t] for t in types]
-        elif format == 'shell':
-            if types is None:
-                types = ['build', 'order_only', 'optional', 'runtime', 'check']
-            typesets = [[t] for t in types]
-        else:
-            raise ValueError('format must be one of "plain", "rst", and "shell"')
-
-        for package_name in pc.names:
-            package = Package(package_name)
-            if len(pc.names) > 1:
-                if format == 'plain':
-                    print("{0}:".format(package_name))
-                    indent1 = "        "
-                elif format == 'rst':
-                    print("\n{0}\n{1}\n".format(package_name, "~" * len(package_name)))
-                    indent1 = ""
-            else:
-                indent1 = ""
-
-            for typeset in typesets:
-                if len(typesets) > 1:
-                    if format == 'plain':
-                        print(indent1 + "{0}: ".format('/'.join(typeset)))
-                        indent2 = indent1 + "        "
-                    elif format == 'rst':
-                        print("\n" + indent1 + ".. tab:: {0}\n".format('/'.join(typeset)))
-                        indent2 = indent1 + "    "
-                else:
-                    indent2 = indent1
-
-                deps = []
-                for t in typeset:
-                    deps.extend(getattr(package, 'dependencies_' + t))
-                deps = sorted(set(deps))
-
-                if format in ['plain', 'rst']:
-                    for dep in deps:
-                        if '/' in dep:
-                            # Suppress dependencies on source files, e.g. of the form $(SAGE_ROOT)/..., $(SAGE_SRC)/...
-                            continue
-                        if dep == 'FORCE':
-                            # Suppress FORCE
-                            continue
-                        if dep.startswith('$('):
-                            # Dependencies like $(BLAS)
-                            print(indent2 + "- {0}".format(dep))
-                        elif format == 'rst' and Package(dep).has_file('SPKG.rst'):
-                            # This RST label is set in src/doc/bootstrap
-                            print(indent2 + "- :ref:`spkg_{0}`".format(dep))
-                        else:
-                            print(indent2 + "- {0}".format(dep))
-                elif format == 'shell':
-                    # We single-quote the values because dependencies
-                    # may contain Makefile variable substitutions
-                    print("{0}_deps_{1}={2}".format(t, package_name, quote(' '.join(deps))))
+        sys.stdout.write(dependencies_text(pc.names, format=format, types=types))
 
     def name(self, tarball_filename):
         """
