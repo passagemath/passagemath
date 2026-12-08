@@ -104,7 +104,10 @@ def extract_from_pyproject_toml(sage_root, pkg_base):
     if not os.path.isfile(pyproject_path):
         return []
 
-    pkg_pattern = re.sub(r'[-_]', '[-_]', re.escape(pkg_base))
+    # Do not pass pkg_base through re.escape: on Python 2.7 it escapes "_",
+    # which would turn the dash/underscore equivalence below into a literal
+    # bracketed subexpression.  (SPKG directory names are [a-z0-9_].)
+    pkg_pattern = ''.join('[-_]' if c in '-_' else re.escape(c) for c in pkg_base)
     line_re = re.compile(r"^\s*['\"](" + pkg_pattern + r".*?)['\"],?(?:\s*#.*)?$")
 
     matches = set()

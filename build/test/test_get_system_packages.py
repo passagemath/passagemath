@@ -88,6 +88,16 @@ class GetSystemPackagesTestCase(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn("'pynormaliz >=2.18;", stdout)
 
+    def test_extract_from_pyproject_toml_underscore(self):
+        # SPKG directory names contain underscores, but the top-level pyproject.toml
+        # spells the requirements with dashes.  (On Python 2.7, re.escape escapes
+        # the underscore, which used to defeat the dash/underscore equivalence.)
+        from sage_bootstrap.get_system_packages import extract_from_pyproject_toml
+        self.assertEqual(extract_from_pyproject_toml(SAGE_ROOT, 'conway_polynomials'),
+                         ['conway-polynomials >=0.8'])
+        self.assertEqual(extract_from_pyproject_toml(SAGE_ROOT, 'meson_python'),
+                         ['meson-python'])
+
     def test_versions(self):
         rc, stdout, stderr = self.run_command('versions', 'numpy')
         self.assertEqual(rc, 0)
