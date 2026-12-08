@@ -1417,6 +1417,23 @@ jobs:
          "noarch-wheels"]
     secrets: inherit
 
+  upload_sdists:
+    # Upload the sdists to PyPI only after all wheels have been built and uploaded (#1585).
+    # PyPI does not accept a second file of the same name, so an sdist that is uploaded too
+    # early cannot be replaced when a wheel build has to be retried for the same release;
+    # with skip-existing, the old sdist would silently stay in place.
+    # The Windows wheels (dist-wheels-windows.yml) are not waited for here.
+    #
+    # Unlike upload_wheels, this job also needs the wheel build jobs to have succeeded, not
+    # just the wheel upload: upload_wheels runs on failure as well, uploading whatever
+    # wheels were built.
+    needs: [sdists_for_pypi, noarch_wheels_for_pypi, build_wheels_side_a, build_wheels_side_b, build_wheels_side_c, upload_wheels]
+    if: startsWith(github.ref, 'refs/tags')
+    uses: ./.github/workflows/pypi-publish.yml
+    with:
+      patterns: '["dist"]'
+    secrets: inherit
+
   tox:
     needs: [sdists_for_pypi, noarch_wheels_for_pypi, build_wheels_side_a, build_wheels_side_b, build_wheels_side_c]
     if: (success() || failure())
