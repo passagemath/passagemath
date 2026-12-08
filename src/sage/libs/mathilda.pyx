@@ -331,7 +331,7 @@ cdef class Mathilda:
             sage: from sage.libs.mathilda import Mathilda
             sage: M = Mathilda()
             sage: M.complete("Si")[:3]
-            ['Sign', 'Signature', 'SimpleGraphQ']
+            ['SiegelReduce', 'SiegelTheta', 'Sign']
         """
         cdef bytes raw
         cdef char* out

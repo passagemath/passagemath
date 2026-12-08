@@ -33,6 +33,11 @@ def sage_setup(distributions, *,
 
       * If a dictionary, use it as package data and ignore ``package_data`` in ``pyproject.toml``.
 
+    - ``ext_modules`` -- sequence of ``setuptools.Extension`` instances, or a callable
+      returning such a sequence.  A callable is called only after the SPKGs in ``spkgs``
+      have been installed and after ``setenv`` has been run, so that it can query compiler
+      and linker flags of libraries that are provided by these SPKGs.
+
     - ``cmdclass` -- ``None`` or a dictionary.
     """
     import time
@@ -96,6 +101,11 @@ def sage_setup(distributions, *,
         extensions = []
         python_modules = []
         python_packages = []
+        if callable(ext_modules):
+            # The extensions are not built when making an sdist, so a callable
+            # ``ext_modules`` must not be called here: the libraries whose flags
+            # it would query are not needed for an sdist and may not be installed.
+            ext_modules = ()
     else:
         from sage_setup.cython_options import compiler_directives, compile_time_env_variables
         from sage_setup.extensions import create_extension
@@ -111,6 +121,13 @@ def sage_setup(distributions, *,
 
         from sage_setup.setenv import setenv
         setenv()
+
+        if callable(ext_modules):
+            # Extensions that link against libraries provided by the SPKGs in
+            # ``spkgs`` can only be described now: the SPKG installation above has
+            # put the libraries and their *-config scripts into place, and
+            # ``setenv`` has put them on the PATH, in PKG_CONFIG_PATH etc.
+            ext_modules = ext_modules()
 
         import sage.env
         sage.env.default_required_modules = required_modules
@@ -158,8 +175,9 @@ def sage_setup(distributions, *,
 
         if cython_modules:
             # from sage_build_cython:
-            import Cython.Compiler.Options
-            Cython.Compiler.Options.embed_pos_in_docstring = True
+            from sage_setup.cython_options import set_embed_pos_in_docstring
+            nthreads = 4
+            set_embed_pos_in_docstring(parallel=nthreads > 1)
             gdb_debug = os.environ.get('SAGE_DEBUG', None) != 'no'
 
             try:
@@ -175,7 +193,7 @@ def sage_setup(distributions, *,
                         aliases=cython_aliases(),
                         create_extension=create_extension,
                         gdb_debug=gdb_debug,
-                        nthreads=4)
+                        nthreads=nthreads)
             except Exception as exception:
                 log.warn(f"Exception while cythonizing source files: {repr(exception)}")
                 raise

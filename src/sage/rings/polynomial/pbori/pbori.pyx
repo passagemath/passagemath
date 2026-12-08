@@ -1059,7 +1059,7 @@ cdef class BooleanPolynomialRing(BooleanPolynomialRing_base):
             sage: R.remove_var(y,z,x,w)
             Finite Field of size 2
 
-        If possible, the term order is kept:
+        If possible, the term order is kept::
 
              sage: R.<x,y,z,w> = BooleanPolynomialRing(order='deglex')
              sage: R.remove_var(y).term_order()
@@ -1528,9 +1528,9 @@ cdef class BooleanPolynomialRing(BooleanPolynomialRing_base):
 
             sage: B = BooleanPolynomialRing(4,"x0,x1,x2,x3")
             sage: x = B.gen
-            sage: V=(x(0)+x(1)+x(2)+x(3)+1).set(); V
+            sage: V = (x(0)+x(1)+x(2)+x(3)+1).set(); V
             {{x0}, {x1}, {x2}, {x3}, {}}
-            sage: f=x(0)*x(1)+x(1)+x(2)+1
+            sage: f = x(0)*x(1)+x(1)+x(2)+1
             sage: z = f.zeros_in(V); z
             {{x1}, {x2}}
             sage: o = V.diff(z); o
@@ -3766,7 +3766,7 @@ cdef class BooleanPolynomial(MPolynomial):
         If this polynomial is not in at most one variable, then a
         :exc:`ValueError` exception is raised.  This is checked using the
         :meth:`is_univariate()` method.  The new Polynomial is over
-        GF(2)  and in the variable ``x`` if no ring ``R`` is provided.
+        GF(2)  and in the variable ``x`` if no ring ``R`` is provided::
 
             sage: R.<x, y> = BooleanPolynomialRing()
             sage: f = x - y + x*y + 1
@@ -3879,7 +3879,7 @@ cdef class BooleanPolynomial(MPolynomial):
             sage: x.monomial_coefficient(y)
             0
             sage: R.<x,y,z,a,b,c>=BooleanPolynomialRing(6)
-            sage: f=(1-x)*(1+y); f
+            sage: f = (1-x)*(1+y); f
             x*y + x + y + 1
 
         ::
@@ -6779,7 +6779,7 @@ cdef class GroebnerStrategy:
             sage: gb.add_generator(a + b + c*d + c*e + 1)
 
             sage: from sage.rings.polynomial.pbori.pbori import BooleanPolynomialVector
-            sage: V= BooleanPolynomialVector([b*d, a*b])
+            sage: V = BooleanPolynomialVector([b*d, a*b])
             sage: list(gb.faugere_step_dense(V))
             [b + c*e + e + 1, c + d*f + e + f]
         """
@@ -7233,12 +7233,12 @@ def interpolate(zero, one):
         sage: B = BooleanPolynomialRing(4,"x0,x1,x2,x3")
         sage: x = B.gen
         sage: from sage.rings.polynomial.pbori.interpolate import *
-        sage: V=(x(0)+x(1)+x(2)+x(3)+1).set()
+        sage: V = (x(0)+x(1)+x(2)+x(3)+1).set()
 
         sage: V
         {{x0}, {x1}, {x2}, {x3}, {}}
 
-        sage: f=x(0)*x(1)+x(1)+x(2)+1
+        sage: f = x(0)*x(1)+x(1)+x(2)+1
         sage: nf_lex_points(f, V)
         x1 + x2 + 1
 
@@ -7298,7 +7298,7 @@ def interpolate_smallest_lex(zero, one):
         sage: B = BooleanPolynomialRing(4,"x0,x1,x2,x3")
         sage: x = B.gen
         sage: from sage.rings.polynomial.pbori.interpolate import *
-        sage: V=(x(0)+x(1)+x(2)+x(3)+1).set()
+        sage: V = (x(0)+x(1)+x(2)+x(3)+1).set()
 
     We take V = {e0,e1,e2,e3,0}, where ei describes the i-th unit
     vector. For our considerations it does not play any role, if we
@@ -7308,7 +7308,7 @@ def interpolate_smallest_lex(zero, one):
         sage: V
         {{x0}, {x1}, {x2}, {x3}, {}}
 
-        sage: f=x(0)*x(1)+x(1)+x(2)+1
+        sage: f = x(0)*x(1)+x(1)+x(2)+1
         sage: nf_lex_points(f, V)
         x1 + x2 + 1
 
@@ -7940,7 +7940,7 @@ cdef class BooleConstant:
 
     def has_constant_part(self):
         """
-        This is true for `BooleConstant(1)`.
+        This is true for ``BooleConstant(1)``.
 
         EXAMPLES::
 

@@ -2614,6 +2614,11 @@ class LazyLaurentSeriesRing(LazySeriesRing):
              + (e^(4*I*pi*z) + e^(-4*I*pi*z))*q^4
              + (e^(6*I*pi*z) + e^(-6*I*pi*z))*q^9
              + (e^(8*I*pi*z) + e^(-8*I*pi*z))*q^16 + O(q^17)
+
+        The display length is a global option; it is reset here, outside of the
+        doctest block above, so that the following docstrings see the default
+        again even where ``sage.symbolic`` is not available::
+
             sage: L.options._reset()  # reset options
 
         REFERENCES:

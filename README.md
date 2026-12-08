@@ -124,7 +124,7 @@ Subsystem for Linux (WSL) or virtualization.
 |                                                                              |           | mingw32 + MSVC     | Windows                     | x86_64, ARM    | *partial functionality*    |
 |                                                                              |           | mingw32            | Windows (MSYS2)             | x86_64, ARM    | *partial functionality*    |
 |                                                                              |           | Emscripten         | any                         | Wasm32         | *partial functionality*    |
-| 10.10.x <br>([main](https://github.com/passagemath/passagemath))             | 3.12–3.15 | GCC 10.3–16, clang | Linux, macOS, Windows (WSL) | x86_64, ARM    | development                |
+| 11.x <br>([main](https://github.com/passagemath/passagemath))                | 3.12–3.15 | GCC 10.3–16, clang | Linux, macOS, Windows (WSL) | x86_64, ARM    | development                |
 |                                                                              |           | mingw32 + MSVC     | Windows                     | x86_64, ARM    | *partial functionality*    |
 |                                                                              |           | mingw32            | Windows (MSYS2)             | x86_64, ARM    | *partial functionality*    |
 |                                                                              |           | Emscripten         | any                         | Wasm32, Wasm64 | *partial functionality*    |
