@@ -205,6 +205,20 @@ def sage_setup(distributions, *,
     if package_data is not None:
         kwds['package_data'] = package_data
 
+    if 'editable_wheel' in sys.argv:
+        # setuptools only lets an implicit namespace package be imported from
+        # an editable install if it appears in ``packages``: its finder maps a
+        # package to a directory and requires an ``__init__.py`` there, unless
+        # the package is declared as a namespace.  The directory tree of the
+        # Sage library consists of such packages (see
+        # sage_setup.find.namespace_packages); the modules below are installed
+        # as ``py_modules``, so the names of the directories that contain them
+        # have to be added here.
+        from sage_setup.find import namespace_packages
+        names = (list(python_packages) + list(python_modules)
+                 + [extension.name for extension in extensions])
+        python_packages = sorted(set(python_packages) | set(namespace_packages(names)))
+
     setup(cmdclass=cmdclass,
           packages=python_packages,
           py_modules=python_modules,

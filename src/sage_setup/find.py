@@ -179,6 +179,64 @@ def find_python_sources(src_dir, modules=['sage'], distributions=None,
     return python_packages, python_modules, cython_modules
 
 
+def namespace_packages(names, src_dir='.'):
+    r"""
+    Return the implicit namespace packages (PEP 420) that contain ``names``.
+
+    The directories of the Sage library do not have ``__init__.py``; they are
+    implicit namespace packages.  setuptools only lets them be imported from an
+    editable install if they are declared in ``packages``, and a distribution
+    package declares its modules (``py_modules``) but not the directories that
+    contain them, so every ancestor has to be added.
+
+    INPUT:
+
+    - ``names`` -- iterable of dotted module or package names
+
+    - ``src_dir`` -- (default: ``'.'``) directory that ``names`` are relative to
+
+    OUTPUT:
+
+    A sorted list of dotted names: those proper prefixes of the names whose
+    directory exists and has no ``__init__.py``.
+
+    EXAMPLES::
+
+        sage: import os, tempfile
+        sage: from sage_setup.find import namespace_packages
+        sage: d = tempfile.mkdtemp(); os.makedirs(os.path.join(d, 'sage', 'rings'))
+        sage: _ = [open(os.path.join(d, *p), 'w').close()
+        ....:      for p in (('sage', 'all.py'), ('sage', 'rings', 'all.py'))]
+
+        The ancestors of a module are namespace packages::
+
+        sage: namespace_packages(['sage.rings.integer'], src_dir=d)
+        ['sage', 'sage.rings']
+
+        The top-level name itself is not one of its ancestors, and a name that
+        does not exist in ``src_dir`` contributes nothing::
+
+        sage: namespace_packages(['sage', 'nonexistent.foo'], src_dir=d)
+        []
+
+        An ordinary package (with ``__init__.py``) is left to setuptools::
+
+        sage: _ = open(os.path.join(d, 'sage', 'rings', '__init__.py'), 'w').close()
+        sage: namespace_packages(['sage.rings.integer'], src_dir=d)
+        ['sage']
+    """
+    packages = []
+    for name in names:
+        parts = name.split('.')
+        for i in range(1, len(parts)):
+            package = '.'.join(parts[:i])
+            path = os.path.join(src_dir, *parts[:i])
+            if package not in packages and os.path.isdir(path):
+                if not os.path.isfile(os.path.join(path, '__init__.py')):
+                    packages.append(package)
+    return sorted(packages)
+
+
 def filter_cython_sources(src_dir, distributions, exclude_distributions=None):
     """
     Find all Cython modules in the given source directory that belong to the
