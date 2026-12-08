@@ -33,6 +33,7 @@ from collections import defaultdict
 
 from sage_bootstrap.package import Package
 from sage_bootstrap.dependencies import dependencies_text
+from sage_bootstrap.properties import properties_text
 from sage_bootstrap.tarball import Tarball, FileNotMirroredError
 from sage_bootstrap.updater import ChecksumUpdater, PackageUpdater
 from sage_bootstrap.creator import PackageCreator
@@ -98,28 +99,11 @@ class Application(object):
         source_maxima='normal'
         trees_maxima='SAGE_LOCAL'
         """
-        props = kwds.pop('props', ['path', 'version_with_patchlevel', 'type', 'source', 'trees', 'purl', 'description', 'uses_python_package_check'])
+        props = kwds.pop('props', None)
         format = kwds.pop('format', 'plain')
         log.debug('Looking up properties')
         pc = PackageClass(*package_classes)
-        for package_name in pc.names:
-            package = Package(package_name)
-            if len(pc.names) > 1:
-                if format == 'plain':
-                    print("{0}:".format(package_name))
-            for p in props:
-                value = getattr(package, p)
-                if value is None:
-                    if p.startswith('version'):
-                        value = 'none'
-                    else:
-                        value = ''
-                if format == 'plain':
-                    print(u"        {0:28} {1}".format(p + ":", value))
-                else:
-                    if isinstance(value, bool):
-                        value = str(value)
-                    print(u"{0}_{1}={2}".format(p, package_name, quote(value)))
+        sys.stdout.write(properties_text(pc.names, props=props, format=format))
 
     def dependencies(self, *package_classes, **kwds):
         """
