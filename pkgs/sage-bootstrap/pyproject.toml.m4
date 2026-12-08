@@ -64,6 +64,7 @@ script-files = [
     'bin/sage-package',
     'bin/sage-print-system-package-command',
     'bin/sage-spkg-info',
+    'bin/sage-spkg-install-requires',
     'bin/sage-uncompress-spkg',
 ]
 include-package-data = false
