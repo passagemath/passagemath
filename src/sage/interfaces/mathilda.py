@@ -413,8 +413,8 @@ class Mathilda(ExtraTabCompletion, Interface):
         EXAMPLES::
 
             sage: from sage.interfaces.mathilda import mathilda
-            sage: mathilda._kernel().version()
-            '0.6764'
+            sage: mathilda._kernel().version() == mathilda.version()
+            True
         """
         from sage.libs.mathilda import mathilda as kernel
         return kernel()
