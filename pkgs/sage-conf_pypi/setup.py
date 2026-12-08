@@ -81,6 +81,11 @@ def _copy_sage_root(src, dst):
     and the copy of the distribution packages contains ``sage_root`` again.  A
     build that followed them without looking grew to 168 GB before it ran out
     of disk space.
+
+    A link that points to nothing cannot be followed either.  In a checkout
+    that has not been built, ``sage_root/wheels`` is such a link; it is not part
+    of an sdist (``MANIFEST.in``: ``prune sage_root/wheels``), and the copy is
+    usable without it.
     """
     copied = 0
     src = os.path.abspath(src)
@@ -106,16 +111,20 @@ def _copy_sage_root(src, dst):
                 return False
             return os.path.realpath(full) in ancestors(path)
 
+        def is_dangling(name):
+            full = os.path.join(path, name)
+            return os.path.islink(full) and not os.path.exists(full)
+
         # exclude all embedded src trees
         if fnmatch.fnmatch(path, '*/build/pkgs/*'):
-            return ['src'] + [name for name in names if is_cycle(name)]
+            return ['src'] + [name for name in names if is_cycle(name) or is_dangling(name)]
         ### ignore more stuff --- .tox etc.
         return [name for name in names
                 if name in ('.tox', '.git', '__pycache__',
                             'sage-env-config',
-                            'prefix', 'local', 'venv', 'upstream',
+                            'prefix', 'local', 'venv', 'upstream', 'wheels',
                             'config.status', 'config.log', 'logs')
-                or is_cycle(name)]
+                or is_cycle(name) or is_dangling(name)]
 
     def copy_function(src_file, dst_file):
         nonlocal copied
