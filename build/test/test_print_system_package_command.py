@@ -18,8 +18,7 @@ import os
 import subprocess
 import unittest
 
-from sage_bootstrap.print_system_package_command import (print_system_package_command,
-                                                         shell_quote)
+from sage_bootstrap.print_system_package_command import print_system_package_command
 
 PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -44,14 +43,6 @@ class PrintSystemPackageCommandTestCase(unittest.TestCase):
         stdout, stderr = proc.communicate()
         return proc.returncode, stdout, stderr
 
-    def test_shell_quote(self):
-        self.assertEqual(shell_quote('4ti2'), '4ti2')
-        self.assertEqual(shell_quote('--no-install-recommends'), '--no-install-recommends')
-        self.assertEqual(shell_quote('a,b'), 'a\\,b')
-        self.assertEqual(shell_quote('<nixpkgs>'), '\\<nixpkgs\\>')
-        self.assertEqual(shell_quote('#foo'), '\\#foo')
-        self.assertEqual(shell_quote('a#b'), 'a#b')
-
     def test_debian_install(self):
         self.assertEqual(print_system_package_command('debian', 'install', ['zlib1g-dev']),
                          'apt-get install zlib1g-dev \n')
@@ -64,9 +55,9 @@ class PrintSystemPackageCommandTestCase(unittest.TestCase):
                          'apt-get install libz-dev \n')
 
     def test_pip_install(self):
-        # the shell metacharacters of the requirement are quoted, as printf %q does
+        # the requirement, which contains shell metacharacters, is single-quoted
         self.assertEqual(print_system_package_command('pip', 'install', ['cython'], spkg=True),
-                         'pip install cython\\>=3.1.0\\,\\<3.4.0 \n')
+                         "pip install 'cython>=3.1.0,<3.4.0' \n")
 
     def test_repology(self):
         self.assertEqual(print_system_package_command('repology', 'install', ['zlib']),
