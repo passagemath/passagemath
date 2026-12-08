@@ -357,13 +357,24 @@ def unparse_optional_tags(tags, prefix='# ') -> str:
         '# optional - bliss fictional_optional, needs scipy (just because) sage.rings.number_field'
         sage: unparse_optional_tags(['long time', 'not tested', 'p4cka9e'], prefix='')
         'long time, not tested, optional - p4cka9e'
+
+    The value of a ``'bug'`` tag is the platform on which the bug occurs,
+    not an explanation::
+
+        sage: unparse_optional_tags({'bug': None})
+        '# known bug'
+        sage: unparse_optional_tags({'bug': 'macos'})
+        '# known bug: macos'
     """
     group = defaultdict(set)
     if isinstance(tags, collections.abc.Mapping):
         for tag, explanation in tags.items():
             if tag == 'bug':
-                tag = 'known bug'
-            group[_tag_group(tag)].add(f'{tag} ({explanation})' if explanation else tag)
+                # The value, if any, is a platform, not an explanation
+                group[_tag_group('known bug')].add(
+                    f'known bug: {explanation}' if explanation else 'known bug')
+            else:
+                group[_tag_group(tag)].add(f'{tag} ({explanation})' if explanation else tag)
     else:
         for tag in tags:
             if tag == 'bug':
@@ -753,7 +764,7 @@ class SageDocTestParser(doctest.DocTestParser):
     """
 
     long: bool
-    file_optional_tags: set[str]
+    file_optional_tags: dict[str, str | None]
     optional_tags: Union[bool, set[str]]
     optional_only: bool
     optionals: dict[str, int]
@@ -767,7 +778,8 @@ class SageDocTestParser(doctest.DocTestParser):
         - ``long`` -- boolean, whether to run doctests marked as taking a
           long time
         - ``probed_tags`` -- list or tuple of strings
-        - ``file_optional_tags`` -- an iterable of strings
+        - ``file_optional_tags`` -- an iterable of strings, or a dictionary
+          mapping strings to optional explanations
 
         EXAMPLES::
 
@@ -800,7 +812,10 @@ class SageDocTestParser(doctest.DocTestParser):
             self.probed_tags = True
         else:
             self.probed_tags = set(probed_tags)
-        self.file_optional_tags = set(file_optional_tags)
+        if isinstance(file_optional_tags, collections.abc.Mapping):
+            self.file_optional_tags = dict(file_optional_tags)
+        else:
+            self.file_optional_tags = dict.fromkeys(file_optional_tags)
 
     def __eq__(self, other):
         """
@@ -907,6 +922,13 @@ class SageDocTestParser(doctest.DocTestParser):
             Traceback (most recent call last):
             ...
             ValueError: the order of a finite field must be a prime power
+
+        A tag ``# known bug: PLATFORM`` only skips the example on the platform
+        that it names; on the other platforms, the example is subject to the
+        remaining tags (see :issue:`2079`) ::
+
+            sage: DTP2.parse('sage: 1 # known bug: macos # needs nonexistent.feature')
+            ['', '']
 
         Test that :issue:`26575` is resolved::
 
@@ -1022,6 +1044,7 @@ class SageDocTestParser(doctest.DocTestParser):
         res: list[doctest.Example | str] = doctest.DocTestParser.parse(self, string, *args)
         filtered: list[doctest.Example | str] = []
         persistent_optional_tags = self.file_optional_tags
+        persistent_optional_tags_with_values = dict(self.file_optional_tags)
         persistent_optional_tag_setter = None
         persistent_optional_tag_setter_index = None
         first_example_in_block = None
@@ -1080,6 +1103,8 @@ class SageDocTestParser(doctest.DocTestParser):
                     check_and_clear_tag_counts()
                     persistent_optional_tags = optional_tags
                     persistent_optional_tags.update(self.file_optional_tags)
+                    persistent_optional_tags_with_values = dict(self.file_optional_tags)
+                    persistent_optional_tags_with_values.update(optional_tags_with_values)
                     persistent_optional_tag_setter = first_example_in_block = item
                     persistent_optional_tag_setter_index = len(filtered)
                     first_example_in_block_index = None
@@ -1090,6 +1115,10 @@ class SageDocTestParser(doctest.DocTestParser):
                     first_example_in_block_index = len(filtered)
                 update_tag_counts(optional_tags)
                 optional_tags.update(persistent_optional_tags)
+                # All tags that apply to this example, including those set for
+                # the whole block or file, with their values
+                tags_with_values = dict(persistent_optional_tags_with_values)
+                tags_with_values.update(optional_tags_with_values)
                 item.optional_tags = frozenset(optional_tags)
                 item.probed_tags = set()
                 if optional_tags:
@@ -1114,16 +1143,20 @@ class SageDocTestParser(doctest.DocTestParser):
                                         extra.add(tag)
                                 elif tag not in available_software:
                                     extra.add(tag)
-                        if extra and any(tag in ["bug"] for tag in extra):
+                        if 'bug' in extra:
                             # Bug only occurs on a specific platform?
-                            bug_platform = optional_tags_with_values.get("bug")
+                            bug_platform = tags_with_values.get("bug")
                             # System platform as either linux, macos, or windows
                             system_platform = (
                                 platform.system().lower().replace("darwin", "macos")
                             )
                             if not bug_platform or bug_platform == system_platform:
                                 continue
-                        elif extra:
+                            # On other platforms, the known bug does not apply;
+                            # the remaining tags (in particular those of
+                            # '# needs') still have to be honored.
+                            extra.discard('bug')
+                        if extra:
                             if any(tag in external_software for tag in extra):
                                 # never probe "external" software
                                 continue
@@ -1161,6 +1194,7 @@ class SageDocTestParser(doctest.DocTestParser):
                 if '\n' in item:
                     check_and_clear_tag_counts()
                     persistent_optional_tags = self.file_optional_tags
+                    persistent_optional_tags_with_values = dict(self.file_optional_tags)
                     persistent_optional_tag_setter = first_example_in_block = None
                     persistent_optional_tag_setter_index = first_example_in_block_index = None
             filtered.append(item)
