@@ -12,6 +12,7 @@ from setuptools.dist import Distribution
 from distutils.command.build_scripts import build_scripts as distutils_build_scripts
 from setuptools.command.build_py import build_py as setuptools_build_py
 from setuptools.command.editable_wheel import editable_wheel as setuptools_editable_wheel
+from setuptools.command.sdist import sdist as setuptools_sdist
 from setuptools.errors import SetupError
 
 
@@ -57,6 +58,74 @@ def _exclusive_lock(path):
 
 def _dot_sage():
     return os.environ.get('DOT_SAGE', os.path.join(os.environ.get('HOME'), '.sage'))
+
+
+# A copy of the source tree of Sage has about ten thousand files.  This is not a
+# tight limit but a backstop against a repetition of the runaway described in
+# _copy_sage_root, which used to fill the filesystem.
+SAGE_ROOT_COPY_LIMIT = 100000
+
+
+def _copy_sage_root(src, dst):
+    """
+    Copy the source tree of the Sage distribution from SRC to DST.
+
+    DST must not exist yet.  Symbolic links are dereferenced, as they have to
+    be: in a checkout of the repository the links in ``sage_root`` point to
+    SRC's parent.
+
+    A link that leads back to a directory that is being copied must not be
+    followed, or the tree copies itself indefinitely.  The tree contains such
+    cycles through two links, ``sage_root/build`` to the ``build`` directory of
+    the repository and ``build/pkgs/*/src`` back to the distribution packages,
+    and the copy of the distribution packages contains ``sage_root`` again.  A
+    build that followed them without looking grew to 168 GB before it ran out
+    of disk space.
+    """
+    copied = 0
+    src = os.path.abspath(src)
+
+    def ancestors(path):
+        """
+        Return the real paths of PATH and of the directories below SRC that it
+        was entered from.
+        """
+        reals = {os.path.realpath(src)}
+        rel = os.path.relpath(path, src)
+        current = src
+        if rel != os.curdir:
+            for part in rel.split(os.sep):
+                current = os.path.join(current, part)
+                reals.add(os.path.realpath(current))
+        return reals
+
+    def ignore(path, names):
+        def is_cycle(name):
+            full = os.path.join(path, name)
+            if not os.path.isdir(full):
+                return False
+            return os.path.realpath(full) in ancestors(path)
+
+        # exclude all embedded src trees
+        if fnmatch.fnmatch(path, '*/build/pkgs/*'):
+            return ['src'] + [name for name in names if is_cycle(name)]
+        ### ignore more stuff --- .tox etc.
+        return [name for name in names
+                if name in ('.tox', '.git', '__pycache__',
+                            'sage-env-config',
+                            'prefix', 'local', 'venv', 'upstream',
+                            'config.status', 'config.log', 'logs')
+                or is_cycle(name)]
+
+    def copy_function(src_file, dst_file):
+        nonlocal copied
+        copied += 1
+        if copied > SAGE_ROOT_COPY_LIMIT:
+            raise SetupError(f"copying {src} would copy more than {SAGE_ROOT_COPY_LIMIT} files; "
+                             "refusing to continue")
+        return shutil.copy2(src_file, dst_file)
+
+    shutil.copytree(src, dst, ignore=ignore, copy_function=copy_function)
 
 
 class build_py(setuptools_build_py):
@@ -187,23 +256,11 @@ class build_py(setuptools_build_py):
     def _create_writable_sage_root(self, SAGE_ROOT):
         UPSTREAM = os.path.join(_dot_sage(), 'upstream')
 
-        def ignore(path, names):
-            # exclude all embedded src trees
-            if fnmatch.fnmatch(path, '*/build/pkgs/*'):
-                return ['src']
-            ### ignore more stuff --- .tox etc.
-            return [name for name in names
-                    if name in ('.tox', '.git', '__pycache__',
-                                'sage-env-config',
-                                'prefix', 'local', 'venv', 'upstream',
-                                'config.status', 'config.log', 'logs')]
-
         if not os.path.exists(os.path.join(SAGE_ROOT, 'config.status')):
             # config.status and other configure output has to be writable.
             # So (until the Sage distribution supports VPATH builds - #21469), we have to make a copy of sage_root.
             try:
-                shutil.copytree('sage_root', SAGE_ROOT,
-                                ignore=ignore)  # will fail if already exists
+                _copy_sage_root('sage_root', SAGE_ROOT)  # will fail if already exists
                 cmd = f'cd {SAGE_ROOT} && mkdir -p {UPSTREAM} && ln -sf {UPSTREAM} .'
                 os.system(cmd)
             except Exception as e:
@@ -235,8 +292,23 @@ class editable_wheel(setuptools_editable_wheel):
     _safely_run = setuptools_editable_wheel.run_command
 
 
+class sdist(setuptools_sdist):
+    r"""
+    Customized so that the sdist cannot contain a path that reaches back into
+    ``sage_root`` through the symbolic links of a checkout (see
+    _copy_sage_root).  ``MANIFEST.in`` prunes the source trees of the
+    distribution packages, but a path that enters ``sage_root`` a second time is
+    wrong whatever the manifest says.
+    """
+    def add_defaults(self):
+        setuptools_sdist.add_defaults(self)
+        self.filelist.files[:] = [filename for filename in self.filelist.files
+                                  if filename.split('/').count('sage_root') <= 1]
+
+
 setup(
     cmdclass=dict(build_py=build_py,
                   build_scripts=build_scripts,
-                  editable_wheel=editable_wheel)
+                  editable_wheel=editable_wheel,
+                  sdist=sdist)
 )
