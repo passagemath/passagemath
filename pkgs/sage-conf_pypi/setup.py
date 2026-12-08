@@ -43,6 +43,11 @@ def _exclusive_lock(path):
         yield
         return
 
+    # The lock file lives next to the writable SAGE_ROOT in DOT_SAGE, which does
+    # not exist yet when passagemath-conf is installed on a fresh system.
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
     fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
     try:
         try:
