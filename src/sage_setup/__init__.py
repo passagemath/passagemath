@@ -164,7 +164,11 @@ def sage_setup(distributions, *,
             package_data.update({"": [f
                                       for pkg, files in extra_files.items()
                                       for f in files]})
-            python_packages += list(package_data)
+            # The key "" holds the package data of all packages; it is not the
+            # name of a package, and listing it would map the project directory
+            # itself and hide the packages below it from the finder of an
+            # editable install.
+            python_packages += [package for package in package_data if package]
 
         log.warn('python_packages = {0}'.format(sorted(python_packages)))
         log.warn('python_modules = {0}'.format(sorted(m if isinstance(m, str) else m.name for m in python_modules)))
