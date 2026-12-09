@@ -6,6 +6,20 @@ on:
       run-id:
         description: 'Workflow run id'
         required: true
+      patterns:
+        description: 'Artifact patterns of the wheels, a JSON list'
+        default: >-
+          ["ubuntu-latest-manylinux-*-wheels",
+           "ubuntu-latest-musllinux-*-wheels",
+           "ubuntu-24.04-arm-manylinux-*-wheels",
+           "ubuntu-24.04-arm-musllinux-*-wheels",
+           "macos-26-intel-macosx-*-wheels",
+           "macos-26-macosx-*-wheels",
+           "windows-*-wheels",
+           "noarch-wheels"]
+      sdists-pattern:
+        description: 'Artifact pattern holding the sdists, published after all wheels'
+        default: 'dist'
   workflow_call:
     inputs:
       run-id:
@@ -14,6 +28,23 @@ on:
       patterns:
         type: string
         required: false
+        # Every wheel, Windows included; a caller that publishes a subset (for
+        # example dist-wheels-windows.yml) passes its own list.
+        default: >-
+          ["ubuntu-latest-manylinux-*-wheels",
+           "ubuntu-latest-musllinux-*-wheels",
+           "ubuntu-24.04-arm-manylinux-*-wheels",
+           "ubuntu-24.04-arm-musllinux-*-wheels",
+           "macos-26-intel-macosx-*-wheels",
+           "macos-26-macosx-*-wheels",
+           "windows-*-wheels",
+           "noarch-wheels"]
+      # Empty: publish no sdists.  dist-wheels-windows.yml leaves this empty so that
+      # its wheel upload does not have to be waited for before the sdists go up.
+      sdists-pattern:
+        type: string
+        required: false
+        default: ''
 
 jobs:
   publish:
@@ -21,17 +52,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Both ways in carry a default for `patterns`, and it is the same list: on a
+        # workflow_dispatch it can be edited before the run, a workflow_call uses it
+        # unless the caller passes a list of its own.
         pattern: >-
-          ${{ fromJson(inputs.patterns
-                       || '["ubuntu-latest-manylinux-*-wheels",
-                            "ubuntu-latest-musllinux-*-wheels",
-                            "ubuntu-24.04-arm-manylinux-*-wheels",
-                            "ubuntu-24.04-arm-musllinux-*-wheels",
-                            "macos-26-intel-macosx-*-wheels",
-                            "macos-26-macosx-*-wheels",
-                            "windows-*-wheels",
-                            "noarch-wheels",
-                            "dist"]') }}
+          ${{ fromJson(github.event.inputs.patterns || inputs.patterns) }}
     env:
       CAN_DEPLOY: ${{ secrets.SAGEMATH_PYPI_API_TOKEN != '' }}
     steps:
@@ -58,6 +83,36 @@ jobs:
           user: __token__
           password: ${{ secrets.SAGEMATH_PYPI_API_TOKEN }}
           packages-dir: wheelhouse/
+          skip-existing: true
+          verbose: true
+        if: env.CAN_DEPLOY == 'true'
+
+  publish_sdists:
+    # The sdists are published only after every wheel has been uploaded (#1585): PyPI
+    # does not accept a second file under the same name, so an sdist that lands too
+    # early cannot be replaced when a wheel build has to be retried for the release.
+    # `publish` is a matrix job with fail-fast: false, so this needs all of its jobs.
+    needs: [publish]
+    runs-on: ubuntu-latest
+    if: github.event.inputs.sdists-pattern || inputs.sdists-pattern
+    env:
+      CAN_DEPLOY: ${{ secrets.SAGEMATH_PYPI_API_TOKEN != '' }}
+    steps:
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ github.event.inputs.sdists-pattern || inputs.sdists-pattern }}
+          path: sdisthouse
+          merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.inputs.run-id || inputs.run-id || github.run_id }}
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          user: __token__
+          password: ${{ secrets.SAGEMATH_PYPI_API_TOKEN }}
+          packages-dir: sdisthouse/
           skip-existing: true
           verbose: true
         if: env.CAN_DEPLOY == 'true'
