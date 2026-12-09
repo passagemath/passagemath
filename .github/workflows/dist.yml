@@ -474,6 +474,19 @@ jobs:
          "macos-26-intel-macosx-*-wheels",
          "macos-26-macosx-*-wheels",
          "noarch-wheels"]
+      # Only when every wheel build succeeded: an sdist that reaches PyPI before a
+      # fixed wheel build cannot be replaced under the same name.  (upload_wheels
+      # runs on failure as well, so the result has to be asked for explicitly.)
+      sdists-pattern: >-
+        ${{
+          needs.sdists_for_pypi.result == 'success'
+          && needs.noarch_wheels_for_pypi.result == 'success'
+          && needs.build_wheels_side_a.result == 'success'
+          && needs.build_wheels_side_b.result == 'success'
+          && needs.build_wheels_side_c.result == 'success'
+          && 'dist'
+          || ''
+        }}
     secrets: inherit
 
   tox:
