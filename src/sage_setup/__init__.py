@@ -164,7 +164,11 @@ def sage_setup(distributions, *,
             package_data.update({"": [f
                                       for pkg, files in extra_files.items()
                                       for f in files]})
-            python_packages += list(package_data)
+            # The key "" holds the package data of all packages; it is not the
+            # name of a package, and listing it would map the project directory
+            # itself and hide the packages below it from the finder of an
+            # editable install.
+            python_packages += [package for package in package_data if package]
 
         log.warn('python_packages = {0}'.format(sorted(python_packages)))
         log.warn('python_modules = {0}'.format(sorted(m if isinstance(m, str) else m.name for m in python_modules)))
@@ -204,6 +208,22 @@ def sage_setup(distributions, *,
 
     if package_data is not None:
         kwds['package_data'] = package_data
+
+    if 'editable_wheel' in sys.argv:
+        # The directories of the library are implicit namespace packages (PEP
+        # 420).  setuptools implements an editable install either as a .pth file
+        # that puts the project directory on sys.path -- as the traditional
+        # build puts SAGE_SRC there -- or as a finder that maps every package to
+        # a directory.  Take the former: the finder needs every namespace
+        # package in ``packages``, and it gives the namespace a placeholder path
+        # entry that the library's own code does not expect in ``__path__``.
+        kwds['package_dir'] = {'': '.'}
+        # The finder would be the fallback for a layout that setuptools does not
+        # consider simple, so declare the namespace packages as well.
+        from sage_setup.find import namespace_packages
+        names = (list(python_packages) + list(python_modules)
+                 + [extension.name for extension in extensions])
+        python_packages = sorted(set(python_packages) | set(namespace_packages(names)))
 
     setup(cmdclass=cmdclass,
           packages=python_packages,
