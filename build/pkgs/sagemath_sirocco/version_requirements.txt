@@ -1,2 +1,2 @@
 # This file is updated on every release by the update-version script
-passagemath-sirocco == 10.10.1.alpha1
+passagemath-sirocco == 11.0.1.alpha0
