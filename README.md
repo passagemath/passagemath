@@ -572,7 +572,8 @@ sources takes effect without reinstalling.
     This creates the virtual environment `.venv/` in the source directory and
     installs `passagemath-standard` together with the distribution packages that it
     depends on.  `--package passagemath-standard` selects the dependencies of the
-    metapackage passagemath-standard.
+    metapackage passagemath-standard.  You can add several `--package` arguments
+    if you wish to build additional, optional packages.
 
 12. Then run Sage as usual:
 
