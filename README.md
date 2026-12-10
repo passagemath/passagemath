@@ -242,7 +242,7 @@ This makes technical sense because the dependencies will be localized to this di
 | [![PyPI: passagemath-linbox](https://img.shields.io/pypi/v/passagemath-linbox.svg?label=passagemath-linbox)](https://pypi.python.org/pypi/passagemath-linbox) provides the functionality of the [LinBox suite](https://linalg.org/) (Givaro, fflas-ffpack, LinBox). ‹Linux·macOS·WSL···Wasm› | [![PyPI: passagemath-lie](https://img.shields.io/pypi/v/passagemath-lie.svg?label=passagemath-lie)](https://pypi.python.org/pypi/passagemath-lie) provides the functionality of LiE. ‹Linux·macOS·WSL···›  |
 | [![PyPI: passagemath-m4ri-m4rie](https://img.shields.io/pypi/v/passagemath-m4ri-m4rie.svg?label=passagemath-m4ri-m4rie)](https://pypi.python.org/pypi/passagemath-m4ri-m4rie) provides the functionality of the libraries [m4ri](https://bitbucket.org/malb/m4ri/src/master/) and [m4rie](https://bitbucket.org/malb/m4rie/src/master/). ‹Linux·macOS·WSL·Windows·MSYS2·Wasm› | [![PyPI: passagemath-lrslib](https://img.shields.io/pypi/v/passagemath-lrslib.svg?label=passagemath-lrslib)](https://pypi.python.org/pypi/passagemath-lrslib) provides the functionality of [lrslib](http://cgm.cs.mcgill.ca/~avis/C/lrs.html), reverse search for vertex enumeration and convex hull problems. ‹Linux·macOS·WSL··MSYS2·›  |
 | [![PyPI: passagemath-maxima](https://img.shields.io/pypi/v/passagemath-maxima.svg?label=passagemath-maxima)](https://pypi.python.org/pypi/passagemath-maxima) provides the functionality of the computer algebra system Maxima. ‹Linux·macOS·WSL···› | [![PyPI: passagemath-macaulay2](https://img.shields.io/pypi/v/passagemath-macaulay2.svg?label=passagemath-macaulay2)](https://pypi.python.org/pypi/passagemath-macaulay2) provides an interface to [Macaulay2](https://github.com/Macaulay2/M2), for computing in commutative algebra, algebraic geometry and related fields. ‹Linux·macOS·WSL···›  |
-| | [![PyPI: passagemath-mathilda](https://img.shields.io/pypi/v/passagemath-mathilda.svg?label=passagemath-mathilda)](https://pypi.python.org/pypi/passagemath-mathilda) provides the functionality of the computer algebra system [Mathilda](https://github.com/stblake/mathilda). ‹Linux·macOS·WSL··MSYS2·›  |
+| | [![PyPI: passagemath-mathilda](https://img.shields.io/pypi/v/passagemath-mathilda.svg?label=passagemath-mathilda)](https://pypi.python.org/pypi/passagemath-mathilda) provides the functionality of the computer algebra system [Mathilda](https://github.com/stblake/mathilda). ‹Linux·macOS·WSL··MSYS2·Wasm›  |
 | [![PyPI: passagemath-nauty](https://img.shields.io/pypi/v/passagemath-nauty.svg?label=passagemath-nauty)](https://pypi.python.org/pypi/passagemath-nauty) provides the functionality of [nauty and traces](https://pallini.di.uniroma1.it), computing automorphism groups of graphs and digraphs. ‹Linux·macOS·WSL··MSYS2·Wasm› | [![PyPI: passagemath-mcqd](https://img.shields.io/pypi/v/passagemath-mcqd.svg?label=passagemath-mcqd)](https://pypi.python.org/pypi/passagemath-mcqd) provides the functionality of [mcqd](https://gitlab.com/janezkonc/mcqd), finding a maximum clique in a graph. ‹Linux·macOS·WSL··MSYS2·›  |
 | [![PyPI: passagemath-ntl](https://img.shields.io/pypi/v/passagemath-ntl.svg?label=passagemath-ntl)](https://pypi.python.org/pypi/passagemath-ntl) provides the functionality of [NTL](http://www.shoup.net/ntl/), a library for doing number theory. ‹Linux·macOS·WSL··MSYS2·Wasm› | [![PyPI: passagemath-meataxe](https://img.shields.io/pypi/v/passagemath-meataxe.svg?label=passagemath-meataxe)](https://pypi.python.org/pypi/passagemath-meataxe) provides matrices over small finite fields using [meataxe](http://users.minet.uni-jena.de/~king/SharedMeatAxe). ‹Linux·macOS·WSL··MSYS2·›  |
 | [![PyPI: passagemath-palp](https://img.shields.io/pypi/v/passagemath-palp.svg?label=passagemath-palp)](https://pypi.python.org/pypi/passagemath-palp) provides the functionality of [PALP](http://hep.itp.tuwien.ac.at/~kreuzer/CY/CYpalp.html), lattice polytopes with applications to toric geometry. ‹Linux·macOS·WSL···› | [![PyPI: passagemath-msolve](https://img.shields.io/pypi/v/passagemath-msolve.svg?label=passagemath-msolve)](https://pypi.python.org/pypi/passagemath-msolve) provides an interface to [msolve](https://msolve.lip6.fr/), the polynomial system solver. ‹Linux·macOS·WSL··MSYS2·›  |
@@ -330,8 +330,9 @@ This requires you to clone the git repository (as described in this README).
 * [\[Windows\] Preparing the Platform](#windows-preparing-the-platform)
 * [\[macOS\] Preparing the Platform](#macos-preparing-the-platform)
 * [Preparation for Building from Source](#preparation-for-building-from-source)
-* [Full Installation from Source as passagemath](#full-installation-from-source-as-passagemath)
-* [Traditional Installation from Source as Sage-the-Distribution](#traditional-installation-from-source-as-sage-the-distribution)
+* [Variant A: Editable Installation with a uv Workspace](#variant-a-editable-installation-with-a-uv-workspace)
+* [Variant B: Installation from Source with pip and constraint files](#variant-b-installation-from-source-with-pip-and-constraint-files)
+* [Variant C: Traditional Installation from Source as Sage-the-Distribution](#variant-c-traditional-installation-from-source-as-sage-the-distribution)
 * [Use With an Existing Jupyter Installation](#use-with-an-existing-jupyter-installation)
 * [Directory Layout](#directory-layout)
 
@@ -539,9 +540,72 @@ in the Installation Guide.
 
         $ make configure
 
+After this step, pick one of the installation variants A, B, C
+described in the following sections.
 
-Full Installation from Source as passagemath
---------------------------------------------
+
+Variant A: Editable Installation with a uv Workspace
+----------------------------------------------------
+
+The top-level `pyproject.toml` of the repository declares the modularized
+distribution packages in `pkgs/` as members of a
+[uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/).  This
+is the shortest way to a development installation: `uv` builds the packages from
+your clone and installs them in editable mode, so that a change to the Python
+sources takes effect without reinstalling.
+
+9.  Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+10. Optionally, configure passagemath-conf to prebuild all standard non-Python
+    prerequisites from source.
+
+    ```bash session
+    $ export SAGE_CONF_TARGETS="build-local"
+    ```
+
+    Otherwise, each Python package will separately request its non-Python
+    prerequisites to be built, which is slower.
+
+11. Run ``uv sync``: 
+
+    ```bash session
+    $ UV_LOCK_TIMEOUT=10000 uv sync --package passagemath-standard
+    ```
+
+    This creates the virtual environment `.venv/` in the source directory and
+    installs `passagemath-standard` together with the distribution packages that it
+    depends on.  `--package passagemath-standard` selects the dependencies of the
+    metapackage passagemath-standard.  You can add several `--package` arguments
+    if you wish to build additional, optional packages.
+
+12. Then run Sage as usual:
+
+    ```bash session
+    $ source .venv/bin/activate
+    (passagemath) $ sage --version
+    (passagemath) $ sage -c 'print(factor(2**20 - 1))'
+    (passagemath) $ sage -t src/sage/rings/rational.pyx
+    ```
+
+Alternatively, without activating the environment, use
+`uv run --package passagemath-standard sage` instead of `sage`.
+
+Remarks:
+
+- The first `uv sync` also builds the non-Python prerequisites (*SPKGs*) that the
+  distribution packages declare: `passagemath-conf` creates and configures a
+  `SAGE_ROOT` in a subdirectory of `~/.sage/`, builds the base toolchain there,
+  and the packages install what else they need into it.  This takes a while and
+  needs the build prerequisites described in the sections above.
+- Editable installs put the directory of each distribution package on
+  `sys.path`, as the traditional build does with `SAGE_SRC`.  After changing a
+  Cython module, or `pkgs/sage-setup` (the build machinery), run `uv sync` again;
+  add `--no-cache` in the latter case, because `uv` caches the editable wheels
+  and does not notice changes to a path build requirement that keep its version.
+
+
+Variant B: Installation from Source with pip and constraint files
+-----------------------------------------------------------------
 
 9.  Unless you need to install passagemath into a specific existing environment, we recommend
     to create and activate a fresh virtual environment over a suitable Python (3.12.x-3.15.x),
@@ -621,8 +685,8 @@ Full Installation from Source as passagemath
     Type <kbd>Ctrl</kbd>+<kbd>D</kbd> or `quit` to quit Sage.
 
 
-Traditional Installation from Source as Sage-the-Distribution
--------------------------------------------------------------
+Variant C: Traditional Installation from Source as Sage-the-Distribution
+------------------------------------------------------------------------
 
 9.  Optionally, decide on the installation prefix (`SAGE_LOCAL`):
 

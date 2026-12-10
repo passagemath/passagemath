@@ -77,3 +77,67 @@ def test_parse_known_bug_with_description_returns_empty():
     parser = SageDocTestParser(("sage",))
     parsed = parser.parse("sage: x = int('1'*4301) # known bug, #34506")
     assert parsed == ["", ""]
+
+
+@onlyLinux
+def test_parse_known_bug_macos_does_not_override_needs():
+    """A ``# known bug: macos`` must not make a doctest run on Linux when
+    its ``# needs`` tag is not satisfied.
+
+    See https://github.com/passagemath/passagemath/issues/2079
+    """
+    parser = SageDocTestParser(("sage",))
+    parsed = parser.parse(
+        "sage: x = int('1'*4301) # known bug: macos # needs mypkg.does_not_exist"
+    )
+    assert parsed == ["", ""]
+
+
+@onlyLinux
+def test_parse_known_bug_macos_does_not_override_optional():
+    parser = SageDocTestParser(("sage",))
+    parsed = parser.parse(
+        "sage: x = int('1'*4301) # known bug: macos, optional - mypkg_does_not_exist"
+    )
+    assert parsed == ["", ""]
+
+
+@onlyLinux
+def test_parse_file_known_bug_windows_returns_code_on_not_affected_os():
+    parser = SageDocTestParser(("sage",), file_optional_tags={"bug": "windows"})
+    parsed = parser.parse("sage: x = int('1'*4301)")
+    assert len(parsed) == 3
+    assert parsed[1].sage_source == "x = int('1'*4301)\n"
+
+
+@onlyLinux
+def test_parse_file_known_bug_linux_returns_empty_on_affected_os():
+    parser = SageDocTestParser(("sage",), file_optional_tags={"bug": "linux"})
+    parsed = parser.parse("sage: x = int('1'*4301)")
+    assert parsed == ["", ""]
+
+
+@onlyLinux
+def test_parse_block_known_bug_windows_returns_code_on_not_affected_os():
+    parser = SageDocTestParser(("sage",))
+    parsed = parser.parse(
+        "sage: # known bug: windows (hangs)\nsage: x = int('1'*4301)\n"
+    )
+    assert len(parsed) == 4
+    assert parsed[2].sage_source == "x = int('1'*4301)\n"
+
+
+@onlyLinux
+def test_parse_block_known_bug_macos_does_not_override_needs():
+    parser = SageDocTestParser(("sage",))
+    parsed = parser.parse(
+        "sage: # known bug: macos, needs mypkg.does_not_exist\nsage: x = int('1'*4301)\n"
+    )
+    assert parsed == ["", "", ""]
+
+
+def test_unparse_optional_tags_known_bug_platform_roundtrip():
+    from sage.doctest.parsing import unparse_optional_tags
+
+    assert unparse_optional_tags({"bug": "macos"}) == "# known bug: macos"
+    assert parse_optional_tags(unparse_optional_tags({"bug": "macos"})) == {"bug": "macos"}
