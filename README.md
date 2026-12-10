@@ -560,6 +560,9 @@ sources takes effect without reinstalling.
     $ export SAGE_CONF_TARGETS="build-local"
     ```
 
+    Otherwise, each Python package will separately request its non-Python
+    prerequisites to be built, which is slower.
+
 11. Run ``uv sync``: 
 
     ```bash session
