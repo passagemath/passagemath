@@ -48,6 +48,15 @@ packages = [
     "sage.cli",
     "sage.features",
 ]
+# The directories of the library are implicit namespace packages (PEP 420): they
+# have no __init__.py, and setuptools only imports such a package if it is
+# declared in "packages" or if an editable install puts the directory that
+# contains it on sys.path.  Declaring a package directory makes setuptools use
+# the latter for the editable install, as the traditional build does; without
+# it, "import sage" fails in editable installs and in build environments.  The
+# other distribution packages of the library declare the namespace packages in
+# "packages" (see sage_setup.find.namespace_packages).
+package-dir = {"" = "."}
 script-files = [
     # The sage script
     "bin/sage",

@@ -50,6 +50,14 @@ documentation = "https://passagemath.org/docs/latest"
 [project.scripts]
 sage-config = "sage.config:_main"
 
+# The build of this distribution package needs the files of
+# passagemath-bootstrap (see BOOTSTRAP_TREES and BOOTSTRAP_COMMANDS in
+# setup.py), which is a member of the uv workspace of this repository in a
+# source checkout.  (The other distribution packages take their
+# [tool.uv.sources] from m4/pyproject_toml_metadata.m4.)
+[tool.uv.sources]
+passagemath-bootstrap = { workspace = true }
+
 [tool.setuptools]
 packages = ["_sage_conf"]
 py-modules = ["sage.config"]

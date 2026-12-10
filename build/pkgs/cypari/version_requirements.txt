@@ -1,1 +1,1 @@
-cypari2
+cypari2 >=2.2.1; sys_platform != "win32"

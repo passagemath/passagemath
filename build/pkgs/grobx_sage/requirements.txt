@@ -1,1 +1,1 @@
-grobx-sage
+grobx-sage; python_version>="3.12"

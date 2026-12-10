@@ -58,9 +58,14 @@ nbextpath = os.path.join("share", "jupyter", "nbextensions", "gp-mode")
 nbconfpath = os.path.join("etc", "jupyter", "nbconfig", "notebook.d")
 
 
-if not (len(sys.argv) > 1 and (sys.argv[1] in ["sdist", "egg_info", "dist_info"])):
+def ext_modules():
+    """
+    Invoked by sage_setup only after the SPKG environment is provisioned,
+    and not for sdist/egg-info.
+    """
     from autogen import rebuild
     rebuild()
+    return []
 
 
 sage_setup(['sagemath-pari'],
@@ -77,6 +82,7 @@ sage_setup(['sagemath-pari'],
                'cypari2',
                'PARIKernel',
             ],
+           ext_modules=ext_modules,
            package_data={"sage": [
                "ext_data/pari/**",
             ],
