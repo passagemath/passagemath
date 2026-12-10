@@ -164,11 +164,11 @@ def sage_setup(distributions, *,
             package_data.update({"": [f
                                       for pkg, files in extra_files.items()
                                       for f in files]})
-            # The key "" holds the package data of all packages; it is not the
-            # name of a package, and listing it would map the project directory
-            # itself and hide the packages below it from the finder of an
-            # editable install.
-            python_packages += [package for package in package_data if package]
+            # Also list the keys as packages: a package data key that is not
+            # listed as a package is not installed.  In particular the key ""
+            # -- the package data of all packages -- makes setuptools copy the
+            # extra files (pyx, pxd, h) of every package into the wheel.
+            python_packages += list(package_data)
 
         log.warn('python_packages = {0}'.format(sorted(python_packages)))
         log.warn('python_modules = {0}'.format(sorted(m if isinstance(m, str) else m.name for m in python_modules)))
@@ -219,11 +219,16 @@ def sage_setup(distributions, *,
         # entry that the library's own code does not expect in ``__path__``.
         kwds['package_dir'] = {'': '.'}
         # The finder would be the fallback for a layout that setuptools does not
-        # consider simple, so declare the namespace packages as well.
+        # consider simple, so declare the namespace packages as well.  Leave out
+        # the package data key "": it is not a package name, and as a package it
+        # maps the project directory itself and hides the packages below it from
+        # the finder.
         from sage_setup.find import namespace_packages
-        names = (list(python_packages) + list(python_modules)
+        names = ([package for package in python_packages if package]
+                 + list(python_modules)
                  + [extension.name for extension in extensions])
-        python_packages = sorted(set(python_packages) | set(namespace_packages(names)))
+        python_packages = sorted({package for package in python_packages if package}
+                                 | set(namespace_packages(names)))
 
     setup(cmdclass=cmdclass,
           packages=python_packages,
