@@ -45,9 +45,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Mathematics",
 ]
 dependencies = [
-  #'passagemath-standard',
   'conway-polynomials >=0.8',
-  'cypari2 >=2.2.1; sys_platform != "win32"',
   'six >=1.15.0',
   # Exclude 1.12.0 because of https://github.com/sagemath/cysignals/issues/212, https://github.com/passagemath/passagemath/issues/445
   'cysignals >=1.11.2, != 1.12.0',
@@ -236,14 +234,6 @@ dev = [
   "tqdm",
   "uv",
   "virtualenv >=21.14.13",
-  'cypari2 >=2.2.1; sys_platform != "win32"', # Duplicate build-system requirement to fix editable installs with uv
-  'cysignals >=1.12.1', # Duplicate build-system requirement to fix editable installs with uv
-  'cython >=3.1.0', # Duplicate build-system requirement to fix editable installs with uv
-  'gmpy2 >=2.1.5', # Duplicate build-system requirement to fix editable installs with uv
-  'jinja2', # Duplicate build-system requirement to fix editable installs with uv
-  'memory_allocator', # Duplicate build-system requirement to fix editable installs with uv
-  'meson-python', # Duplicate build-system requirement to fix editable installs with uv
-  'numpy >=2.3.0', # Duplicate build-system requirement to fix editable installs with uv
 ]
 docs = [
   "furo",
