@@ -563,7 +563,7 @@ sources takes effect without reinstalling.
 11. Run ``uv sync``: 
 
     ```bash session
-    $ uv sync --frozen --package passagemath-standard
+    $ UV_LOCK_TIMEOUT=10000 uv sync --frozen --package passagemath-standard
     ```
 
     This creates the virtual environment `.venv/` in the source directory and
