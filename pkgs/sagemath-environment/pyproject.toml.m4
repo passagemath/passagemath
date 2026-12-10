@@ -49,14 +49,13 @@ packages = [
     "sage.features",
 ]
 # The directories of the library are implicit namespace packages (PEP 420): they
-# have no __init__.py, and setuptools only imports such a package if it is
-# declared in "packages" or if an editable install puts the directory that
-# contains it on sys.path.  Declaring a package directory makes setuptools use
-# the latter for the editable install, as the traditional build does; without
-# it, "import sage" fails in editable installs and in build environments.  The
-# other distribution packages of the library declare the namespace packages in
-# "packages" (see sage_setup.find.namespace_packages).
-package-dir = {"" = "."}
+# have no __init__.py.  setuptools imports such a package from an editable
+# install only if it is declared in "packages", so the packages of this
+# distribution package appear here (the editable install is made strict in
+# setup.py).  This distribution package does not use sage_setup, which provides
+# the same for the other distribution packages of the library (see
+# sage_setup.find.namespace_packages), because it provides the modules that
+# sage_setup imports.
 script-files = [
     # The sage script
     "bin/sage",
