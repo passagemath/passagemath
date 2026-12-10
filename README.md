@@ -327,8 +327,9 @@ This requires you to clone the git repository (as described in this README).
 * [\[Windows\] Preparing the Platform](#windows-preparing-the-platform)
 * [\[macOS\] Preparing the Platform](#macos-preparing-the-platform)
 * [Preparation for Building from Source](#preparation-for-building-from-source)
-* [Full Installation from Source as passagemath](#full-installation-from-source-as-passagemath)
-* [Traditional Installation from Source as Sage-the-Distribution](#traditional-installation-from-source-as-sage-the-distribution)
+* [Variant A: Editable Installation with a uv Workspace](#variant-a-editable-installation-with-a-uv-workspace)
+* [Variant B: Installation from Source with pip and constraint files](#variant-b-installation-from-source-with-pip-and-constraint-files)
+* [Variant C: Traditional Installation from Source as Sage-the-Distribution](#variant-c-traditional-installation-from-source-as-sage-the-distribution)
 * [Use With an Existing Jupyter Installation](#use-with-an-existing-jupyter-installation)
 * [Directory Layout](#directory-layout)
 
@@ -536,9 +537,72 @@ in the Installation Guide.
 
         $ make configure
 
+After this step, pick one of the installation variants A, B, C
+described in the following sections.
 
-Full Installation from Source as passagemath
---------------------------------------------
+
+Variant A: Editable Installation with a uv Workspace
+----------------------------------------------------
+
+The top-level `pyproject.toml` of the repository declares the modularized
+distribution packages in `pkgs/` as members of a
+[uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/).  This
+is the shortest way to a development installation: `uv` builds the packages from
+your clone and installs them in editable mode, so that a change to the Python
+sources takes effect without reinstalling.
+
+9.  Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+10. Optionally, configure passagemath-conf to prebuild all standard non-Python
+    prerequisites from source.
+
+    ```bash session
+    $ export SAGE_CONF_TARGETS="build-local"
+    ```
+
+    Otherwise, each Python package will separately request its non-Python
+    prerequisites to be built, which is slower.
+
+11. Run ``uv sync``: 
+
+    ```bash session
+    $ UV_LOCK_TIMEOUT=10000 uv sync --package passagemath-standard
+    ```
+
+    This creates the virtual environment `.venv/` in the source directory and
+    installs `passagemath-standard` together with the distribution packages that it
+    depends on.  `--package passagemath-standard` selects the dependencies of the
+    metapackage passagemath-standard.  You can add several `--package` arguments
+    if you wish to build additional, optional packages.
+
+12. Then run Sage as usual:
+
+    ```bash session
+    $ source .venv/bin/activate
+    (passagemath) $ sage --version
+    (passagemath) $ sage -c 'print(factor(2**20 - 1))'
+    (passagemath) $ sage -t src/sage/rings/rational.pyx
+    ```
+
+Alternatively, without activating the environment, use
+`uv run --package passagemath-standard sage` instead of `sage`.
+
+Remarks:
+
+- The first `uv sync` also builds the non-Python prerequisites (*SPKGs*) that the
+  distribution packages declare: `passagemath-conf` creates and configures a
+  `SAGE_ROOT` in a subdirectory of `~/.sage/`, builds the base toolchain there,
+  and the packages install what else they need into it.  This takes a while and
+  needs the build prerequisites described in the sections above.
+- Editable installs put the directory of each distribution package on
+  `sys.path`, as the traditional build does with `SAGE_SRC`.  After changing a
+  Cython module, or `pkgs/sage-setup` (the build machinery), run `uv sync` again;
+  add `--no-cache` in the latter case, because `uv` caches the editable wheels
+  and does not notice changes to a path build requirement that keep its version.
+
+
+Variant B: Installation from Source with pip and constraint files
+-----------------------------------------------------------------
 
 9.  Unless you need to install passagemath into a specific existing environment, we recommend
     to create and activate a fresh virtual environment over a suitable Python (3.11.x-3.14.x),
@@ -618,8 +682,8 @@ Full Installation from Source as passagemath
     Type <kbd>Ctrl</kbd>+<kbd>D</kbd> or `quit` to quit Sage.
 
 
-Traditional Installation from Source as Sage-the-Distribution
--------------------------------------------------------------
+Variant C: Traditional Installation from Source as Sage-the-Distribution
+------------------------------------------------------------------------
 
 9.  Optionally, decide on the installation prefix (`SAGE_LOCAL`):
 
