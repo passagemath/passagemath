@@ -327,9 +327,9 @@ This requires you to clone the git repository (as described in this README).
 * [\[Windows\] Preparing the Platform](#windows-preparing-the-platform)
 * [\[macOS\] Preparing the Platform](#macos-preparing-the-platform)
 * [Preparation for Building from Source](#preparation-for-building-from-source)
-* [Using the uv Workspace](#using-the-uv-workspace)
-* [Full Installation from Source as passagemath](#full-installation-from-source-as-passagemath)
-* [Traditional Installation from Source as Sage-the-Distribution](#traditional-installation-from-source-as-sage-the-distribution)
+* [Variant A: Editable Installation with a uv Workspace](#variant-a-editable-installation-with-a-uv-workspace)
+* [Variant B: Installation from Source with pip and constraint files](#variant-b-installation-from-source-with-pip-and-constraint-files)
+* [Variant C: Traditional Installation from Source as Sage-the-Distribution](#variant-c-traditional-installation-from-source-as-sage-the-distribution)
 * [Use With an Existing Jupyter Installation](#use-with-an-existing-jupyter-installation)
 * [Directory Layout](#directory-layout)
 
