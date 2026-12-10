@@ -594,10 +594,6 @@ Remarks:
   `SAGE_ROOT` in a subdirectory of `~/.sage/`, builds the base toolchain there,
   and the packages install what else they need into it.  This takes a while and
   needs the build prerequisites described in the sections above.
-- Pass `--package passagemath-standard` to `uv run` as well: without it, `uv`
-  syncs the root project `passagemath`, whose dependencies include the PyPI
-  releases of packages such as `cypari2` that the workspace distributions
-  provide themselves, and the two installations shadow each other.
 - Editable installs put the directory of each distribution package on
   `sys.path`, as the traditional build does with `SAGE_SRC`.  After changing a
   Cython module, or `pkgs/sage-setup` (the build machinery), run `uv sync` again;
