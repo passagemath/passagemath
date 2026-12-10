@@ -566,13 +566,13 @@ sources takes effect without reinstalling.
 11. Run ``uv sync``: 
 
     ```bash session
-    $ UV_LOCK_TIMEOUT=10000 uv sync --frozen --package passagemath-standard
+    $ UV_LOCK_TIMEOUT=10000 uv sync --package passagemath-standard
     ```
 
     This creates the virtual environment `.venv/` in the source directory and
     installs `passagemath-standard` together with the distribution packages that it
     depends on.  `--package passagemath-standard` selects the dependencies of the
-    main distribution; use `uv sync --frozen --all-packages` to install every
+    main distribution; use `uv sync --all-packages` to install every
     package of the workspace.
 
 12. Then run Sage as usual:
@@ -585,7 +585,7 @@ sources takes effect without reinstalling.
     ```
 
 Alternatively, without activating the environment, use
-`uv run --frozen --package passagemath-standard sage` instead of `sage`.
+`uv run --package passagemath-standard sage` instead of `sage`.
 
 Remarks:
 
@@ -594,9 +594,6 @@ Remarks:
   `SAGE_ROOT` in a subdirectory of `~/.sage/`, builds the base toolchain there,
   and the packages install what else they need into it.  This takes a while and
   needs the build prerequisites described in the sections above.
-- `--frozen` is needed at the moment because `uv.lock` cannot be updated: an
-  optional dependency (`grobx-sage`) requires Python 3.12, while the workspace
-  supports Python 3.11 to 3.14.  Once that is resolved, plain `uv sync` works.
 - Pass `--package passagemath-standard` to `uv run` as well: without it, `uv`
   syncs the root project `passagemath`, whose dependencies include the PyPI
   releases of packages such as `cypari2` that the workspace distributions
