@@ -537,9 +537,12 @@ in the Installation Guide.
 
         $ make configure
 
+After this step, pick one of the installation variants A, B, C
+described in the following sections.
 
-Using the uv Workspace
-----------------------
+
+Variant A: Editable Installation with a uv Workspace
+----------------------------------------------------
 
 The top-level `pyproject.toml` of the repository declares the modularized
 distribution packages in `pkgs/` as members of a
@@ -548,29 +551,37 @@ is the shortest way to a development installation: `uv` builds the packages from
 your clone and installs them in editable mode, so that a change to the Python
 sources takes effect without reinstalling.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-bootstrap the source tree as in step 8 above.  Then, in the source directory:
+9.  Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-```bash session
-$ uv sync --frozen --package passagemath-standard
-```
+10. Optionally, configure passagemath-conf to prebuild all standard non-Python
+    prerequisites from source.
 
-This creates the virtual environment `.venv/` in the source directory and
-installs `passagemath-standard` together with the distribution packages that it
-depends on.  `--package passagemath-standard` selects the dependencies of the
-main distribution; use `uv sync --frozen --all-packages` to install every
-package of the workspace.
+    ```bash session
+    $ export SAGE_CONF_TARGETS="build-local"
+    ```
 
-Then run Sage as usual:
+11. Run ``uv sync``: 
 
-```bash session
-$ source .venv/bin/activate
-(passagemath) $ sage --version
-(passagemath) $ sage -c 'print(factor(2**20 - 1))'
-(passagemath) $ sage -t src/sage/rings/rational.pyx
-```
+    ```bash session
+    $ uv sync --frozen --package passagemath-standard
+    ```
 
-Without activating the environment, use
+    This creates the virtual environment `.venv/` in the source directory and
+    installs `passagemath-standard` together with the distribution packages that it
+    depends on.  `--package passagemath-standard` selects the dependencies of the
+    main distribution; use `uv sync --frozen --all-packages` to install every
+    package of the workspace.
+
+12. Then run Sage as usual:
+
+    ```bash session
+    $ source .venv/bin/activate
+    (passagemath) $ sage --version
+    (passagemath) $ sage -c 'print(factor(2**20 - 1))'
+    (passagemath) $ sage -t src/sage/rings/rational.pyx
+    ```
+
+Alternatively, without activating the environment, use
 `uv run --frozen --package passagemath-standard sage` instead of `sage`.
 
 Remarks:
@@ -594,8 +605,8 @@ Remarks:
   and does not notice changes to a path build requirement that keep its version.
 
 
-Full Installation from Source as passagemath
---------------------------------------------
+Variant B: Installation from Source with pip and constraint files
+-----------------------------------------------------------------
 
 9.  Unless you need to install passagemath into a specific existing environment, we recommend
     to create and activate a fresh virtual environment over a suitable Python (3.11.x-3.14.x),
@@ -675,8 +686,8 @@ Full Installation from Source as passagemath
     Type <kbd>Ctrl</kbd>+<kbd>D</kbd> or `quit` to quit Sage.
 
 
-Traditional Installation from Source as Sage-the-Distribution
--------------------------------------------------------------
+Variant C: Traditional Installation from Source as Sage-the-Distribution
+------------------------------------------------------------------------
 
 9.  Optionally, decide on the installation prefix (`SAGE_LOCAL`):
 
