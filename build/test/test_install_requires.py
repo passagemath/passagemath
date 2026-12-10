@@ -31,12 +31,11 @@ class InstallRequiresTestCase(unittest.TestCase):
         self.assertNotIn('gmp', spkgs)
 
     def test_install_requires(self):
-        self.assertEqual(install_requires('numpy'), ('numpy >=2.1', "'numpy >=2.1',"))
-        self.assertEqual(install_requires('zipp'), ('zipp >=0.5.2', "'zipp >=0.5.2',"))
+        self.assertEqual(install_requires('numpy'), "'numpy >=2.1',")
+        self.assertEqual(install_requires('zipp'), "'zipp >=0.5.2',")
 
     def test_m4_definitions(self):
-        versions, versions_toml, configures = m4_definitions(['zipp'])
-        self.assertEqual(versions, ['define(>>>SPKG_INSTALL_REQUIRES_zipp<<<, >>>zipp >=0.5.2<<<)dnl'])
+        versions_toml, configures = m4_definitions(['zipp'])
         self.assertEqual(versions_toml,
                          ["define(>>>SPKG_INSTALL_REQUIRES_zipp<<<, >>>'zipp >=0.5.2',<<<)dnl"])
         self.assertEqual(configures,
@@ -44,16 +43,16 @@ class InstallRequiresTestCase(unittest.TestCase):
 
     def test_multiline_requirement(self):
         # cysignals declares several requirements; m4 definitions hold a single line
-        versions, versions_toml, configures = m4_definitions(['cysignals'])
-        self.assertEqual(len(versions), 1)
-        self.assertNotIn('\n', versions[0])
+        versions_toml, configures = m4_definitions(['cysignals'])
+        self.assertEqual(len(versions_toml), 1)
+        self.assertNotIn('\n', versions_toml[0])
         self.assertIn("'cysignals !=1.12.4; sys_platform == \"win32\"', "
                       "'cysignals >= 1.12.6; python_version >= \"3.14\"', "
                       "'cysignals >=1.11.2, != 1.12.0',", versions_toml[0])
 
     def test_double_quote_escaping(self):
         # The m4_define form used by m4/sage_spkg_configures.m4 escapes double quotes
-        versions, versions_toml, configures = m4_definitions(['cysignals'])
+        versions_toml, configures = m4_definitions(['cysignals'])
         self.assertIn('python_version >= "3.14"', versions_toml[0])
         self.assertIn('python_version >= \\"3.14\\"', configures[0])
 

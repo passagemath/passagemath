@@ -7,8 +7,7 @@ Python packages (SPKGs) of the Sage distribution and by the top-level
 ``pyproject.toml``.  ``sage_bootstrap.bootstrap_m4`` writes them into the m4
 files of ``bootstrap``.  They are used in two forms:
 
-- ``m4/sage_spkg_versions.m4`` and ``m4/sage_spkg_versions_toml.m4`` are
-  ``include``d by the ``pkgs/*/requirements-editable.txt.m4`` and
+- ``m4/sage_spkg_versions_toml.m4`` is ``include``d by the
   ``pkgs/*/pyproject.toml.m4`` templates, so the requirement strings are only
   needed at ``bootstrap`` time;
 
@@ -40,7 +39,6 @@ REQUIREMENTS_FILE_NAMES = ('requirements.txt', 'version_requirements.txt')
 
 #: The m4 files, relative to ``SAGE_ROOT``, that ``bootstrap`` writes from the
 #: definitions of this module (see ``sage_bootstrap.bootstrap_m4``).
-VERSIONS_M4 = os.path.join('m4', 'sage_spkg_versions.m4')
 VERSIONS_TOML_M4 = os.path.join('m4', 'sage_spkg_versions_toml.m4')
 
 #: The m4 quote characters used in the generated files.  They are set to `>>>` and `<<<`
@@ -66,21 +64,17 @@ def spkgs_with_install_requires():
 
 def install_requires(spkg):
     """
-    Return the Python package requirements of the SPKG ``spkg`` in the two m4 formats.
+    Return the Python package requirements of the SPKG ``spkg`` in the m4 format.
 
-    OUTPUT: a pair of strings, giving the requirements in the format of
-    ``install-requires`` and of ``install-requires-toml``, respectively.  The
-    lines are joined into a single line because that is what an m4 definition
-    holds.
+    The lines are joined into a single line because that is what an m4
+    definition holds.
 
     EXAMPLES::
 
         >>> install_requires('numpy')
-        ('numpy >=2.1', "'numpy >=2.1',")
+        "'numpy >=2.1',"
     """
-    requires = _join_m4_value(get_system_packages('install-requires', [spkg]))
-    requires_toml = _join_m4_value(get_system_packages('install-requires-toml', [spkg]))
-    return requires, requires_toml
+    return _join_m4_value(get_system_packages('install-requires-toml', [spkg]))
 
 
 def _join_m4_value(lines):
@@ -95,24 +89,22 @@ def m4_definitions(spkgs):
     """
     Return the m4 definitions that define ``SPKG_INSTALL_REQUIRES_<spkg>`` for ``spkgs``.
 
-    OUTPUT: a triple of lists of lines, to be used for the files
-    ``m4/sage_spkg_versions.m4``, ``m4/sage_spkg_versions_toml.m4``, and
-    ``m4/sage_spkg_configures.m4``, respectively.
+    OUTPUT: a pair of lists of lines, to be used for the files
+    ``m4/sage_spkg_versions_toml.m4`` and ``m4/sage_spkg_configures.m4``,
+    respectively.
 
-    The definitions for the first two files use the m4 quote characters
-    ``>>>`` and ``<<<``; the ones for ``m4/sage_spkg_configures.m4`` are
-    quoted with ``[[...]]`` and have their double quotes escaped.
+    The definitions for the first file use the m4 quote characters ``>>>``
+    and ``<<<``; the ones for ``m4/sage_spkg_configures.m4`` are quoted with
+    ``[[...]]`` and have their double quotes escaped.
     """
-    versions = []
     versions_toml = []
     configures = []
     for spkg in spkgs:
-        requires, requires_toml = install_requires(spkg)
-        versions.append("define(>>>SPKG_INSTALL_REQUIRES_{0}<<<, >>>{1}<<<)dnl".format(spkg, requires))
+        requires_toml = install_requires(spkg)
         versions_toml.append("define(>>>SPKG_INSTALL_REQUIRES_{0}<<<, >>>{1}<<<)dnl".format(spkg, requires_toml))
         configures.append("m4_define([SPKG_INSTALL_REQUIRES_{0}], [[{1}]])dnl".format(
             spkg, requires_toml.replace('"', '\\"')))
-    return versions, versions_toml, configures
+    return versions_toml, configures
 
 
 def m4_file_text(definitions):

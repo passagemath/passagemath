@@ -27,9 +27,10 @@
 /wheels
 
 /m4/sage_spkg_configures.m4
-/m4/sage_spkg_versions*.m4
+/m4/sage_spkg_versions_toml.m4
 
 # no longer generated, but may still be in user worktrees
+/m4/sage_spkg_versions.m4
 /src/lib/pkgconfig
 
 # Conda environment files (auto-generated)
@@ -214,7 +215,7 @@ build/bin/sage-build-env-config
 /pkgs/sage-setup/pyproject.toml
 
 /pkgs/sagemath-*/pyproject.toml
-/pkgs/sagemath-*/requirements*.txt
+/pkgs/sagemath-*/requirements.txt
 # old
 /pkgs/sagemath-*/setup.cfg
 # future

@@ -23,7 +23,7 @@ from io import open
 
 from sage_bootstrap.bootstrap_m4 import configures_text, write_bootstrap_m4
 from sage_bootstrap.expand_class import PackageClass
-from sage_bootstrap.install_requires import (VERSIONS_M4, VERSIONS_TOML_M4,
+from sage_bootstrap.install_requires import (VERSIONS_TOML_M4,
                                              m4_definitions, m4_file_text,
                                              spkgs_with_install_requires)
 
@@ -54,7 +54,7 @@ class ConfiguresTextTestCase(unittest.TestCase):
 
     def test_definitions(self):
         # the definitions are those of the install_requires module
-        expected = m4_definitions(spkgs_with_install_requires())[2]
+        _, expected = m4_definitions(spkgs_with_install_requires())
         self.assertEqual([line for line in self.lines if line.startswith('m4_define(')],
                          expected)
 
@@ -98,15 +98,13 @@ class WriteBootstrapM4TestCase(unittest.TestCase):
         try:
             self.assertIsNone(write_bootstrap_m4(output_dir=tmpdir))
             self.assertEqual(sorted(os.listdir(os.path.join(tmpdir, 'm4'))),
-                             ['sage_spkg_configures.m4', 'sage_spkg_versions.m4',
-                              'sage_spkg_versions_toml.m4'])
+                             ['sage_spkg_configures.m4', 'sage_spkg_versions_toml.m4'])
             with open(os.path.join(tmpdir, 'm4', 'sage_spkg_configures.m4'),
                       encoding='utf-8') as f:
                 self.assertEqual(f.read(), configures_text())
-            for path, index in [(VERSIONS_M4, 0), (VERSIONS_TOML_M4, 1)]:
-                with open(os.path.join(tmpdir, path), encoding='utf-8') as f:
-                    self.assertEqual(f.read(), m4_file_text(
-                        m4_definitions(spkgs_with_install_requires())[index]))
+            versions_toml, _ = m4_definitions(spkgs_with_install_requires())
+            with open(os.path.join(tmpdir, VERSIONS_TOML_M4), encoding='utf-8') as f:
+                self.assertEqual(f.read(), m4_file_text(versions_toml))
         finally:
             import shutil
             shutil.rmtree(tmpdir)
@@ -116,10 +114,10 @@ class WriteBootstrapM4TestCase(unittest.TestCase):
         tmpdir = tempfile.mkdtemp()
         try:
             write_bootstrap_m4(output_dir=tmpdir)
-            with open(os.path.join(tmpdir, 'm4', 'sage_spkg_versions.m4'), 'w') as f:
+            with open(os.path.join(tmpdir, VERSIONS_TOML_M4), 'w') as f:
                 f.write(u'stale')
             write_bootstrap_m4(output_dir=tmpdir)
-            with open(os.path.join(tmpdir, 'm4', 'sage_spkg_versions.m4'),
+            with open(os.path.join(tmpdir, VERSIONS_TOML_M4),
                       encoding='utf-8') as f:
                 self.assertTrue(f.read().startswith('changequote('))
         finally:
@@ -146,7 +144,6 @@ class WriteBootstrapM4TestCase(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, stderr)
         self.assertEqual(stdout.splitlines(),
                          ["sage-bootstrap-m4: installing 'm4/sage_spkg_configures.m4'",
-                          "sage-bootstrap-m4: installing 'm4/sage_spkg_versions.m4'",
                           "sage-bootstrap-m4: installing 'm4/sage_spkg_versions_toml.m4'"])
         # the arguments are not accepted
         proc = subprocess.Popen([EXECUTABLE, 'zipp'], env=env,
