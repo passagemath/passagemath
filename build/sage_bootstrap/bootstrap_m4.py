@@ -26,7 +26,7 @@ from io import open
 from sage_bootstrap.env import SAGE_ROOT
 from sage_bootstrap.package import Package
 from sage_bootstrap.expand_class import PackageClass
-from sage_bootstrap.install_requires import (VERSIONS_M4, VERSIONS_TOML_M4,
+from sage_bootstrap.install_requires import (VERSIONS_TOML_M4,
                                              m4_definitions, m4_file_text,
                                              spkgs_with_install_requires)
 
@@ -87,7 +87,8 @@ def configures_text():
             configures.append(config)
 
     # The definitions from the Python package requirements
-    lines.extend(m4_definitions(spkgs_with_install_requires())[2])
+    _, definitions = m4_definitions(spkgs_with_install_requires())
+    lines.extend(definitions)
 
     # Initialize SAGE_ENABLE... options for standard packages
     enable_lines = []
@@ -123,10 +124,10 @@ def configures_text():
 
 def write_bootstrap_m4(output_dir=None, quiet=True):
     """
-    Write the three m4 files that ``bootstrap`` generates.
+    Write the two m4 files that ``bootstrap`` generates.
 
-    The files are ``m4/sage_spkg_configures.m4``, ``m4/sage_spkg_versions.m4``
-    and ``m4/sage_spkg_versions_toml.m4`` in ``output_dir`` (default:
+    The files are ``m4/sage_spkg_configures.m4`` and
+    ``m4/sage_spkg_versions_toml.m4`` in ``output_dir`` (default:
     ``SAGE_ROOT``).  Each file is removed before it is written, and its name is
     reported unless ``quiet``.
     """
@@ -141,9 +142,8 @@ def write_bootstrap_m4(output_dir=None, quiet=True):
             raise
 
     spkgs = spkgs_with_install_requires()
-    versions, versions_toml, _ = m4_definitions(spkgs)
+    versions_toml, _ = m4_definitions(spkgs)
     contents = [(CONFIGURES_M4, configures_text()),
-                (VERSIONS_M4, m4_file_text(versions)),
                 (VERSIONS_TOML_M4, m4_file_text(versions_toml))]
     for name, text in contents:
         path = os.path.join(output_dir, name)
