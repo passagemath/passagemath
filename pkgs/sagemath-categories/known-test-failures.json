@@ -2037,8 +2037,7 @@
         "ntests": 128
     },
     "sage.structure.coerce_dict": {
-        "failed": true,
-        "ntests": 289
+        "ntests": 286
     },
     "sage.structure.coerce_maps": {
         "ntests": 87
