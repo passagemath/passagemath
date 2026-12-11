@@ -1730,7 +1730,6 @@
         "ntests": 31
     },
     "sage.rings.polynomial.flatten": {
-        "failed": true,
         "ntests": 133
     },
     "sage.rings.polynomial.ideal": {
@@ -1754,7 +1753,7 @@
         "ntests": 458
     },
     "sage.rings.polynomial.multi_polynomial_element": {
-        "ntests": 251
+        "ntests": 266
     },
     "sage.rings.polynomial.multi_polynomial_ideal": {
         "ntests": 98
@@ -1908,7 +1907,6 @@
         "ntests": 116
     },
     "sage.schemes.generic.morphism": {
-        "failed": true,
         "ntests": 381
     },
     "sage.schemes.generic.point": {
