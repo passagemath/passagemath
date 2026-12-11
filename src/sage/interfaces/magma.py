@@ -222,7 +222,7 @@ import os
 
 from sage.structure.parent import Parent
 from .expect import Expect, ExpectElement, ExpectFunction, FunctionElement
-from sage.env import SAGE_EXTCODE, DOT_SAGE
+from sage.env import DOT_SAGE, sage_ext_data_path
 import sage.misc.misc
 import sage.misc.sage_eval
 import sage.interfaces.abc
@@ -253,21 +253,22 @@ def extcode_dir(iface=None) -> str:
     """
     global EXTCODE_DIR
     if not EXTCODE_DIR:
+        extcode = sage_ext_data_path('magma') + '/'
         if iface is None or iface._server is None:
             import shutil
             tmp = sage.misc.temporary_file.tmp_dir()
-            shutil.copytree('%s/magma/' % SAGE_EXTCODE, tmp + '/data')
+            shutil.copytree(extcode, tmp + '/data')
             EXTCODE_DIR = "%s/data/" % tmp
         else:
             tmp = iface._remote_tmpdir()
-            command = 'scp -q -r "%s/magma/" "%s:%s/data" 1>&2 2>/dev/null' % (SAGE_EXTCODE, iface._server, tmp)
+            command = 'scp -q -r "%s" "%s:%s/data" 1>&2 2>/dev/null' % (extcode, iface._server, tmp)
             try:
                 ans = os.system(command)
                 EXTCODE_DIR = "%s/data/" % tmp
                 if ans != 0:
                     raise OSError
             except OSError:
-                out_str = 'Tried to copy the file structure in "%s/magma/" to "%s:%s/data" and failed (possibly because scp is not installed in the system).\nFor the remote Magma to work you should populate the remote directory by some other method, or install scp in the system and retry.' % (SAGE_EXTCODE, iface._server, tmp)
+                out_str = 'Tried to copy the file structure in "%s" to "%s:%s/data" and failed (possibly because scp is not installed in the system).\nFor the remote Magma to work you should populate the remote directory by some other method, or install scp in the system and retry.' % (extcode, iface._server, tmp)
                 from warnings import warn
                 warn(out_str)
     return EXTCODE_DIR
@@ -957,13 +958,13 @@ class Magma(ExtraTabCompletion, Expect):
 
         EXAMPLES: Attaching a file that exists is fine::
 
-            sage: SAGE_EXTCODE = SAGE_ENV['SAGE_EXTCODE']               # optional - magma
-            sage: magma.attach('%s/magma/sage/basic.m'%SAGE_EXTCODE)    # optional - magma
+            sage: from sage.env import sage_ext_data_path                      # optional - magma
+            sage: magma.attach(sage_ext_data_path('magma', 'sage', 'basic.m'))  # optional - magma
 
         Attaching a file that doesn't exist raises an exception::
 
-            sage: SAGE_EXTCODE = SAGE_ENV['SAGE_EXTCODE']                 # optional - magma
-            sage: magma.attach('%s/magma/sage/basic2.m'%SAGE_EXTCODE)     # optional - magma
+            sage: from sage.env import sage_ext_data_path                       # optional - magma
+            sage: magma.attach(sage_ext_data_path('magma', 'sage', 'basic2.m'))  # optional - magma
             Traceback (most recent call last):
             ...
             RuntimeError: Error evaluating Magma code...
@@ -985,9 +986,9 @@ class Magma(ExtraTabCompletion, Expect):
 
         EXAMPLES::
 
-            sage: SAGE_EXTCODE = SAGE_ENV['SAGE_EXTCODE']            # optional - magma
-            sage: magma.attach_spec('%s/magma/spec'%SAGE_EXTCODE)    # optional - magma
-            sage: magma.attach_spec('%s/magma/spec2'%SAGE_EXTCODE)   # optional - magma
+            sage: from sage.env import sage_ext_data_path             # optional - magma
+            sage: magma.attach_spec(sage_ext_data_path('magma', 'spec'))   # optional - magma
+            sage: magma.attach_spec(sage_ext_data_path('magma', 'spec2'))  # optional - magma
             Traceback (most recent call last):
             ...
             RuntimeError: Can't open package spec file .../magma/spec2 for reading (No such file or directory)
@@ -2309,8 +2310,8 @@ class MagmaElement(ExtraTabCompletion, ExpectElement,
 
         - power series
 
-        IMPLEMENTATION: Calls latex.m, which is in
-        SAGE_EXTCODE/magma/latex.m
+        IMPLEMENTATION: Calls latex.m, which is in the ``magma`` data
+        directory of the Sage library
 
         EXAMPLES::
 

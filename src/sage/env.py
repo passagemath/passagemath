@@ -177,6 +177,10 @@ SAGE_VERSION_BANNER = var("SAGE_VERSION_BANNER", version.banner)
 # virtual environment where sagelib is installed
 SAGE_VENV = var("SAGE_VENV", os.path.abspath(sys.prefix))
 SAGE_LIB = var("SAGE_LIB", os.path.dirname(os.path.dirname(__file__)))
+# The ext_data directory of the part of the library that provides this module.
+# A data file of the library has to be looked up with sage_ext_data_path(),
+# because in an editable installation of the distribution packages of a
+# workspace no single directory contains all of the data files of the library.
 SAGE_EXTCODE = var("SAGE_EXTCODE", join(SAGE_LIB, "sage", "ext_data"))
 SAGE_VENV_SPKG_INST = var("SAGE_VENV_SPKG_INST", join(SAGE_VENV, "var", "lib", "sage", "installed"))
 
@@ -644,3 +648,63 @@ def sage_data_paths(name: str = '') -> set[str]:
 
     return {(os.path.join(path, name) if name is not None else path)
             for path in paths if path is not None and os.path.exists(path)}
+
+
+def sage_ext_data_dirs():
+    r"""
+    Return the ``ext_data`` directories of the parts of the Sage library.
+
+    The Sage library can be made up of several parts -- the distribution
+    packages of the library -- each of which may bring its own data files in a
+    directory ``ext_data``.  A traditional or wheel installation has one part;
+    an editable installation of all distribution packages of the workspace has
+    one part per distribution package, and then no single directory contains
+    all of the data files of the library.
+
+    OUTPUT: a list of directories
+
+    EXAMPLES::
+
+        sage: from sage.env import sage_ext_data_dirs
+        sage: directories = sage_ext_data_dirs()
+        sage: all(os.path.isdir(directory) for directory in directories)
+        True
+        sage: all(directory.endswith('/sage/ext_data') for directory in directories)
+        True
+    """
+    import sage
+    directories = [os.path.join(part, 'ext_data') for part in sage.__path__
+                   if os.path.isdir(os.path.join(part, 'ext_data'))]
+    # A configured SAGE_EXTCODE is searched last, so that it cannot shadow the
+    # data files that the library provides itself.
+    if SAGE_EXTCODE and os.path.isdir(SAGE_EXTCODE) and SAGE_EXTCODE not in directories:
+        directories.append(SAGE_EXTCODE)
+    return directories
+
+
+def sage_ext_data_path(*path):
+    r"""
+    Return the path of a data file or directory of the Sage library.
+
+    The components ``path`` are joined to the ``ext_data`` directories of the
+    parts of the library (see :func:`sage_ext_data_dirs`), and the first path
+    that exists is returned.  If the file or directory exists in no part, the
+    path in the first data directory is returned, so that the caller reports
+    the missing file in the usual way.
+
+    EXAMPLES::
+
+        sage: from sage.env import sage_ext_data_path
+        sage: sage_ext_data_path('gap', 'sage.g')
+        '.../ext_data/gap/sage.g'
+        sage: os.path.dirname(sage_ext_data_path('threejs', 'threejs-version.txt'))
+        '.../ext_data/threejs'
+    """
+    directories = sage_ext_data_dirs()
+    if not directories:
+        return os.path.join(SAGE_LIB, "sage", "ext_data", *path)
+    for directory in directories:
+        candidate = os.path.join(directory, *path)
+        if os.path.exists(candidate):
+            return candidate
+    return os.path.join(directories[0], *path)

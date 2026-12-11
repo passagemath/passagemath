@@ -21,10 +21,10 @@ AUTHORS:
 #############################################################################
 from pathlib import Path
 
-from sage.env import SAGE_EXTCODE
+from sage.env import sage_ext_data_path
 from sage.libs.pari import pari
 
-buzzard_dir = Path(SAGE_EXTCODE) / "pari" / "buzzard"
+buzzard_dir = Path(sage_ext_data_path("pari", "buzzard"))
 
 # def buzzard_dimension_cusp_forms(eps, k):
 #     r"""

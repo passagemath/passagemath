@@ -61,7 +61,7 @@ except ImportError:
 
 import sage.interfaces.abc
 from sage.cpython.string import bytes_to_str, str_to_bytes
-from sage.env import LOCAL_IDENTIFIER, SAGE_EXTCODE
+from sage.env import LOCAL_IDENTIFIER, sage_ext_data_path
 from sage.interfaces.interface import (
     Interface,
     InterfaceElement,
@@ -166,7 +166,7 @@ class Expect(Interface):
         elif script_subdirectory is None:
             self.__path = os.getcwd()
         else:
-            self.__path = os.path.join(SAGE_EXTCODE, name, script_subdirectory)
+            self.__path = sage_ext_data_path(name, script_subdirectory)
         if not os.path.isdir(self.__path):
             raise OSError("path %r does not exist" % self.__path)
         self.__initialized = False

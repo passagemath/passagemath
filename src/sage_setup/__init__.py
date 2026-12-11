@@ -101,6 +101,7 @@ def sage_setup(distributions, *,
         extensions = []
         python_modules = []
         python_packages = []
+        extra_files = {}
         if callable(ext_modules):
             # The extensions are not built when making an sdist, so a callable
             # ``ext_modules`` must not be called here: the libraries whose flags
@@ -211,24 +212,54 @@ def sage_setup(distributions, *,
 
     if 'editable_wheel' in sys.argv:
         # The directories of the library are implicit namespace packages (PEP
-        # 420).  setuptools implements an editable install either as a .pth file
-        # that puts the project directory on sys.path -- as the traditional
-        # build puts SAGE_SRC there -- or as a finder that maps every package to
-        # a directory.  Take the former: the finder needs every namespace
-        # package in ``packages``, and it gives the namespace a placeholder path
-        # entry that the library's own code does not expect in ``__path__``.
-        kwds['package_dir'] = {'': '.'}
-        # The finder would be the fallback for a layout that setuptools does not
-        # consider simple, so declare the namespace packages as well.  Leave out
-        # the package data key "": it is not a package name, and as a package it
-        # maps the project directory itself and hides the packages below it from
-        # the finder.
+        # 420).  setuptools imports such a package from an editable install only
+        # if it appears in ``packages``: all three of its strategies map a
+        # package name to a directory and require an ``__init__.py`` there,
+        # unless the package is declared as a namespace.  The directory tree of
+        # the Sage library consists of such packages (see
+        # sage_setup.find.namespace_packages); the modules below are installed
+        # as ``py_modules``, so the names of the directories that contain them
+        # have to be added here.  Leave out the package data key "": it is not a
+        # package name, and as a package it maps the project directory itself.
+        #
+        # Take the strict mode: it links the files of the packages and modules
+        # that the distribution declares into a directory tree of its own and
+        # puts only that tree on sys.path.  The default (lenient) mode installs a
+        # finder instead, which gives the implicit namespaces a placeholder path
+        # entry that the library's own code does not expect in ``__path__`` (see
+        # sage.misc.package_dir); declaring a package directory, which makes
+        # setuptools put the project directory itself on sys.path, would make
+        # every module of the library importable, whichever distribution
+        # declares it.  An option of the frontend
+        # (``--config-settings editable_mode=...``) takes precedence, because
+        # command line options are applied after these.
+        options['editable_wheel'] = {'mode': 'strict'}
         from sage_setup.find import namespace_packages
         names = ([package for package in python_packages if package]
                  + list(python_modules)
                  + [extension.name for extension in extensions])
         python_packages = sorted({package for package in python_packages if package}
                                  | set(namespace_packages(names)))
+        if package_data is not None:
+            # The files that are not modules -- the Cython sources and the .pxd,
+            # .pyi and .h files, which find_extra_files has collected under the
+            # package data key "" above -- also have to be in the link tree: the
+            # library's own code finds the source of a compiled module next to
+            # it (see sage.misc.sageinspect).  Declare them for the directory
+            # that contains them: the patterns under the key "" are relative to
+            # the project directory, not to a package directory, so they only
+            # match in the non-editable build, where the project directory is
+            # the package directory of the package "".  Merge with the files
+            # that the distribution declares for the same directory itself
+            # (for example sage.libs.gap: sage.gaprc).
+            extra_packages = set()
+            for directory, files in extra_files.items():
+                package = directory.replace(os.path.sep, '.')
+                extra_packages.add(package)
+                package_data[package] = sorted(
+                    set(package_data.get(package, ()))
+                    | {os.path.basename(file) for file in files})
+            python_packages = sorted(set(python_packages) | extra_packages)
 
     setup(cmdclass=cmdclass,
           packages=python_packages,
