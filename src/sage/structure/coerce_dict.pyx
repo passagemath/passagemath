@@ -403,21 +403,27 @@ cdef class MonoDict:
     Check that also in the presence of circular references, :class:`MonoDict`
     gets properly collected::
 
-        sage: import gc
-        sage: def count_type(T):
-        ....:     return len([c for c in gc.get_objects() if isinstance(c,T)])
+        sage: import gc, weakref
         sage: gc.freeze()  # so that gc.collect() only deals with our trash
-        sage: N = count_type(MonoDict)
         sage: for i in range(100):
         ....:     V = [MonoDict({"id":j+100*i}) for j in range(100)]
         ....:     n = len(V)
         ....:     for i in range(n): V[i][V[(i+1)%n]] = (i+1)%n
+        ....:     refs = [weakref.ref(M) for M in V]
         ....:     del V
         ....:     _ = gc.collect()
-        ....:     assert count_type(MonoDict) == N
-        sage: count_type(MonoDict) == N
-        True
+        ....:     assert all(r() is None for r in refs)
         sage: gc.unfreeze()
+
+    The collection of the dictionaries is checked with weak references
+    rather than by counting all live :class:`MonoDict` objects: every
+    :class:`~sage.structure.parent.Parent` allocates two of them for its
+    coercion caches, so a parent that is created during the loop (such as
+    ``Set_PythonType(int)``, which appears the first time an element of
+    ``ZZ`` is multiplied with a Python :class:`int` -- here in
+    ``100*i``) permanently increases such a count, and whether that has
+    already happened before ``gc.freeze()`` depends on what the session
+    did earlier.
 
     AUTHORS:
 
