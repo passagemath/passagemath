@@ -2136,7 +2136,7 @@
     },
     "sage.symbolic.function": {
         "failed": true,
-        "ntests": 169
+        "ntests": 179
     },
     "sage.symbolic.symbols": {
         "ntests": 3
