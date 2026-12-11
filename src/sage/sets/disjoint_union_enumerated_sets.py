@@ -281,8 +281,8 @@ class DisjointUnionEnumeratedSets(UniqueRepresentation, Parent):
             ....:                                  2: FiniteEnumeratedSet([4,5,6])})
             sage: TestSuite(U).run()
 
-            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i) for i in range(5)})             # needs sage.combinat sage.libs.flint
-            sage: TestSuite(X).run()                                                    # needs sage.combinat sage.libs.flint
+            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i) for i in range(5)})
+            sage: TestSuite(X).run()
         """
         self._family = family
         self._facade = facade
@@ -666,11 +666,11 @@ class DisjointUnionEnumeratedSets(UniqueRepresentation, Parent):
         because this returns a `tuple`, where the coercion framework requires
         an :class:`Element` be returned.
 
-            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i)                     # needs sage.combinat sage.libs.flint
+            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i)
             ....:                                  for i in range(5)},
             ....:                                 keepkey=True)
-            sage: p = X._element_constructor_((0, []))  # indirect doctest              # needs sage.combinat sage.libs.flint
-            sage: p[1].parent()                                                         # needs sage.combinat sage.libs.flint
+            sage: p = X._element_constructor_((0, []))  # indirect doctest
+            sage: p[1].parent()
             Partitions of the integer 0
 
         Test that facade parents can create and properly access elements

@@ -67,7 +67,7 @@ EXAMPLES:
 
 There are `5` partitions of the integer `4`::
 
-    sage: Partitions(4).cardinality()                                                   # needs sage.libs.flint
+    sage: Partitions(4).cardinality()
     5
     sage: Partitions(4).list()
     [[4], [3, 1], [2, 2], [2, 1, 1], [1, 1, 1, 1]]
@@ -1221,7 +1221,7 @@ class Partition(CombinatorialElement):
 
         ::
 
-            sage: F = GF(11)                                                            # needs sage.rings.finite_rings
+            sage: F = GF(11)
             sage: a = F.multiplicative_generator();a                                    # needs sage.rings.finite_rings
             2
             sage: plist = [int(a*F(x)) for x in range(1,11)]; plist                     # needs sage.rings.finite_rings
@@ -1243,7 +1243,7 @@ class Partition(CombinatorialElement):
 
         Now replace `2` by `3`::
 
-            sage: plist = [int(F(3*x)) for x in range(1,11)]; plist                     # needs sage.rings.finite_rings
+            sage: plist = [int(F(3*x)) for x in range(1,11)]; plist
             [3, 6, 9, 1, 4, 7, 10, 2, 5, 8]
             sage: list(range(1, 11))
             [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -2755,7 +2755,7 @@ class Partition(CombinatorialElement):
 
         EXAMPLES::
 
-            sage: Partition([3,2,1]).reading_tableau()                                    # needs sage.combinat
+            sage: Partition([3,2,1]).reading_tableau()                                  # needs sage.combinat
             [[1, 3, 6], [2, 5], [4]]
         """
         st = StandardTableaux(self).first()
@@ -2771,7 +2771,7 @@ class Partition(CombinatorialElement):
 
         EXAMPLES::
 
-            sage: Partition([3,2,2]).initial_tableau()                                    # needs sage.combinat
+            sage: Partition([3,2,2]).initial_tableau()                                  # needs sage.combinat
             [[1, 2, 3], [4, 5], [6, 7]]
         """
         sigma = list(accumulate([1] + self._list))
@@ -2790,7 +2790,7 @@ class Partition(CombinatorialElement):
 
         EXAMPLES::
 
-            sage: Partition([3,2]).initial_column_tableau()                               # needs sage.combinat
+            sage: Partition([3,2]).initial_column_tableau()                             # needs sage.combinat
             [[1, 3, 5], [2, 4]]
         """
         return self.conjugate().initial_tableau().conjugate()
@@ -2916,7 +2916,7 @@ class Partition(CombinatorialElement):
 
         TESTS::
 
-            sage: Partition([5,4,3,2]).top_garnir_tableau(0,(3,2)).pp()                 # needs sage.combinat
+            sage: Partition([5,4,3,2]).top_garnir_tableau(0,(3,2)).pp()
             Traceback (most recent call last):
             ...
             ValueError: (4,2)=(row+1,col) must be inside the diagram
@@ -5390,7 +5390,7 @@ class Partition(CombinatorialElement):
 
         The 2-core of ``mu`` is not the empty partition::
 
-            sage: mu.dimension(k=2)                                                     # needs sage.combinat
+            sage: mu.dimension(k=2)
             0
 
         Indeed, the 2-core of ``mu`` is ``[1]``::
@@ -5403,7 +5403,7 @@ class Partition(CombinatorialElement):
         Checks that the sum of squares of dimensions of characters of the
         symmetric group is the order of the group::
 
-            sage: all(sum(mu.dimension()^2 for mu in Partitions(i)) == factorial(i)     # needs sage.combinat
+            sage: all(sum(mu.dimension()^2 for mu in Partitions(i)) == factorial(i)
             ....:     for i in range(10))
             True
 
@@ -5537,7 +5537,7 @@ class Partition(CombinatorialElement):
 
         TESTS::
 
-            sage: integrate(Partition([1]).outline() - abs(x), (x, -10, 10))              # needs sage.symbolic
+            sage: integrate(Partition([1]).outline() - abs(x), (x, -10, 10))            # needs sage.symbolic
             2
         """
         if variable is None:
@@ -6050,9 +6050,9 @@ class Partitions(UniqueRepresentation, Parent):
 
     TESTS::
 
-        sage: TestSuite(Partitions(0)).run()                                            # needs sage.libs.flint
-        sage: TestSuite(Partitions(5)).run()                                            # needs sage.libs.flint
-        sage: TestSuite(Partitions(5, min_part=2)).run()                                # needs sage.libs.flint
+        sage: TestSuite(Partitions(0)).run()
+        sage: TestSuite(Partitions(5)).run()
+        sage: TestSuite(Partitions(5, min_part=2)).run()
 
         sage: repr(Partitions(5, min_part=2))
         'Partitions of 5 whose parts are at least 2'
@@ -6495,7 +6495,7 @@ class Partitions(UniqueRepresentation, Parent):
 
         EXAMPLES::
 
-            sage: [x for x in reversed(Partitions(4))]                                  # needs sage.libs.flint
+            sage: [x for x in reversed(Partitions(4))]
             [[1, 1, 1, 1], [2, 1, 1], [2, 2], [3, 1], [4]]
         """
         if not self.is_finite():
@@ -7068,8 +7068,8 @@ class Partitions_n(Partitions):
 
     TESTS::
 
-        sage: TestSuite( sage.combinat.partition.Partitions_n(0) ).run()                # needs sage.libs.flint
-        sage: TestSuite( sage.combinat.partition.Partitions_n(0) ).run()                # needs sage.libs.flint
+        sage: TestSuite( sage.combinat.partition.Partitions_n(0) ).run()
+        sage: TestSuite( sage.combinat.partition.Partitions_n(0) ).run()
     """
 
     def __init__(self, n):
@@ -7078,7 +7078,7 @@ class Partitions_n(Partitions):
 
         TESTS::
 
-            sage: TestSuite(  Partitions(5) ).run()                                     # needs sage.libs.flint
+            sage: TestSuite(  Partitions(5) ).run()
         """
         Partitions.__init__(self)
         self.n = n
@@ -7159,7 +7159,7 @@ class Partitions_n(Partitions):
             [[5], [4, 1], [3, 2], [3, 1, 1], [2, 2, 1], [2, 1, 1, 1], [1, 1, 1, 1, 1]]
             sage: len(v)
             7
-            sage: Partitions(5).cardinality(algorithm='gap')                            # needs sage.libs.gap
+            sage: Partitions(5).cardinality(algorithm='gap')
             7
 
         ::
@@ -7199,7 +7199,7 @@ class Partitions_n(Partitions):
             sage: q = PowerSeriesRing(QQ, 'q', default_prec=9).gen()
             sage: prod([(1-q^k)^(-1) for k in range(1,9)])  # partial product of
             1 + q + 2*q^2 + 3*q^3 + 5*q^4 + 7*q^5 + 11*q^6 + 15*q^7 + 22*q^8 + O(q^9)
-            sage: [Partitions(k).cardinality() for k in range(2,10)]                    # needs sage.libs.flint
+            sage: [Partitions(k).cardinality() for k in range(2,10)]
             [2, 3, 5, 7, 11, 15, 22, 30]
 
         Another consistency test for ``n`` up to 500::
@@ -8942,7 +8942,7 @@ class RegularPartitions_n(RegularPartitions, Partitions_n):
         EXAMPLES::
 
             sage: P = Partitions(5, regular=3)
-            sage: TestSuite(P).run()                                                    # needs sage.libs.flint
+            sage: TestSuite(P).run()
 
         1-regular partitions::
 
@@ -8997,12 +8997,12 @@ class RegularPartitions_n(RegularPartitions, Partitions_n):
         EXAMPLES::
 
             sage: P = Partitions(5, regular=3)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             5
             sage: P = Partitions(5, regular=6)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             7
-            sage: P.cardinality() == Partitions(5).cardinality()                        # needs sage.libs.flint
+            sage: P.cardinality() == Partitions(5).cardinality()
             True
 
         TESTS:
@@ -9010,16 +9010,16 @@ class RegularPartitions_n(RegularPartitions, Partitions_n):
         Check the corner case::
 
             sage: P = Partitions(0, regular=3)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             1
 
         Check for 1-regular partitions::
 
             sage: P = Partitions(0, regular=1)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             1
             sage: P = Partitions(5, regular=1)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             0
         """
         if self._ell > self.n:
@@ -9355,7 +9355,7 @@ class Partitions_length_and_parts_constrained(Partitions):
 
         EXAMPLES::
 
-            sage: list(Partitions(9, min_part=2, max_part=4, min_length=3, max_length=4))   # needs sage.libs.flint
+            sage: list(Partitions(9, min_part=2, max_part=4, min_length=3, max_length=4))           # needs sage.libs.flint
             [[4, 3, 2], [3, 3, 3], [3, 2, 2, 2]]
         """
         yield from IntegerListsLex(self._n, max_slope=0,
@@ -9381,7 +9381,7 @@ class Partitions_length_and_parts_constrained(Partitions):
 
             sage: from itertools import product
             sage: P = Partitions
-            sage: all(P(n, min_length=k, max_length=m, min_part=a, max_part=b).cardinality()    # needs sage.libs.flint sage.libs.gap
+            sage: all(P(n, min_length=k, max_length=m, min_part=a, max_part=b).cardinality()        # needs sage.libs.flint sage.libs.gap
             ....:     == len(list(P(n, min_length=k, max_length=m, min_part=a, max_part=b)))
             ....:     for n, k, m, a, b in product(range(-1, 5), repeat=5))
             True
@@ -9771,7 +9771,7 @@ class RestrictedPartitions_n(RestrictedPartitions_generic, Partitions_n):
         EXAMPLES::
 
             sage: P = Partitions(5, restricted=3)
-            sage: TestSuite(P).run()                                                    # needs sage.libs.flint
+            sage: TestSuite(P).run()
         """
         RestrictedPartitions_generic.__init__(self, ell)
         Partitions_n.__init__(self, n)
@@ -9823,12 +9823,12 @@ class RestrictedPartitions_n(RestrictedPartitions_generic, Partitions_n):
         EXAMPLES::
 
             sage: P = Partitions(5, restricted=3)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             5
             sage: P = Partitions(5, restricted=6)
-            sage: P.cardinality()                                                       # needs sage.libs.flint
+            sage: P.cardinality()
             7
-            sage: P.cardinality() == Partitions(5).cardinality()                        # needs sage.libs.flint
+            sage: P.cardinality() == Partitions(5).cardinality()
             True
         """
         if self._ell > self.n:
@@ -10063,7 +10063,7 @@ def number_of_partitions_max_length_max_part(n, k, b):
     This could also be computed using the `q`-binomial coefficient::
 
         sage: from sage.combinat.partition import number_of_partitions_max_length_max_part as f
-        sage: all(f(n, k, b) == q_binomial(k + b, b)[n] for n in range(5) for k in range(n+1) for b in range(n+1))  # needs sage.libs.flint sage.libs.gap
+        sage: all(f(n, k, b) == q_binomial(k + b, b)[n] for n in range(5) for k in range(n+1) for b in range(n+1))      # needs sage.libs.flint sage.libs.gap
         True
 
     However, although the `q`-binomial coefficient is faster for
