@@ -370,7 +370,7 @@ class IncidenceStructure(SageObject):
             ....:                                       point_coordinates=False)
             sage: [3,8,7] in IS                                                         # needs sage.combinat sage.modules
             True
-            sage: [3,8,9] in IS
+            sage: [3,8,9] in IS                                                         # needs sage.combinat sage.modules
             False
         """
         try:
@@ -1590,9 +1590,9 @@ class IncidenceStructure(SageObject):
             False
 
             sage: BD = designs.AffineGeometryDesign(3, 1, GF(2))                        # needs sage.combinat sage.modules
-            sage: BD.is_t_design(1)
+            sage: BD.is_t_design(1)                                                     # needs sage.combinat sage.modules
             True
-            sage: BD.is_t_design(2)
+            sage: BD.is_t_design(2)                                                     # needs sage.combinat sage.modules
             True
 
         Steiner triple and quadruple systems are other names for `2-(v,3,1)` and
@@ -1813,9 +1813,9 @@ class IncidenceStructure(SageObject):
             False
 
             sage: G = graphs.CycleGraph(5)
-            sage: B = list(G.subgraph_search_iterator(graphs.PathGraph(3),
+            sage: B = list(G.subgraph_search_iterator(graphs.PathGraph(3),              # needs sage.modules
             ....:                                     return_graphs=False))
-            sage: H = IncidenceStructure(B)
+            sage: H = IncidenceStructure(B)                                             # needs sage.modules
             sage: H.is_generalized_quadrangle(verbose=True)                             # needs sage.modules
             Two blocks intersect on >1 points.
             False
@@ -2295,9 +2295,9 @@ class IncidenceStructure(SageObject):
 
             sage: g = graphs.Grid2dGraph(5,5)
             sage: C4 = graphs.CycleGraph(4)
-            sage: sets = Set(map(Set, g.subgraph_search_iterator(C4,
+            sage: sets = Set(map(Set, g.subgraph_search_iterator(C4,                    # needs sage.modules
             ....:                                                return_graphs=False)))
-            sage: H = Hypergraph(sets)
+            sage: H = Hypergraph(sets)                                                  # needs sage.modules
             sage: view(H)                       # not tested                            # needs sage.modules sage.plot
 
         TESTS::

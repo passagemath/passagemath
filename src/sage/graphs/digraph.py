@@ -2171,9 +2171,9 @@ class DiGraph(GenericGraph):
              (3, 2, None), (4, 3, None), (5, 4, None)]
 
             sage: D = digraphs.Kautz(2, 3)                                              # needs sage.combinat
-            sage: Dr = D.reverse_edges(D.edges(sort=True), inplace=False,
+            sage: Dr = D.reverse_edges(D.edges(sort=True), inplace=False,               # needs sage.combinat
             ....:                      multiedges=True)
-            sage: Dr.edges(sort=True) == D.reverse().edges(sort=True)
+            sage: Dr.edges(sort=True) == D.reverse().edges(sort=True)                   # needs sage.combinat
             True
         """
         tempG = self if inplace else copy(self)
