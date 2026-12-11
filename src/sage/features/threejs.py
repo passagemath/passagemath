@@ -76,9 +76,9 @@ class Threejs(StaticFile):
             sage: Threejs().required_version()                                          # needs sage.plot
             'r...'
         """
-        from sage.env import SAGE_EXTCODE
+        from sage.env import sage_ext_data_path
 
-        filename = Path(SAGE_EXTCODE) / 'threejs' / 'threejs-version.txt'
+        filename = Path(sage_ext_data_path('threejs', 'threejs-version.txt'))
 
         try:
             with open(filename) as f:

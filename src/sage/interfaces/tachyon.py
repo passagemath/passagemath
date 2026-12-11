@@ -790,8 +790,8 @@ class TachyonRT(SageObject):
 
         TESTS::
 
-            sage: from sage.env import SAGE_EXTCODE
-            sage: filename = os.path.join(SAGE_EXTCODE, 'doctest', 'invalid', 'syntax_error.tachyon')
+            sage: from sage.env import sage_ext_data_path
+            sage: filename = sage_ext_data_path('doctest', 'invalid', 'syntax_error.tachyon')
             sage: with open(filename, 'r') as f:
             ....:     syntax_error = f.read()
             sage: t(syntax_error, outfile=os.devnull)

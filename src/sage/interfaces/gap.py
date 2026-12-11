@@ -204,7 +204,7 @@ import pexpect
 
 import sage.interfaces.abc
 from sage.cpython.string import bytes_to_str
-from sage.env import GAP_ROOT_PATHS, SAGE_EXTCODE, SAGE_GAP_COMMAND, SAGE_GAP_MEMORY
+from sage.env import GAP_ROOT_PATHS, SAGE_GAP_COMMAND, SAGE_GAP_MEMORY, sage_ext_data_path
 from sage.interfaces.expect import (
     Expect,
     ExpectElement,
@@ -1113,7 +1113,7 @@ class Gap(Gap_generic):
         # -E: disable readline support
         cmd += " -b -p -T -E"
         cmd += ' -m 64m '   # attempt at a workaround for http://tracker.gap-system.org/issues/224
-        cmd += ' ' + os.path.join(SAGE_EXTCODE, 'gap', 'sage.g')
+        cmd += ' ' + sage_ext_data_path('gap', 'sage.g')
         Expect.__init__(self,
                         name='gap',
                         prompt='gap> ',
@@ -1826,7 +1826,7 @@ def gap_console():
     if not get_display_manager().is_in_terminal():
         raise RuntimeError('Can use the console only in the terminal. Try %%gap magics instead.')
     cmd, _ = gap_command(use_workspace_cache=False)
-    cmd += ' ' + os.path.join(SAGE_EXTCODE, 'gap', 'console.g')
+    cmd += ' ' + sage_ext_data_path('gap', 'console.g')
     os.system(cmd)
 
 

@@ -659,26 +659,25 @@ cdef class Graphics3d(SageObject):
                     fat_lines = True
         reprs = {kind: json.dumps(descs) for kind, descs in reprs.items()}
 
-        from sage.env import SAGE_EXTCODE
-        with open(os.path.join(
-                SAGE_EXTCODE, 'threejs', 'threejs_template.html')) as f:
-            html = f.read()
+        from sage.env import sage_ext_data_path
+
+        def read(filename):
+            with open(sage_ext_data_path('threejs', filename)) as f:
+                return f.read()
+
+        html = read('threejs_template.html')
 
         if fat_lines:
-            with open(os.path.join(SAGE_EXTCODE, 'threejs', 'fat_lines.js')) as f:
-                scripts += '<script>' + f.read() + '</script>'
+            scripts += '<script>' + read('fat_lines.js') + '</script>'
 
         js_options['animate'] = js_options['animate'] and frame_count > 1
         if js_options['animate']:
             if js_options['animationControls']:
-                with open(os.path.join(SAGE_EXTCODE, 'threejs', 'animation.css')) as f:
-                    css = f.read()
-                    css = css.replace('SAGE_FRAME_COUNT', str(frame_count))
-                    styles += '<style>' + css + '</style>'
-                with open(os.path.join(SAGE_EXTCODE, 'threejs', 'animation.html')) as f:
-                    extra_html += f.read()
-            with open(os.path.join(SAGE_EXTCODE, 'threejs', 'animation.js')) as f:
-                extra_html += '<script>' + f.read() + '</script>'
+                css = read('animation.css')
+                css = css.replace('SAGE_FRAME_COUNT', str(frame_count))
+                styles += '<style>' + css + '</style>'
+                extra_html += read('animation.html')
+            extra_html += '<script>' + read('animation.js') + '</script>'
 
         page_title = options.get('page_title')
         if page_title is None:
