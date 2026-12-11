@@ -1549,7 +1549,7 @@ class BipartiteGraph(Graph):
 
         Compute the matching polynomial of a line with `60` vertices::
 
-            sage: from sage.functions.orthogonal_polys import chebyshev_U               # needs sage.symbolic
+            sage: from sage.functions.orthogonal_polys import chebyshev_U
             sage: g = next(graphs.trees(60))
             sage: (chebyshev_U(60, x/2)                                                 # needs sage.symbolic
             ....:   == BipartiteGraph(g).matching_polynomial(algorithm='rook'))
@@ -1861,7 +1861,7 @@ class BipartiteGraph(Graph):
 
             sage: import tempfile
             sage: f = tempfile.NamedTemporaryFile()
-            sage: for order in range(3, 13, 3):                                         # needs sage.combinat
+            sage: for order in range(3, 13, 3):
             ....:     num_chks = int(order / 3)
             ....:     num_vars = order - num_chks
             ....:     partition = (list(range(num_vars)), list(range(num_vars, num_vars+num_chks)))

@@ -663,7 +663,7 @@ cdef class SubgraphSearch:
         EXAMPLES::
 
             sage: g = graphs.PetersenGraph()
-            sage: g.subgraph_search(graphs.CycleGraph(5))                               # needs sage.modules
+            sage: g.subgraph_search(graphs.CycleGraph(5))
             Subgraph of (Petersen graph): Graph on 5 vertices
 
         TESTS:
@@ -673,11 +673,11 @@ cdef class SubgraphSearch:
         computations with it::
 
             sage: from sage.graphs.generic_graph_pyx import SubgraphSearch
-            sage: SubgraphSearch(Graph(5), Graph(1))                                    # needs sage.modules
+            sage: SubgraphSearch(Graph(5), Graph(1))
             Traceback (most recent call last):
             ...
             ValueError: searched graph should have at least 2 vertices
-            sage: SubgraphSearch(Graph(5), Graph(2))                                    # needs sage.modules
+            sage: SubgraphSearch(Graph(5), Graph(2))
             <sage.graphs.generic_graph_pyx.SubgraphSearch ...>
         """
         if H.order() <= 1:
@@ -703,8 +703,8 @@ cdef class SubgraphSearch:
             sage: from sage.graphs.generic_graph_pyx import SubgraphSearch
             sage: g = graphs.PathGraph(5)
             sage: h = graphs.PathGraph(3)
-            sage: S = SubgraphSearch(g, h)                                              # needs sage.modules
-            sage: for p in S:                                                           # needs sage.modules
+            sage: S = SubgraphSearch(g, h)
+            sage: for p in S:
             ....:     print(p)
             [0, 1, 2]
             [1, 2, 3]
@@ -734,8 +734,8 @@ cdef class SubgraphSearch:
             sage: from sage.graphs.generic_graph_pyx import SubgraphSearch
             sage: g = graphs.PathGraph(5)
             sage: h = graphs.PathGraph(3)
-            sage: S = SubgraphSearch(g, h)                                              # needs sage.modules
-            sage: S.cardinality()                                                       # needs sage.modules
+            sage: S = SubgraphSearch(g, h)
+            sage: S.cardinality()
             6
 
         Check that the method is working even when vertices or edges are of
@@ -746,8 +746,8 @@ cdef class SubgraphSearch:
             sage: G.add_cycle(['A', 1, 2, 3, ('a', 1)])
             sage: H = Graph()
             sage: H.add_path("xyz")
-            sage: S = SubgraphSearch(G, H)                                              # needs sage.modules
-            sage: S.cardinality()                                                       # needs sage.modules
+            sage: S = SubgraphSearch(G, H)
+            sage: S.cardinality()
             10
         """
         if self.nh > self.ng:
@@ -781,18 +781,18 @@ cdef class SubgraphSearch:
             sage: from sage.graphs.generic_graph_pyx import SubgraphSearch
             sage: g = graphs.PathGraph(5)
             sage: h = graphs.PathGraph(3)
-            sage: S = SubgraphSearch(g, h)                                              # needs sage.modules
-            sage: S.__next__()                                                          # needs sage.modules
+            sage: S = SubgraphSearch(g, h)
+            sage: S.__next__()
             [0, 1, 2]
-            sage: S._initialization()                                                   # needs sage.modules
-            sage: S.__next__()                                                          # needs sage.modules
+            sage: S._initialization()
+            sage: S.__next__()
             [0, 1, 2]
 
         TESTS:
 
         Check that :issue:`21828` is fixed::
 
-            sage: Poset().is_incomparable_chain_free(1,1)   # indirect doctest          # needs sage.modules
+            sage: Poset().is_incomparable_chain_free(1,1)   # indirect doctest
             True
         """
         cdef int i
@@ -827,7 +827,7 @@ cdef class SubgraphSearch:
         EXAMPLES::
 
             sage: g = graphs.PetersenGraph()
-            sage: g.subgraph_search(graphs.CycleGraph(5))                               # needs sage.modules
+            sage: g.subgraph_search(graphs.CycleGraph(5))
             Subgraph of (Petersen graph): Graph on 5 vertices
         """
         self.mem = MemoryAllocator()
@@ -916,8 +916,8 @@ cdef class SubgraphSearch:
             sage: from sage.graphs.generic_graph_pyx import SubgraphSearch
             sage: g = graphs.PathGraph(5)
             sage: h = graphs.PathGraph(3)
-            sage: S = SubgraphSearch(g, h)                                              # needs sage.modules
-            sage: S.__next__()                                                          # needs sage.modules
+            sage: S = SubgraphSearch(g, h)
+            sage: S.__next__()
             [0, 1, 2]
         """
         if not self.ng:

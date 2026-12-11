@@ -1706,7 +1706,7 @@ def edge_connectivity(G,
     We check that the result with Boost is the same as the result without Boost::
 
         sage: g = graphs.RandomGNP(15, .3)
-        sage: (edge_connectivity(g, implementation='boost')                             # needs sage.numerical.mip
+        sage: (edge_connectivity(g, implementation='boost')
         ....:    == edge_connectivity(g, implementation='sage'))
         True
 
@@ -1988,41 +1988,41 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
     It is the case for connected graphs which are not connected::
 
        sage: g = 2 * graphs.PetersenGraph()
-       sage: vertex_connectivity(g)                                                     # needs sage.numerical.mip
+       sage: vertex_connectivity(g)
        0
 
     Or if they are just 1-connected::
 
        sage: g = graphs.PathGraph(10)
-       sage: vertex_connectivity(g)                                                     # needs sage.numerical.mip
+       sage: vertex_connectivity(g)
        1
 
     For directed graphs, the strong connectivity is tested through the dedicated
     function::
 
        sage: g = digraphs.ButterflyGraph(3)
-       sage: vertex_connectivity(g)                                                     # needs sage.numerical.mip
+       sage: vertex_connectivity(g)
        0
 
     A complete graph on `10` vertices is `9`-connected::
 
        sage: g = graphs.CompleteGraph(10)
-       sage: vertex_connectivity(g)                                                     # needs sage.numerical.mip
+       sage: vertex_connectivity(g)
        9
 
     A complete digraph on `10` vertices is `9`-connected::
 
        sage: g = DiGraph(graphs.CompleteGraph(10))
-       sage: vertex_connectivity(g)                                                     # needs sage.numerical.mip
+       sage: vertex_connectivity(g)
        9
 
     When parameter ``k`` is set, we only check for the existence of a vertex cut
     of order at least ``k``::
 
        sage: g = graphs.PappusGraph()
-       sage: vertex_connectivity(g, k=3)                                                # needs sage.numerical.mip
+       sage: vertex_connectivity(g, k=3)
        True
-       sage: vertex_connectivity(g, k=4)                                                # needs sage.numerical.mip
+       sage: vertex_connectivity(g, k=4)
        False
 
     TESTS:
@@ -2041,13 +2041,13 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
        sage: from sage.graphs.connectivity import is_strongly_connected
        sage: from sage.graphs.connectivity import is_connected
        sage: empty = Graph()
-       sage: vertex_connectivity(empty)                                                 # needs sage.numerical.mip
+       sage: vertex_connectivity(empty)
        0
-       sage: vertex_connectivity(empty, k=1) == is_connected(empty)                     # needs sage.numerical.mip
+       sage: vertex_connectivity(empty, k=1) == is_connected(empty)
        True
-       sage: vertex_connectivity(Graph(), k=2) == empty.is_biconnected()                # needs sage.numerical.mip
+       sage: vertex_connectivity(Graph(), k=2) == empty.is_biconnected()
        True
-       sage: vertex_connectivity(DiGraph(), k=1) == is_strongly_connected(DiGraph())    # needs sage.numerical.mip
+       sage: vertex_connectivity(DiGraph(), k=1) == is_strongly_connected(DiGraph())
        True
 
     If ``G`` is not a Sage (Di)Graph, an error is raised::
@@ -2060,25 +2060,25 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
     Complete Graph with loops or multiple edges (:issue:`25589`)::
 
         sage: G = Graph([(0, 1), (0, 1)], multiedges=True)
-        sage: G.vertex_connectivity()                                                   # needs sage.numerical.mip
+        sage: G.vertex_connectivity()
         1
         sage: G = graphs.CompleteGraph(4)
         sage: G.allow_loops(True)
         sage: G.add_edge(0, 0)
-        sage: G.vertex_connectivity(value_only=False, verbose=1)                        # needs sage.numerical.mip
+        sage: G.vertex_connectivity(value_only=False, verbose=1)
         (3, [])
         sage: G.allow_multiple_edges(True)
         sage: G.add_edge(0, 1)
-        sage: G.vertex_connectivity(value_only=False, verbose=1)                        # needs sage.numerical.mip
+        sage: G.vertex_connectivity(value_only=False, verbose=1)
         (3, [])
 
     Check that :issue:`38723` is fixed::
 
         sage: # needs sage.modules
         sage: G = graphs.SierpinskiGasketGraph(3)
-        sage: G.vertex_connectivity(k=1)                                                # needs sage.numerical.mip
+        sage: G.vertex_connectivity(k=1)
         True
-        sage: G.vertex_connectivity(k=2)                                                # needs sage.numerical.mip
+        sage: G.vertex_connectivity(k=2)
         True
         sage: G.vertex_connectivity(k=3)                                                # needs sage.numerical.mip
         False
@@ -2999,16 +2999,16 @@ def spqr_tree(G, algorithm='Hopcroft_Tarjan', solver=None, verbose=0,
         True
 
         sage: G = Graph([(0, 1)], multiedges=True)
-        sage: T = spqr_tree(G, algorithm='cleave')                                      # needs sage.numerical.mip
-        sage: T.vertices(sort=True)                                                     # needs sage.numerical.mip
+        sage: T = spqr_tree(G, algorithm='cleave')
+        sage: T.vertices(sort=True)
         [('Q', Multi-graph on 2 vertices)]
-        sage: G.is_isomorphic(spqr_tree_to_graph(T))                                    # needs sage.numerical.mip
+        sage: G.is_isomorphic(spqr_tree_to_graph(T))
         True
         sage: T = spqr_tree(G, algorithm='Hopcroft_Tarjan')
         sage: T.vertices(sort=True)
         [('Q', Multi-graph on 2 vertices)]
         sage: G.add_edge(0, 1)
-        sage: spqr_tree(G, algorithm='cleave').vertices(sort=True)                      # needs sage.numerical.mip
+        sage: spqr_tree(G, algorithm='cleave').vertices(sort=True)
         [('P', Multi-graph on 2 vertices)]
 
         sage: from collections import Counter
@@ -3017,7 +3017,7 @@ def spqr_tree(G, algorithm='Hopcroft_Tarjan', solver=None, verbose=0,
         sage: Counter(u[0] for u in T)
         Counter({'R': 1})
         sage: T = G.spqr_tree(algorithm='cleave')                                       # needs sage.numerical.mip
-        sage: Counter(u[0] for u in T)                                                  # needs sage.numerical.mip
+        sage: Counter(u[0] for u in T)
         Counter({'R': 1})
         sage: for u,v in list(G.edges(labels=False, sort=False)):
         ....:     G.add_path([u, G.add_vertex(), G.add_vertex(), v])
@@ -3025,7 +3025,7 @@ def spqr_tree(G, algorithm='Hopcroft_Tarjan', solver=None, verbose=0,
         sage: sorted(Counter(u[0] for u in T).items())
         [('P', 15), ('R', 1), ('S', 15)]
         sage: T = G.spqr_tree(algorithm='cleave')                                       # needs sage.numerical.mip
-        sage: G.is_isomorphic(spqr_tree_to_graph(T))                                    # needs sage.numerical.mip
+        sage: G.is_isomorphic(spqr_tree_to_graph(T))
         True
         sage: for u,v in list(G.edges(labels=False, sort=False)):
         ....:     G.add_path([u, G.add_vertex(), G.add_vertex(), v])

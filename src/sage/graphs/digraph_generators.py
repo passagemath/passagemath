@@ -553,7 +553,7 @@ class DiGraphGenerators:
 
             sage: T = digraphs.RandomTournament(10); T
             Random Tournament: Digraph on 10 vertices
-            sage: T.size() == binomial(10, 2)                                           # needs sage.symbolic
+            sage: T.size() == binomial(10, 2)
             True
             sage: T.is_tournament()
             True
@@ -975,7 +975,7 @@ class DiGraphGenerators:
         vertices::
 
             sage: g = digraphs.Circulant(13, [3, 5, 7])
-            sage: g.show()                          # long time                             # needs sage.plot
+            sage: g.show()                      # long time                             # needs sage.plot
 
         The Koh-Tindell digraph [LM2024]_ is the circulant digraph of order 7
         with parameters `[1, 5]`.  This `2`-diregular digraph is
@@ -984,7 +984,7 @@ class DiGraphGenerators:
         Heawood graph. Construct and show the Koh-Tindell digraph::
 
             sage: kohTindellDigraph = digraphs.Circulant(7, [1, 5])
-            sage: kohTindellDigraph.show()          # long time                             # needs sage.plot
+            sage: kohTindellDigraph.show()      # long time                             # needs sage.plot
 
         TESTS:
 
@@ -1358,7 +1358,7 @@ class DiGraphGenerators:
         An exception is raised when the diameter of the graph is less than
         one::
 
-            sage: G = digraphs.Kautz(2, 0)                                              # needs sage.combinat
+            sage: G = digraphs.Kautz(2, 0)
             Traceback (most recent call last):
             ...
             ValueError: diameter must be greater than or equal to one
@@ -1837,7 +1837,7 @@ class DiGraphGenerators:
 
             sage: SC = digraphs.RandomSemiComplete(10); SC
             Random Semi-Complete digraph: Digraph on 10 vertices
-            sage: SC.size() >= binomial(10, 2)                                          # needs sage.symbolic
+            sage: SC.size() >= binomial(10, 2)
             True
             sage: digraphs.RandomSemiComplete(-1)
             Traceback (most recent call last):

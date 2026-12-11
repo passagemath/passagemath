@@ -2843,18 +2843,18 @@ class BinaryTree(AbstractClonableTree, ClonableArray,
         only one vertex (which is a leaf)::
 
             sage: b = BinaryTree()
-            sage: b.q_hook_length_fraction()                                            # needs sage.combinat
+            sage: b.q_hook_length_fraction()
             1
-            sage: b.q_hook_length_fraction(q_factor=True)                               # needs sage.combinat
+            sage: b.q_hook_length_fraction(q_factor=True)
             1
 
         Nothing different for a tree with one node and two leaves::
 
             sage: b = BinaryTree([]); b
             [., .]
-            sage: b.q_hook_length_fraction()                                            # needs sage.combinat
+            sage: b.q_hook_length_fraction()
             1
-            sage: b.q_hook_length_fraction(q_factor=True)                               # needs sage.combinat
+            sage: b.q_hook_length_fraction(q_factor=True)
             1
 
         Let us get to a more interesting tree::
@@ -3600,7 +3600,7 @@ class BinaryTree(AbstractClonableTree, ClonableArray,
 
         Border cases::
 
-            sage: list(BinaryTree().sylvester_class())                                  # needs sage.combinat
+            sage: list(BinaryTree().sylvester_class())
             [[]]
             sage: list(BinaryTree([]).sylvester_class())                                # needs sage.combinat
             [[1]]
@@ -4195,7 +4195,7 @@ class BinaryTrees_size(BinaryTrees):
     TESTS::
 
         sage: from sage.combinat.binary_tree import BinaryTrees_size
-        sage: for i in range(6): TestSuite(BinaryTrees_size(i)).run()                   # needs sage.combinat
+        sage: for i in range(6): TestSuite(BinaryTrees_size(i)).run()
     """
 
     def __init__(self, size):
@@ -4442,7 +4442,7 @@ class FullBinaryTrees_size(BinaryTrees):
         TESTS::
 
             sage: from sage.combinat.binary_tree import FullBinaryTrees_size
-            sage: for i in range(1,6):                                                  # needs sage.combinat
+            sage: for i in range(1,6):
             ....:     TestSuite(BinaryTrees(2*i-1, full=True)).run()
         """
         super().__init__(facade=BinaryTrees_all(),

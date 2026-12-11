@@ -70,7 +70,7 @@ def YangBaxterGraph(partition=None, root=None, operators=None):
 
     The ``partition`` keyword is a shorthand for the above construction::
 
-        sage: Y = YangBaxterGraph(partition=[3,1]); Y                                   # needs sage.combinat
+        sage: Y = YangBaxterGraph(partition=[3,1]); Y
         Yang-Baxter graph of [3, 1], with top vertex (0, 2, 1, 0)
         sage: Y.vertices(sort=True)
         [(0, 2, 1, 0), (2, 0, 1, 0), (2, 1, 0, 0)]
@@ -363,8 +363,8 @@ class YangBaxterGraph_generic(SageObject):
             sage: Y = YangBaxterGraph(root=(1,0,3,2,1,0), operators=ops)
             sage: Y.root()
             (1, 0, 3, 2, 1, 0)
-            sage: Y = YangBaxterGraph(partition=[3,2])                                  # needs sage.combinat
-            sage: Y.root()                                                              # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[3,2])
+            sage: Y.root()
             (1, 0, 2, 1, 0)
         """
         return self._root
@@ -565,9 +565,9 @@ class YangBaxterGraph_partition(YangBaxterGraph_generic):
 
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[3,2,1]); Y                             # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[3,2,1]); Y
             Yang-Baxter graph of [3, 2, 1], with top vertex (0, 1, 0, 2, 1, 0)
-            sage: loads(dumps(Y)) == Y                                                  # needs sage.combinat
+            sage: loads(dumps(Y)) == Y
             True
 
         AUTHORS:
@@ -585,8 +585,8 @@ class YangBaxterGraph_partition(YangBaxterGraph_generic):
         r"""
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[3,2])                                  # needs sage.combinat
-            sage: Y.__repr__()                                                          # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[3,2])
+            sage: Y.__repr__()
             'Yang-Baxter graph of [3, 2], with top vertex (1, 0, 2, 1, 0)'
         """
         return f"Yang-Baxter graph of {self._partition}, with top vertex {self._root}"
@@ -619,10 +619,10 @@ class YangBaxterGraph_partition(YangBaxterGraph_generic):
 
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[2,1])                                  # needs sage.combinat
-            sage: Y._digraph                                                            # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[2,1])
+            sage: Y._digraph
             Digraph on 2 vertices
-            sage: Y.edges()                                                             # needs sage.combinat
+            sage: Y.edges()
             [((0, 1, 0), (1, 0, 0), Swap positions 0 and 1)]
         """
         digraph = super()._digraph
@@ -638,8 +638,8 @@ class YangBaxterGraph_partition(YangBaxterGraph_generic):
 
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[3,2])                                  # needs sage.combinat
-            sage: Y._vertex_ordering                                                    # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[3,2])
+            sage: Y._vertex_ordering
             [(1, 0, 2, 1, 0), (1, 2, 0, 1, 0), (1, 2, 1, 0, 0), (2, 1, 0, 1, 0), (2, 1, 1, 0, 0)]
         """
         return self._digraph.vertices(sort=True)
@@ -654,8 +654,8 @@ class YangBaxterGraph_partition(YangBaxterGraph_generic):
 
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[3,2])                                  # needs sage.combinat
-            sage: list(Y.__iter__())                                                    # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[3,2])
+            sage: list(Y.__iter__())
             [(1, 0, 2, 1, 0), (1, 2, 0, 1, 0), (1, 2, 1, 0, 0), (2, 1, 0, 1, 0), (2, 1, 1, 0, 0)]
         """
         yield from self._vertex_ordering
@@ -701,12 +701,12 @@ class YangBaxterGraph_partition(YangBaxterGraph_generic):
 
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[3,1])                                  # needs sage.combinat
-            sage: Y.vertex_relabelling_dict((1,2,3,4))                                  # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[3,1])
+            sage: Y.vertex_relabelling_dict((1,2,3,4))
             {(0, 2, 1, 0): (1, 2, 3, 4),
              (2, 0, 1, 0): (2, 1, 3, 4),
              (2, 1, 0, 0): (2, 3, 1, 4)}
-            sage: Y.vertex_relabelling_dict((4,3,2,1))                                  # needs sage.combinat
+            sage: Y.vertex_relabelling_dict((4,3,2,1))
             {(0, 2, 1, 0): (4, 3, 2, 1),
              (2, 0, 1, 0): (3, 4, 2, 1),
              (2, 1, 0, 0): (3, 2, 4, 1)}
@@ -902,7 +902,7 @@ class SwapIncreasingOperator(SwapOperator):
 
         EXAMPLES::
 
-            sage: Y = YangBaxterGraph(partition=[2,2])                                  # needs sage.combinat
+            sage: Y = YangBaxterGraph(partition=[2,2])
             sage: from sage.combinat.yang_baxter_graph import SwapIncreasingOperator
             sage: operators = [SwapIncreasingOperator(i) for i in range(3)]
             sage: [op((1,2,3,4)) for op in operators]
