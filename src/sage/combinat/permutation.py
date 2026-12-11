@@ -804,7 +804,7 @@ class Permutation(CombinatorialElement):
         EXAMPLES::
 
             sage: sigma = Permutation([3,4,1,2,5])
-            sage: sigma.order()                                                         # needs sage.combinat
+            sage: sigma.order()
             2
             sage: sigma * sigma
             [1, 2, 3, 4, 5]
@@ -2010,8 +2010,8 @@ class Permutation(CombinatorialElement):
         The number of `2`-noninversions of a permutation `p \in S_n`
         is `\binom{n}{2}` minus its number of inversions::
 
-            sage: b = binomial(5, 2)                                                    # needs sage.symbolic
-            sage: all( x.number_of_noninversions(2) == b - x.number_of_inversions()     # needs sage.symbolic
+            sage: b = binomial(5, 2)
+            sage: all( x.number_of_noninversions(2) == b - x.number_of_inversions()
             ....:      for x in Permutations(5) )
             True
 
@@ -2060,7 +2060,7 @@ class Permutation(CombinatorialElement):
 
         EXAMPLES::
 
-            sage: Permutation([4,2,3,1]).absolute_length()                              # needs sage.combinat
+            sage: Permutation([4,2,3,1]).absolute_length()
             1
         """
         return self.size() - len(self.cycle_type())
@@ -2508,7 +2508,7 @@ class Permutation(CombinatorialElement):
 
         EXAMPLES::
 
-            sage: Permutation([3,1,2,4]).cycle_type()                                   # needs sage.combinat
+            sage: Permutation([3,1,2,4]).cycle_type()
             [3, 1]
         """
         cycle_type = [len(c) for c in self.to_cycles()]
@@ -7677,9 +7677,9 @@ class StandardPermutations_n(StandardPermutations_n_abstract):
         EXAMPLES::
 
             sage: PP = Permutations(5)
-            sage: PP.element_in_conjugacy_classes([2,2])                                # needs sage.combinat
+            sage: PP.element_in_conjugacy_classes([2,2])
             [2, 1, 4, 3, 5]
-            sage: PP.element_in_conjugacy_classes([5, 5])                               # needs sage.combinat
+            sage: PP.element_in_conjugacy_classes([5, 5])
             Traceback (most recent call last):
             ...
             ValueError: the size of the partition (=10) should be at most the size of the permutations (=5)
@@ -7711,7 +7711,7 @@ class StandardPermutations_n(StandardPermutations_n_abstract):
         EXAMPLES::
 
             sage: G = Permutations(5)
-            sage: G.conjugacy_classes_representatives()                                 # needs sage.combinat sage.libs.flint
+            sage: G.conjugacy_classes_representatives()
             [[1, 2, 3, 4, 5],
              [2, 1, 3, 4, 5],
              [2, 1, 4, 3, 5],
@@ -7725,10 +7725,10 @@ class StandardPermutations_n(StandardPermutations_n_abstract):
         Check some border cases::
 
             sage: S = Permutations(0)
-            sage: S.conjugacy_classes_representatives()                                 # needs sage.combinat sage.libs.flint
+            sage: S.conjugacy_classes_representatives()
             [[]]
             sage: S = Permutations(1)
-            sage: S.conjugacy_classes_representatives()                                 # needs sage.combinat sage.libs.flint
+            sage: S.conjugacy_classes_representatives()
             [[1]]
         """
         from sage.combinat.partition import Partitions_n

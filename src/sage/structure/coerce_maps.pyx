@@ -33,11 +33,11 @@ cdef class DefaultConvertMap_unique(Map):
         Maps of this type are morphisms in the category of sets with
         partial maps (see :issue:`15618`)::
 
-            sage: f = GF(11).convert_map_from(GF(7)); f                                 # needs sage.rings.finite_rings
+            sage: f = GF(11).convert_map_from(GF(7)); f
             Conversion map:
               From: Finite Field of size 7
               To:   Finite Field of size 11
-            sage: f.parent()                                                            # needs sage.rings.finite_rings
+            sage: f.parent()
             Set of Morphisms
              from Finite Field of size 7
              to Finite Field of size 11
@@ -45,7 +45,7 @@ cdef class DefaultConvertMap_unique(Map):
 
         Test that :issue:`23211` is resolved::
 
-            sage: f._is_coercion                                                        # needs sage.rings.finite_rings
+            sage: f._is_coercion
             False
             sage: QQ[['x']].coerce_map_from(QQ)._is_coercion
             True
@@ -67,8 +67,8 @@ cdef class DefaultConvertMap_unique(Map):
 
         EXAMPLES::
 
-            sage: f = GF(11).convert_map_from(GF(7))                                    # needs sage.rings.finite_rings
-            sage: f._repr_type()                                                        # needs sage.rings.finite_rings
+            sage: f = GF(11).convert_map_from(GF(7))
+            sage: f._repr_type()
             'Conversion'
         """
         return self._repr_type_str or ("Coercion" if self._is_coercion else "Conversion")

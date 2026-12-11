@@ -132,10 +132,10 @@ class IntegralDomains(CategoryWithAxiom):
                 sage: Parent(QQ, category=IntegralDomains()).is_integral_domain()
                 True
 
-                sage: L.<z> = LazyLaurentSeriesRing(QQ)                                 # needs sage.combinat
-                sage: L.is_integral_domain()                                            # needs sage.combinat
+                sage: L.<z> = LazyLaurentSeriesRing(QQ)
+                sage: L.is_integral_domain()
                 True
-                sage: L.is_integral_domain(proof=True)                                  # needs sage.combinat
+                sage: L.is_integral_domain(proof=True)
                 True
 
                 sage: ZZ['x'].is_integral_domain()

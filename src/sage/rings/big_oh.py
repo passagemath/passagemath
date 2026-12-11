@@ -135,8 +135,8 @@ def O(*x, **kwds):
         Traceback (most recent call last):
         ...
         NotImplementedError: completion only currently defined for the maximal ideal (x)
-        sage: R.<x> = LazyPowerSeriesRing(QQ)                                           # needs sage.combinat
-        sage: O(x^5)                                                                    # needs sage.combinat
+        sage: R.<x> = LazyPowerSeriesRing(QQ)
+        sage: O(x^5)
         O(x^5)
 
         sage: # needs sage.rings.padics

@@ -237,9 +237,9 @@ cdef class MPolynomialRing_base(CommutativeRing):
              Multivariate Polynomial Ring in z0, z1, z2 over Integer Ring
 
             sage: P.<x,y,z,w> = PolynomialRing(ZZ)
-            sage: P.completion(prec=oo)                                                 # needs sage.combinat
+            sage: P.completion(prec=oo)
             Multivariate Lazy Taylor Series Ring in x, y, z, w over Integer Ring
-            sage: P.completion((w,x,y), prec=oo)                                        # needs sage.combinat
+            sage: P.completion((w,x,y), prec=oo)
             Multivariate Lazy Taylor Series Ring in w, x, y over
              Univariate Polynomial Ring in z over Integer Ring
 
@@ -1130,7 +1130,7 @@ cdef class MPolynomialRing_base(CommutativeRing):
             ....:     return 1.0/(8*total)
 
             sage: more_samples()
-            sage: while any(abs(prob(i) - dic[i]/counter) > 0.01 for i in dic):         # needs sage.symbolic
+            sage: while any(abs(prob(i) - dic[i]/counter) > 0.01 for i in dic):
             ....:     more_samples()
             """
         # bug: doesn't handle n=1
