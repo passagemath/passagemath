@@ -33,7 +33,7 @@ AUTHORS:
 import re
 from pathlib import Path
 
-from sage.env import SAGE_ENV
+from sage.env import sage_ext_data_path
 from sage.misc.cachefunc import cached_method, cached_function
 from sage.misc.latex import latex
 from sage.rings.infinity import Infinity
@@ -49,7 +49,7 @@ import sage.topology.simplicial_complex_catalog as simplicial_complexes
 from sage.misc.lazy_import import lazy_import
 lazy_import('sage.categories.simplicial_sets', 'SimplicialSets')
 
-kenzo_path = Path(SAGE_ENV['SAGE_EXTCODE']) / 'kenzo'
+kenzo_path = Path(sage_ext_data_path('kenzo'))
 
 
 # ######################################################################
@@ -644,14 +644,15 @@ def simplicial_data_from_kenzo_output(filename) -> dict:
     OUTPUT: data to construct a simplicial set from the Kenzo output
 
     Several files with Kenzo output are in the directory
-    :file:`SAGE_EXTCODE/kenzo/`.
+    :file:`ext_data/kenzo/` of the Sage library.
 
     EXAMPLES::
 
         sage: from sage.topology.simplicial_set_examples import simplicial_data_from_kenzo_output
         sage: from sage.topology.simplicial_set import SimplicialSet
         sage: from pathlib import Path
-        sage: sphere = Path(SAGE_ENV['SAGE_EXTCODE']) / 'kenzo' /'S4.txt'
+        sage: from sage.env import sage_ext_data_path
+        sage: sphere = Path(sage_ext_data_path('kenzo', 'S4.txt'))
         sage: S4 = SimplicialSet(simplicial_data_from_kenzo_output(sphere))             # needs pyparsing
         sage: S4.homology(reduced=False)                                                # needs pyparsing
         {0: Z, 1: 0, 2: 0, 3: 0, 4: Z}

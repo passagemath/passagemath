@@ -20,9 +20,9 @@ import warnings
 
 from sage.env import (
     SAGE_DOC,
-    SAGE_EXTCODE,
     SAGE_VENV,
     SAGE_VERSION,
+    sage_ext_data_path,
 )
 
 
@@ -210,7 +210,7 @@ class SageKernelSpec:
             sage: spec._install_spec()
             sage: spec._symlink_resources()
         """
-        path = os.path.join(SAGE_EXTCODE, 'notebook-ipython')
+        path = sage_ext_data_path('notebook-ipython')
         for filename in os.listdir(path):
             self.symlink(
                 os.path.join(path, filename),

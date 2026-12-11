@@ -170,7 +170,8 @@ class Gp(ExtraTabCompletion, Expect):
         - ``stacksize`` -- integer (default: 10000000); the initial PARI
           stacksize in bytes (default: 10MB)
         - ``script_subdirectory`` -- string (default: ``None``); name of the
-          subdirectory of ``SAGE_EXTCODE/pari`` from which to read scripts
+          subdirectory of the ``pari`` data directory of the Sage library
+          (see :func:`sage.env.sage_ext_data_path`) from which to read scripts
         - ``logfile`` -- string (default: ``None``); log file for the pexpect
           interface
         - ``server`` -- name of remote server
@@ -200,7 +201,8 @@ class Gp(ExtraTabCompletion, Expect):
         - ``stacksize`` -- integer (default: 10000000); the initial PARI
           stacksize in bytes (default: 10MB)
         - ``script_subdirectory`` -- string (default: ``None``); name of the
-          subdirectory of SAGE_EXTCODE/pari from which to read scripts
+          subdirectory of the ``pari`` data directory of the Sage library
+          (see :func:`sage.env.sage_ext_data_path`) from which to read scripts
         - ``logfile`` -- string (default: ``None``); log file for the pexpect
           interface
         - ``server`` -- name of remote server

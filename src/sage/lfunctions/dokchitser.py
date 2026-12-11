@@ -4,7 +4,8 @@ Dokchitser's `L`-functions calculator
 
 .. TODO::
 
-    - add more examples from SAGE_EXTCODE/pari/dokchitser that illustrate
+    - add more examples from the ``pari/dokchitser`` data directory of the
+      Sage library (see :func:`sage.env.sage_ext_data_path`) that illustrate
       use with Eisenstein series, number fields, etc.
 
     - plug this code into number fields and modular forms code (elliptic
@@ -37,7 +38,7 @@ from sage.rings.complex_mpfr import ComplexField
 from sage.rings.integer import Integer
 from sage.misc.verbose import verbose
 import sage.interfaces.gp
-from sage.env import SAGE_EXTCODE
+from sage.env import sage_ext_data_path
 
 
 class Dokchitser(SageObject):
@@ -186,8 +187,8 @@ class Dokchitser(SageObject):
     __globals_re = None
     __instance = 0  # Monotonically increasing unique instance ID
     __n_instances = 0  # Number of currently allocated instances
-    __template_filename = os.path.join(SAGE_EXTCODE, 'pari', 'dokchitser',
-                                       'computel.gp.template')
+    __template_filename = sage_ext_data_path('pari', 'dokchitser',
+                                            'computel.gp.template')
     __init = False
 
     def __new__(cls, *args, **kwargs):

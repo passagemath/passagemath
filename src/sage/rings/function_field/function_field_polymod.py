@@ -2486,8 +2486,8 @@ class FunctionField_integral(FunctionField_simple):
                 hom = S.hom([self.gen(), self(K.gen())])
                 return tuple(self(hom(b) / hom(s)) for b in singular_basis)
 
-            from sage.env import SAGE_EXTCODE
-            lib(SAGE_EXTCODE + '/singular/function_field/core.lib')
+            from sage.env import sage_ext_data_path
+            lib(sage_ext_data_path('singular', 'function_field', 'core.lib'))
             normalize = singular_function('core_normalize')
 
             # Singular "normalP" algorithm assumes affine domain over

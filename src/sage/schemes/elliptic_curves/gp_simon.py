@@ -21,7 +21,7 @@ from pathlib import Path
 
 from cypari2.handle_error import PariError
 
-from sage.env import SAGE_EXTCODE
+from sage.env import sage_ext_data_path
 from sage.libs.pari import pari
 from sage.misc.randstate import current_randstate
 from sage.misc.superseded import deprecation
@@ -30,7 +30,7 @@ from sage.rings.rational_field import QQ
 from sage.structure.parent_gens import localvars
 
 
-simon_dir = Path(SAGE_EXTCODE) / 'pari' / 'simon'
+simon_dir = Path(sage_ext_data_path('pari', 'simon'))
 
 
 def simon_two_descent(E, verbose=0, lim1=None, lim3=None, limtriv=None,
