@@ -195,12 +195,17 @@ included in one of the following places:
     os.path.join(os.path.dirname(__file__), 'sage-maxima.lisp')
 
 - In an appropriate subdirectory of :sage_root:`src/sage/ext_data/`.
-  (At runtime, it is then available in the directory indicated by
-  ``SAGE_EXTCODE``).  For example, if ``file`` is placed in
+  For example, if ``file`` is placed in
   :sage_root:`src/sage/ext_data/directory/` it can be accessed with ::
 
-    from sage.env import SAGE_EXTCODE
-    file = os.path.join(SAGE_EXTCODE, 'directory', 'file')
+    from sage.env import sage_ext_data_path
+    file = sage_ext_data_path('directory', 'file')
+
+  :func:`sage.env.sage_ext_data_path` looks for the file in the
+  ``ext_data`` directory of every part of the Sage library (the
+  distribution packages of the library), because an editable installation
+  of all of them has one part per distribution package and then no single
+  directory contains all of the data files.
 
   This practice is deprecated, see :issue:`33037`.
 

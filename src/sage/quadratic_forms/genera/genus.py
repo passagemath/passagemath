@@ -3042,9 +3042,9 @@ class GenusSymbol_global_ring:
 
             sig = self.signature_pair_of_matrix()
             if sig[0] * sig[1] != 0:
-                from sage.env import SAGE_EXTCODE
+                from sage.env import sage_ext_data_path
                 m = pari(L)
-                pari.read(Path(SAGE_EXTCODE) / "pari" / "simon" / "qfsolve.gp")
+                pari.read(sage_ext_data_path("pari", "simon", "qfsolve.gp"))
                 m = pari('qflllgram_indefgoon')(m)
                 # convert the output string to sage
                 L = m.sage()[0]

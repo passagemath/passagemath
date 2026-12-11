@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-if [ -z $SAGE_EXTCODE ]; then
-    SAGE_EXTCODE=`${0/-valgrind} -c "from sage.env import SAGE_EXTCODE; print(SAGE_EXTCODE)"`
+if [ -z "$SAGE_VALGRIND_SUPP_DIR" ]; then
+    SAGE_VALGRIND_SUPP_DIR=`${0/-valgrind} -c "from sage.env import sage_ext_data_path; print(sage_ext_data_path('valgrind'))"`
 fi
 
 SUPP=""
@@ -17,10 +17,10 @@ if [ -z "$SUPP" ] ; then
     echo "Python suppressions not found (not installed?), skipping"
 fi
 
-SUPP+=" --suppressions=$SAGE_EXTCODE/valgrind/pyalloc.supp"
-SUPP+=" --suppressions=$SAGE_EXTCODE/valgrind/sage.supp"
-SUPP+=" --suppressions=$SAGE_EXTCODE/valgrind/sage-additional.supp"
-SUPP+=" --suppressions=$SAGE_EXTCODE/valgrind/valgrind-python.supp"
+SUPP+=" --suppressions=$SAGE_VALGRIND_SUPP_DIR/pyalloc.supp"
+SUPP+=" --suppressions=$SAGE_VALGRIND_SUPP_DIR/sage.supp"
+SUPP+=" --suppressions=$SAGE_VALGRIND_SUPP_DIR/sage-additional.supp"
+SUPP+=" --suppressions=$SAGE_VALGRIND_SUPP_DIR/valgrind-python.supp"
 
 MEMCHECK_FLAGS="--leak-resolution=high --leak-check=full --num-callers=25 $SUPP"
 

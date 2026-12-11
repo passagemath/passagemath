@@ -56,12 +56,12 @@ from sage.doctest.sources import DictAsObject, FileDocTestSource, get_basename
 from sage.doctest.util import Timer, count_noun, dict_difference
 from sage.env import (
     DOT_SAGE,
-    SAGE_EXTCODE,
     SAGE_LIB,
     SAGE_LOCAL,
     SAGE_ROOT_GIT,
     SAGE_SRC,
     SAGE_VENV,
+    sage_ext_data_path,
 )
 from sage.misc import randstate
 from sage.structure.sage_object import SageObject
@@ -1392,7 +1392,7 @@ class DocTestController(SageObject):
                 if flags is None:
                     flags = "--leak-resolution=high --leak-check=full --num-callers=25 "
                     for supp in ["pyalloc.supp", "sage.supp", "sage-additional.supp", "valgrind-python.supp"]:
-                        fname = os.path.join(SAGE_EXTCODE, "valgrind", supp)
+                        fname = sage_ext_data_path("valgrind", supp)
                         flags += f"--suppressions={shlex.quote(fname)} "
             elif opt.massif:
                 toolname = "massif"

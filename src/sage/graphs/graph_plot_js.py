@@ -317,8 +317,8 @@ def gen_html_code(G,
                                    "vertex_size": int(vertex_size),
                                    "edge_thickness": int(edge_thickness)})
 
-    from sage.env import SAGE_EXTCODE, sage_data_paths
-    with open(Path(SAGE_EXTCODE) / "graphs" / "graph_plot_js.html") as f:
+    from sage.env import sage_data_paths, sage_ext_data_path
+    with open(sage_ext_data_path("graphs", "graph_plot_js.html")) as f:
         js_code = f.read().replace("// GRAPH_DATA_HEREEEEEEEEEEE", string)
 
     # Add d3.js script depending on whether d3js package is installed.

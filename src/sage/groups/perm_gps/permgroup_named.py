@@ -2842,15 +2842,15 @@ class PSL(PermutationGroup_plg):
         If you try to use this function on a group PSL(2,q) where q is
         not a (smallish) "Hurwitz prime", an error message will be printed.
         """
-        from sage.env import SAGE_EXTCODE
+        from sage.env import sage_ext_data_path
 
         if self.matrix_degree() != 2:
             raise ValueError("degree must be 2")
 
         F = self.base_ring()
         q = F.order()
-        libgap.Read(Path(SAGE_EXTCODE) / 'gap' / 'joyner' /
-                    'hurwitz_crv_rr_sp.gap')
+        libgap.Read(sage_ext_data_path('gap', 'joyner',
+                                       'hurwitz_crv_rr_sp.gap'))
         mults = libgap.eval(f"ram_module_hurwitz({q})")
         return mults.sage()
 
@@ -2888,13 +2888,13 @@ class PSL(PermutationGroup_plg):
         in the list of all conjugacy classes. Similarly, there is some
         randomness to the ordering of the characters.
         """
-        from sage.env import SAGE_EXTCODE
+        from sage.env import sage_ext_data_path
         if self.matrix_degree() != 2:
             raise ValueError("degree must be 2")
         F = self.base_ring()
         q = F.order()
-        libgap.Read(Path(SAGE_EXTCODE) / 'gap' / 'joyner' /
-                    'modular_crv_rr_sp.gap')
+        libgap.Read(sage_ext_data_path('gap', 'joyner',
+                                       'modular_crv_rr_sp.gap'))
         mults = libgap.eval(f"ram_module_X({q})")
         return mults.sage()
 
