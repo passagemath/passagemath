@@ -457,9 +457,9 @@ def OrthogonalArrayBlockGraph(k, n, OA=None):
         ....:        [1, 0, 3], [1, 1, 2], [1, 2, 0], [1, 3, 1],
         ....:        [2, 0, 0], [2, 1, 1], [2, 2, 2], [2, 3, 3],
         ....:        [3, 0, 2], [3, 1, 3], [3, 2, 1], [3, 3, 0]]
-        sage: g0 = graphs.OrthogonalArrayBlockGraph(3, 4, oa0)                          # needs sage.modules
-        sage: g1 = graphs.OrthogonalArrayBlockGraph(3, 4, oa1)                          # needs sage.modules
-        sage: g0.is_isomorphic(g1)                                                      # needs sage.modules
+        sage: g0 = graphs.OrthogonalArrayBlockGraph(3, 4, oa0)
+        sage: g1 = graphs.OrthogonalArrayBlockGraph(3, 4, oa1)
+        sage: g0.is_isomorphic(g1)
         False
 
     But nevertheless isospectral::
@@ -481,7 +481,7 @@ def OrthogonalArrayBlockGraph(k, n, OA=None):
         Traceback (most recent call last):
         ...
         NotImplementedError: I don't know how to build an OA(4,6)!
-        sage: G = graphs.OrthogonalArrayBlockGraph(8,2)                                 # needs sage.modules
+        sage: G = graphs.OrthogonalArrayBlockGraph(8,2)
         Traceback (most recent call last):
         ...
         ValueError: There is no OA(8,2). Beware, Brouwer's website uses OA(n,k) instead of OA(k,n) !

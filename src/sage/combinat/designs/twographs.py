@@ -84,8 +84,8 @@ class TwoGraph(IncidenceStructure):
             Traceback (most recent call last):
             ...
             AssertionError: the structure is not a 2-graph!
-            sage: p = graphs.PetersenGraph().twograph()                                 # needs sage.modules
-            sage: TwoGraph(p, check=True)                                               # needs sage.modules
+            sage: p = graphs.PetersenGraph().twograph()
+            sage: TwoGraph(p, check=True)
             Incidence structure with 10 points and 60 blocks
         """
         IncidenceStructure.__init__(self, points=points, blocks=blocks,
@@ -140,8 +140,8 @@ class TwoGraph(IncidenceStructure):
 
         EXAMPLES::
 
-            sage: p = graphs.PetersenGraph().twograph().descendant(0)                   # needs sage.modules
-            sage: p.is_strongly_regular(parameters=True)                                # needs sage.modules
+            sage: p = graphs.PetersenGraph().twograph().descendant(0)
+            sage: p.is_strongly_regular(parameters=True)
             (9, 4, 1, 2)
         """
         from sage.graphs.graph import Graph
@@ -160,14 +160,14 @@ class TwoGraph(IncidenceStructure):
 
         EXAMPLES::
 
-            sage: p = graphs.CompleteGraph(8).line_graph().twograph()                   # needs sage.modules
-            sage: pc = p.complement(); pc                                               # needs sage.modules
+            sage: p = graphs.CompleteGraph(8).line_graph().twograph()
+            sage: pc = p.complement(); pc
             Incidence structure with 28 points and 1260 blocks
 
         TESTS::
 
             sage: from sage.combinat.designs.twographs import is_twograph
-            sage: is_twograph(pc)                                                       # needs sage.modules
+            sage: is_twograph(pc)
             True
         """
         return super().complement(uniform=True)
@@ -213,8 +213,8 @@ def is_twograph(T) -> bool:
     a two-graph from a graph::
 
         sage: from sage.combinat.designs.twographs import (is_twograph, TwoGraph)
-        sage: p = graphs.PetersenGraph().twograph()                                     # needs sage.modules
-        sage: is_twograph(p)                                                            # needs sage.modules
+        sage: p = graphs.PetersenGraph().twograph()
+        sage: is_twograph(p)
         True
 
     a non-regular 2-uniform hypergraph which is a two-graph::
@@ -284,7 +284,7 @@ def twograph_descendant(G, v, name=None):
 
         sage: T8 = graphs.CompleteGraph(8).line_graph()
         sage: v = T8.vertices(sort=True)[0]
-        sage: twograph_descendant(T8, v) == T8.twograph().descendant(v)                 # needs sage.modules
+        sage: twograph_descendant(T8, v) == T8.twograph().descendant(v)
         True
         sage: twograph_descendant(T8, v).is_strongly_regular(parameters=True)
         (27, 16, 10, 8)

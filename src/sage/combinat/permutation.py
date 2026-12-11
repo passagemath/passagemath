@@ -2566,9 +2566,9 @@ class Permutation(CombinatorialElement):
         results as a poset under the Bruhat order::
 
             sage: l = [p.forget_cycles().inverse() for p in l]
-            sage: B = Poset([l, lambda x,y: x.bruhat_lequal(y)])                        # needs sage.combinat sage.graphs
+            sage: B = Poset([l, lambda x,y: x.bruhat_lequal(y)])                        # needs sage.graphs
             sage: R.<q> = QQ[]
-            sage: sum(q^B.rank_function()(x) for x in B)                                # needs sage.combinat sage.graphs
+            sage: sum(q^B.rank_function()(x) for x in B)                                # needs sage.graphs
             q^5 + 2*q^4 + 3*q^3 + 3*q^2 + 2*q + 1
 
         We check the statement in [CC2013]_ that the posets
@@ -2576,8 +2576,8 @@ class Permutation(CombinatorialElement):
 
             sage: l2 = [p for p in P if [len(t) for t in p.to_cycles()] == [1,3,1,1]]
             sage: l2 = [p.forget_cycles().inverse() for p in l2]
-            sage: B2 = Poset([l2, lambda x,y: x.bruhat_lequal(y)])                      # needs sage.combinat sage.graphs
-            sage: B.is_isomorphic(B2)                                                   # needs sage.combinat sage.graphs
+            sage: B2 = Poset([l2, lambda x,y: x.bruhat_lequal(y)])                      # needs sage.graphs
+            sage: B.is_isomorphic(B2)                                                   # needs sage.graphs
             True
 
         .. SEEALSO::
@@ -5207,7 +5207,7 @@ class Permutation(CombinatorialElement):
 
         Small cases::
 
-            sage: list(Permutation([]).sylvester_class())                               # needs sage.combinat sage.graphs
+            sage: list(Permutation([]).sylvester_class())                               # needs sage.graphs
             [[]]
 
             sage: list(Permutation([1]).sylvester_class())                              # needs sage.combinat sage.graphs

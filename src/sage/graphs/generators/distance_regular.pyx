@@ -640,8 +640,8 @@ def LeonardGraph():
 
     EXAMPLES::
 
-         sage: G = graphs.LeonardGraph()                                                # needs cliquer sage.combinat sage.modules
-         sage: G.is_distance_regular(True)                                              # needs cliquer sage.combinat sage.modules
+         sage: G = graphs.LeonardGraph()        # optional - cliquer                    # needs sage.combinat sage.modules
+         sage: G.is_distance_regular(True)      # optional - cliquer                    # needs sage.combinat sage.modules
          ([12, 11, 10, 7, None], [None, 1, 2, 5, 12])
 
     REFERENCES:
@@ -1242,10 +1242,10 @@ def DoubleGrassmannGraph(const int q, const int e):
         62
         sage: G.is_distance_regular(True)
         ([6, 5, 5, None], [None, 1, 1, 6])
-        sage: G = graphs.DoubleGrassmannGraph(3, 2)    # long time                     # needs sage.rings.finite_rings
-        sage: G.order()                        # long time                             # needs sage.rings.finite_rings
+        sage: G = graphs.DoubleGrassmannGraph(3, 2)     # long time                     # needs sage.rings.finite_rings
+        sage: G.order()                         # long time                             # needs sage.rings.finite_rings
         2420
-        sage: G.is_distance_regular(True)      # long time                             # needs sage.rings.finite_rings
+        sage: G.is_distance_regular(True)       # long time                             # needs sage.rings.finite_rings
         ([13, 12, 12, 9, 9, None], [None, 1, 1, 4, 4, 13])
     """
     n = 2*e + 1
@@ -1279,7 +1279,7 @@ def is_from_GQ_spread(list arr):
 
          sage: from sage.graphs.generators.distance_regular import \
          ....: is_from_GQ_spread, graph_from_GQ_spread
-         sage: is_from_GQ_spread([125, 120, 1, 1, 24, 125])                             # needs sage.libs.flint sage.libs.pari
+         sage: is_from_GQ_spread([125, 120, 1, 1, 24, 125])
          (5, 25)
          sage: G = graph_from_GQ_spread(5, 25)                                          # needs sage.libs.flint sage.libs.pari
          sage: G.is_distance_regular(True)                                              # needs sage.libs.flint sage.libs.pari
@@ -1294,9 +1294,9 @@ def is_from_GQ_spread(list arr):
 
          sage: from sage.graphs.generators.distance_regular import \
          ....: is_from_GQ_spread
-         sage: is_from_GQ_spread([343, 336, 1, 1, 48, 343])                             # needs sage.libs.flint sage.libs.pari
+         sage: is_from_GQ_spread([343, 336, 1, 1, 48, 343])
          (7, 49)
-         sage: is_from_GQ_spread([343, 336, 1, 2, 48, 343])                             # needs sage.libs.flint sage.libs.pari
+         sage: is_from_GQ_spread([343, 336, 1, 2, 48, 343])
          False
 
     Check that we don't get ``True`` for inexisting GQs::
@@ -1307,7 +1307,7 @@ def is_from_GQ_spread(list arr):
          sage: t = 6
          sage: [s * t, s * (t-1), 1, 1, t - 1, s * t]
          [30, 25, 1, 1, 5, 30]
-         sage: is_from_GQ_spread([30, 25, 1, 1, 5, 30])                                 # needs sage.libs.flint sage.libs.pari
+         sage: is_from_GQ_spread([30, 25, 1, 1, 5, 30])
          False
     """
     from sage.combinat.designs import design_catalog as designs
@@ -1362,7 +1362,7 @@ def graph_from_GQ_spread(const int s, const int t):
 
          sage: from sage.graphs.generators.distance_regular import \
          ....: graph_from_GQ_spread, is_from_GQ_spread
-         sage: is_from_GQ_spread([64, 60, 1, 1, 15, 64])                                # needs sage.libs.flint sage.libs.pari
+         sage: is_from_GQ_spread([64, 60, 1, 1, 15, 64])
          (4, 16)
          sage: graph_from_GQ_spread(*is_from_GQ_spread([27, 24, 1, 1, 8, 27]))          # needs sage.libs.flint sage.libs.pari
          Graph on 112 vertices
@@ -1503,14 +1503,14 @@ def GeneralisedOctagonGraph(const int s, const int t):
     EXAMPLES::
 
         sage: # needs sage.combinat sage.libs.gap
-        sage: G = graphs.GeneralisedOctagonGraph(1, 4)          # optional - database_graphs
-        sage: G.is_distance_regular(True)                       # optional - database_graphs
+        sage: G = graphs.GeneralisedOctagonGraph(1, 4)                                  # needs database_graphs
+        sage: G.is_distance_regular(True)                                               # needs database_graphs
         ([5, 4, 4, 4, None], [None, 1, 1, 1, 5])
         sage: G = graphs.GeneralisedOctagonGraph(2, 4)          # optional - gap_package_atlasrep internet
         sage: G.is_distance_regular(True)                       # optional - gap_package_atlasrep internet
         ([10, 8, 8, 8, None], [None, 1, 1, 1, 5])
-        sage: G = graphs.GeneralisedOctagonGraph(5, 1)          # optional - database_graphs
-        sage: G.is_distance_regular(True)                       # optional - database_graphs
+        sage: G = graphs.GeneralisedOctagonGraph(5, 1)                                  # needs database_graphs
+        sage: G.is_distance_regular(True)                                               # needs database_graphs
         ([10, 5, 5, 5, None], [None, 1, 1, 1, 2])
 
     .. NOTE::
@@ -1977,7 +1977,7 @@ def is_classical_parameters_graph(list array):
         sage: G = graphs.HammingGraph(5, 4)
         sage: G.is_distance_regular(True)
         ([15, 12, 9, 6, 3, None], [None, 1, 2, 3, 4, 5])
-        sage: is_classical_parameters_graph([15, 12, 9, 6, 3, 1, 2, 3, 4, 5])           # needs sage.combinat
+        sage: is_classical_parameters_graph([15, 12, 9, 6, 3, 1, 2, 3, 4, 5])
         (5, 1, 0, 3, 2)
 
     REFERENCES:
@@ -1990,12 +1990,12 @@ def is_classical_parameters_graph(list array):
 
         sage: from sage.graphs.generators.distance_regular import \
         ....: is_classical_parameters_graph
-        sage: is_classical_parameters_graph([68, 64, 1, 17])  # srg not drg             # needs sage.combinat
+        sage: is_classical_parameters_graph([68, 64, 1, 17])  # srg not drg
         False
         sage: G = graphs.GossetGraph()  # sporadic classical parameters graph
         sage: G.is_distance_regular(True)
         ([27, 10, 1, None], [None, 1, 10, 27])
-        sage: is_classical_parameters_graph([27, 10, 1, 1, 10, 27])                     # needs sage.combinat
+        sage: is_classical_parameters_graph([27, 10, 1, 1, 10, 27])
         False
     """
     from sage.misc.functional import log
@@ -2201,7 +2201,7 @@ def graph_with_classical_parameters(int d, int b, alpha_in, beta_in, int gamma):
         Hamming Graph with parameters 3,4: Graph on 64 vertices
         sage: G = _; G.is_distance_regular(True)
         ([9, 6, 3, None], [None, 1, 2, 3])
-        sage: is_classical_parameters_graph([9, 6, 3, 1, 2, 3])                         # needs sage.combinat
+        sage: is_classical_parameters_graph([9, 6, 3, 1, 2, 3])
         (3, 1, 0, 3, 2)
 
     Two families of graphs are not implemented yet::
@@ -2489,7 +2489,7 @@ def is_near_polygon(array):
 
         sage: from sage.graphs.generators.distance_regular import (
         ....: is_near_polygon, near_polygon_graph)
-        sage: is_near_polygon([7, 6, 6, 5, 5, 4, 1, 1, 2, 2, 3, 3])                     # needs sage.combinat
+        sage: is_near_polygon([7, 6, 6, 5, 5, 4, 1, 1, 2, 2, 3, 3])
         (2, 7)
         sage: near_polygon_graph(2, 7)
         Odd Graph with parameter 7: Graph on 1716 vertices
@@ -2627,10 +2627,10 @@ def near_polygon_graph(family, params):
     EXAMPLES::
 
         sage: from sage.graphs.generators.distance_regular import is_near_polygon, near_polygon_graph
-        sage: near_polygon_graph(*is_near_polygon(                                      # needs sage.combinat
+        sage: near_polygon_graph(*is_near_polygon(
         ....:     [6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]))
         Bipartite double of Odd graph on a set of 11 elements: Graph on 924 vertices
-        sage: G=_; G.is_distance_regular(True)                                          # needs sage.combinat
+        sage: G=_; G.is_distance_regular(True)
         ([6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, None],
          [None, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6])
 
@@ -2796,8 +2796,8 @@ def distance_regular_graph(list arr, existence=False, check=True):
 
         sage: graphs.distance_regular_graph([21,20,16,1,2,12], existence=True)
         True
-        sage: G = graphs.distance_regular_graph([12,11,10,7,1,2,5,12], check=False)     # needs cliquer sage.combinat sage.modules
-        sage: G.is_distance_regular(True)                                               # needs cliquer sage.combinat sage.modules
+        sage: G = graphs.distance_regular_graph([12,11,10,7,1,2,5,12], check=False)  # optional - cliquer, needs sage.combinat sage.modules
+        sage: G.is_distance_regular(True)       # optional - cliquer                    # needs sage.combinat sage.modules
         ([12, 11, 10, 7, None], [None, 1, 2, 5, 12])
 
     REFERENCES:
@@ -2806,7 +2806,7 @@ def distance_regular_graph(list arr, existence=False, check=True):
 
     TESTS::
 
-        sage: graphs.distance_regular_graph([3, 2, 2, 1, 1, 1, 1, 2, 2, 3],             # needs sage.combinat
+        sage: graphs.distance_regular_graph([3, 2, 2, 1, 1, 1, 1, 2, 2, 3],
         ....:                               existence=True)
         True
         sage: graphs.distance_regular_graph([3, 2, 2, 1, 2, 1, 1, 2, 2, 3],
@@ -2821,7 +2821,7 @@ def distance_regular_graph(list arr, existence=False, check=True):
         Hamming Graph with parameters 7,3: Graph on 2187 vertices
         sage: graphs.distance_regular_graph([66, 45, 28, 1, 6, 30])
         Graph on 1024 vertices
-        sage: graphs.distance_regular_graph([6,5,5,5,1,1,1,6])  # optional - database_graphs, needs sage.modules
+        sage: graphs.distance_regular_graph([6,5,5,5,1,1,1,6])                          # needs database_graphs sage.modules
         Generalised octagon of order (1, 5): Graph on 312 vertices
         sage: graphs.distance_regular_graph([64, 60, 1, 1, 15, 64], check=True)         # needs sage.libs.gap
         Graph on 325 vertices

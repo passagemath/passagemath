@@ -1947,7 +1947,7 @@ class Partition(CombinatorialElement):
         This is not the case for northeast orientation::
 
             sage: q = Partition([3, 1])
-            sage: q.cell_poset(orientation="NE").is_chain()                             # needs sage.combinat sage.graphs
+            sage: q.cell_poset(orientation="NE").is_chain()                             # needs sage.graphs
             True
 
         TESTS:
@@ -5418,7 +5418,7 @@ class Partition(CombinatorialElement):
         Checks that the dimension satisfies the obvious recursion relation::
 
             sage: test = lambda larger, smaller: larger.dimension(smaller) == sum(mu.dimension(smaller) for mu in larger.down())
-            sage: all(test(larger,smaller)                                              # needs sage.combinat sage.modules
+            sage: all(test(larger,smaller)                                              # needs sage.modules
             ....:     for l in range(1,8) for s in range(8)
             ....:     for larger in Partitions(l) for smaller in Partitions(s)
             ....:     if smaller != larger)

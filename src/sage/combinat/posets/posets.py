@@ -1374,7 +1374,7 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: H.edges(sort=True)
             [(1, 3, None), (1, 5, None), (3, 15, None), (5, 15, None)]
             sage: H.set_latex_options(format='dot2tex')                                 # needs sage.plot
-            sage: view(H)  # optional - dot2tex, not tested (opens external window)
+            sage: view(H)                       # not tested (opens external window), needs dot2tex
         """
         G = DiGraph(self._hasse_diagram).relabel(self._list, inplace=False)
         from sage.graphs.dot2tex_utils import have_dot2tex
@@ -1391,7 +1391,7 @@ class FinitePoset(UniqueRepresentation, Parent):
         EXAMPLES::
 
             sage: P = Poset(([1,2], [[1,2]]), cover_relations = True)
-            sage: print(P._latex_())  # optional - dot2tex graphviz
+            sage: print(P._latex_())            # optional - graphviz                   # needs dot2tex
             \begin{tikzpicture}[>=latex,line join=bevel,]
             %%
             \node (node_...) at (...bp,...bp) [draw,draw=none] {$...$};
@@ -1462,8 +1462,8 @@ class FinitePoset(UniqueRepresentation, Parent):
         EXAMPLES::
 
             sage: P = Poset(([1,2], [[1,2]]), cover_relations=True)
-            sage: tikz = P.tikz()                   # optional - dot2tex graphviz        # long time
-            sage: _ = tikz.pdf(view=False)          # optional - dot2tex graphviz latex  # long time
+            sage: tikz = P.tikz()               # long time, optional - graphviz        # needs dot2tex
+            sage: _ = tikz.pdf(view=False)      # long time, optional - graphviz latex, needs dot2tex
         """
         G = self.hasse_diagram()
         return G.tikz(format=format, edge_labels=edge_labels,
@@ -2830,10 +2830,10 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: B3.is_incomparable_chain_free(2, 2)
             False
 
-            sage: IP6 = posets.IntegerPartitions(6)                                     # needs sage.combinat
-            sage: IP6.is_incomparable_chain_free(1, 3)                                  # needs sage.combinat
+            sage: IP6 = posets.IntegerPartitions(6)
+            sage: IP6.is_incomparable_chain_free(1, 3)
             False
-            sage: IP6.is_incomparable_chain_free(2, 2)                                  # needs sage.combinat
+            sage: IP6.is_incomparable_chain_free(2, 2)
             True
 
         A list of pairs as an argument::
@@ -4415,7 +4415,7 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: P.coxeter_polynomial()                                                # needs sage.libs.flint
             x^5 + x^4 + x + 1
 
-            sage: p = posets.SymmetricGroupWeakOrderPoset(3)                            # needs sage.groups
+            sage: p = posets.SymmetricGroupWeakOrderPoset(3)
             sage: p.coxeter_polynomial()                                                # needs sage.groups sage.libs.flint
             x^6 + x^5 - x^3 + x + 1
 
@@ -4461,11 +4461,11 @@ class FinitePoset(UniqueRepresentation, Parent):
         EXAMPLES::
 
             sage: P = posets.PentagonPoset()
-            sage: P.coxeter_smith_form()                                                 # needs sage.libs.singular
+            sage: P.coxeter_smith_form()                                                # needs sage.libs.singular
             [1, 1, 1, 1, x^5 + x^4 + x + 1]
 
             sage: P = posets.DiamondPoset(7)
-            sage: prod(P.coxeter_smith_form()) == P.coxeter_polynomial()                 # needs sage.libs.singular
+            sage: prod(P.coxeter_smith_form()) == P.coxeter_polynomial()                # needs sage.libs.singular
             True
 
         TESTS::
@@ -4474,9 +4474,9 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: P = posets.PentagonPoset()
             sage: P.coxeter_smith_form(algorithm='sage')
             [1, 1, 1, 1, x^5 + x^4 + x + 1]
-            sage: P.coxeter_smith_form(algorithm='gap')                                  # needs sage.libs.gap
+            sage: P.coxeter_smith_form(algorithm='gap')                                 # needs sage.libs.gap
             [1, 1, 1, 1, x^5 + x^4 + x + 1]
-            sage: P.coxeter_smith_form(algorithm='pari')                                 # needs sage.libs.flint sage.libs.pari
+            sage: P.coxeter_smith_form(algorithm='pari')                                # needs sage.libs.pari
             [1, 1, 1, 1, x^5 + x^4 + x + 1]
             sage: P.coxeter_smith_form(algorithm='fricas')       # optional - fricas
             [1, 1, 1, 1, x^5 + x^4 + x + 1]
@@ -4571,7 +4571,7 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: Q.is_meet_semilattice()
             False
 
-            sage: V = posets.IntegerPartitions(5)                                       # needs sage.combinat
+            sage: V = posets.IntegerPartitions(5)
             sage: V.is_meet_semilattice(certificate=True)                               # needs sage.combinat
             (False, ((2, 2, 1), (3, 1, 1)))
 
@@ -4906,15 +4906,15 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: P.width()                                                             # needs networkx
             6
 
-            sage: w, max_achain = P.width(certificate=True)                             # needs cliquer planarity
-            sage: sorted(max_achain)                                                    # needs cliquer planarity
+            sage: w, max_achain = P.width(certificate=True)     # optional - cliquer, needs planarity
+            sage: sorted(max_achain)            # optional - cliquer                    # needs planarity
             [3, 5, 6, 9, 10, 12]
 
         TESTS::
 
             sage: Poset().width()                                                       # needs networkx
             0
-            sage: Poset().width(certificate=True)                                       # needs cliquer planarity
+            sage: Poset().width(certificate=True)       # optional - cliquer            # needs planarity
             (0, [])
         """
         if certificate:
@@ -6522,10 +6522,10 @@ class FinitePoset(UniqueRepresentation, Parent):
 
         TESTS::
 
-            sage: P = posets.IntegerPartitions(3)                                       # needs sage.combinat
-            sage: P.random_subposet(1) == P                                             # needs sage.combinat
+            sage: P = posets.IntegerPartitions(3)
+            sage: P.random_subposet(1) == P
             True
-            sage: P.random_subposet(1.41) == P                                          # needs sage.combinat
+            sage: P.random_subposet(1.41) == P
             Traceback (most recent call last):
             ...
             ValueError: probability p must be in [0..1]
@@ -8130,8 +8130,8 @@ class FinitePoset(UniqueRepresentation, Parent):
             sage: G.is_slender()
             True
 
-            sage: P = posets.IntegerPartitions(6)                                       # needs sage.combinat
-            sage: P.is_slender(certificate=True)                                        # needs sage.combinat
+            sage: P = posets.IntegerPartitions(6)
+            sage: P.is_slender(certificate=True)
             (False, ((6,), (3, 2, 1)))
 
         TESTS::
