@@ -135,8 +135,7 @@
         "ntests": 47
     },
     "sage.categories.covariant_functorial_construction": {
-        "failed": true,
-        "ntests": 65
+        "ntests": 66
     },
     "sage.categories.coxeter_group_algebras": {
         "ntests": 6
