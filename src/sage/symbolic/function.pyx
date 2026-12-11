@@ -169,6 +169,24 @@ sfunctions_funcs = ['eval', 'evalf', 'conjugate', 'real_part', 'imag_part',
         'derivative', 'power', 'series', 'print', 'print_latex', 'tderivative']
 
 
+cdef comparison_key(Function self):
+    """
+    Return an object that identifies the function ``self`` in comparisons.
+
+    If the symbolic function registry is available, this is the serial
+    number that the registry assigned to the function.  Otherwise (the
+    symbolic subsystem is not installed, so that no serial numbers are
+    assigned and ``self._serial`` is 0 for every function), the function
+    is identified by its class, name and number of arguments, so that
+    different functions remain distinguishable.
+
+    SEEALSO:: :meth:`Function.__hash__`, :meth:`Function.__richcmp__`
+    """
+    if register_or_update_function is None:
+        return (type(self), self._name, self._nargs)
+    return self._serial
+
+
 cdef class Function(SageObject):
     """
     Base class for symbolic functions defined through Pynac in Sage.
@@ -358,7 +376,21 @@ cdef class Function(SageObject):
             -2224334885124003860
             sage: hash(f(2))      # random                                              # needs sage.symbolic
             4168614485
+
+        Functions remain usable as dictionary keys also when the symbolic
+        function registry is not available (see :func:`comparison_key`)::
+
+            sage: from sage.symbolic.function import BuiltinFunction
+            sage: class MyFunction(BuiltinFunction):
+            ....:     def __init__(self, name):
+            ....:         BuiltinFunction.__init__(self, name, nargs=1)
+            sage: f = MyFunction('my_function_foo')
+            sage: g = MyFunction('my_function_bar')
+            sage: len({f: 1, g: 2})
+            2
         """
+        if register_or_update_function is None:
+            return hash(comparison_key(self))
         return hash(self._name)*(self._nargs+1)*self._serial
 
     def __repr__(self):
@@ -402,10 +434,22 @@ cdef class Function(SageObject):
             False
             sage: foo(1, 2).operator() == foo
             True
+
+        Functions are distinguished even when the symbolic function registry
+        is not available (see :func:`comparison_key`)::
+
+            sage: from sage.symbolic.function import BuiltinFunction
+            sage: class MyFunction(BuiltinFunction):
+            ....:     def __init__(self, name):
+            ....:         BuiltinFunction.__init__(self, name, nargs=1)
+            sage: f = MyFunction('my_function_foo')
+            sage: g = MyFunction('my_function_bar')
+            sage: f == f, f != g
+            (True, True)
         """
         try:
-            return richcmp((<Function>self)._serial,
-                           (<Function>other)._serial, op)
+            return richcmp(comparison_key(self),
+                           comparison_key(<Function>other), op)
         except AttributeError:
             return NotImplemented
 
@@ -1286,6 +1330,8 @@ cdef class SymbolicFunction(Function):
             sage: hash(foo)      # random output                                        # needs sage.symbolic
             -6859868030555295348
         """
+        if register_or_update_function is None:
+            return hash(comparison_key(self))
         return self._serial*self._hash_()
 
     def __getstate__(self):
