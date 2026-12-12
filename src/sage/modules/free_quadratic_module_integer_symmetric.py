@@ -1642,6 +1642,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         There may be many distinct short lattice vectors of the same length::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,-1,0,0], [-1,2,-1,-1], [0,-1,2,0], [0,-1,0,2]])
             sage: L = IntegralLattice(G)
             sage: short = L.enumerate_short_vectors()
@@ -1668,6 +1669,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Only a Gram matrix (standard basis)::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,5,3], [5,15,11], [3,11,13]])
             sage: L = IntegralLattice(G)
             sage: short = L.enumerate_short_vectors()
@@ -1677,6 +1679,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Only a basis (standard inner product)::
 
+            sage: # needs fpylll sage.libs.pari
             sage: L = IntegralLattice(3, [[1,2,3], [4,5,6], [7,8,10]])
             sage: short = L.enumerate_short_vectors()
             sage: vecs = [next(short) for _ in range(10)]
@@ -1685,6 +1688,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Non-standard basis and Gram matrix::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
             sage: L = IntegralLattice(G, basis=[[1,1,0], [0,2,1], [1,0,3]])
             sage: short = L.enumerate_short_vectors()
@@ -1694,6 +1698,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Non-full rank with a non-standard basis and a non-standard inner product::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
             sage: L = IntegralLattice(G, basis=[[1,0,1], [0,1,1]])
             sage: L.gram_matrix()
