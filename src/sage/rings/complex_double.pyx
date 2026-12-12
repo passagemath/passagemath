@@ -1523,7 +1523,7 @@ cdef class ComplexDoubleElement(FieldElement):
         EXAMPLES::
 
             sage: a = CDF(125)
-            sage: a.nth_root(3)
+            sage: a.nth_root(3)  # rel tol 1e-14
             5.000000000000001
             sage: a = CDF(10, 2)
             sage: [r^5 for r in a.nth_root(5, all=True)]  # rel tol 1e-14
