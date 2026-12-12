@@ -303,6 +303,12 @@ jobs:
       # failed; a failure among them does not stop the ones after it, and the
       # step fails at the end if any of them failed.
 
+      - name: Prepare concurrent build of other packages
+        if:   (success() || failure()) && steps.seed.outcome == 'success'
+        run: |
+          echo CIBW_BEFORE_ALL="PREFIX=${{ startsWith(matrix.os, 'ubuntu') && '/host/var/tmp/sage-local-\$AUDITWHEEL_PLAT' || '/var/tmp/sage-local' }} && PATH=build/bin:\$PATH sage-flock -x config.lock bash \$PREFIX/config.status" >> "$GITHUB_ENV"
+          echo CIBW_BEFORE_BUILD=":" >> "$GITHUB_ENV"
+
       - name: Build the packages of the side
         if:   (success() || failure()) && steps.seed.outcome == 'success'
         env:
