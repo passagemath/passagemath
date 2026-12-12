@@ -63,6 +63,17 @@ you can run these commands with typeset mode on (``%display typeset``) and get
     C, B \geq 0
     \end{array}
 
+In a text-only environment, such as a terminal, use
+:func:`~sage.typeset.ascii_art.ascii_art` or
+:func:`~sage.typeset.unicode_art.unicode_art` (or ``%display ascii_art``)
+instead::
+
+    sage: ascii_art(P)
+    max 10 C + 5 B
+           C +   B <= 1000
+         3 C +   B <= 1500
+    C, B >= 0
+
 Since it has only two variables, we can solve it graphically::
 
     sage: P.plot()                                                                      # needs sage.plot
@@ -256,6 +267,73 @@ def _assemble_arrayl(lines, stretch=None):
                      "\n\\end{array}")
 
 
+def _product_entries(coefficients, variables, head, tail, drop_plus,
+                     allow_empty, to_string, relations, parentheses):
+    r"""
+    Return the entries of a linear function as a list of strings.
+
+    This is the common part of :func:`_latex_product` and
+    :func:`_art_product`, see there for the meaning of ``head``, ``tail``,
+    ``drop_plus``, and ``allow_empty``.
+
+    INPUT:
+
+    - ``to_string`` -- function used to convert coefficients, variables, and
+      non-string elements of ``head`` and ``tail`` to strings
+
+    - ``relations`` -- dictionary mapping "<=", "==", and ">=" to the strings
+      used for them
+
+    - ``parentheses`` -- pair of strings put around compound coefficients
+
+    TESTS::
+
+        sage: from sage.numerical.interactive_simplex_method import \
+        ....:       _product_entries
+        sage: R.<x, y> = QQ[]
+        sage: _product_entries([2, -1], [x, y], ["max"], ["<=", 3], True,
+        ....:                  False, str, {"<=": "LE"}, ("[", "]"))
+        ['max', '', '2 x', '-', 'y', 'LE', '3']
+    """
+    entries = []
+    for c, v in zip(coefficients, variables):
+        t = to_string(c)
+        if t == '0':
+            entries.extend(["", ""])
+            continue
+        sign = "+"
+        if t.strip().startswith("-"):
+            sign = "-"
+            c = - c
+        if t.strip() == '1' or t.strip() == '-1':
+            t = to_string(v)
+        else:
+            t = to_string(c)
+            if '+' in t or '-' in t:
+                t = parentheses[0] + t + parentheses[1]
+            t += " " + to_string(v)
+        entries.extend([sign, t])
+    if drop_plus:   # Don't start with +
+        for i, e in enumerate(entries):
+            if e:   # The first non-empty
+                if e == "+":
+                    entries[i] = ""
+                break
+    if not (allow_empty or any(entries)):   # Return at least 0
+        entries[-1] = "0"
+
+    def convert(e):
+        if not isinstance(e, str):
+            return to_string(e)
+        return relations.get(e, e)
+
+    if head is not None:
+        entries[:0] = [convert(e) for e in head]
+    if tail is not None:
+        entries.extend(convert(e) for e in tail)
+    return entries
+
+
 def _latex_product(coefficients, variables,
                    separator=None, head=None, tail=None,
                    drop_plus=True, allow_empty=False):
@@ -308,53 +386,141 @@ def _latex_product(coefficients, variables,
         sage: print(_latex_product([-pi, log(2), pi**0], [x, y, z]))
         - \mspace{-6mu}&\mspace{-6mu} \pi x \mspace{-6mu}&\mspace{-6mu} + \mspace{-6mu}&\mspace{-6mu} \log\left(2\right) y \mspace{-6mu}&\mspace{-6mu} + \mspace{-6mu}&\mspace{-6mu} z
     """
-    entries = []
-    for c, v in zip(coefficients, variables):
-        t = latex(c)
-        if t == '0':
-            entries.extend(["", ""])
-            continue
-        sign = "+"
-        if t.strip().startswith("-"):
-            sign = "-"
-            c = - c
-        if t.strip() == '1' or t.strip() == '-1':
-            t = latex(v)
-        else:
-            t = latex(c)
-            if '+' in t or '-' in t:
-                t = r"\left( " + t + r" \right)"
-            t += " " + latex(v)
-        entries.extend([sign, t])
-    if drop_plus:   # Don't start with +
-        for i, e in enumerate(entries):
-            if e:   # The first non-empty
-                if e == "+":
-                    entries[i] = ""
-                break
-    if not (allow_empty or any(entries)):   # Return at least 0
-        entries[-1] = "0"
-    latex_relations = {"<=": r"\leq", "==": "=", ">=": r"\geq"}
-    if head is not None:
-        for e in reversed(head):
-            if not isinstance(e, str):
-                e = latex(e)
-            elif e in latex_relations:
-                e = latex_relations[e]
-            entries.insert(0, e)
-    if tail is not None:
-        for e in tail:
-            if not isinstance(e, str):
-                e = latex(e)
-            elif e in latex_relations:
-                e = latex_relations[e]
-            entries.append(e)
+    entries = _product_entries(coefficients, variables, head, tail,
+                               drop_plus, allow_empty, latex,
+                               {"<=": r"\leq", "==": "=", ">=": r"\geq"},
+                               (r"\left( ", r" \right)"))
     if separator is None:
         if generate_real_LaTeX:
             separator = " & "
         else:
             separator = r" \mspace{-6mu}&\mspace{-6mu} "
     return separator.join(entries)
+
+
+def _art_product(coefficients, variables, head=None, tail=None,
+                 drop_plus=True, allow_empty=False, unicode=False):
+    r"""
+    Generate the cells of a linear function for ASCII or Unicode art.
+
+    This function is intended for internal use by the ASCII and Unicode art
+    methods of LP problems and their dictionaries. It is the plain text
+    counterpart of :func:`_latex_product`.
+
+    INPUT:
+
+    - ``coefficients`` -- list of coefficients
+
+    - ``variables`` -- list of variables
+
+    - ``head`` -- either ``None`` (default) or a list of entries to be
+      added to the beginning of the output
+
+    - ``tail`` -- either ``None`` (default) or a list of entries to be
+      added to the end of the output
+
+    - ``drop_plus`` -- boolean (default: ``True``); whether to drop the leading
+      plus sign or not
+
+    - ``allow_empty`` -- boolean (default: ``False``); whether to allow empty
+      output or produce at least "0"
+
+    - ``unicode`` -- boolean (default: ``False``); whether to use Unicode
+      symbols for the relations
+
+    OUTPUT:
+
+    - A list of strings: ``head``, each sign and coefficient-variable product,
+      and ``tail``. The relations "<=", "==", and ">=" in ``head`` and
+      ``tail`` are replaced by the corresponding symbols, other strings are
+      used as is, and all other elements are converted with :func:`str`.
+
+    TESTS::
+
+        sage: from sage.numerical.interactive_simplex_method import \
+        ....:       _art_product
+        sage: R.<x, y, z> = QQ[]
+        sage: _art_product([-1, 3], [x, y])
+        ['-', 'x', '+', '3 y']
+        sage: t = polygen(QQ, 't')
+        sage: _art_product([-1/2, 0, t + 1], [x, y, z], tail=["<=", 1])
+        ['-', '1/2 x', '', '', '+', '(t + 1) z', '<=', '1']
+        sage: _art_product([0, 0], [x, y], head=["max"], tail=[">=", 1],
+        ....:              unicode=True)
+        ['max', '', '', '', '0', '≥', '1']
+    """
+    if unicode:
+        relations = {"<=": "≤", "==": "=", ">=": "≥"}
+    else:
+        relations = {"<=": "<=", "==": "=", ">=": ">="}
+    return _product_entries(coefficients, variables, head, tail, drop_plus,
+                            allow_empty, str, relations, ("(", ")"))
+
+
+def _art_table(rows, alignment, rule="-"):
+    r"""
+    Lay out rows of cells as aligned columns of text.
+
+    This function is intended for internal use by the ASCII and Unicode art
+    methods of LP problems and their dictionaries.
+
+    INPUT:
+
+    - ``rows`` -- list of rows; each row is either a list of strings or
+      ``None``, which stands for a horizontal rule
+
+    - ``alignment`` -- string with one character per column, ``'l'``,
+      ``'c'``, or ``'r'``
+
+    - ``rule`` -- string (default: ``'-'``); the character used for
+      horizontal rules
+
+    OUTPUT:
+
+    A pair consisting of the list of lines, without trailing whitespace, and
+    the list of positions before the columns aligned with ``'c'``, which are
+    used as breakpoints for wide output. Columns that are empty in every row
+    are left out.
+
+    TESTS::
+
+        sage: from sage.numerical.interactive_simplex_method import _art_table
+        sage: lines, breakpoints = _art_table([["x", "=", "10"], None,
+        ....:                                  ["yy", "=", "1"]], "rcr")
+        sage: for line in lines:
+        ....:     print(line)
+         x = 10
+        -------
+        yy =  1
+        sage: breakpoints
+        [2]
+        sage: _art_table([["", "a", "", "b"], ["", "cc", "", ""]], "lrlr")
+        ([' a b', 'cc'], [])
+    """
+    widths = [0] * len(alignment)
+    for row in rows:
+        if row is not None:
+            for j, cell in enumerate(row):
+                widths[j] = max(widths[j], len(cell))
+    justify = {"l": str.ljust, "c": str.center, "r": str.rjust}
+    breakpoints = []
+    position = 0
+    for a, w in zip(alignment, widths):
+        if w:
+            if a == "c" and position:
+                breakpoints.append(position - 1)
+            position += w + 1
+    lines = []
+    for row in rows:
+        if row is None:
+            lines.append(None)
+            continue
+        cells = [justify[a](cell, w)
+                 for cell, a, w in zip(row, alignment, widths) if w]
+        lines.append(" ".join(cells).rstrip())
+    width = max([len(line) for line in lines if line is not None], default=0)
+    return ([rule * width if line is None else line for line in lines],
+            breakpoints)
 
 
 @cached_function
@@ -793,6 +959,128 @@ class InteractiveLPProblem(SageObject):
                             for xj, vt in zip(x, self._variable_types) if vt))
         lines.append(r"\end{array}")
         return "\n".join(lines)
+
+    def _character_art(self, unicode=False):
+        r"""
+        Return an ASCII or Unicode art representation of ``self``.
+
+        INPUT:
+
+        - ``unicode`` -- boolean (default: ``False``); whether to return
+          Unicode art
+
+        OUTPUT: :class:`~sage.typeset.ascii_art.AsciiArt` or
+        :class:`~sage.typeset.unicode_art.UnicodeArt`
+
+        TESTS:
+
+        Columns are aligned, with spaces shown as dots::
+
+            sage: A = ([1, 1], [3, 1], [-1, 0])
+            sage: b = (1000, 1500, -400)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblem(A, b, c, ["C", "B"], variable_type='>=',
+            ....:                          objective_constant_term=-7)
+            sage: for line in P._character_art():
+            ....:     print(line.replace(" ", "."))
+            max...10.C.+.5.B.-..7
+            .........C.+...B.<=.1000
+            .......3.C.+...B.<=.1500
+            ....-....C.......<=.-400
+            C,.B.>=.0
+
+        Wide problems are split before a term, but not inside a variable
+        name in the last line::
+
+            sage: P = InteractiveLPProblem([[1] * 12], [1], [1] * 12,
+            ....:                          variable_type='>=')
+            sage: P._character_art()._breakpoints
+            [11, 31, 52, 58, 64]
+            sage: import sage.typeset.character_art as character_art
+            sage: MAX_WIDTH = character_art.MAX_WIDTH
+            sage: character_art.MAX_WIDTH = 40
+            sage: print(P._character_art()._repr_())
+            max x1 + x2 + x3 + x4 + x5 + x6
+                x1 + x2 + x3 + x4 + x5 + x6
+            x1, x2, x3, x4, x5, x6, x7, x8,
+            <BLANKLINE>
+             + x7 + x8 + x9 + x10 + x11 + x12
+             + x7 + x8 + x9 + x10 + x11 + x12 <= 1
+             x9, x10, x11, x12 >= 0
+            sage: character_art.MAX_WIDTH = MAX_WIDTH
+        """
+        A, b, c, x = self.Abcx()
+        head = [("- " if self._is_negative else "") + self._problem_type]
+        if self._constant_term == 0:
+            tail = ["", ""]
+        elif str(self._constant_term).strip().startswith("-"):
+            tail = ["-", - self._constant_term]
+        else:
+            tail = ["+", self._constant_term]
+        rows = [_art_product(c, x, head=head, tail=tail, unicode=unicode)]
+        for Ai, ri, bi in zip(A.rows(), self._constraint_types, b):
+            rows.append(_art_product(Ai, x, head=[""], tail=[ri, bi],
+                                     unicode=unicode))
+        lines, breakpoints = _art_table(rows, "l" + "cr" * len(x) + "cl")
+        geq, leq = ("≥", "≤") if unicode else (">=", "<=")
+        if set(self._variable_types) == {">="}:
+            lines.append("{} {} 0".format(", ".join(map(str, x)), geq))
+        elif any(self._variable_types):
+            lines.append(", ".join("{} {} 0".format(xj, geq if vt == ">=" else leq)
+                                   for xj, vt in zip(x, self._variable_types)
+                                   if vt))
+        # Do not split the line with the variable restrictions inside a name
+        last = lines[-1]
+        breakpoints = [bp for bp in breakpoints
+                       if bp >= len(last) or last[bp] == " "]
+        if unicode:
+            from sage.typeset.unicode_art import UnicodeArt as Art
+        else:
+            from sage.typeset.ascii_art import AsciiArt as Art
+        return Art(lines, breakpoints=breakpoints)
+
+    def _ascii_art_(self):
+        r"""
+        Return an ASCII art representation of ``self``.
+
+        OUTPUT: :class:`~sage.typeset.ascii_art.AsciiArt`
+
+        EXAMPLES::
+
+            sage: A = ([1, 1], [3, 1], [-1, -1])
+            sage: b = (1000, 1500, -400)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblem(A, b, c, ["C", "B"], variable_type='>=')
+            sage: ascii_art(P)
+            max   10 C + 5 B
+                     C +   B <= 1000
+                   3 C +   B <= 1500
+                -    C -   B <= -400
+            C, B >= 0
+        """
+        return self._character_art()
+
+    def _unicode_art_(self):
+        r"""
+        Return a Unicode art representation of ``self``.
+
+        OUTPUT: :class:`~sage.typeset.unicode_art.UnicodeArt`
+
+        EXAMPLES::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblem(A, b, c, ["C", "B"],
+            ....:                          constraint_type=["<=", ">="],
+            ....:                          variable_type=[">=", "<="])
+            sage: unicode_art(P)
+            max 10 C + 5 B
+                   C +   B ≤ 1000
+                 3 C +   B ≥ 1500
+            C ≥ 0, B ≤ 0
+        """
+        return self._character_art(unicode=True)
 
     def _repr_(self):
         r"""
@@ -4060,6 +4348,118 @@ class LPDictionary(LPAbstractDictionary):
             lin = lin.replace(r"\color{red}{\color{green}{", r"\color{blue}{{")
             lines[l] = lin
         return "\n".join(lines)
+
+    def _character_art(self, unicode=False):
+        r"""
+        Return an ASCII or Unicode art representation of ``self``.
+
+        INPUT:
+
+        - ``unicode`` -- boolean (default: ``False``); whether to return
+          Unicode art
+
+        OUTPUT: :class:`~sage.typeset.ascii_art.AsciiArt` or
+        :class:`~sage.typeset.unicode_art.UnicodeArt`
+
+        TESTS:
+
+        Columns are aligned, with spaces shown as dots::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.initial_dictionary()
+            sage: for line in D._character_art():
+            ....:     print(line.replace(" ", "."))
+            x3.=.1000.-....x1.-...x2
+            x4.=.1500.-..3.x1.-...x2
+            ------------------------
+            .z.=....0.+.10.x1.+.5.x2
+            sage: D._character_art()._breakpoints
+            [2, 9, 17]
+
+        In the Vanderbei style, the objective is shown first::
+
+            sage: sage.numerical.interactive_simplex_method.style("Vanderbei")
+            'Vanderbei'
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.initial_dictionary()
+            sage: unicode_art(D)
+            zeta =    0 + 10 x1 + 5 x2
+            ──────────────────────────
+              w1 = 1000 -    x1 -   x2
+              w2 = 1500 -  3 x1 -   x2
+            sage: sage.numerical.interactive_simplex_method.style("UAlberta")
+            'UAlberta'
+        """
+        A, b, c, v, B, N, z = self._AbcvBNz
+        relations = [_art_product(-Ai, N, head=[xi, "=", bi],
+                                  drop_plus=False, allow_empty=True)
+                     for xi, bi, Ai in zip(B, b, A.rows())]
+        objective = _art_product(c, N, head=[z, "=", v],
+                                 drop_plus=False, allow_empty=True)
+        if style() == "Vanderbei":
+            rows = [objective, None] + relations
+        else:
+            rows = relations + [None, objective]
+        lines, breakpoints = _art_table(rows, "rcr" + "cr" * len(N),
+                                        rule="─" if unicode else "-")
+        if unicode:
+            from sage.typeset.unicode_art import UnicodeArt as Art
+        else:
+            from sage.typeset.ascii_art import AsciiArt as Art
+        return Art(lines, breakpoints=breakpoints)
+
+    def _ascii_art_(self):
+        r"""
+        Return an ASCII art representation of ``self``.
+
+        OUTPUT: :class:`~sage.typeset.ascii_art.AsciiArt`
+
+        EXAMPLES::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.initial_dictionary()
+            sage: ascii_art(D)
+            x3 = 1000 -    x1 -   x2
+            x4 = 1500 -  3 x1 -   x2
+            ------------------------
+             z =    0 + 10 x1 + 5 x2
+            sage: D.enter(1)
+            sage: D.leave(4)
+            sage: D.update()
+            sage: ascii_art(D)
+            x3 =  500 +  1/3 x4 - 2/3 x2
+            x1 =  500 -  1/3 x4 - 1/3 x2
+            ----------------------------
+             z = 5000 - 10/3 x4 + 5/3 x2
+        """
+        return self._character_art()
+
+    def _unicode_art_(self):
+        r"""
+        Return a Unicode art representation of ``self``.
+
+        OUTPUT: :class:`~sage.typeset.unicode_art.UnicodeArt`
+
+        EXAMPLES::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.initial_dictionary()
+            sage: unicode_art(D)
+            x3 = 1000 -    x1 -   x2
+            x4 = 1500 -  3 x1 -   x2
+            ────────────────────────
+             z =    0 + 10 x1 + 5 x2
+        """
+        return self._character_art(unicode=True)
 
     def add_row(self, nonbasic_coefficients, constant, basic_variable=None):
         r"""
