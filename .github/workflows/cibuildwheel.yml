@@ -44,7 +44,7 @@ on:
         required: true
         type: string
       noarch-wheels-artifact:
-        description: 'Artifact with the noarch wheels to install as find-links, if any'
+        description: 'Artifact(s) with the noarch wheels to install as find-links, as an artifact name or pattern, if any'
         required: false
         type: string
         default: ''
@@ -144,8 +144,16 @@ jobs:
         uses: actions/download-artifact@v4
         if:   inputs.noarch-wheels-artifact != ''
         with:
-          name: ${{ inputs.noarch-wheels-artifact }}
+          pattern: ${{ inputs.noarch-wheels-artifact }}
+          merge-multiple: true
           path: dist
+
+      - name: Check noarch-wheels
+        if:   inputs.noarch-wheels-artifact != ''
+        # A pattern that matches no artifact is not an error for download-artifact
+        run: |
+          set -x
+          ls -l dist/*.whl
 
       # The wheels of all the preceding sides come as one artifact: a side
       # hands on the wheels it had, not only the ones it built itself.
