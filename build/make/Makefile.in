@@ -142,8 +142,7 @@ PYPI_NOARCH_WHEEL_PACKAGES_BUILD_DEPS =		\
 	sage_sws2rst				\
 	sage_setup				\
 	sagemath_environment			\
-	sagemath_repl				\
-	sagelib
+	sagemath_repl
 
 # The remaining platform-independent packages, which only the standard
 # packages need
@@ -181,7 +180,8 @@ PYPI_NOARCH_WHEEL_PACKAGES_OTHER =		\
 	sagemath_pari_nftables			\
 	sagemath_pari_seadata			\
 	sagemath_pari_seadata_big		\
-	sagemath_pari_seadata_small
+	sagemath_pari_seadata_small		\
+	sagelib
 
 PYPI_NOARCH_WHEEL_PACKAGES = $(PYPI_NOARCH_WHEEL_PACKAGES_BUILD_DEPS) $(PYPI_NOARCH_WHEEL_PACKAGES_OTHER)
 
