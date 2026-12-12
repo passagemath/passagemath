@@ -133,12 +133,21 @@ PIP_PACKAGES = @SAGE_PIP_PACKAGES@
 SCRIPT_PACKAGES = @SAGE_SCRIPT_PACKAGES@
 
 # Packages for which we build platform-independent wheels for PyPI
-PYPI_NOARCH_WHEEL_PACKAGES =			\
+#
+# The packages that the wheels of the other packages are built on come first:
+# they are the build dependencies of the other packages and the rest of the
+# core packages.
+PYPI_NOARCH_WHEEL_PACKAGES_BUILD_DEPS =		\
 	sage_bootstrap				\
 	sage_sws2rst				\
 	sage_setup				\
 	sagemath_environment			\
 	sagemath_repl				\
+	sagelib
+
+# The remaining platform-independent packages, which only the standard
+# packages need
+PYPI_NOARCH_WHEEL_PACKAGES_OTHER =		\
 	sagemath_database_cunningham		\
 	sagemath_database_jones_numfield	\
 	sagemath_database_kohel			\
@@ -172,8 +181,9 @@ PYPI_NOARCH_WHEEL_PACKAGES =			\
 	sagemath_pari_nftables			\
 	sagemath_pari_seadata			\
 	sagemath_pari_seadata_big		\
-	sagemath_pari_seadata_small		\
-	sagelib
+	sagemath_pari_seadata_small
+
+PYPI_NOARCH_WHEEL_PACKAGES = $(PYPI_NOARCH_WHEEL_PACKAGES_BUILD_DEPS) $(PYPI_NOARCH_WHEEL_PACKAGES_OTHER)
 
 # Packages for which we build wheels for PyPI
 PYPI_WHEEL_PACKAGES = $(PYPI_NOARCH_WHEEL_PACKAGES) \
@@ -351,7 +361,7 @@ SAGE_I_TARGETS = sagelib doc
 # Tell make not to look for files with these names:
 .PHONY: all all-sage all-toolchain all-build all-sageruntime \
 	all-start build-start base toolchain toolchain-deps base-toolchain \
-	pypi-sdists pypi-noarch-wheels pypi-wheels wheels \
+	pypi-sdists pypi-noarch-wheels pypi-noarch-wheels-build-deps pypi-noarch-wheels-other pypi-wheels wheels \
 	sagelib \
 	doc doc-html doc-html-jsmath doc-html-mathjax doc-pdf \
 	doc-uninstall \
@@ -589,12 +599,26 @@ pypi-sdists: $(PYPI_SDIST_PACKAGES:%=%-sdist)
 # Ensuring wheels are present, even for packages that may have been installed
 # as editable. Until we have better uninstallation of script packages, we
 # just remove the timestamps, which will lead to rebuilds of the packages.
-pypi-noarch-wheels:
-	for a in $(PYPI_NOARCH_WHEEL_PACKAGES); do \
+#
+# Build the platform-independent wheels for the packages in $(1).
+define pypi_noarch_wheels
+	for a in $(1); do \
 	    rm -f $(SAGE_VENV)/var/lib/sage/installed/$$a-*; \
 	done
-	$(MAKE_REC) SAGE_EDITABLE=no SAGE_WHEELS=yes $(subst sagelib,sagelib-no-deps,$(PYPI_NOARCH_WHEEL_PACKAGES:sagemath_repl=sagemath_repl-no-deps))
+	$(MAKE_REC) SAGE_EDITABLE=no SAGE_WHEELS=yes $(subst sagelib,sagelib-no-deps,$(1:sagemath_repl=sagemath_repl-no-deps))
 	@echo "Built wheels are in venv/var/lib/sage/wheels/"
+endef
+
+pypi-noarch-wheels:
+	$(call pypi_noarch_wheels,$(PYPI_NOARCH_WHEEL_PACKAGES))
+
+# The packages that are build dependencies of other packages
+pypi-noarch-wheels-build-deps:
+	$(call pypi_noarch_wheels,$(PYPI_NOARCH_WHEEL_PACKAGES_BUILD_DEPS))
+
+# The remaining packages
+pypi-noarch-wheels-other:
+	$(call pypi_noarch_wheels,$(PYPI_NOARCH_WHEEL_PACKAGES_OTHER))
 
 pypi-wheels:
 	for a in $(PYPI_WHEEL_PACKAGES); do \
