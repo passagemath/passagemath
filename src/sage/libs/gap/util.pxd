@@ -38,6 +38,10 @@ cdef void gasman_callback() noexcept with gil
 
 cdef initialize()
 
+# install and remove GAP's own SIGINT/SIGALRM handlers around GAP code
+cpdef void gap_sig_on() noexcept
+cpdef void gap_sig_off() noexcept
+
 
 ############################################################################
 ### Evaluate string in GAP #################################################
