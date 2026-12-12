@@ -16,7 +16,8 @@ on:
            "macos-26-intel-macosx-*-wheels",
            "macos-26-macosx-*-wheels",
            "windows-*-wheels",
-           "noarch-wheels"]
+           "noarch-wheels",
+           "noarch-wheels-build-deps"]
       sdists-pattern:
         description: 'Artifact pattern holding the sdists, published after all wheels'
         default: 'dist'
@@ -38,7 +39,8 @@ on:
            "macos-26-intel-macosx-*-wheels",
            "macos-26-macosx-*-wheels",
            "windows-*-wheels",
-           "noarch-wheels"]
+           "noarch-wheels",
+           "noarch-wheels-build-deps"]
       # Empty: publish no sdists.  dist-wheels-windows.yml leaves this empty so that
       # its wheel upload does not have to be waited for before the sdists go up.
       sdists-pattern:

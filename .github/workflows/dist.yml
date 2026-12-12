@@ -224,8 +224,12 @@ jobs:
       contents: write
 
 
-  noarch_wheels_for_pypi:
+  noarch_wheels_for_pypi_build_deps:
 
+    # The platform-independent wheels for the packages that are build dependencies
+    # of other packages.  They are needed for building the wheels of the remaining
+    # platform-independent packages and, as find-links, for the wheel builds of
+    # sides a and b; so they are built in a job of their own that runs first.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -237,7 +241,7 @@ jobs:
         with:
           path: dist
           key: >-
-            noarch-wheels-build=${{
+            noarch-wheels-build-deps-build=${{
               hashFiles('build',
                         'configure.ac',
                         'm4')
@@ -296,20 +300,138 @@ jobs:
             config.status
             local
           key: >-
-            noarch-wheels-SAGE_LOCAL-build=${{
+            noarch-wheels-build-deps-SAGE_LOCAL-build=${{
               hashFiles('build',
                         'configure.ac',
                         'm4')
             }}
           restore-keys: |
-            noarch-wheels-SAGE_LOCAL
+            noarch-wheels-build-deps-SAGE_LOCAL
 
-      - name: make pypi-noarch-wheels
+      - name: make pypi-noarch-wheels-build-deps
         if: steps.cache-noarch-wheels.outputs.cache-hit != 'true'
         run: |
           ./configure --without-system-gap
-          make pypi-noarch-wheels V=0
+          make pypi-noarch-wheels-build-deps V=0
           (mkdir dist && mv venv/var/lib/sage/wheels/*sage*-none-any.whl dist/ && rm -f dist/*sage*conf-*-none-any.whl)
+          ls -l dist
+
+      # No 'Repair wheels' step here: none of these packages has a repair_wheel.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          path: "dist/*.whl"
+          name: noarch-wheels-build-deps
+
+      - name: Upload logs artifact
+        uses: actions/upload-artifact@v4
+        if:   always()
+        with:
+          name: logs-noarch-wheels-build-deps
+          path: ./logs
+
+  noarch_wheels_for_pypi:
+
+    needs: noarch_wheels_for_pypi_build_deps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache noarch-wheels
+        if: "!startsWith(github.ref, 'refs/tags/passagemath-')"
+        id: cache-noarch-wheels
+        uses: actions/cache@v4
+        with:
+          path: dist
+          key: >-
+            noarch-wheels-other-build=${{
+              hashFiles('build',
+                        'configure.ac',
+                        'm4')
+            }}-pkgs=${{
+              hashFiles('pkgs',
+                        '!pkgs/sage-conf/bin/**',
+                        '!pkgs/sage-conf*/pyproject.toml',
+                        '!pkgs/sage-conf_conda/**',
+                        '!pkgs/sage-conf_pypi/sage_root/**',
+                        '!pkgs/sage-project-cookiecutter/**',
+                        '!pkgs/sagemath-standard/requirements.txt')
+            }}-src=${{ hashFiles('src') }}
+
+      - name: Retrieve configure tarball cache
+        id: cache-configure
+        if: steps.cache-noarch-wheels.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            build/pkgs/configure
+            upstream/configure*
+          key: >-
+            configure-build=${{
+              hashFiles('build',
+                        'configure.ac',
+                        'm4')
+            }}
+
+      - name: Bootstrap
+        if: steps.cache-noarch-wheels.outputs.cache-hit != 'true'
+        # Patch python3 spkg-configure to allow Python 3.9.0 during the CIBW_BEFORE_ALL phase
+        run: |
+          if [ "${{ steps.cache-configure.outputs.cache-hit }}" = true ]; then
+              if ./bootstrap -D; then exit 0; fi
+          fi
+          export PATH=$(pwd)/build/bin:$PATH
+          eval $(sage-print-system-package-command auto --sudo --yes update)
+          eval $(sage-print-system-package-command auto --sudo --yes --no-install-recommends --spkg install _bootstrap bzip2 xz liblzma)
+          sed -i.bak '/m4_pushdef.*MIN_VERSION/s/3[0-9.]*/3.9.0/' build/pkgs/python3/spkg-configure.m4
+          ./bootstrap -s
+
+      - name: Save configure tarball cache
+        if: steps.cache-noarch-wheels.outputs.cache-hit != 'true' && steps.cache-configure.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            build/pkgs/configure
+            upstream/configure*
+          key: ${{ steps.cache-configure.outputs.cache-primary-key }}
+
+      - name: Cache SAGE_LOCAL
+        if: steps.cache-noarch-wheels.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            config.status
+            local
+          key: >-
+            noarch-wheels-other-SAGE_LOCAL-build=${{
+              hashFiles('build',
+                        'configure.ac',
+                        'm4')
+            }}
+          restore-keys: |
+            noarch-wheels-other-SAGE_LOCAL
+
+      - name: Download noarch-wheels (build dependencies)
+        uses: actions/download-artifact@v4
+        with:
+          name: noarch-wheels-build-deps
+          path: dist-build-deps
+
+      - name: make pypi-noarch-wheels-other
+        if: steps.cache-noarch-wheels.outputs.cache-hit != 'true'
+        run: |
+          ./configure --without-system-gap
+          make pypi-noarch-wheels-other V=0
+          # Move only the wheels built here; the wheels of the build-dependency
+          # job are their own artifact, and the two must not overlap.
+          mkdir -p dist
+          for whl in venv/var/lib/sage/wheels/*sage*-none-any.whl; do
+              [ -e "$whl" ] || continue
+              if [ ! -e "dist-build-deps/$(basename "$whl")" ]; then
+                  mv "$whl" dist/
+              fi
+          done
+          rm -f dist/*sage*conf-*-none-any.whl
           ls -l dist
 
       - name: Repair wheels
@@ -344,7 +466,7 @@ jobs:
           path: ./logs
 
   build_wheels_side_a: ################################################################
-    needs: [sdists_for_pypi, noarch_wheels_for_pypi]
+    needs: [sdists_for_pypi, noarch_wheels_for_pypi_build_deps]
     uses: ./.github/workflows/cibuildwheel.yml
     with:
       side: a
@@ -352,7 +474,7 @@ jobs:
       # It is the one side that does not restore a SAGE_LOCAL prefix.
       configure-options: --disable-python-distutils-check
       sdists-artifact: dist
-      noarch-wheels-artifact: noarch-wheels
+      noarch-wheels-artifact: noarch-wheels-build-deps
       seed-package: passagemath_objects
       # <package>, in build order
       packages: |
@@ -397,7 +519,7 @@ jobs:
 
   build_wheels_side_b: ################################################################
     if: (success() || failure())
-    needs: [sdists_for_pypi, noarch_wheels_for_pypi, build_wheels_side_a]
+    needs: [sdists_for_pypi, noarch_wheels_for_pypi_build_deps, build_wheels_side_a]
     uses: ./.github/workflows/cibuildwheel.yml
     with:
       side: b
@@ -405,7 +527,7 @@ jobs:
       make-targets: sync-installed
       # Side B: sagemath-modules (hence dependency on BLAS and gfortran)
       sdists-artifact: dist
-      noarch-wheels-artifact: noarch-wheels
+      noarch-wheels-artifact: noarch-wheels-build-deps
       seed-package: passagemath_modules
       # <package>, in build order
       packages: |
@@ -436,7 +558,7 @@ jobs:
       previous-side: b
       make-targets: sync-installed
       sdists-artifact: dist
-      noarch-wheels-artifact: noarch-wheels
+      noarch-wheels-artifact: 'noarch-wheels*'
       seed-package: passagemath_singular
       # <package>, in build order
       packages: |
@@ -462,7 +584,7 @@ jobs:
 
   upload_wheels:
     # This needs to be a separate job because pypa/gh-action-pypi-publish cannot run on macOS
-    needs: [sdists_for_pypi, noarch_wheels_for_pypi, build_wheels_side_a, build_wheels_side_b, build_wheels_side_c]
+    needs: [sdists_for_pypi, noarch_wheels_for_pypi_build_deps, noarch_wheels_for_pypi, build_wheels_side_a, build_wheels_side_b, build_wheels_side_c]
     if: (success() || failure()) && startsWith(github.ref, 'refs/tags')
     uses: ./.github/workflows/pypi-publish.yml
     with:
@@ -473,7 +595,8 @@ jobs:
          "ubuntu-24.04-arm-musllinux-*-wheels",
          "macos-26-intel-macosx-*-wheels",
          "macos-26-macosx-*-wheels",
-         "noarch-wheels"]
+         "noarch-wheels",
+         "noarch-wheels-build-deps"]
       # Only when every wheel build succeeded: an sdist that reaches PyPI before a
       # fixed wheel build cannot be replaced under the same name.  (upload_wheels
       # runs on failure as well, so the result has to be asked for explicitly.)
