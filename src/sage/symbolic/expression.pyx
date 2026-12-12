@@ -4878,6 +4878,9 @@ cdef class Expression(Expression_abc):
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
             sage: sin(x).series(x, 6, algorithm="mathilda")                              # needs sage.libs.mathilda
             1*x + (-1/6)*x^3 + 1/120*x^5 + Order(x^6)
+
+        ``algorithm="maxima"`` requires Maxima; it is not replaced by Mathilda,
+        which is only a backend of its own (``algorithm="mathilda"``).
         """
         if algorithm == "maxima":
             # call series() again to convert the result (a rational function in the symbol)
@@ -10597,7 +10600,7 @@ cdef class Expression(Expression_abc):
         else:
             return self
 
-    def simplify(self, algorithm='maxima', **kwds):
+    def simplify(self, algorithm=None, **kwds):
         """
         Return a simplified version of this symbolic expression.
 
@@ -10605,8 +10608,8 @@ cdef class Expression(Expression_abc):
 
         - ``algorithm`` -- one of :
 
-            - ``maxima`` : (default) sends the expression to
-              ``maxima`` and converts it back to Sage
+            - ``maxima`` : sends the expression to ``maxima`` and
+              converts it back to Sage
 
             - ``sympy`` : converts the expression to ``sympy``,
               simplifies it (passing any optional keyword(s)), and
@@ -10621,6 +10624,10 @@ cdef class Expression(Expression_abc):
             - ``mathilda`` : converts the expression to ``mathilda``,
               simplifies it under the assumptions Sage holds on its
               variables, and converts the result to Sage
+
+        ``algorithm=None`` (the default) selects ``maxima``, or ``mathilda``
+        when Maxima is not available; an explicitly given algorithm is used
+        as given.
 
         .. SEEALSO::
 
@@ -10675,6 +10682,16 @@ cdef class Expression(Expression_abc):
             sage: (sin(x)^2 + cos(x)^2).simplify(algorithm='mathilda')                  # needs sage.libs.mathilda
             1
 
+        Without an algorithm, Mathilda is used when Maxima is not available::
+
+            sage: x = var('x')
+            sage: from unittest import mock
+            sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+            ....:                          maxima_is_available=lambda: False,
+            ....:                          mathilda_is_available=lambda: True):
+            ....:     ((x^2 - 1)/(x - 1)).simplify()
+            x + 1
+
         Mathilda is told the assumptions Sage holds on the variables of the
         expression, as ``Simplify``'s second argument::
 
@@ -10702,6 +10719,9 @@ cdef class Expression(Expression_abc):
             log(x^2)
             sage: forget()
         """
+        from sage.calculus.calculus import automatic_algorithm
+        if algorithm is None:
+            algorithm = automatic_algorithm()
         if algorithm == "maxima":
             return self._parent(self._maxima_())
         if algorithm == "sympy":

@@ -426,9 +426,9 @@ def symbolic_sum(expression, *args, **kwds):
 
     - ``b`` -- upper endpoint of the sum
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima
 
       - ``'maple'`` -- (optional) use Maple
 
@@ -439,6 +439,9 @@ def symbolic_sum(expression, *args, **kwds):
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
+
+      ``None`` (the default) selects Maxima, or Mathilda when Maxima is not
+      available; an explicitly given algorithm is used as given.
 
     EXAMPLES::
 
@@ -615,13 +618,16 @@ def symbolic_prod(expression, *args, **kwds):
 
     - ``b`` -- upper endpoint of the prduct
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima
 
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
+
+      ``None`` (the default) selects Maxima, or Mathilda when Maxima is not
+      available; an explicitly given algorithm is used as given.
 
     - ``hold`` -- boolean (default: ``False``); if ``True`` don't evaluate
 
