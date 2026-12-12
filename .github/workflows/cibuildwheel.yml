@@ -306,7 +306,8 @@ jobs:
       - name: Prepare concurrent build of other packages
         if:   (success() || failure()) && steps.seed.outcome == 'success'
         run: |
-          echo CIBW_BEFORE_ALL="echo > constraints.txt && . ./.homebrew-build-env 2> /dev/null; PREFIX=${{ startsWith(matrix.os, 'ubuntu') && '/host/var/tmp/sage-local-\$AUDITWHEEL_PLAT' || '/var/tmp/sage-local' }} && cp \$PREFIX/config.status .; chmod +x config.status; ./config.status" >> "$GITHUB_ENV"
+          echo CIBW_BEFORE_ALL="PREFIX=${{ startsWith(matrix.os, 'ubuntu') && '/host/var/tmp/sage-local-\$AUDITWHEEL_PLAT' || '/var/tmp/sage-local' }} && cp \$PREFIX/config.status .; chmod +x config.status; ./config.status" >> "$GITHUB_ENV"
+          echo CIBW_BEFORE_BUILD=":" >> "$GITHUB_ENV"
 
       - name: Build the packages of the side
         if:   (success() || failure()) && steps.seed.outcome == 'success'
