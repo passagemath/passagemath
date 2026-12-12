@@ -5,7 +5,7 @@
     },
     "sage.arith.misc": {
         "failed": true,
-        "ntests": 928
+        "ntests": 937
     },
     "sage.arith.numerical_approx": {
         "ntests": 1
@@ -679,7 +679,7 @@
         "ntests": 61
     },
     "sage.combinat.integer_lists.base": {
-        "ntests": 118
+        "ntests": 120
     },
     "sage.combinat.integer_lists.invlex": {
         "ntests": 304
@@ -709,7 +709,7 @@
         "ntests": 69
     },
     "sage.combinat.permutation": {
-        "ntests": 1179
+        "ntests": 1190
     },
     "sage.combinat.permutation_cython": {
         "ntests": 39
@@ -794,14 +794,14 @@
         "ntests": 55
     },
     "sage.doctest.forker": {
-        "ntests": 245
+        "ntests": 252
     },
     "sage.doctest.marked_output": {
         "failed": true,
         "ntests": 21
     },
     "sage.doctest.parsing": {
-        "ntests": 228
+        "ntests": 231
     },
     "sage.doctest.reporting": {
         "ntests": 128
@@ -819,7 +819,7 @@
         "ntests": 173
     },
     "sage.env": {
-        "ntests": 42
+        "ntests": 49
     },
     "sage.ext.fast_callable": {
         "failed": true,
@@ -902,6 +902,9 @@
     },
     "sage.features.graphviz": {
         "ntests": 24
+    },
+    "sage.features.grobx": {
+        "ntests": 7
     },
     "sage.features.igraph": {
         "ntests": 4
@@ -1006,7 +1009,7 @@
         "ntests": 28
     },
     "sage.features.sagemath": {
-        "ntests": 193
+        "ntests": 197
     },
     "sage.features.sat": {
         "ntests": 16
@@ -1038,6 +1041,9 @@
     "sage.features.threejs": {
         "ntests": 9
     },
+    "sage.features.tides": {
+        "ntests": 4
+    },
     "sage.features.topcom": {
         "ntests": 8
     },
@@ -1054,7 +1060,7 @@
         "ntests": 156
     },
     "sage.functions.gamma": {
-        "ntests": 140
+        "ntests": 141
     },
     "sage.functions.generalized": {
         "ntests": 70
@@ -1133,7 +1139,7 @@
         "ntests": 9
     },
     "sage.interfaces.interface": {
-        "ntests": 10
+        "ntests": 13
     },
     "sage.interfaces.khoca": {
         "ntests": 5
@@ -1169,7 +1175,7 @@
         "ntests": 150
     },
     "sage.misc.cachefunc": {
-        "ntests": 722
+        "ntests": 725
     },
     "sage.misc.call": {
         "ntests": 28
@@ -1226,7 +1232,7 @@
     },
     "sage.misc.functional": {
         "failed": true,
-        "ntests": 280
+        "ntests": 282
     },
     "sage.misc.gperftools": {
         "ntests": 17
@@ -1357,7 +1363,7 @@
         "ntests": 102
     },
     "sage.misc.sageinspect": {
-        "ntests": 372
+        "ntests": 373
     },
     "sage.misc.search": {
         "ntests": 4
@@ -1488,11 +1494,11 @@
         "ntests": 75
     },
     "sage.repl.ipython_tests": {
-        "ntests": 15
+        "ntests": 26
     },
     "sage.repl.load": {
         "failed": true,
-        "ntests": 33
+        "ntests": 39
     },
     "sage.repl.preparse": {
         "ntests": 358
@@ -1510,7 +1516,7 @@
         "ntests": 74
     },
     "sage.repl.rich_output.buffer": {
-        "ntests": 49
+        "ntests": 57
     },
     "sage.repl.rich_output.display_manager": {
         "ntests": 86
@@ -1549,7 +1555,7 @@
         "ntests": 26
     },
     "sage.rings.continued_fraction": {
-        "ntests": 285
+        "ntests": 289
     },
     "sage.rings.continued_fraction_gosper": {
         "ntests": 34
@@ -1585,7 +1591,7 @@
         "ntests": 545
     },
     "sage.rings.finite_rings.integer_mod_ring": {
-        "ntests": 299
+        "ntests": 305
     },
     "sage.rings.finite_rings.residue_field": {
         "ntests": 41
@@ -1682,7 +1688,7 @@
     },
     "sage.rings.lazy_series_ring": {
         "failed": true,
-        "ntests": 656
+        "ntests": 657
     },
     "sage.rings.localization": {
         "ntests": 110
@@ -1755,7 +1761,7 @@
         "ntests": 266
     },
     "sage.rings.polynomial.multi_polynomial_ideal": {
-        "ntests": 98
+        "ntests": 101
     },
     "sage.rings.polynomial.multi_polynomial_ring": {
         "ntests": 136
@@ -1844,7 +1850,7 @@
     },
     "sage.rings.real_double": {
         "failed": true,
-        "ntests": 288
+        "ntests": 290
     },
     "sage.rings.real_lazy": {
         "ntests": 19
@@ -2157,7 +2163,7 @@
         "ntests": 5
     },
     "sage.tests.cmdline": {
-        "ntests": 104
+        "ntests": 107
     },
     "sage.tests.cython": {
         "ntests": 3
