@@ -430,7 +430,7 @@ class Function_log_integral(BuiltinFunction):
             log_integral(3)
             sage: log_integral(x)._sympy_()                                             # needs sympy sage.symbolic
             li(x)
-            sage: log_integral(x)._fricas_init_()                 # optional - fricas   # needs sage.symbolic
+            sage: log_integral(x)._fricas_init_()       # optional - fricas             # needs sage.symbolic
             'li(x)'
 
         TESTS:
