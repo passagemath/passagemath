@@ -199,11 +199,9 @@
         "ntests": 13
     },
     "sage.algebras.lie_conformal_algebras.bosonic_ghosts_lie_conformal_algebra": {
-        "failed": true,
         "ntests": 10
     },
     "sage.algebras.lie_conformal_algebras.fermionic_ghosts_lie_conformal_algebra": {
-        "failed": true,
         "ntests": 11
     },
     "sage.algebras.lie_conformal_algebras.finitely_freely_generated_lca": {
@@ -213,18 +211,15 @@
         "ntests": 15
     },
     "sage.algebras.lie_conformal_algebras.free_fermions_lie_conformal_algebra": {
-        "failed": true,
         "ntests": 13
     },
     "sage.algebras.lie_conformal_algebras.freely_generated_lie_conformal_algebra": {
         "ntests": 10
     },
     "sage.algebras.lie_conformal_algebras.graded_lie_conformal_algebra": {
-        "failed": true,
         "ntests": 8
     },
     "sage.algebras.lie_conformal_algebras.lie_conformal_algebra": {
-        "failed": true,
         "ntests": 29
     },
     "sage.algebras.lie_conformal_algebras.lie_conformal_algebra_element": {
@@ -234,7 +229,6 @@
         "ntests": 12
     },
     "sage.algebras.lie_conformal_algebras.lie_conformal_algebra_with_structure_coefs": {
-        "failed": true,
         "ntests": 25
     },
     "sage.algebras.lie_conformal_algebras.n2_lie_conformal_algebra": {
@@ -244,11 +238,9 @@
         "ntests": 8
     },
     "sage.algebras.lie_conformal_algebras.virasoro_lie_conformal_algebra": {
-        "failed": true,
         "ntests": 8
     },
     "sage.algebras.lie_conformal_algebras.weyl_lie_conformal_algebra": {
-        "failed": true,
         "ntests": 19
     },
     "sage.algebras.nil_coxeter_algebra": {
@@ -6780,7 +6772,7 @@
         "ntests": 269
     },
     "sage.sets.disjoint_union_enumerated_sets": {
-        "ntests": 116
+        "ntests": 119
     },
     "sage.sets.family": {
         "ntests": 378
