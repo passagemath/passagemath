@@ -1390,7 +1390,7 @@ cdef class RealIntervalFieldElement(RingElement):
         error::
 
             sage: a = RealInterval('2.3')
-            sage: maxima(a)                                                             # needs sage.symbolic
+            sage: maxima(a)                                                             # needs sage.libs.maxima sage.symbolic
             Traceback (most recent call last):
             ...
             TypeError
