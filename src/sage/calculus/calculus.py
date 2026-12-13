@@ -521,6 +521,42 @@ def automatic_algorithm():
     return 'maxima'
 
 
+def mathilda_bound_symbols(*expressions):
+    r"""
+    Return the symbols of ``expressions`` for converting a Mathilda result.
+
+    Mathilda returns a result as a function of the symbols it was given, and
+    :meth:`~sage.interfaces.mathilda.MathildaElement._sage_` evaluates the
+    translated text with only those symbols bound that a caller passes.  The
+    dictionary this returns binds them by name.
+
+    INPUT:
+
+    - ``expressions`` -- symbolic expressions
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import mathilda_bound_symbols
+        sage: k, n = var('k, n')
+        sage: sorted(mathilda_bound_symbols(k, n, k + 1))
+        ['k', 'n']
+
+    Two distinct symbols can be equal in the sense of the assumption
+    database, so the dictionary is keyed by name::
+
+        sage: x, y = var('x, y')
+        sage: assume(x == y)
+        sage: sorted(mathilda_bound_symbols(x, y))
+        ['x', 'y']
+        sage: forget()
+    """
+    bound = {}
+    for expression in expressions:
+        for symbol in SR(expression).variables():
+            bound[str(symbol)] = symbol
+    return bound
+
+
 ########################################################
 def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
     r"""
@@ -665,6 +701,15 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
         sage: symbolic_sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')     # needs sage.libs.mathilda
         1/2*pi*coth(pi) - 1/2
 
+    Mathilda hands the summation variable and the parameters of the sum back
+    as free symbols; they are bound when the answer is converted, so a result
+    with a symbolic upper limit is usable::
+
+        sage: symbolic_sum(k, k, 1, n, algorithm='mathilda')              # needs sage.libs.mathilda
+        1/2*(n + 1)*n
+        sage: symbolic_sum(x*k, k, 1, n, algorithm='mathilda')            # needs sage.libs.mathilda
+        1/2*(n + 1)*n*x
+
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: k = var('k')
@@ -779,7 +824,9 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
             result = mathilda(sum)
         except TypeError:
             raise ValueError("Mathilda cannot make sense of: %s" % sum)
-        return result.sage()
+        # The result is a function of the summation variable and of the
+        # parameters of the sum, which Mathilda hands back as free symbols.
+        return result.sage(locals=mathilda_bound_symbols(expression, v, a, b))
 
     elif algorithm == 'maple':
         sum = "sum(%s, %s=%s..%s)" % tuple([repr(expr._maple_()) for expr in (expression, v, a, b)])
@@ -1024,6 +1071,14 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
         sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda sage.libs.maxima
         5040
 
+    As for the sum, the free symbols of the answer are bound when it is
+    converted::
+
+        sage: k, n = var('k, n')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: symbolic_product(k, k, 1, n, algorithm='mathilda')                        # needs sage.libs.mathilda
+        factorial(n)
+
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: x = var('x')
@@ -1095,7 +1150,9 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
             result = mathilda(prod)
         except TypeError:
             raise ValueError("Mathilda cannot make sense of: %s" % prod)
-        return result.sage()
+        # The result is a function of the product variable and of the
+        # parameters of the product, which Mathilda hands back as free symbols.
+        return result.sage(locals=mathilda_bound_symbols(expression, v, a, b))
 
     elif algorithm == 'giac':
         prod = "product(%s, %s, %s, %s)" % tuple([repr(expr._giac_()) for expr in (expression, v, a, b)])
