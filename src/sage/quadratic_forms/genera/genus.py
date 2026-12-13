@@ -2653,6 +2653,7 @@ class GenusSymbol_global_ring:
         that the definite enumeration recovers the twelve classes reported for
         the lattice $B^1$ by Benham--Hsia, §2.3::
 
+            sage: # needs sage.libs.gap
             sage: G = Genus(matrix.diagonal(ZZ, [1, 20, 400]))
             sage: A, K = G._improper_spinor_kernel()
             sage: Q = A.quotient(K)
@@ -2678,6 +2679,7 @@ class GenusSymbol_global_ring:
         For this published example the two independent improper classes are
         represented by the primes 3 and 11, each of order two::
 
+            sage: # needs sage.libs.gap
             sage: c3, c11 = Q(A.delta(3)), Q(A.delta(11))
             sage: c3.order() == c11.order() == 2
             True
@@ -2686,6 +2688,7 @@ class GenusSymbol_global_ring:
 
         The same four-way partition holds for the proper spinor quotient::
 
+            sage: # needs sage.libs.gap
             sage: A_proper, K_proper = G._proper_spinor_kernel()
             sage: Q_proper = A_proper.quotient(K_proper)
             sage: Q_proper.order() == 4 and all(
@@ -2713,6 +2716,7 @@ class GenusSymbol_global_ring:
         weighting each class by the reciprocal of its automorphism-group
         order::
 
+            sage: # needs sage.libs.gap
             sage: from sage.quadratic_forms.quadratic_form import QuadraticForm
             sage: sum(1 / QuadraticForm(ZZ, 2*R).automorphism_group().order()
             ....:     for R in reps) == G.mass() == QQ(3)/2
@@ -2726,6 +2730,7 @@ class GenusSymbol_global_ring:
         (Conway--Sloane, *Sphere Packings, Lattices and Groups*, 3rd ed.,
         Ch. 15, §9.1, Thm. 14)::
 
+            sage: # needs sage.libs.gap
             sage: H = Genus(matrix.diagonal(ZZ, [1, 20, -400]))
             sage: A_indef, K_indef = H._improper_spinor_kernel()
             sage: Q_indef = A_indef.quotient(K_indef)

@@ -308,6 +308,7 @@ class ode_solver():
     functions that specify the system. (You can also use the ``%%cython``
     cell magic, see :meth:`~sage.repl.ipython_extension.SageMagics.cython`.) ::
 
+        sage: # needs sage.misc.cython
         sage: cython('''
         ....: cimport sage.calculus.ode
         ....: import sage.calculus.ode

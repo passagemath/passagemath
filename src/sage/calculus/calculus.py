@@ -450,7 +450,115 @@ from sage.symbolic.symbols import symbol_table
 
 
 ########################################################
-def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
+def maxima_is_available():
+    r"""
+    Return whether the Maxima interface is available.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import maxima_is_available
+        sage: maxima_is_available()                                                     # needs sage.libs.maxima
+        True
+    """
+    from sage.features.sagemath import sage__libs__maxima
+    return bool(sage__libs__maxima().is_present())
+
+
+def mathilda_is_available():
+    r"""
+    Return whether the Mathilda interface is available.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import mathilda_is_available
+        sage: mathilda_is_available()                                                   # needs sage.libs.mathilda
+        True
+    """
+    from sage.features.sagemath import sage__libs__mathilda
+    return bool(sage__libs__mathilda().is_present())
+
+
+def automatic_algorithm():
+    r"""
+    Return the algorithm that a request without an ``algorithm`` uses.
+
+    The functions of the symbolic calculus that have a Mathilda backend
+    accept ``algorithm=None`` for automatic selection; this selects
+    Maxima, or Mathilda when Maxima is not available (for example in the
+    ``passagemath-mathilda`` distribution, which does not include
+    Maxima).
+
+    An explicitly requested algorithm is never replaced.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import automatic_algorithm
+        sage: automatic_algorithm()                                                     # needs sage.libs.maxima
+        'maxima'
+
+    When Maxima is not available, then Mathilda is selected::
+
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     automatic_algorithm()
+        'mathilda'
+
+    Nothing is selected if Mathilda is not available either; the request
+    then fails as it always has::
+
+        sage: with mock.patch.multiple('sage.calculus.calculus',
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: False):
+        ....:     automatic_algorithm()
+        'maxima'
+    """
+    if maxima_is_available():
+        return 'maxima'
+    if mathilda_is_available():
+        return 'mathilda'
+    return 'maxima'
+
+
+def mathilda_bound_symbols(*expressions):
+    r"""
+    Return the symbols of ``expressions`` for converting a Mathilda result.
+
+    Mathilda returns a result as a function of the symbols it was given, and
+    :meth:`~sage.interfaces.mathilda.MathildaElement._sage_` evaluates the
+    translated text with only those symbols bound that a caller passes.  The
+    dictionary this returns binds them by name.
+
+    INPUT:
+
+    - ``expressions`` -- symbolic expressions
+
+    EXAMPLES::
+
+        sage: from sage.calculus.calculus import mathilda_bound_symbols
+        sage: k, n = var('k, n')
+        sage: sorted(mathilda_bound_symbols(k, n, k + 1))
+        ['k', 'n']
+
+    Two distinct symbols can be equal in the sense of the assumption
+    database, so the dictionary is keyed by name::
+
+        sage: x, y = var('x, y')
+        sage: assume(x == y)
+        sage: sorted(mathilda_bound_symbols(x, y))
+        ['x', 'y']
+        sage: forget()
+    """
+    bound = {}
+    for expression in expressions:
+        for symbol in SR(expression).variables():
+            bound[str(symbol)] = symbol
+    return bound
+
+
+########################################################
+def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
     r"""
     Return the symbolic sum `\sum_{v = a}^b expression` with respect
     to the variable `v` with endpoints `a` and `b`.
@@ -465,9 +573,9 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
 
     - ``b`` -- upper endpoint of the sum
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima (the default algorithm)
 
       - ``'maple'`` -- (optional) use Maple
 
@@ -480,6 +588,9 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     - ``hold`` -- boolean (default: ``False``); if ``True``, don't evaluate
 
@@ -590,6 +701,25 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
         sage: symbolic_sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')     # needs sage.libs.mathilda
         1/2*pi*coth(pi) - 1/2
 
+    Mathilda hands the summation variable and the parameters of the sum back
+    as free symbols; they are bound when the answer is converted, so a result
+    with a symbolic upper limit is usable::
+
+        sage: symbolic_sum(k, k, 1, n, algorithm='mathilda')              # needs sage.libs.mathilda
+        1/2*(n + 1)*n
+        sage: symbolic_sum(x*k, k, 1, n, algorithm='mathilda')            # needs sage.libs.mathilda
+        1/2*(n + 1)*n*x
+
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: k = var('k')
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     symbolic_sum(1/(1+k^2), k, 1, oo)
+        1/2*pi*coth(pi) - 1/2
+
     An example of this summation with Giac::
 
         sage: # needs giac
@@ -654,6 +784,9 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
         from sage.functions.other import symbolic_sum as ssum
         return ssum(expression, v, a, b)
 
+    if algorithm is None:
+        algorithm = automatic_algorithm()
+
     if algorithm == 'maxima':
         return maxima.sr_sum(expression,v,a,b)
 
@@ -691,7 +824,9 @@ def symbolic_sum(expression, v, a, b, algorithm='maxima', hold=False):
             result = mathilda(sum)
         except TypeError:
             raise ValueError("Mathilda cannot make sense of: %s" % sum)
-        return result.sage()
+        # The result is a function of the summation variable and of the
+        # parameters of the sum, which Mathilda hands back as free symbols.
+        return result.sage(locals=mathilda_bound_symbols(expression, v, a, b))
 
     elif algorithm == 'maple':
         sum = "sum(%s, %s=%s..%s)" % tuple([repr(expr._maple_()) for expr in (expression, v, a, b)])
@@ -874,7 +1009,7 @@ def nintegral(ex, x, a, b,
 nintegrate = nintegral
 
 
-def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
+def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
     r"""
     Return the symbolic product `\prod_{v = a}^b expression` with respect
     to the variable `v` with endpoints `a` and `b`.
@@ -889,9 +1024,9 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
 
     - ``b`` -- upper endpoint of the prduct
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima (the default algorithm)
 
       - ``'giac'`` -- use Giac (optional)
 
@@ -902,6 +1037,9 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
       - ``'mathics3'`` -- (optional) use Mathics3
 
       - ``'mathilda'`` -- (optional) use Mathilda
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     - ``hold`` -- boolean (default: ``False``); if ``True``, don't evaluate
 
@@ -933,6 +1071,25 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
         sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda sage.libs.maxima
         5040
 
+    As for the sum, the free symbols of the answer are bound when it is
+    converted::
+
+        sage: k, n = var('k, n')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: symbolic_product(k, k, 1, n, algorithm='mathilda')                        # needs sage.libs.mathilda
+        factorial(n)
+
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: x = var('x')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     symbolic_product(x, x, 1, 7)
+        5040
+
     TESTS:
 
     Verify that :issue:`30520` is fixed::
@@ -952,6 +1109,9 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
     if hold:
         from sage.functions.other import symbolic_product as sprod
         return sprod(expression, v, a, b)
+
+    if algorithm is None:
+        algorithm = automatic_algorithm()
 
     if algorithm == 'maxima':
         return maxima.sr_prod(expression,v,a,b)
@@ -990,7 +1150,9 @@ def symbolic_product(expression, v, a, b, algorithm='maxima', hold=False):
             result = mathilda(prod)
         except TypeError:
             raise ValueError("Mathilda cannot make sense of: %s" % prod)
-        return result.sage()
+        # The result is a function of the product variable and of the
+        # parameters of the product, which Mathilda hands back as free symbols.
+        return result.sage(locals=mathilda_bound_symbols(expression, v, a, b))
 
     elif algorithm == 'giac':
         prod = "product(%s, %s, %s, %s)" % tuple([repr(expr._giac_()) for expr in (expression, v, a, b)])
@@ -1250,7 +1412,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 ###################################################################
 # limits
 ###################################################################
-def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
+def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
     r"""
     Return the limit as the variable `v` approaches `a`
     from the given direction.
@@ -1283,11 +1445,15 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
       Omitted (``None``) implies a two-sided limit.
     - ``taylor`` -- (default: ``False``) if ``True``, use Taylor
       series via Maxima (may handle more cases but potentially less stable).
-      Setting this automatically uses the ``'maxima_taylor'`` algorithm.
-    - ``algorithm`` -- (default: ``'maxima'``) the backend algorithm to use.
+      With the default ``algorithm=None`` this selects the
+      ``'maxima_taylor'`` algorithm; it has no effect for the other
+      algorithms, which are used as given.
+    - ``algorithm`` -- (default: ``None``) the backend algorithm to use.
       Options include ``'maxima'``, ``'maxima_taylor'``, ``'sympy'``,
       ``'giac'``, ``'fricas'``, ``'mathematica_free'``, ``'mathics3'``,
-      ``'mathilda'``.
+      ``'mathilda'``.  ``None`` selects Maxima, or Mathilda when Maxima is
+      not available; an explicitly given algorithm is used as given.  Both
+      ``taylor=True`` and an explicit ``'maxima'`` require Maxima.
     - ``**kwargs`` -- (optional) single named parameter. Required for the
       ``limit(expr, v=a)`` syntax to specify variable and limit point.
 
@@ -1516,6 +1682,16 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
         sage: limit(e^(-1/x), x=0, dir='left', algorithm='mathilda')            # needs sage.libs.mathilda
         +Infinity
 
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: x = var('x')
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     limit(sin(x)/x, x=0)
+        1
+
     TESTS::
 
         sage: lim(x^2, x=2, dir='nugget')
@@ -1698,8 +1874,12 @@ def limit(ex, *args, dir=None, taylor=False, algorithm='maxima', **kwargs):
         a = SR(a)
 
     # Processing algorithm and direction options
-    effective_algorithm = algorithm
-    if taylor and algorithm == 'maxima':
+    if algorithm is None:
+        effective_algorithm = automatic_algorithm()
+    else:
+        effective_algorithm = algorithm
+    if taylor and effective_algorithm == 'maxima':
+        # the Taylor limit is only available in Maxima
         effective_algorithm = 'maxima_taylor'
 
     dir_plus = ['plus', '+', 'above', 'right']
@@ -1947,7 +2127,7 @@ def mathilda_limit(expression, v, a, dir=None):
 ###################################################################
 # Laplace transform
 ###################################################################
-def laplace(ex, t, s, algorithm='maxima'):
+def laplace(ex, t, s, algorithm=None):
     r"""
     Return the Laplace transform with respect to the variable `t` and
     transform parameter `s`, if possible.
@@ -1972,15 +2152,18 @@ def laplace(ex, t, s, algorithm='maxima'):
 
     - ``s`` -- transform parameter
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima (the default algorithm)
 
       - ``'sympy'`` -- use SymPy
 
       - ``'giac'`` -- use Giac (optional)
 
       - ``'mathilda'`` -- use Mathilda (optional)
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     .. NOTE::
 
@@ -2133,6 +2316,16 @@ def laplace(ex, t, s, algorithm='maxima'):
         sage: laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s, algorithm='mathilda')      # needs sage.libs.mathilda
         laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s)
 
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: t, s = var('t, s')
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     laplace(sin(t), t, s)
+        1/(s^2 + 1)
+
     Testing SymPy::
 
         sage: n = SR.var('n')
@@ -2167,6 +2360,9 @@ def laplace(ex, t, s, algorithm='maxima'):
     """
     if not isinstance(ex, (Expression, Function)):
         ex = SR(ex)
+
+    if algorithm is None:
+        algorithm = automatic_algorithm()
 
     if algorithm == 'maxima':
         return ex.parent()(ex._maxima_().laplace(var(t), var(s)))
@@ -2220,7 +2416,7 @@ def laplace(ex, t, s, algorithm='maxima'):
         raise ValueError("Unknown algorithm: %s" % algorithm)
 
 
-def inverse_laplace(ex, s, t, algorithm='maxima'):
+def inverse_laplace(ex, s, t, algorithm=None):
     r"""
     Return the inverse Laplace transform with respect to the variable `t` and
     transform parameter `s`, if possible.
@@ -2248,9 +2444,9 @@ def inverse_laplace(ex, s, t, algorithm='maxima'):
 
     - ``t`` -- independent variable
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima (the default algorithm)
 
       - ``'sympy'`` -- use SymPy
 
@@ -2258,6 +2454,9 @@ def inverse_laplace(ex, s, t, algorithm='maxima'):
 
       - ``'mathilda'`` -- use Mathilda (optional); Mathilda 0.6764 has no
         inverse Laplace transform, so this returns the formal wrapper
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     .. SEEALSO::
 
@@ -2378,6 +2577,9 @@ def inverse_laplace(ex, s, t, algorithm='maxima'):
     """
     if not isinstance(ex, Expression):
         ex = SR(ex)
+
+    if algorithm is None:
+        algorithm = automatic_algorithm()
 
     if algorithm == 'maxima':
         return ex.parent()(ex._maxima_().ilt(var(s), var(t)))
