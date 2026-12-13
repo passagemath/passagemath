@@ -1865,8 +1865,7 @@
         "ntests": 16
     },
     "sage.libs.pari.convert_sage": {
-        "failed": true,
-        "ntests": 100
+        "ntests": 101
     },
     "sage.libs.pari.convert_sage_complex_double": {
         "ntests": 22
