@@ -276,6 +276,18 @@ else:
             os.environ['MATHILDA_HOME'] = MATHILDA_HOME
             break
 
+# sympow hardcodes the data directory of the prefix in which it was built.
+# Redirect it to the prefix in which sympow and its data files are actually
+# installed, also for installations that do not have the sage_wheels layout
+# of the binary wheels, for example a development tree.
+if 'SYMPOW_PKGDATADIR' not in os.environ:
+    sympow_libexecdir = join(SAGE_LOCAL, 'libexec', 'sympow')
+    sympow_datadir = join(SAGE_SHARE, 'sympow')
+    if (os.path.exists(join(sympow_libexecdir, 'new_data'))
+            and os.path.exists(join(sympow_datadir, 'datafiles', 'param_data'))):
+        os.environ['SYMPOW_PKGDATADIR'] = sympow_datadir
+        os.environ['SYMPOW_PKGLIBEXECDIR'] = sympow_libexecdir
+
 
 SAGE_NAUTY_BINS_PREFIX = var("SAGE_NAUTY_BINS_PREFIX", "")
 SAGE_ECMBIN = var("SAGE_ECMBIN", "ecm")
