@@ -2363,7 +2363,7 @@
         "ntests": 269
     },
     "sage.sets.disjoint_union_enumerated_sets": {
-        "ntests": 73
+        "ntests": 76
     },
     "sage.sets.family": {
         "ntests": 378
