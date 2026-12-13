@@ -430,7 +430,7 @@ class Function_log_integral(BuiltinFunction):
             log_integral(3)
             sage: log_integral(x)._sympy_()                                             # needs sympy sage.symbolic
             li(x)
-            sage: log_integral(x)._fricas_init_()                                       # needs sage.symbolic
+            sage: log_integral(x)._fricas_init_()                 # optional - fricas   # needs sage.symbolic
             'li(x)'
 
         TESTS:
@@ -799,7 +799,7 @@ class Function_sin_integral(BuiltinFunction):
             sin_integral(1)
             sage: sin_integral(x)._sympy_()                                             # needs sympy
             Si(x)
-            sage: sin_integral(x)._fricas_init_()
+            sage: sin_integral(x)._fricas_init_()                       # optional - fricas
             'Si(x)'
             sage: sin_integral(x)._giac_()                                              # needs giac
             Si(sageVARx)
@@ -974,7 +974,7 @@ class Function_cos_integral(BuiltinFunction):
             cos_integral(1)
             sage: cos_integral(x)._sympy_()                                             # needs sympy
             Ci(x)
-            sage: cos_integral(x)._fricas_init_()
+            sage: cos_integral(x)._fricas_init_()                       # optional - fricas
             'Ci(x)'
             sage: cos_integral(x)._giac_()                                              # needs giac
             Ci(sageVARx)
