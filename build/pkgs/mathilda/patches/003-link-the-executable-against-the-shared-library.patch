@@ -1,0 +1,115 @@
+--- a/makefile
++++ b/makefile
+@@ -315,16 +315,22 @@
+ #   -fPIC               a Cython/Python extension is a shared object, and on
+ #                       Linux x86-64 non-PIC (or PIE) objects from libmathilda.a
+ #                       cannot be linked into one ("recompile with -fPIC").
+-#   -fvisibility=hidden only the MATHILDA_FFI_API entry points (mathilda_ffi.h)
+-#                       are dynamically exported; the ~10k internal names
+-#                       (evaluate, symtab_init, ...) stay out of a host process.
+-#                       Hidden symbols still resolve in any STATIC link (the
+-#                       executable, xmathilda, the mobile staticlibs), and hidden
+-#                       + PIC binds internal calls directly (no GOT/PLT), so the
+-#                       executable costs the same as the PIE build it replaces.
+-# Windows (PE) has neither notion — exports are driven by dllexport there.
++#   -fvisibility=protected  the Mathilda executable links the shared library
++#                       (see the $(TARGET) rule), so the kernel names it calls
++#                       have to be in that library's dynamic symbol table; under
++#                       -fvisibility=hidden that link fails with ~125 undefined
++#                       references (evaluate, expr_free, the SYM_* symbols, the
++#                       term/ layer, ...). PROTECTED exports them — ~7.8k names
++#                       in the dynamic table instead of the ten
++#                       mathilda_ffi_* entry points — and keeps every reference
++#                       inside the library bound directly: a protected symbol
++#                       cannot be preempted, so neither PLT/GOT indirection nor
++#                       a same-named symbol from a co-loaded DSO can come
++#                       between the kernel and itself. Default visibility links
++#                       as well and measured the same on the interpreter
++#                       benchmark, but permits that interposition.
+ ifneq ($(BUILD_PLATFORM),Windows)
+-  CFLAGS += -fPIC -fvisibility=hidden
++  CFLAGS += -fPIC -fvisibility=protected
+ endif
+ # dladdr (src/loadmodule.c: library-relative module lookup) lives in libdl on
+ # glibc < 2.34; on newer glibc libdl is an empty stub, so linking it is harmless.
+@@ -779,9 +785,6 @@
+ ld_uniq_last  = $(call ld_reverse,$(call ld_uniq_first,$(call ld_reverse,$(1))))
+ LDFLAGS_DEDUP  = $(filter-out -l%,$(LDFLAGS)) $(call ld_uniq_last,$(filter -l%,$(LDFLAGS)))
+ 
+-$(TARGET): $(OBJ) $(BUILD_FLAGS_FILE)
+-	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LDFLAGS_DEDUP) $(EXTRA_LIBS)
+-
+ # ---------------------------------------------------------------------------
+ # Static library for embedding the kernel in-process (mobile hosts, FFI tests).
+ #
+@@ -810,16 +813,18 @@
+ 	$(AR) rcs $@ $(LIB_OBJ)
+ 
+ # ---------------------------------------------------------------------------
+-# Shared library (issue #88): the same LIB_OBJ, linked as a shared object whose
+-# ONLY dynamic exports are the MATHILDA_FFI_API entry points of
+-# src/ffi/mathilda_ffi.h (everything else is -fvisibility=hidden, see CFLAGS;
+-# on Windows the dllexport in that header switches off MinGW's export-all).
+-# The Mathilda executable does NOT link it — it keeps its objects — so `make`
+-# (= `all`) is unchanged; `make lib` builds both libraries.
++# Shared library (issue #88): the same LIB_OBJ, linked as a shared object that
++# exports the kernel API — protected visibility, see CFLAGS — of which the
++# MATHILDA_FFI_API entry points of src/ffi/mathilda_ffi.h are the documented
++# embedding subset. The Mathilda executable links THIS library plus
++# the three objects that are not in it (see the $(TARGET) rule and LIB_OBJ), so
++# `make` (= `all`) now builds the shared object as well; `make lib` still
++# builds both libraries.
+ #
+-# SHLIB_ABI is the soname / compatibility key. It tracks the C ABI of
+-# mathilda_ffi.h, NOT $VersionNumber (which moves on every commit): bump it only
+-# for an incompatible change to that header.
++# SHLIB_ABI is the soname / compatibility key. It tracks the C ABI the library
++# exports — mathilda_ffi.h plus the kernel API the Mathilda executable links —
++# NOT $VersionNumber (which moves on every commit): bump it only for an
++# incompatible change to either.
+ #
+ # The library is linked against the same autodetected dependencies as the
+ # executable, so a consumer needs only -lmathilda; a static consumer gets the
+@@ -837,7 +842,7 @@
+ else ifeq ($(BUILD_PLATFORM),Windows)
+   SHLIB          = libmathilda.dll
+   SHLIB_IMPLIB   = libmathilda.dll.a
+-  SHLIB_LDFLAGS  = -shared -Wl,--out-implib,$(SHLIB_IMPLIB)
++  SHLIB_LDFLAGS  = -shared -Wl,--export-all-symbols -Wl,--out-implib,$(SHLIB_IMPLIB)
+ else
+   SHLIB          = libmathilda.so.$(SHLIB_ABI)
+   SHLIB_DEVLINK  = libmathilda.so
+@@ -854,6 +859,33 @@
+ 
+ lib: libmathilda.a $(SHLIB)
+ 
++# ---------------------------------------------------------------------------
++# The executable: the three objects the library does not contain — main() and
++# the stdio REPL loop (repl.o), the slash commands and module loading
++# (repl_cmds.o), the readline adapter — plus libmathilda. The interpreter then
++# exists once on disk and once in memory, shared with xmathilda and with any
++# embedding host, instead of once per binary.
++#
++# This rule sits below the SHLIB definition because a prerequisite list is
++# expanded when it is read.
++#
++# At run time the library is next to the binary in the build tree and one level
++# up after `make install`, so name both relative to the executable ($ORIGIN,
++# @loader_path) instead of baking in the build path or the install prefix.
++# Windows has no rpath: the DLL is installed into $(bindir) next to the
++# executable, where the loader finds it.
++TARGET_OBJ = $(SRC_DIR)/repl.o $(SRC_DIR)/repl_cmds.o $(SRC_DIR)/term/term_readline.o
++ifeq ($(BUILD_PLATFORM),Darwin)
++  TARGET_RPATH = -Wl,-rpath,@loader_path -Wl,-rpath,@loader_path/../lib
++else ifeq ($(BUILD_PLATFORM),Windows)
++  TARGET_RPATH =
++else
++  TARGET_RPATH = -Wl,-rpath,'$$ORIGIN' -Wl,-rpath,'$$ORIGIN/../lib'
++endif
++
++$(TARGET): $(TARGET_OBJ) $(SHLIB) $(BUILD_FLAGS_FILE)
++	$(CC) $(CFLAGS) -o $@ $(TARGET_OBJ) -L. -lmathilda $(LDFLAGS_DEDUP) $(EXTRA_LIBS) $(TARGET_RPATH)
++
+ # -MMD writes a .d file next to each .o listing the (non-system) headers it
+ # includes; -MP adds a phony target for each header so deleting a header does
+ # not break the build with a "no rule to make target" error. The .d files are
