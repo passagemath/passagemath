@@ -197,10 +197,17 @@ cpdef gen_to_sage(Gen z, locals=None):
         2/3*x^3 + x + y - 5/7
         sage: parent(gen_to_sage(f, {'x': x, 'y': y}))
         Symbolic Ring
-        sage: gen_to_sage(f)
+
+    Without ``locals``, the fallback through :func:`sage_eval` fails for a
+    polynomial whose variables are not defined in the global namespace.  The
+    names ``foo`` and ``bar`` are used below because ``x`` itself is in the
+    global namespace of some installations (it is exported from
+    ``sage.calculus.predefined``)::
+
+        sage: gen_to_sage(pari('foo^2 + bar'))
         Traceback (most recent call last):
         ...
-        NameError: name 'x' is not defined
+        NameError: name 'foo' is not defined
 
     Converting vectors::
 
