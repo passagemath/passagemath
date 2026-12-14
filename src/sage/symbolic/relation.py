@@ -763,8 +763,8 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     - ``algorithm`` -- string (default: ``None``); to use SymPy's
       solvers set this to 'sympy'. Note that SymPy is always used
       for diophantine equations. Another choice, if it is installed,
-      is 'giac' or 'mathilda'. Mathilda solves equations only, not
-      inequalities, and does not support ``multiplicities`` or
+      is 'giac' or 'mathilda'. Mathilda solves inequalities with its
+      ``Reduce``; it does not support ``multiplicities`` or
       ``to_poly_solve``.  ``None`` selects Maxima, or Mathilda when Maxima
       is not available; an explicitly given algorithm is used as given.
 
@@ -1120,6 +1120,13 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         ....:                          mathilda_is_available=lambda: True):
         ....:     solve(x^2 - 5*x + 6, x)
         [x == 2, x == 3]
+
+    It solves inequalities as well, in the real domain::
+
+        sage: solve(x^2 > 1, x, algorithm='mathilda')                                   # needs sage.libs.mathilda
+        [[x < -1], [x > 1]]
+        sage: solve((x - 1)*(x + 2) <= 0, x, algorithm='mathilda')                      # needs sage.libs.mathilda
+        [[-2 <= x, x <= 1]]
 
     TESTS::
 
@@ -1495,9 +1502,11 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
             elif algorithm == 'giac':
                 return _giac_solver(f, x, solution_dict)
             elif algorithm == 'mathilda':
-                raise NotImplementedError("algorithm='mathilda' solves equations "
-                                          "only; Mathilda's Solve does not handle "
-                                          "inequalities")
+                if multiplicities or to_poly_solve:
+                    raise NotImplementedError("algorithm='mathilda' does not "
+                                              "support multiplicities or "
+                                              "to_poly_solve")
+                return _mathilda_inequality_solver(f, x)
             else:
                 try:
                     return solve_ineq(f)  # trying solve_ineq_univar
@@ -1781,6 +1790,94 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
         return [variables[0] == value for value in values]
     return [[var == value for var, value in zip(variables, solution)]
             for solution in values]
+
+
+def _mathilda_inequality_solver(f, x, solution_dict=False):
+    r"""
+    Solve an inequality over the reals using Mathilda's ``Reduce``.
+
+    INPUT:
+
+    - ``f`` -- a relational expression that is not an equation
+    - ``x`` -- a variable, or a list holding one
+    - ``solution_dict`` -- ignored; an inequality has no single values to
+      report
+
+    Mathilda answers with a logical combination of comparisons. The answer is
+    read as alternatives (Mathilda's ``Or``) of conditions (Mathilda's
+    ``And``), which is the form :func:`solve` reports for inequalities, and a
+    chained comparison such as ``-1 < x < 1`` is split into its two
+    comparisons.
+
+    EXAMPLES::
+
+        sage: from sage.symbolic.relation import _mathilda_inequality_solver
+        sage: x = SR.var('x')
+        sage: _mathilda_inequality_solver(x^2 > 1, x)                              # needs sage.libs.mathilda
+        [[x < -1], [x > 1]]
+        sage: _mathilda_inequality_solver(x^3 - x >= 0, x)                         # needs sage.libs.mathilda
+        [[-1 <= x, x <= 0], [x >= 1]]
+        sage: _mathilda_inequality_solver(abs(x) < 1, x)                           # needs sage.libs.mathilda
+        [[-1 < x, x < 1]]
+
+    An inequality that holds everywhere or nowhere::
+
+        sage: _mathilda_inequality_solver(x^2 + 1 > 0, x)                          # needs sage.libs.mathilda
+        [x < +Infinity]
+        sage: _mathilda_inequality_solver(x^2 + 1 < 0, x)                          # needs sage.libs.mathilda
+        []
+
+    Mathilda's ``Reduce`` deals with polynomial, rational, logarithmic and
+    exponential inequalities, but not with trigonometric ones::
+
+        sage: _mathilda_inequality_solver(sin(x) > 0, x)                           # needs sage.libs.mathilda
+        Traceback (most recent call last):
+        ...
+        NotImplementedError: Mathilda was unable to solve this inequality
+    """
+    from sage.interfaces.mathilda import mathilda
+    from sage.rings.infinity import infinity
+    from sage.symbolic.ring import SR
+
+    if isinstance(x, (list, tuple)):
+        if len(x) != 1:
+            raise NotImplementedError("algorithm='mathilda' solves "
+                                      "inequalities in one variable only")
+        x = x[0]
+    x = SR(x)
+    code = "Reduce[%s, %s, Reals]" % (f._mathilda_init_(), x._mathilda_init_())
+    reduced = str(mathilda("Quiet[%s]" % code)).strip()
+    if 'Reduce[' in reduced:
+        raise NotImplementedError("Mathilda was unable to solve this inequality")
+    if reduced == 'True':
+        # The inequality holds for every real number; this is how the other
+        # backends report it.
+        return [x < infinity]
+    if reduced == 'False':
+        return []
+    # The rewrite gives the alternatives and the conditions of an answer as
+    # lists, and turns a chained comparison into a list of the comparisons it
+    # abbreviates.
+    rewrite = ("%s /. {And -> List, Or -> List, "
+               "Inequality[a_, o1_, b_, o2_, c_] :> {o1[a, b], o2[b, c]}}")
+    head = str(mathilda("Quiet[Head[%s]]" % code)).strip()
+    bound = {str(v): v for v in f.variables()}
+    bound[str(x)] = x
+    try:
+        result = mathilda(rewrite % code).sage(locals=bound)
+    except TypeError as mess:
+        raise NotImplementedError("Mathilda's answer %s cannot be converted "
+                                  "to Sage relations: %s" % (reduced, mess))
+    # The answer is a disjunction of conjunctions; each of them, and a chained
+    # comparison, arrives as a list.
+    if head == 'Or':
+        if not isinstance(result, list):
+            result = [result]
+        return [alternative if isinstance(alternative, list) else [alternative]
+                for alternative in result]
+    if head in ('And', 'Inequality'):
+        return [result]
+    return [[result]]
 
 
 def solve_mod(eqns, modulus, solution_dict=False):
