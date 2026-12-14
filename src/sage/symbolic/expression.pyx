@@ -10359,7 +10359,7 @@ cdef class Expression(Expression_abc):
         else:
             return (self, self._parent.one())
 
-    def partial_fraction(self, var=None):
+    def partial_fraction(self, var=None, algorithm='maxima'):
         r"""
         Return the partial fraction expansion of ``self`` with
         respect to the given variable.
@@ -10367,6 +10367,10 @@ cdef class Expression(Expression_abc):
         INPUT:
 
         - ``var`` -- variable name or string (default: first variable)
+
+        - ``algorithm`` -- (default: ``'maxima'``) the backend to use, one of
+          ``'maxima'``, which uses Maxima's ``partfrac``, and ``'mathilda'``,
+          which uses Mathilda's ``Apart``
 
         OUTPUT: a symbolic expression
 
@@ -10394,12 +10398,28 @@ cdef class Expression(Expression_abc):
 
             sage: f.partial_fraction(y)
             x/(x^3 - 3*x^2 + 3*x - 1) + 1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
+
+        Mathilda's ``Apart`` gives the same expansion::
+
+            sage: (x^2/(x+1)^3).partial_fraction(algorithm='mathilda')                # needs sage.libs.mathilda
+            1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
+            sage: f.partial_fraction(y, algorithm='mathilda')                        # needs sage.libs.mathilda
+            1/(y + 1) + x/(x - 1)^3 - 2/(y + 1)^2 + 1/(y + 1)^3
         """
         if var is None:
             var = self.default_variable()
-        return self.parent()(self._maxima_().partfrac(var))
+        if algorithm == 'maxima':
+            return self.parent()(self._maxima_().partfrac(var))
+        if algorithm == 'mathilda':
+            from sage.interfaces.mathilda import mathilda
+            var = self.parent()(var)
+            result = mathilda("Quiet[Apart[%s, %s]]"
+                              % (self._mathilda_init_(), var._mathilda_init_()))
+            return self.parent()(result.sage(
+                locals={str(v): v for v in self.variables()}))
+        raise ValueError(f"algorithm {algorithm} unknown to partial_fraction")
 
-    def partial_fraction_decomposition(self, var=None):
+    def partial_fraction_decomposition(self, var=None, algorithm='maxima'):
         r"""
         Return the partial fraction decomposition of ``self`` with
         respect to the given variable.
@@ -10407,6 +10427,10 @@ cdef class Expression(Expression_abc):
         INPUT:
 
         - ``var`` -- variable name or string (default: first variable)
+
+        - ``algorithm`` -- (default: ``'maxima'``) the backend to use, one of
+          ``'maxima'``, which uses Maxima's ``partfrac``, and ``'mathilda'``,
+          which uses Mathilda's ``Apart``
 
         OUTPUT: list of symbolic expressions
 
@@ -10436,11 +10460,27 @@ cdef class Expression(Expression_abc):
 
             sage: f.partial_fraction_decomposition(y)
             [1/(y + 1), -2/(y + 1)^2, (y + 1)^(-3), x/(x^3 - 3*x^2 + 3*x - 1)]
+
+        With Mathilda, whose ``Apart`` groups the terms of the expansion in
+        its own order::
+
+            sage: (x^2/(x+1)^3).partial_fraction_decomposition(algorithm='mathilda')  # needs sage.libs.mathilda
+            [(x + 1)^(-3), -2/(x + 1)^2, 1/(x + 1)]
         """
         if var is None:
             var = self.default_variable()
-        return [self.parent()(ex)
-                for ex in self._maxima_().partfrac(var).args()]
+        if algorithm == 'maxima':
+            return [self.parent()(ex)
+                    for ex in self._maxima_().partfrac(var).args()]
+        if algorithm == 'mathilda':
+            from sage.interfaces.mathilda import mathilda
+            var = self.parent()(var)
+            terms = mathilda("Quiet[Apply[List, Apart[%s, %s]]]"
+                             % (self._mathilda_init_(), var._mathilda_init_()))
+            return [self.parent()(term) for term in terms.sage(
+                locals={str(v): v for v in self.variables()})]
+        raise ValueError(f"algorithm {algorithm} unknown to "
+                         f"partial_fraction_decomposition")
 
     def maxima_methods(self):
         """
