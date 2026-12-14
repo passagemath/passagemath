@@ -5258,7 +5258,8 @@ cdef class Expression(Expression_abc):
 
     expand_rational = rational_expand = expand
 
-    def expand_trig(self, full=False, half_angles=False, plus=True, times=True):
+    def expand_trig(self, full=False, half_angles=False, plus=True, times=True,
+                    algorithm='maxima'):
         r"""
         Expand trigonometric and hyperbolic functions of sums of angles
         and of multiple angles occurring in ``self``.
@@ -5283,6 +5284,11 @@ cdef class Expression(Expression_abc):
         - ``times`` -- boolean (default: ``True``); controls the product
           rule, expansion of products (e.g. `\sin(2 x)`) will take place only
           if ``times`` is ``True``.
+
+        - ``algorithm`` -- (default: ``'maxima'``) the backend to use, one of
+          ``'maxima'``, which expands one level at a time unless ``full`` is
+          set, and ``'mathilda'``, whose ``TrigExpand`` always expands
+          completely
 
         OUTPUT: a symbolic expression
 
@@ -5322,10 +5328,38 @@ cdef class Expression(Expression_abc):
             sage: cos((k1-k2)*x).expand().expand_trig()
             cos(k1*x)*cos(k2*x) + sin(k1*x)*sin(k2*x)
 
+        Mathilda's ``TrigExpand`` always expands completely, so it gives the
+        same expansion as ``full=True`` (arranged as Mathilda returns it) where
+        the default stops after one level; the flags that would hold a step
+        back are refused::
+
+            sage: sin(5*x).expand_trig(algorithm='mathilda')                        # needs sage.libs.mathilda
+            5*cos(x)^4*sin(x) - 10*cos(x)^2*sin(x)^3 + sin(x)^5
+            sage: cos(2*x + y).expand_trig(algorithm='mathilda')                    # needs sage.libs.mathilda
+            cos(x)^2*cos(y) - cos(y)*sin(x)^2 - 2*cos(x)*sin(x)*sin(y)
+            sage: cos(2*x + y).expand_trig(full=True)
+            -2*cos(x)*sin(x)*sin(y) + (cos(x)^2 - sin(x)^2)*cos(y)
+
+            sage: sin(2*x).expand_trig(times=False, algorithm='mathilda')           # needs sage.libs.mathilda
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: Mathilda's TrigExpand always expands sums and multiple angles and has no half-angle step
+
         ALIAS:
 
         :meth:`trig_expand` and :meth:`expand_trig` are the same
         """
+        if algorithm == 'mathilda':
+            if half_angles or not plus or not times:
+                raise NotImplementedError(
+                    "Mathilda's TrigExpand always expands sums and multiple "
+                    "angles and has no half-angle step")
+            from sage.interfaces.mathilda import mathilda
+            result = mathilda("Quiet[TrigExpand[%s]]" % self._mathilda_init_())
+            return self.parent()(result.sage(
+                locals={str(v): v for v in self.variables()}))
+        if algorithm != 'maxima':
+            raise ValueError(f"algorithm {algorithm} unknown to expand_trig")
         from sage.calculus.calculus import maxima_options
         M = self._maxima_()
         P = M.parent()
