@@ -631,6 +631,18 @@ Marking the doctests ``# needs sage.rings.finite_rings`` expresses the
 dependency in a clearer way than using ``# needs sage.libs.pari``, and it
 will be a smaller maintenance burden when implementation details change.
 
+A feature does not have to be a module.  The symbolic calculus of
+:mod:`sage.calculus` is present once the symbolic expression code is and, in
+addition, some computer algebra system computes integrals, limits, sums,
+products, Laplace transforms and equation solutions for it.  That system is
+Maxima today, and Mathilda when Maxima is not available, so the feature
+:class:`sage.calculus <~sage.features.sagemath.sage__calculus>` joins
+:class:`sage.symbolic <~sage.features.sagemath.sage__symbolic>` with the
+feature for "Maxima or Mathilda".  An example whose expected output is the same
+whichever of the two computes it is marked ``# needs sage.calculus``, which
+says what it needs and lets it run in an installation that has Mathilda only;
+one that reaches into Maxima itself keeps ``# needs sage.libs.maxima``.
+
 
 Testing the distribution in virtual environments with tox
 ---------------------------------------------------------
