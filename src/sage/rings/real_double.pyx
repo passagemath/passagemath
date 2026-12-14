@@ -1901,13 +1901,103 @@ cdef class RealDoubleElement(FieldElement):
 
         EXAMPLES::
 
-            sage: r = RDF(125.0); r.cube_root()
+            sage: r = RDF(125.0); r.cube_root()  # rel tol 1e-14
             5.000000000000001
             sage: r = RDF(-119.0)
-            sage: r.cube_root()^3 - r  # rel tol 1
+            sage: r.cube_root()^3 - r  # abs tol 1e-13
             -1.4210854715202004e-14
         """
         return self.nth_root(3)
+
+    def sincos(self):
+        """
+        Return a pair consisting of the sine and cosine of ``self``.
+
+        EXAMPLES::
+
+            sage: t = RDF.pi()/6
+            sage: t.sincos()
+            (0.49999999999999994, 0.8660254037844387)
+        """
+        return self.sin(), self.cos()
+
+    def arccos(self):
+        """
+        Return the inverse cosine of ``self``.
+
+        EXAMPLES::
+
+            sage: q = RDF.pi()/3
+            sage: i = q.cos()
+            sage: i.arccos() == q
+            True
+        """
+        return self._new_c(libc.math.acos(self._value))
+
+    def arcsin(self):
+        """
+        Return the inverse sine of ``self``.
+
+        EXAMPLES::
+
+            sage: q = RDF.pi()/5
+            sage: i = q.sin()
+            sage: i.arcsin() == q
+            True
+        """
+        return self._new_c(libc.math.asin(self._value))
+
+    def arctan(self):
+        """
+        Return the inverse tangent of ``self``.
+
+        EXAMPLES::
+
+            sage: q = RDF.pi()/5
+            sage: i = q.tan()
+            sage: i.arctan() == q
+            True
+        """
+        return self._new_c(libc.math.atan(self._value))
+
+    def sech(self):
+        r"""
+        Return the hyperbolic secant of ``self``.
+
+        EXAMPLES::
+
+            sage: RDF(pi).sech()                                                        # needs sage.symbolic
+            0.08626673833405443
+            sage: CDF(pi).sech()                                                        # needs sage.symbolic
+            0.08626673833405443
+        """
+        return 1/self.cosh()
+
+    def csch(self):
+        r"""
+        Return the hyperbolic cosecant of ``self``.
+
+        EXAMPLES::
+
+            sage: RDF(pi).csch()                                                        # needs sage.symbolic
+            0.08658953753004694
+            sage: CDF(pi).csch()  # rel tol 1e-15                                       # needs sage.symbolic
+            0.08658953753004696
+        """
+        return 1/self.sinh()
+
+    def coth(self):
+        r"""
+        Return the hyperbolic cotangent of ``self``.
+
+        EXAMPLES::
+
+            sage: RDF(pi).coth()                                                        # needs sage.symbolic
+            1.003741873197321
+            sage: CDF(pi).coth()                                                        # needs sage.symbolic
+            1.0037418731973213
+        """
+        return self.cosh() / self.sinh()
 
     def agm(self, other):
         r"""
@@ -1969,6 +2059,500 @@ cdef class RealDoubleElement(FieldElement):
         return sage.arith.misc.algebraic_dependency(self, n)
 
     algdep = algebraic_dependency
+
+    # The following methods are redefined by RealDoubleElement_gsl.
+    # In the doctests, we invoke the methods defined here explicitly.
+
+    cpdef _pow_(self, other):
+        """
+        Return ``self`` raised to the real double power ``other``.
+
+        EXAMPLES::
+
+            sage: a = RDF('1.23456')
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement._pow_(a, a)
+            1.2971114817819216
+
+        TESTS::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement._pow_(RDF(0), RDF(0.5))
+            0.0
+            sage: RealDoubleElement._pow_(RDF(0), RDF(1/2))
+            0.0
+            sage: RealDoubleElement._pow_(RDF(0), RDF(0))
+            1.0
+            sage: RealDoubleElement._pow_(RDF(0), RDF(-1))
+            Traceback (most recent call last):
+            ...
+            ZeroDivisionError: 0.0 cannot be raised to a negative power
+            sage: RealDoubleElement._pow_(RDF(-1), RDF(0))
+            1.0
+            sage: RealDoubleElement._pow_(RDF(-1), RDF(1))
+            -1.0
+            sage: RealDoubleElement._pow_(RDF(-1), RDF(0.5))
+            Traceback (most recent call last):
+            ...
+            ValueError: negative number cannot be raised to a fractional power
+        """
+        cdef double v = self._value
+        if v >= 0:
+            if v == 1:
+                return self
+            elif other == 0:
+                return self._new_c(1.0)
+            elif v == 0:
+                if other < 0:
+                    raise ZeroDivisionError("0.0 cannot be raised to a negative power")
+                return self
+        else:  # v < 0
+            expmod2 = libc.math.fmod(other, 2.0)
+            if expmod2 != 0.0 and expmod2 != 1.0:
+                raise ValueError("negative number cannot be raised to a fractional power")
+        return self._new_c(self._value ** (<RealDoubleElement>other)._value)
+
+    def cos(self):
+        """
+        Return the cosine of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: t = RDF.pi()/2
+            sage: RealDoubleElement.cos(t)
+            6.123233995736766e-17
+        """
+        return self._new_c(libc.math.cos(self._value))
+
+    def sin(self):
+        """
+        Return the sine of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.sin(RDF(2))
+            0.9092974268256817
+        """
+        return self._new_c(libc.math.sin(self._value))
+
+    def tan(self):
+        """
+        Return the tangent of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/3
+            sage: RealDoubleElement.tan(q)
+            1.7320508075688767
+            sage: q = RDF.pi()/6
+            sage: RealDoubleElement.tan(q)
+            0.5773502691896257
+        """
+        return self._new_c(libc.math.tan(self._value))
+
+    def hypot(self, other):
+        r"""
+        Compute the value `\sqrt{s^2 + o^2}` where `s` is ``self`` and `o`
+        is ``other`` in such a way as to avoid overflow.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: x = RDF(4e300); y = RDF(3e300)
+            sage: RealDoubleElement.hypot(x, y)
+            5e+300
+            sage: sqrt(x^2+y^2) # overflow
+            +infinity
+        """
+        return self._new_c(libc.math.hypot(self._value, float(other)))
+
+    def cosh(self):
+        """
+        Return the hyperbolic cosine of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/12
+            sage: RealDoubleElement.cosh(q)
+            1.0344656400955106
+        """
+        return self._new_c(libc.math.cosh(self._value))
+
+    def sinh(self):
+        """
+        Return the hyperbolic sine of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/12
+            sage: RealDoubleElement.sinh(q)
+            0.26480022760227073
+        """
+        return self._new_c(libc.math.sinh(self._value))
+
+    def tanh(self):
+        """
+        Return the hyperbolic tangent of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/12
+            sage: RealDoubleElement.tanh(q)
+            0.25597778924568454
+        """
+        return self._new_c(libc.math.tanh(self._value))
+
+    def acosh(self):
+        """
+        Return the hyperbolic inverse cosine of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/2
+            sage: i = RealDoubleElement.cosh(q); i
+            2.5091784786580567
+            sage: abs(RealDoubleElement.acosh(i) - q) < 1e-15
+            True
+        """
+        return self._new_c(libc.math.acosh(self._value))
+
+    def arcsinh(self):
+        """
+        Return the hyperbolic inverse sine of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/2
+            sage: i = RealDoubleElement.sinh(q); i
+            2.3012989023072947
+            sage: abs(RealDoubleElement.arcsinh(i) - q) < 1e-15
+            True
+        """
+        return self._new_c(libc.math.asinh(self._value))
+
+    def arctanh(self):
+        """
+        Return the hyperbolic inverse tangent of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: q = RDF.pi()/2
+            sage: i = RealDoubleElement.tanh(q); i
+            0.9171523356672744
+            sage: RealDoubleElement.arctanh(i) - q  # rel tol 1
+            4.440892098500626e-16
+        """
+        return self._new_c(libc.math.atanh(self._value))
+
+    def nth_root(self, int n):
+        """
+        Return the `n`-th root of ``self``.
+
+        INPUT:
+
+        - ``n`` -- integer
+
+        OUTPUT:
+
+        The output is a complex double if ``self`` is negative and `n` is even,
+        otherwise it is a real double.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: r = RDF(-125.0)
+            sage: RealDoubleElement.nth_root(r, 3)
+            -4.999999999999999
+            sage: RealDoubleElement.nth_root(r, 5)
+            -2.6265278044037674
+            sage: RealDoubleElement.nth_root(RDF(3), 10)
+            1.1161231740339044
+            sage: RealDoubleElement.nth_root(RDF(-1), 2)
+            6.1232339957367...e-17 + 1.0*I
+        """
+        if n == 0:
+            return RealDoubleElement(float('nan'))
+        cdef double v = self._value
+        cdef double r = 1.0 / n
+        if v < 0:
+            if n & 1:
+                return self._new_c(-libc.math.pow(-v, r))
+            else:
+                from sage.rings.complex_double import CDF
+                return self._complex_double_(CDF).nth_root(n)
+        return self._new_c(libc.math.pow(v, r))
+
+    def log(self, base=None):
+        """
+        Return the logarithm.
+
+        INPUT:
+
+        - ``base`` -- integer or ``None`` (default). The base of the
+          logarithm. If ``None`` is specified, the base is `e` (the so-called
+          natural logarithm).
+
+        OUTPUT:
+
+        The logarithm of ``self``.  If ``self`` is positive, a double
+        floating point number. Infinity if ``self`` is zero. A
+        imaginary complex floating point number if ``self`` is
+        negative.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.log(RDF(2))
+            0.6931471805599453
+            sage: RealDoubleElement.log(RDF(2), 2)
+            1.0
+            sage: RealDoubleElement.log(RDF(2), pi)                                     # needs sage.symbolic
+            0.6055115613982801
+            sage: RealDoubleElement.log(RDF(2), 10)
+            0.30102999566398114
+            sage: RealDoubleElement.log(RDF(2), 1.5)
+            1.7095112913514547
+            sage: RealDoubleElement.log(RDF(0))
+            -infinity
+            sage: RealDoubleElement.log(RDF(-1))
+            3.141592653589793*I
+            sage: RealDoubleElement.log(RDF(-1), 2)  # rel tol 1e-15
+            4.532360141827194*I
+
+        TESTS:
+
+        Make sure that we can take the log of small numbers accurately
+        (:issue:`12557`)::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: R = RealField(128)                                                    # needs sage.rings.real_mpfr
+            sage: def check_error(x):                                                   # needs sage.rings.real_mpfr
+            ....:   x = RDF(x)
+            ....:   log_RDF = RealDoubleElement.log(x)
+            ....:   log_RR = R(x).log()
+            ....:   diff = R(log_RDF) - log_RR
+            ....:   if abs(diff) < log_RDF.ulp():
+            ....:       return True
+            ....:   print("logarithm check failed for %s (diff = %s ulp)"% \
+            ....:       (x, diff/log_RDF.ulp()))
+            ....:   return False
+            sage: all( check_error(2^x) for x in range(-100,100) )                      # needs sage.rings.real_mpfr
+            True
+            sage: all( check_error(x) for x in sxrange(0.01, 2.00, 0.01) )              # needs sage.rings.real_mpfr
+            True
+            sage: all( check_error(x) for x in sxrange(0.99, 1.01, 0.001) )             # needs sage.rings.real_mpfr
+            True
+            sage: RealDoubleElement.log(RDF(1e-50))
+            -115.12925464970229
+        """
+        cdef double v = self._value
+        if v < 0:
+            from sage.rings.complex_double import CDF
+            return CDF(self).log(base)
+        cdef double log_of_base = 1.0
+        if base is not None:
+            log_of_base = libc.math.log(float(base))
+        return self._new_c(libc.math.log(v) / log_of_base)
+
+    def log2(self):
+        """
+        Return log to the base 2 of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.log2(RDF(16.0))
+            4.0
+
+        ::
+
+            sage: RealDoubleElement.log2(RDF(31.9))
+            4.9954845188775066
+        """
+        if self._value < 0:
+            from sage.rings.complex_double import CDF
+            return CDF(self).log(2)
+        return self._new_c(libc.math.log2(self._value))
+
+    def log10(self):
+        """
+        Return log to the base 10 of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.log10(RDF('16.0'))
+            1.2041199826559248
+
+        ::
+
+            sage: RealDoubleElement.log10(RDF('39.9'))
+            1.6009728956867482
+        """
+        if self._value < 0:
+            from sage.rings.complex_double import CDF
+            return CDF(self).log(10)
+        return self._new_c(libc.math.log10(self._value))
+
+    def logpi(self):
+        r"""
+        Return log to the base `\pi` of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.logpi(RDF(16))
+            2.4220462455931204
+
+        ::
+
+            sage: RealDoubleElement.logpi(RDF('39.9'))
+            3.2203023346075152
+        """
+        if self._value < 0:
+            from sage.rings.complex_double import CDF
+            return CDF(self).log(M_PI)
+        return self._new_c(libc.math.log(self._value) * M_1_LNPI)
+
+    def exp(self):
+        r"""
+        Return `e^\mathtt{self}`.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.exp(RDF(0.0))
+            1.0
+
+        ::
+
+            sage: RealDoubleElement.exp(RDF('32.3'))
+            106588847274864.47
+
+        ::
+
+            sage: RealDoubleElement.exp(RDF('-32.3'))
+            9.381844588498685e-15
+
+        ::
+
+            sage: RealDoubleElement.exp(RDF(1000))
+            +infinity
+        """
+        return self._new_c(libc.math.exp(self._value))
+
+    def exp2(self):
+        r"""
+        Return `2^\mathtt{self}`.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.exp2(RDF(0.0))
+            1.0
+
+        ::
+
+            sage: RealDoubleElement.exp2(RDF(32.0))
+            4294967296.0
+
+        ::
+
+            sage: RealDoubleElement.exp2(RDF(-32.3))
+            1.8911724825302072e-10
+        """
+        return self._new_c(libc.math.exp2(self._value))
+
+    def exp10(self):
+        r"""
+        Return `10^\mathtt{self}`.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.exp10(RDF(0.0))
+            1.0
+
+        ::
+
+            sage: RealDoubleElement.exp10(RDF(32.0))
+            1e+32
+
+        ::
+
+            sage: RealDoubleElement.exp10(RDF(-32.3))
+            5.0118723362727556e-33
+        """
+        return self._new_c(libc.math.pow(10.0, self._value))
+
+    def erf(self):
+        """
+        Return the value of the error function on ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.erf(RDF(0))
+            0.0
+
+        ::
+
+            sage: RealDoubleElement.erf(RDF(6))
+            1.0
+        """
+        return self._new_c(libc.math.erf(self._value))
+
+    @classmethod
+    def _factorial(cls, int n):
+        """
+        Return the factorial of the integer `n` as a real number.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement._factorial(100)
+            9.332621544394415e+157
+
+        TESTS::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement._factorial(-1)
+            Traceback (most recent call last):
+            ...
+            ArithmeticError: n must be nonnegative
+        """
+        if n < 0:
+            raise ArithmeticError("n must be nonnegative")
+        return cls(libc.math.tgamma(n + 1.0))
+
+    def gamma(self):
+        """
+        Return the value of the Euler gamma function on ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.rings.real_double import RealDoubleElement
+            sage: RealDoubleElement.gamma(RDF(6))
+            120.0
+            sage: RealDoubleElement.gamma(RDF(1.5))
+            0.886226925452758
+
+        At a pole of the gamma function, the result is not a number::
+
+            sage: RealDoubleElement.gamma(RDF(-1))
+            NaN
+        """
+        return self._new_c(libc.math.tgamma(self._value))
+
 
 cdef class ToRDF(Morphism):
     def __init__(self, R):
