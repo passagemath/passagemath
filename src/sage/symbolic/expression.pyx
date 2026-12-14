@@ -13412,11 +13412,18 @@ cdef class Expression(Expression_abc):
         from sage.calculus.calculus import limit
         return limit(self, *args, **kwds)
 
-    def laplace(self, t, s):
+    def laplace(self, t, s, algorithm='maxima'):
         """
         Return Laplace transform of ``self``.
 
         See :obj:`sage.calculus.calculus.laplace`
+
+        INPUT:
+
+        - ``t`` -- the variable of ``self``
+        - ``s`` -- the variable of the transform
+        - ``algorithm`` -- (default: ``'maxima'``); the backend to use, one of
+          ``'maxima'``, ``'sympy'``, ``'giac'`` and ``'mathilda'``
 
         EXAMPLES::
 
@@ -13424,15 +13431,24 @@ cdef class Expression(Expression_abc):
             (x, s, z)
             sage: (z + exp(x)).laplace(x, s)
             z/s + 1/(s - 1)
+            sage: (x^2).laplace(x, s, algorithm='mathilda')                             # needs sage.libs.mathilda
+            2/s^3
         """
         from sage.calculus.calculus import laplace
-        return laplace(self, t, s)
+        return laplace(self, t, s, algorithm=algorithm)
 
-    def inverse_laplace(self, t, s):
+    def inverse_laplace(self, t, s, algorithm='maxima'):
         """
         Return inverse Laplace transform of ``self``.
 
         See :obj:`sage.calculus.calculus.inverse_laplace`
+
+        INPUT:
+
+        - ``t`` -- the variable of the transform
+        - ``s`` -- the variable of ``self``
+        - ``algorithm`` -- (default: ``'maxima'``); the backend to use, one of
+          ``'maxima'``, ``'sympy'``, ``'giac'`` and ``'mathilda'``
 
         EXAMPLES::
 
@@ -13442,7 +13458,7 @@ cdef class Expression(Expression_abc):
             1/10*sqrt(10)*sin(sqrt(10)*m)
         """
         from sage.calculus.calculus import inverse_laplace
-        return inverse_laplace(self, t, s)
+        return inverse_laplace(self, t, s, algorithm=algorithm)
 
     def add_to_both_sides(self, x):
         """
