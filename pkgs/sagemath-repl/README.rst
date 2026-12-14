@@ -15,6 +15,7 @@ Scientific Python Ecosystem and Mathematical Software Communities."
 It was created in October 2024 with the following goals:
 
 -  providing modularized installation with pip from binary wheels,
+
    - this major project was started in May 2020 in the Sage codebase and completed in passagemath 10.5.29 (May 2025),
 
 -  establishing first-class membership in the scientific Python
@@ -42,6 +43,7 @@ It was created in October 2024 with the following goals:
    serverless deployment with Javascript,
 
 -  developing a native Windows port
+
    - passagemath 10.6.1 (July 2025) published the first pip-installable wheel packages for native Windows on x86_64,
    - passagemath packages became available in the [MSYS2 software distribution](https://packages.msys2.org/search?t=pkg&q=passagemath) in November 2025.
 
