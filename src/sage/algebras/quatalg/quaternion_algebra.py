@@ -140,7 +140,7 @@ class QuaternionAlgebraFactory(UniqueFactory):
         Quaternion Algebra (2, 3) with base ring Finite Field of size 5
         sage: QuaternionAlgebra(2, GF(5)(3))
         Quaternion Algebra (2, 3) with base ring Finite Field of size 5
-        sage: QuaternionAlgebra(QQ[sqrt(2)](-1), -5)                                    # needs sage.symbolic
+        sage: QuaternionAlgebra(QQ[sqrt(2)](-1), -5)                                    # needs fpylll sage.symbolic
         Quaternion Algebra (-1, -5) with base ring Number Field in sqrt2
          with defining polynomial x^2 - 2 with sqrt2 = 1.414213562373095?
         sage: QuaternionAlgebra(sqrt(-1), sqrt(-3))                                     # needs sage.symbolic
@@ -183,7 +183,7 @@ class QuaternionAlgebraFactory(UniqueFactory):
 
         sage: QuaternionAlgebra(QQ, -7, -21)
         Quaternion Algebra (-7, -21) with base ring Rational Field
-        sage: QuaternionAlgebra(QQ[sqrt(2)], -2,-3)                                     # needs sage.rings.number_field sage.symbolic
+        sage: QuaternionAlgebra(QQ[sqrt(2)], -2,-3)                                     # needs fpylll sage.rings.number_field sage.symbolic
         Quaternion Algebra (-2, -3) with base ring Number Field in sqrt2
          with defining polynomial x^2 - 2 with sqrt2 = 1.414213562373095?
 
@@ -214,7 +214,7 @@ class QuaternionAlgebraFactory(UniqueFactory):
         sage: K.<w> = NumberField(x^2-x-1)
         sage: P = K.prime_above(2)
         sage: Q = K.prime_above(3)
-        sage: A = QuaternionAlgebra(K, [P,Q], [0,0])
+        sage: A = QuaternionAlgebra(K, [P,Q], [0,0])                                    # needs sage.combinat
         sage: A.discriminant()
         Fractional ideal (6)
         sage: A = QuaternionAlgebra(K, [P,Q], [1/2,0])
@@ -303,7 +303,7 @@ class QuaternionAlgebraFactory(UniqueFactory):
         sage: K.<v> = NumberField(-3*x^5 - 11*x^4 - 4*x^3 + 1)
         sage: inv_arch = [1/2, 0, 1/2]
         sage: emb_arch = K.embeddings(AA)[0:3:2]
-        sage: ram = QuaternionAlgebra(K, [], inv_arch).ramified_places()
+        sage: ram = QuaternionAlgebra(K, [], inv_arch).ramified_places()                # needs sage.combinat
         sage: ram[0] == [] and ram[1] == emb_arch
         True
 
@@ -316,7 +316,7 @@ class QuaternionAlgebraFactory(UniqueFactory):
         sage: Q = K.prime_above(5)
         sage: inv_arch = [1/2, 1/2, 0, 0]
         sage: emb_arch = K.embeddings(AA)[0:2]
-        sage: ram = QuaternionAlgebra(K, [P,Q], inv_arch).ramified_places()
+        sage: ram = QuaternionAlgebra(K, [P,Q], inv_arch).ramified_places()             # needs sage.combinat
         sage: set(ram[0]) == set([P,Q]) and ram[1] == emb_arch
         True
 
@@ -722,7 +722,7 @@ class QuaternionAlgebra_abstract(Parent):
 
         EXAMPLES::
 
-            sage: g = QuaternionAlgebra(QQ[sqrt(2)], -3, 7).random_element()            # needs sage.symbolic
+            sage: g = QuaternionAlgebra(QQ[sqrt(2)], -3, 7).random_element()            # needs fpylll sage.symbolic
             sage: g.parent() is QuaternionAlgebra(QQ[sqrt(2)], -3, 7)                   # needs sage.symbolic
             True
             sage: g = QuaternionAlgebra(-3, 19).random_element()
@@ -1729,7 +1729,7 @@ class QuaternionAlgebra_ab(QuaternionAlgebra_abstract):
 
         A more complicated example involving a quaternion algebra over a number field::
 
-            sage: K.<a> = QQ[sqrt(2)]; Q = QuaternionAlgebra(K,-1,a); Q                 # needs sage.symbolic
+            sage: K.<a> = QQ[sqrt(2)]; Q = QuaternionAlgebra(K,-1,a); Q                 # needs fpylll sage.symbolic
             Quaternion Algebra (-1, sqrt2) with base ring Number Field in sqrt2
              with defining polynomial x^2 - 2 with sqrt2 = 1.414213562373095?
             sage: magma(Q)                                              # optional - magma, needs sage.symbolic
@@ -4049,7 +4049,7 @@ class QuaternionFractionalIdeal_rational(QuaternionFractionalIdeal):
 
         EXAMPLES::
 
-            sage: R = BrandtModule(3,5).right_ideals(); len(R)
+            sage: R = BrandtModule(3,5).right_ideals(); len(R)                          # needs sage.modular
             2
             sage: OO = R[0].left_order()
             sage: S = OO.right_ideal([3*a for a in R[0].basis()])

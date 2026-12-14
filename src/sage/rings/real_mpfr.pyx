@@ -1666,7 +1666,7 @@ cdef class RealNumber(sage.structure.element.RingElement):
             0.841470984807897
             sage: s1._interface_init_()                                                 # needs sage.symbolic
             '0.84147098480789650'
-            sage: s1 == RR(gp(s1))                                                      # needs sage.symbolic
+            sage: s1 == RR(gp(s1))                                                      # needs sage.libs.pari sage.symbolic
             True
         """
         return self.str(10, no_sci=True)

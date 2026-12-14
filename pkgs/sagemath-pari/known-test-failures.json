@@ -1161,7 +1161,7 @@
         "ntests": 16
     },
     "sage.libs.pari.convert_sage": {
-        "ntests": 83
+        "ntests": 84
     },
     "sage.libs.pari.convert_sage_complex_double": {
         "ntests": 2
@@ -2191,7 +2191,7 @@
         "ntests": 269
     },
     "sage.sets.disjoint_union_enumerated_sets": {
-        "ntests": 61
+        "ntests": 64
     },
     "sage.sets.family": {
         "ntests": 378

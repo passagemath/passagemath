@@ -4,7 +4,7 @@ sage_sws2rst: Translate legacy Sage worksheet files (.sws) to reStructuredText (
 Description
 -----------
 
-Provides a script `sage-sws2rst`, which translates a Sage worksheet file (.sws) into a reStructuredText (.rst) file.
+Provides a script ``sage-sws2rst``, which translates a Sage worksheet file (.sws) into a reStructuredText (.rst) file.
 
 Sage worksheet files (.sws) are a file format that was used by the now-obsolete Sage notebook (https://github.com/sagemath/sagenb), superseded by the Jupyter notebook.  SageNB was dropped in the course of the transition of SageMath to Python 3.
 

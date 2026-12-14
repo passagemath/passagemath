@@ -426,9 +426,9 @@ def symbolic_sum(expression, *args, **kwds):
 
     - ``b`` -- upper endpoint of the sum
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima
 
       - ``'maple'`` -- (optional) use Maple
 
@@ -439,6 +439,9 @@ def symbolic_sum(expression, *args, **kwds):
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
+
+      ``None`` (the default) selects Maxima, or Mathilda when Maxima is not
+      available; an explicitly given algorithm is used as given.
 
     EXAMPLES::
 
@@ -520,7 +523,7 @@ def symbolic_sum(expression, *args, **kwds):
     Another binomial identity (:issue:`7952`)::
 
         sage: t, k, i = var('t,k,i')                                                    # needs sage.symbolic
-        sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # needs sage.symbolic, random - depends on maxima version
+        sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # needs sage.symbolic  # random - depends on maxima version
         binomial(k + t + 1, k)
         sage: bool(s == binomial(k + t + 1, k))                                         # needs sage.symbolic
         True
@@ -564,7 +567,7 @@ def symbolic_sum(expression, *args, **kwds):
 
     Mathilda performs the one-sided version of it::
 
-        sage: sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')            # needs sage.libs.mathilda, needs sage.symbolic
+        sage: sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')                            # needs sage.libs.mathilda sage.symbolic
         1/2*pi*coth(pi) - 1/2
 
     Use Maple as a backend for summation::
@@ -615,13 +618,16 @@ def symbolic_prod(expression, *args, **kwds):
 
     - ``b`` -- upper endpoint of the prduct
 
-    - ``algorithm`` -- (default: ``'maxima'``)  one of
+    - ``algorithm`` -- (default: ``None``)  one of
 
-      - ``'maxima'`` -- use Maxima (the default)
+      - ``'maxima'`` -- use Maxima
 
       - ``'giac'`` -- (optional) use Giac
 
       - ``'sympy'`` -- use SymPy
+
+      ``None`` (the default) selects Maxima, or Mathilda when Maxima is not
+      available; an explicitly given algorithm is used as given.
 
     - ``hold`` -- boolean (default: ``False``); if ``True`` don't evaluate
 
@@ -940,7 +946,7 @@ def krull_dimension(x):
         0
         sage: ZZ.krull_dimension()
         1
-        sage: ZZ[sqrt(5)].krull_dimension()                                             # needs sage.rings.number_field sage.symbolic
+        sage: ZZ[sqrt(5)].krull_dimension()                                             # needs fpylll sage.rings.number_field sage.symbolic
         1
         sage: U.<x,y,z> = PolynomialRing(ZZ, 3); U
         Multivariate Polynomial Ring in x, y, z over Integer Ring

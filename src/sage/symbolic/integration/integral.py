@@ -33,6 +33,48 @@ available_integrators['giac'] = external.libgiac_integrator
 available_integrators['libgiac'] = external.libgiac_integrator
 available_integrators['mathilda'] = external.mathilda_integrator
 
+
+def default_integrators(integrators):
+    r"""
+    Return the given list of integrators for an automatic request.
+
+    ``integrate()`` without an ``algorithm`` tries a list of integrators that
+    starts with Maxima.  When Maxima is not available (in the
+    ``passagemath-mathilda`` distribution, for example), Mathilda takes its
+    place and the remaining integrators of the list are still tried.
+
+    An explicitly requested algorithm is not affected: ``algorithm='maxima'``
+    always uses Maxima.
+
+    INPUT:
+
+    - ``integrators`` -- a list of integrator functions
+
+    EXAMPLES::
+
+        sage: from sage.symbolic.integration import external
+        sage: from sage.symbolic.integration.integral import default_integrators
+        sage: [i.__name__ for i in default_integrators([                              # needs sage.libs.maxima
+        ....:     external.maxima_integrator, external.sympy_integrator])]
+        ['maxima_integrator', 'sympy_integrator']
+
+    When Maxima is not available, then Mathilda takes its place::
+
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     [i.__name__ for i in default_integrators(
+        ....:         [external.maxima_integrator, external.sympy_integrator])]
+        ['mathilda_integrator', 'sympy_integrator']
+    """
+    from sage.calculus.calculus import automatic_algorithm
+    if automatic_algorithm() == 'mathilda':
+        return [external.mathilda_integrator if integrator is external.maxima_integrator
+                else integrator for integrator in integrators]
+    return list(integrators)
+
+
 ######################################################
 #
 # Class implementing symbolic integration
@@ -138,7 +180,7 @@ class IndefiniteIntegral(BuiltinFunction):
 
         # we try all listed integration algorithms
         A = None
-        for integrator in self.integrators:
+        for integrator in default_integrators(self.integrators):
             try:
                 A = integrator(f, x)
             except (NotImplementedError, TypeError,
@@ -268,7 +310,7 @@ class DefiniteIntegral(BuiltinFunction):
 
         # we try all listed integration algorithms
         A = None
-        for integrator in self.integrators:
+        for integrator in default_integrators(self.integrators):
             try:
                 A = integrator(*args)
             except (NotImplementedError, TypeError,
@@ -493,6 +535,11 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
       - ``'mathilda'`` -- use Mathilda (the optional mathilda spkg has to be installed)
 
+      Without ``algorithm``, the integrators are tried in the order
+      Maxima, libgiac, SymPy; if Maxima is not available, Mathilda stands in
+      for it (see :func:`default_integrators`).  An explicitly given
+      algorithm is used as given.
+
     To prevent automatic evaluation, use the ``hold`` argument.
 
     .. SEEALSO::
@@ -711,6 +758,20 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
         1/6*sqrt(6)*arctan(1/6*sqrt(6)*x)
         sage: integrate(1/(x^2 + 6), x, -oo, oo, algorithm='mathilda')                  # needs sage.libs.mathilda
         1/6*sqrt(6)*pi
+
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     integrate(1/(x^2 + 6), x)
+        1/6*sqrt(6)*arctan(1/6*sqrt(6)*x)
+
+    An explicitly requested algorithm is not replaced::
+
+        sage: integrate(1/(x^2 + 6), x, algorithm='sympy')                          # needs sympy
+        1/6*sqrt(6)*arctan(1/6*sqrt(6)*x)
 
     The following definite integral is not found by maxima::
 

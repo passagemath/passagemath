@@ -270,11 +270,37 @@ else:
             os.environ['SYMPOW_PKGLIBEXECDIR'] = os.path.join(p, 'libexec', 'sympow')
             break
     for p in sage_wheels.__path__:
+        sympow_gp = os.path.join(p, 'bin', 'gp')
+        if os.path.exists(sympow_gp):
+            os.environ['SYMPOW_GP'] = sympow_gp
+            break
+    for p in sage_wheels.__path__:
         mathilda_share = os.path.join(p, 'share/mathilda')
         if os.path.exists(mathilda_share):
             MATHILDA_HOME = mathilda_share
             os.environ['MATHILDA_HOME'] = MATHILDA_HOME
             break
+
+# sympow hardcodes the data directory of the prefix in which it was built.
+# Redirect it to the prefix in which sympow and its data files are actually
+# installed, also for installations that do not have the sage_wheels layout
+# of the binary wheels, for example a development tree.
+if 'SYMPOW_PKGDATADIR' not in os.environ:
+    sympow_libexecdir = join(SAGE_LOCAL, 'libexec', 'sympow')
+    sympow_datadir = join(SAGE_SHARE, 'sympow')
+    if (os.path.exists(join(sympow_libexecdir, 'new_data'))
+            and os.path.exists(join(sympow_datadir, 'datafiles', 'param_data'))):
+        os.environ['SYMPOW_PKGDATADIR'] = sympow_datadir
+        os.environ['SYMPOW_PKGLIBEXECDIR'] = sympow_libexecdir
+
+# sympow generates the data files that it does not ship by running gp from its
+# new_data script.  The path of gp is compiled in at build time (see the
+# ADDBINPATH option of sympow's Configure), so it is not relocatable either;
+# build/pkgs/sympow/patches makes new_data honor SYMPOW_GP.
+if 'SYMPOW_GP' not in os.environ:
+    sympow_gp = join(SAGE_LOCAL, 'bin', 'gp')
+    if os.path.exists(sympow_gp):
+        os.environ['SYMPOW_GP'] = sympow_gp
 
 
 SAGE_NAUTY_BINS_PREFIX = var("SAGE_NAUTY_BINS_PREFIX", "")

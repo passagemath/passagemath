@@ -30,7 +30,7 @@ EXAMPLES: We illustrate each of the calculus functional functions.
 from sage.structure.element import Expression
 
 
-def simplify(f, algorithm='maxima', **kwds):
+def simplify(f, algorithm=None, **kwds):
     r"""
     Simplify the expression `f`.
 
