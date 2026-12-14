@@ -45,7 +45,9 @@ It was created in October 2024 with the following goals:
 -  developing a native Windows port
 
    - passagemath 10.6.1 (July 2025) published the first pip-installable wheel packages for native Windows on x86_64,
-   - passagemath packages became available in the [MSYS2 software distribution](https://packages.msys2.org/search?t=pkg&q=passagemath) in November 2025.
+   - passagemath packages became available in the `MSYS2 software
+     distribution <https://packages.msys2.org/search?t=pkg&q=passagemath>`__
+     in November 2025.
 
 Moreover, the passagemath project:
 
@@ -60,7 +62,7 @@ available online.
 passagemath attempts to support and provides binary wheels suitable for
 all major Linux distributions and recent versions of macOS.
 
-Binary wheels for native Windows (x86_64, ARM) are are available for a subset of
+Binary wheels for native Windows (x86_64, ARM) are available for a subset of
 the passagemath distributions. Use of the full functionality of passagemath
 on Windows currently requires the use of Windows Subsystem for Linux (WSL)
 or virtualization.
@@ -72,5 +74,5 @@ the passagemath-11.x series is adding support for Python 3.15.
 About this pip-installable distribution package
 -----------------------------------------------
 
-When installed from source, the distribution `sagemath-doc-html` uses Sphinx
+When installed from source, the distribution ``sagemath-doc-html`` uses Sphinx
 to build the SageMath documentation in HTML format.
