@@ -2575,8 +2575,7 @@ def inverse_laplace(ex, s, t, algorithm=None):
         sage: inverse_laplace(1/s^2, s, t, algorithm='mathilda')                        # needs sage.libs.mathilda
         t
 
-    Mathilda before 0.7217 knows no inverse transform and echoes the call, so
-    the formal wrapper comes back, as Maxima does::
+    Testing the same with Mathilda::
 
         sage: inverse_laplace(cos(s), s, t, algorithm='mathilda')                       # needs sage.libs.mathilda
         ilt(cos(s), s, t)
@@ -2625,8 +2624,7 @@ def inverse_laplace(ex, s, t, algorithm=None):
                                                          t._mathilda_init_())
         result = mathilda("Quiet[%s]" % input)
         if 'InverseLaplaceTransform' in str(result):
-            # Mathilda before 0.7217 knows LaplaceTransform but no inverse of
-            # it, and echoes the call for every input.
+            # Mathilda echoes a transform it cannot compute.
             return dummy_inverse_laplace(ex, s, t)
         return result.sage(locals={str(v): v for v in ex.variables() + (s, t)})
 
