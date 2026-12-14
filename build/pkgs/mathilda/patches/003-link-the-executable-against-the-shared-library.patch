@@ -1,6 +1,6 @@
 --- a/makefile
 +++ b/makefile
-@@ -315,16 +315,22 @@
+@@ -315,16 +315,29 @@
  #   -fPIC               a Cython/Python extension is a shared object, and on
  #                       Linux x86-64 non-PIC (or PIE) objects from libmathilda.a
  #                       cannot be linked into one ("recompile with -fPIC").
@@ -12,27 +12,34 @@
 -#                       + PIC binds internal calls directly (no GOT/PLT), so the
 -#                       executable costs the same as the PIE build it replaces.
 -# Windows (PE) has neither notion — exports are driven by dllexport there.
-+#   -fvisibility=protected  the Mathilda executable links the shared library
-+#                       (see the $(TARGET) rule), so the kernel names it calls
-+#                       have to be in that library's dynamic symbol table; under
++#   -fvisibility=default  the Mathilda executable links the shared library (see
++#                       the $(TARGET) rule), so the kernel names it calls have
++#                       to be in that library's dynamic symbol table; under
 +#                       -fvisibility=hidden that link fails with ~125 undefined
 +#                       references (evaluate, expr_free, the SYM_* symbols, the
-+#                       term/ layer, ...). PROTECTED exports them — ~7.8k names
-+#                       in the dynamic table instead of the ten
-+#                       mathilda_ffi_* entry points — and keeps every reference
-+#                       inside the library bound directly: a protected symbol
-+#                       cannot be preempted, so neither PLT/GOT indirection nor
-+#                       a same-named symbol from a co-loaded DSO can come
-+#                       between the kernel and itself. Default visibility links
-+#                       as well and measured the same on the interpreter
-+#                       benchmark, but permits that interposition.
++#                       term/ layer, ...). Default visibility exports them —
++#                       ~7.8k names in the dynamic table instead of the ten
++#                       mathilda_ffi_* entry points.
++#                       -fvisibility=protected would also export them and would
++#                       additionally pin them against interposition, but it is
++#                       not usable here: on x86-64, GCC (older than the GOT
++#                       indirection for protected data) and clang emit a direct
++#                       PC32 reference to a protected variable, and GNU ld
++#                       rejects that in a shared object — "relocation
++#                       R_X86_64_PC32 against protected symbol
++#                       `builtin_memory_constrained' can not be used when making
++#                       a shared object" (passagemath issue #3252, ubuntu-focal).
++#                       Use -Wl,-Bsymbolic-functions on ELF if the
++#                       non-preemption matters; it has no such problem with
++#                       data. The interpreter benchmark does not distinguish the
++#                       three (results/mathilda-kernel-shared-library.md).
  ifneq ($(BUILD_PLATFORM),Windows)
 -  CFLAGS += -fPIC -fvisibility=hidden
-+  CFLAGS += -fPIC -fvisibility=protected
++  CFLAGS += -fPIC -fvisibility=default
  endif
  # dladdr (src/loadmodule.c: library-relative module lookup) lives in libdl on
  # glibc < 2.34; on newer glibc libdl is an empty stub, so linking it is harmless.
-@@ -779,9 +785,6 @@
+@@ -779,9 +792,6 @@
  ld_uniq_last  = $(call ld_reverse,$(call ld_uniq_first,$(call ld_reverse,$(1))))
  LDFLAGS_DEDUP  = $(filter-out -l%,$(LDFLAGS)) $(call ld_uniq_last,$(filter -l%,$(LDFLAGS)))
  
@@ -42,7 +49,7 @@
  # ---------------------------------------------------------------------------
  # Static library for embedding the kernel in-process (mobile hosts, FFI tests).
  #
-@@ -810,16 +813,18 @@
+@@ -810,16 +820,18 @@
  	$(AR) rcs $@ $(LIB_OBJ)
  
  # ---------------------------------------------------------------------------
@@ -70,7 +77,7 @@
  #
  # The library is linked against the same autodetected dependencies as the
  # executable, so a consumer needs only -lmathilda; a static consumer gets the
-@@ -837,7 +842,7 @@
+@@ -837,7 +849,7 @@
  else ifeq ($(BUILD_PLATFORM),Windows)
    SHLIB          = libmathilda.dll
    SHLIB_IMPLIB   = libmathilda.dll.a
@@ -79,7 +86,7 @@
  else
    SHLIB          = libmathilda.so.$(SHLIB_ABI)
    SHLIB_DEVLINK  = libmathilda.so
-@@ -854,6 +859,33 @@
+@@ -854,6 +866,33 @@
  
  lib: libmathilda.a $(SHLIB)
  
