@@ -60,7 +60,29 @@ class SourceDistributionFilter:
             sage: F = SourceDistributionFilter()
             sage: F._exclude_distributions
             ()
+
+        A single distribution name is a sequence of characters, not a sequence
+        of names: a string would make ``in`` a substring test, which also
+        matches the empty distribution of the modules that carry no
+        ``# sage_setup: distribution`` directive.  That would silently put
+        such a module into every distribution::
+
+            sage: from sage.misc.package_dir import SourceDistributionFilter
+            sage: SourceDistributionFilter('sagemath-symbolics')
+            Traceback (most recent call last):
+            ...
+            TypeError: include_distributions must be a sequence of strings, not the string 'sagemath-symbolics'; use ['sagemath-symbolics']
+            sage: SourceDistributionFilter(exclude_distributions='sagemath-symbolics')
+            Traceback (most recent call last):
+            ...
+            TypeError: exclude_distributions must be a sequence of strings, not the string 'sagemath-symbolics'; use ['sagemath-symbolics']
         """
+        for name, value in (('include_distributions', include_distributions),
+                            ('exclude_distributions', exclude_distributions)):
+            if isinstance(value, str):
+                raise TypeError("%s must be a sequence of strings, not the "
+                                "string %r; use [%r]"
+                                % (name, value, value))
         self._include_distributions = include_distributions
         if exclude_distributions is None:
             exclude_distributions = ()
@@ -374,16 +396,23 @@ def walk_packages(path=None, prefix='', onerror=None):
       occurs while trying to import a package.  If ``None``, ignore
       :exc:`ImportError` but propagate all other exceptions.
 
+    The :class:`~pkgutil.ModuleInfo` objects that the function yields are not
+    comparable with each other if the parts of a namespace package come from
+    different importers, as is the case in an editable install of the
+    modularized library; the examples below therefore sort by name.
+
     EXAMPLES::
 
         sage: # optional - !meson_editable
-        sage: sorted(sage.misc.package_dir.walk_packages(sage.misc.__path__))  # a namespace package
+        sage: sorted(sage.misc.package_dir.walk_packages(sage.misc.__path__),   # a namespace package
+        ....:        key=lambda info: info.name)
         [..., ModuleInfo(module_finder=FileFinder('.../sage/misc'), name='package_dir', ispkg=False), ...]
 
     TESTS::
 
         sage: # optional - meson_editable
-        sage: sorted(sage.misc.package_dir.walk_packages(sage.misc.__path__))
+        sage: sorted(sage.misc.package_dir.walk_packages(sage.misc.__path__),
+        ....:        key=lambda info: info.name)
         [..., ModuleInfo(module_finder=<...MesonpyPathFinder object...>, name='package_dir', ispkg=False), ...]
     """
     # Adapted from https://github.com/python/cpython/blob/3.11/Lib/pkgutil.py

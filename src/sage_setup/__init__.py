@@ -39,7 +39,27 @@ def sage_setup(distributions, *,
       and linker flags of libraries that are provided by these SPKGs.
 
     - ``cmdclass` -- ``None`` or a dictionary.
+
+    TESTS:
+
+    The distribution names are a sequence, so a single name has to be passed as
+    a one-element sequence.  A string is rejected: as a sequence of characters
+    it would also match the empty distribution of the modules that carry no
+    ``# sage_setup: distribution`` directive (see
+    :class:`sage.misc.package_dir.SourceDistributionFilter`), and the wheel
+    would then ship modules of other distributions::
+
+        sage: from sage_setup import sage_setup
+        sage: sage_setup('sagemath-symbolics')
+        Traceback (most recent call last):
+        ...
+        TypeError: distributions must be a sequence of strings, not the string 'sagemath-symbolics'; use ['sagemath-symbolics']
     """
+    if isinstance(distributions, str):
+        raise TypeError("distributions must be a sequence of strings, not the "
+                        "string %r; use [%r]"
+                        % (distributions, distributions))
+
     import time
 
     from setuptools import setup, find_namespace_packages

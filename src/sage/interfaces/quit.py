@@ -144,7 +144,7 @@ def invalidate_all() -> None:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari sage.symbolic
+        sage: # needs sage.libs.gap sage.libs.pari sage.symbolic
         sage: a = gap(2); b = gp(3)
         sage: a, b
         (2, 3)

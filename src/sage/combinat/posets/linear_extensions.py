@@ -752,7 +752,7 @@ class LinearExtensionsOfPoset(UniqueRepresentation, Parent):
         The edges of the graph are by default colored using blue for
         edge 1, red for edge 2, green for edge 3, and yellow for edge 4::
 
-            sage: view(G) # optional - dot2tex graphviz, not tested (opens external window)
+            sage: view(G)                       # not tested (opens external window), optional - graphviz, needs dot2tex
 
         Alternatively, one may get the graph of the action of the ``tau`` operator::
 
@@ -767,7 +767,7 @@ class LinearExtensionsOfPoset(UniqueRepresentation, Parent):
              ([1, 4, 2, 3], [1, 2, 4, 3], 2), ([1, 4, 2, 3], [1, 4, 2, 3], 1), ([1, 4, 2, 3], [1, 4, 2, 3], 3),
              ([2, 1, 3, 4], [1, 2, 3, 4], 1), ([2, 1, 3, 4], [2, 1, 3, 4], 2), ([2, 1, 3, 4], [2, 1, 4, 3], 3),
              ([2, 1, 4, 3], [1, 2, 4, 3], 1), ([2, 1, 4, 3], [2, 1, 3, 4], 3), ([2, 1, 4, 3], [2, 1, 4, 3], 2)]
-            sage: view(G) # optional - dot2tex graphviz, not tested (opens external window)
+            sage: view(G)                       # not tested (opens external window), optional - graphviz, needs dot2tex
 
         .. SEEALSO:: :meth:`markov_chain_transition_matrix`, :meth:`promotion`, :meth:`tau`
 
@@ -947,11 +947,11 @@ class LinearExtensionsOfForest(LinearExtensionsOfPoset):
             sage: from sage.combinat.posets.forest import ForestPoset
             sage: from sage.combinat.posets.poset_examples import Posets
             sage: P = Poset({0: [2], 1: [2], 2: [3, 4], 3: [], 4: []})
-            sage: P.linear_extensions().cardinality()                                   # needs sage.modules
+            sage: P.linear_extensions().cardinality()
             4
 
             sage: Q = Poset({0: [1], 1: [2, 3], 2: [], 3: [], 4: [5, 6], 5: [], 6: []})
-            sage: Q.linear_extensions().cardinality()                                   # needs sage.modules
+            sage: Q.linear_extensions().cardinality()
             140
         """
         return sum(self.atkinson(self._elements[0]))

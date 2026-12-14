@@ -1,0 +1,38 @@
+From cb679d6bc87e405974fa0e4dafa8e57880fc58d5 Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Sun, 13 Dec 2026 18:46:27 +0000
+Subject: [PATCH] new_data: Honor the SYMPOW_GP environment variable
+
+Configure compiles the path of gp into the binary (see its ADDBINPATH
+option): without ADDBINPATH, sympow runs "gp" from PATH; with it, the
+absolute path that `which gp` printed in the prefix in which sympow was
+built.  A relocated sympow -- for example one from a binary wheel, whose
+build prefix does not exist on the user's machine -- cannot run gp at
+all, so the data files that are not shipped with sympow (the data mesh
+of a symmetric power that a user asks for) cannot be generated.
+
+Honor SYMPOW_GP as an override.  Installations that do not set it are
+unaffected.
+---
+ new_data | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/new_data b/new_data
+index 7226da8..2b5138b 100755
+--- a/new_data
++++ b/new_data
+@@ -26,7 +26,10 @@ SYMPOW="$SYMPOW_INVOCATIONNAME ${SYMPOW_OPTS_VERBOSITY:--quiet}"
+ echo "Running the new_data script for $3"
+ 
+ SH=$1
+-GP="$2 ${SYMPOW_OPTS_GP--D debugmem=0}"
++# The path of gp is compiled in by Configure (option ADDBINPATH) and is not
++# relocatable; SYMPOW_GP overrides it with the gp of the installation that
++# sympow has been moved to.
++GP="${SYMPOW_GP:-$2} ${SYMPOW_OPTS_GP--D debugmem=0}"
+ 
+ echo "Making the datafiles for $3"
+ echo ""
+-- 
+2.53.0
+

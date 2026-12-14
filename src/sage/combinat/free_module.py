@@ -151,7 +151,7 @@ class CombinatorialFreeModule(UniqueRepresentation, Module, IndexedGenerators):
     The constructed module is in the category of modules with basis
     over the base ring::
 
-        sage: CombinatorialFreeModule(QQ, Partitions()).category()                      # needs sage.combinat
+        sage: CombinatorialFreeModule(QQ, Partitions()).category()
         Category of vector spaces with basis over Rational Field
 
     If furthermore the index set is finite (i.e. in the category
@@ -160,7 +160,7 @@ class CombinatorialFreeModule(UniqueRepresentation, Module, IndexedGenerators):
 
         sage: CombinatorialFreeModule(QQ, [1,2,3,4]).category()
         Category of finite dimensional vector spaces with basis over Rational Field
-        sage: CombinatorialFreeModule(QQ, Partitions(3),                                # needs sage.combinat
+        sage: CombinatorialFreeModule(QQ, Partitions(3),
         ....:                         category=Algebras(QQ).WithBasis()).category()
         Category of finite dimensional algebras with basis over Rational Field
 
@@ -386,9 +386,9 @@ class CombinatorialFreeModule(UniqueRepresentation, Module, IndexedGenerators):
             sage: F.category()
             Category of finite dimensional algebras with basis over Rational Field
 
-            sage: F = CombinatorialFreeModule(GF(3), ['a','b','c'],                     # needs sage.rings.finite_rings
+            sage: F = CombinatorialFreeModule(GF(3), ['a','b','c'],
             ....:         category=(Modules(GF(3)).WithBasis(), Semigroups()))
-            sage: F.category()                                                          # needs sage.rings.finite_rings
+            sage: F.category()
             Join of Category of finite semigroups
                 and Category of finite dimensional vector spaces with basis over Finite Field of size 3
 
@@ -903,9 +903,9 @@ class CombinatorialFreeModule(UniqueRepresentation, Module, IndexedGenerators):
 
         EXAMPLES::
 
-            sage: GroupAlgebra(GL(3, GF(7))).is_exact()                                 # needs sage.groups sage.rings.finite_rings
+            sage: GroupAlgebra(GL(3, GF(7))).is_exact()
             True
-            sage: GroupAlgebra(GL(3, GF(7)), RR).is_exact()                             # needs sage.groups sage.rings.finite_rings
+            sage: GroupAlgebra(GL(3, GF(7)), RR).is_exact()
             False
             sage: GroupAlgebra(GL(3, pAdicRing(7))).is_exact()  # not implemented, needs sage.groups sage.rings.padics
             False
@@ -1145,8 +1145,8 @@ class CombinatorialFreeModule(UniqueRepresentation, Module, IndexedGenerators):
             sage: F = CombinatorialFreeModule(QQ, ['a', 'b', 'c'])
             sage: F._sum_of_monomials(['a', 'b', 'b'])
             B['a'] + 2*B['b']
-            sage: F = CombinatorialFreeModule(GF(3), ['a', 'b', 'c'])                   # needs sage.rings.finite_rings
-            sage: F._sum_of_monomials(['a', 'b', 'b', 'b'])                             # needs sage.rings.finite_rings
+            sage: F = CombinatorialFreeModule(GF(3), ['a', 'b', 'c'])
+            sage: F._sum_of_monomials(['a', 'b', 'b', 'b'])
             B['a']
         """
         R = self.base_ring()
@@ -1441,9 +1441,9 @@ class CombinatorialFreeModule_Tensor(CombinatorialFreeModule):
         """
         TESTS::
 
-            sage: R = NonCommutativeSymmetricFunctions(QQ).R()                      # needs sage.combinat
-            sage: Partitions.options(diagram_str='#', convention='french')          # needs sage.combinat
-            sage: s = ascii_art(tensor((R[1,2], R[3,1,2]))); s                      # needs sage.combinat
+            sage: R = NonCommutativeSymmetricFunctions(QQ).R()                          # needs sage.combinat
+            sage: Partitions.options(diagram_str='#', convention='french')
+            sage: s = ascii_art(tensor((R[1,2], R[3,1,2]))); s                          # needs sage.combinat
             R   # R
              #     ###
              ##      #
@@ -1451,7 +1451,7 @@ class CombinatorialFreeModule_Tensor(CombinatorialFreeModule):
 
         Check that the breakpoints are correct (:issue:`29202`)::
 
-            sage: s._breakpoints                                                    # needs sage.combinat
+            sage: s._breakpoints                                                        # needs sage.combinat
             [6]
         """
         if hasattr(self, "_print_options"):
@@ -1470,9 +1470,9 @@ class CombinatorialFreeModule_Tensor(CombinatorialFreeModule):
         """
         TESTS::
 
-            sage: R = NonCommutativeSymmetricFunctions(QQ).R()                      # needs sage.combinat
-            sage: Partitions.options(diagram_str='#', convention='french')          # needs sage.combinat
-            sage: s = unicode_art(tensor((R[1,2], R[3,1,2]))); s                    # needs sage.combinat
+            sage: R = NonCommutativeSymmetricFunctions(QQ).R()                          # needs sage.combinat
+            sage: Partitions.options(diagram_str='#', convention='french')
+            sage: s = unicode_art(tensor((R[1,2], R[3,1,2]))); s                        # needs sage.combinat
             R    ⊗ R
              ┌┐     ┌┬┬┐
              ├┼┐    └┴┼┤
@@ -1481,7 +1481,7 @@ class CombinatorialFreeModule_Tensor(CombinatorialFreeModule):
 
         Check that the breakpoints are correct (:issue:`29202`)::
 
-            sage: s._breakpoints                                                    # needs sage.combinat
+            sage: s._breakpoints                                                        # needs sage.combinat
             [7]
         """
         if hasattr(self, "_print_options"):

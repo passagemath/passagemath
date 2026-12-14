@@ -76,8 +76,8 @@ def is_LaurentSeriesRing(x):
         use 'isinstance(..., (LaurentSeriesRing, LazyLaurentSeriesRing))' instead.
         See https://github.com/sagemath/sage/issues/38290 for details.
         True
-        sage: L.<z> = LazyLaurentSeriesRing(QQ)                                         # needs sage.combinat
-        sage: is_LaurentSeriesRing(L)                                                   # needs sage.combinat
+        sage: L.<z> = LazyLaurentSeriesRing(QQ)
+        sage: is_LaurentSeriesRing(L)
         True
     """
     from sage.misc.superseded import deprecation
@@ -429,7 +429,7 @@ class LaurentSeriesRing(UniqueRepresentation, Parent):
             True
 
             sage: # optional - magma
-            sage: magma(LaurentSeriesRing(GF(7), 'x'))                                     # needs sage.rings.finite_rings
+            sage: magma(LaurentSeriesRing(GF(7), 'x'))                                  # needs sage.rings.finite_rings
             Laurent series field in x over GF(7)
         """
         B = magma(self.base_ring())
@@ -713,9 +713,9 @@ class LaurentSeriesRing(UniqueRepresentation, Parent):
             True
             sage: S.has_coerce_map_from(S)
             True
-            sage: S.has_coerce_map_from(LazyLaurentSeriesRing(ZZ, 't'))                 # needs sage.combinat
+            sage: S.has_coerce_map_from(LazyLaurentSeriesRing(ZZ, 't'))
             True
-            sage: S.has_coerce_map_from(LazyPowerSeriesRing(ZZ, 't'))                   # needs sage.combinat
+            sage: S.has_coerce_map_from(LazyPowerSeriesRing(ZZ, 't'))
             True
 
             sage: S.has_coerce_map_from(QQ)
@@ -746,9 +746,9 @@ class LaurentSeriesRing(UniqueRepresentation, Parent):
             False
             sage: R.has_coerce_map_from(ZZ['x'])
             True
-            sage: R.has_coerce_map_from(LazyLaurentSeriesRing(ZZ, 't'))                 # needs sage.combinat
+            sage: R.has_coerce_map_from(LazyLaurentSeriesRing(ZZ, 't'))
             True
-            sage: R.has_coerce_map_from(LazyLaurentSeriesRing(ZZ['x'], 't'))            # needs sage.combinat
+            sage: R.has_coerce_map_from(LazyLaurentSeriesRing(ZZ['x'], 't'))
             True
         """
         from sage.rings.fraction_field import FractionField_generic

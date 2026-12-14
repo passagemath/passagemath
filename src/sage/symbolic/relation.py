@@ -760,12 +760,13 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
       to 'force' (string) omits Maxima's solve command (useful when
       some solutions of trigonometric equations are lost).
 
-    - ``algorithm`` -- string (default: ``'maxima'``); to use SymPy's
+    - ``algorithm`` -- string (default: ``None``); to use SymPy's
       solvers set this to 'sympy'. Note that SymPy is always used
       for diophantine equations. Another choice, if it is installed,
       is 'giac' or 'mathilda'. Mathilda solves equations only, not
       inequalities, and does not support ``multiplicities`` or
-      ``to_poly_solve``.
+      ``to_poly_solve``.  ``None`` selects Maxima, or Mathilda when Maxima
+      is not available; an explicitly given algorithm is used as given.
 
     - ``domain`` -- string (default: ``'complex'``); setting this to 'real'
       changes the way SymPy solves single equations; inequalities
@@ -1111,6 +1112,15 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         ....:       solution_dict=True)
         [{x: 2, y: 1}]
 
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     solve(x^2 - 5*x + 6, x)
+        [x == 2, x == 3]
+
     TESTS::
 
         sage: # needs sage.libs.maxima
@@ -1244,6 +1254,10 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     """
     from sage.structure.element import Expression
     f = _normalize_to_list_expressions(f)
+
+    if algorithm is None:
+        from sage.calculus.calculus import automatic_algorithm
+        algorithm = automatic_algorithm()
 
     # Normalize x to list of variables
     if not args:

@@ -259,8 +259,12 @@ class FunctorialConstructionCategory(Category): # Should this be CategoryWithBas
         The reason for wrapping the base category class in a tuple is
         that, often, the base category class implements a
         :meth:`__classget__` method which would get in the way upon
-        attribute access::
+        attribute access.  This needs the lazy attribute
+        ``Algebras.WithBasis`` to be resolved, which it is in a full
+        Sage installation; see the note below::
 
+            sage: Algebras.WithBasis  # resolve the lazy import
+            <class '...AlgebrasWithBasis'>
             sage: F = GradedAlgebrasWithBasis
             sage: F._foo = F._base_category_class[0]
             sage: F._foo
@@ -271,9 +275,11 @@ class FunctorialConstructionCategory(Category): # Should this be CategoryWithBas
              got <...GradedAlgebrasWithBasis'>
 
         We note that because ``Algebras.WithBasis`` is not lazily imported
-        on startup (see :issue:`22955`), the test fails at a different
-        point in the code. However, if this import becomes lazy again, then
-        the following error will be generated and can replace the above::
+        on startup (see :issue:`22955`), the first example above has no
+        effect there.  If the import is still lazy (as in an installation
+        that provides only a part of the library), the test fails at a
+        different point in the code, and the following error is generated
+        instead::
 
             sage: F._foo  # not tested
             Traceback (most recent call last):

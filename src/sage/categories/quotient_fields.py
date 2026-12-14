@@ -358,7 +358,7 @@ class QuotientFields(Category_singleton):
             Here is an example to show that :issue:`7868` has been resolved::
 
                 sage: R.<x,y> = GF(2)[]
-                sage: f = x*y/(x+y)                                                     # needs sage.libs.singular
+                sage: f = x*y/(x+y)
                 sage: f.factor()                                                        # needs sage.libs.singular
                 (x + y)^-1 * y * x
             """

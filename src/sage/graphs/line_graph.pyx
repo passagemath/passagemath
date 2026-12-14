@@ -178,8 +178,8 @@ def is_line_graph(g, certificate=False):
 
     This is indeed the subgraph returned::
 
-        sage: C = graphs.PetersenGraph().is_line_graph(certificate=True)[1]             # needs sage.modules
-        sage: C.is_isomorphic(graphs.ClawGraph())                                       # needs sage.modules
+        sage: C = graphs.PetersenGraph().is_line_graph(certificate=True)[1]
+        sage: C.is_isomorphic(graphs.ClawGraph())
         True
 
     The house graph is a line graph::
@@ -204,8 +204,8 @@ def is_line_graph(g, certificate=False):
 
         sage: g = 2 * graphs.CycleGraph(3)
         sage: gl = g.line_graph().relabel(inplace=False)
-        sage: new_g = gl.is_line_graph(certificate=True)[1]                             # needs sage.modules
-        sage: g.line_graph().is_isomorphic(gl)                                          # needs sage.modules
+        sage: new_g = gl.is_line_graph(certificate=True)[1]
+        sage: g.line_graph().is_isomorphic(gl)
         True
 
     Verify that :issue:`29740` is fixed::
@@ -328,7 +328,7 @@ def line_graph(g, labels=True, return_labels=False, immutable=None):
          (1, 2, None),
          (1, 3, None),
          (2, 3, None)]
-        sage: h.am()                                                                # needs sage.modules
+        sage: h.am()                                                                    # needs sage.modules
         [0 1 1 1 1 0]
         [1 0 1 1 0 1]
         [1 1 0 0 1 1]
@@ -338,7 +338,7 @@ def line_graph(g, labels=True, return_labels=False, immutable=None):
         sage: h2 = g.line_graph(labels=False)
         sage: h2.vertices(sort=True)
         [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
-        sage: h2.am() == h.am()                                                     # needs sage.modules
+        sage: h2.am() == h.am()                                                         # needs sage.modules
         True
         sage: g = DiGraph([[1..4], lambda i,j: i < j])
         sage: h = g.line_graph()

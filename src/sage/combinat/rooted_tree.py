@@ -626,14 +626,14 @@ class RootedTrees_size(RootedTrees):
     TESTS::
 
         sage: from sage.combinat.rooted_tree import RootedTrees_size
-        sage: for i in range(1, 6): TestSuite(RootedTrees_size(i)).run()                # needs sage.combinat
+        sage: for i in range(1, 6): TestSuite(RootedTrees_size(i)).run()
     """
 
     def __init__(self, n):
         """
         TESTS::
 
-            sage: for i in range(1, 6):                                                 # needs sage.combinat
+            sage: for i in range(1, 6):
             ....:     TestSuite(RootedTrees(i)).run()
         """
         super().__init__(category=FiniteEnumeratedSets())
@@ -664,7 +664,7 @@ class RootedTrees_size(RootedTrees):
         """
         TESTS::
 
-            sage: RootedTrees(4).an_element()  # indirect doctest                       # needs sage.combinat
+            sage: RootedTrees(4).an_element()  # indirect doctest
             [[[[]]]]
         """
         return self.first()
@@ -682,11 +682,11 @@ class RootedTrees_size(RootedTrees):
             sage: from sage.combinat.rooted_tree import *
             sage: RootedTrees(1).list()
             [[]]
-            sage: RootedTrees(2).list()                                                 # needs sage.combinat
+            sage: RootedTrees(2).list()
             [[[]]]
-            sage: RootedTrees(3).list()                                                 # needs sage.combinat
+            sage: RootedTrees(3).list()
             [[[[]]], [[], []]]
-            sage: RootedTrees(4).list()                                                 # needs sage.combinat
+            sage: RootedTrees(4).list()
             [[[[[]]]], [[[], []]], [[], [[]]], [[], [], []]]
         """
         if self._n == 1:
@@ -758,7 +758,7 @@ class RootedTrees_size(RootedTrees):
             sage: S = RootedTrees(3)
             sage: S.element_class
             <class 'sage.combinat.rooted_tree.RootedTrees_all_with_category.element_class'>
-            sage: S.first().__class__ == RootedTrees().first().__class__                # needs sage.combinat
+            sage: S.first().__class__ == RootedTrees().first().__class__
             True
         """
         return self._parent_for.element_class

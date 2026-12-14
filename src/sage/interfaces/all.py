@@ -9,7 +9,7 @@ except ImportError:
     pass
 
 try:
-    from sage.all__sagemath_tachyon import *
+    from sage.interfaces.all__sagemath_tachyon import *
 except ImportError:
     pass
 

@@ -996,7 +996,7 @@ cdef class ComplexIntervalFieldElement(FieldElement):
         Here a conversion to Maxima happens, which results in a :exc:`TypeError`::
 
             sage: a = CIF(2.3)
-            sage: maxima(a)                                                             # needs sage.symbolic
+            sage: maxima(a)                                                             # needs sage.libs.maxima sage.symbolic
             Traceback (most recent call last):
             ...
             TypeError

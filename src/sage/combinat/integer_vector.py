@@ -92,11 +92,11 @@ def is_gale_ryser(r, s):
     EXAMPLES::
 
         sage: from sage.combinat.integer_vector import is_gale_ryser
-        sage: is_gale_ryser([4,2,2], [3,3,1,1])                                         # needs sage.combinat
+        sage: is_gale_ryser([4,2,2], [3,3,1,1])
         True
-        sage: is_gale_ryser([4,2,1,1], [3,3,1,1])                                       # needs sage.combinat
+        sage: is_gale_ryser([4,2,1,1], [3,3,1,1])
         True
-        sage: is_gale_ryser([3,2,1,1], [3,3,1,1])                                       # needs sage.combinat
+        sage: is_gale_ryser([3,2,1,1], [3,3,1,1])
         False
 
     REMARK: In the literature, what we are calling a

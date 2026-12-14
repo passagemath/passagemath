@@ -1842,20 +1842,70 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             return self.__lt
 
     def __eq__(self, right):
-        if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast
-            if not right:
-                return not self._MPolynomial_element__element.dict()
-            return CommutativeRingElement.__eq__(self, right)
-        return self._MPolynomial_element__element == right._MPolynomial_element__element
+        r"""
+        Compare ``self`` and ``right``.
+
+        Elements of equal parents are compared by their underlying
+        dictionaries, which is fast.  Elements of different parents are
+        compared using the coercion framework, like for the other
+        multivariate polynomial implementations.
+
+        EXAMPLES::
+
+            sage: from sage.rings.polynomial.multi_polynomial_ring import MPolynomialRing_polydict
+            sage: R.<x,y> = MPolynomialRing_polydict(QQ, 2, order='degrevlex')
+            sage: x == x, x == y
+            (True, False)
+            sage: x - x == 0, x == 0, x != 0
+            (True, False, True)
+
+        A polynomial equals its image in a polynomial ring with more
+        variables, and polynomials in differently named variables are
+        unequal (there is no coercion between their rings)::
+
+            sage: T.<u,v> = MPolynomialRing_polydict(QQ, 2, order='degrevlex')
+            sage: u == x, x == u
+            (False, False)
+            sage: S.<x,y,z> = MPolynomialRing_polydict(QQ, 3, order='degrevlex')
+            sage: R.gen(0) == S.gen(0), R.gen(0) in {S.gen(0): 1}
+            (True, True)
+        """
+        if isinstance(right, MPolynomial_polydict):
+            if right.parent() is not self.parent():
+                return CommutativeRingElement.__eq__(self, right)
+            return self._MPolynomial_element__element == right._MPolynomial_element__element
+        # we want comparison with zero to be fast
+        if not right:
+            return not self._MPolynomial_element__element.dict()
+        return CommutativeRingElement.__eq__(self, right)
 
     def __ne__(self, right):
-        if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast
-            if not right:
-                return not not self._MPolynomial_element__element.dict()
-            return CommutativeRingElement.__ne__(self, right)
-        return self._MPolynomial_element__element != right._MPolynomial_element__element
+        r"""
+        Compare ``self`` and ``right``.
+
+        See :meth:`__eq__` for details.
+
+        EXAMPLES::
+
+            sage: from sage.rings.polynomial.multi_polynomial_ring import MPolynomialRing_polydict
+            sage: R.<x,y> = MPolynomialRing_polydict(QQ, 2, order='degrevlex')
+            sage: x != x, x != y
+            (False, True)
+            sage: T.<u,v> = MPolynomialRing_polydict(QQ, 2, order='degrevlex')
+            sage: u != x, x != u
+            (True, True)
+            sage: S.<x,y,z> = MPolynomialRing_polydict(QQ, 3, order='degrevlex')
+            sage: R.gen(0) != S.gen(0), R.gen(0) != 0
+            (False, True)
+        """
+        if isinstance(right, MPolynomial_polydict):
+            if right.parent() is not self.parent():
+                return CommutativeRingElement.__ne__(self, right)
+            return self._MPolynomial_element__element != right._MPolynomial_element__element
+        # we want comparison with zero to be fast
+        if not right:
+            return not not self._MPolynomial_element__element.dict()
+        return CommutativeRingElement.__ne__(self, right)
 
     # required by Python 3
     __hash__ = MPolynomial_element.__hash__

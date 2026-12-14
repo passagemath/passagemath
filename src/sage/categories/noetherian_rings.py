@@ -77,8 +77,8 @@ class NoetherianRings(Category):
                 sage: R.is_noetherian()
                 True
 
-                sage: L.<z> = LazyLaurentSeriesRing(QQ)                                 # needs sage.combinat
-                sage: L.is_noetherian()                                                 # needs sage.combinat
+                sage: L.<z> = LazyLaurentSeriesRing(QQ)
+                sage: L.is_noetherian()
                 True
             """
             return True

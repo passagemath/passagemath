@@ -16,3 +16,7 @@ if [ "$SAGE_WHEELS" = yes ]; then
     fi
     ls -l "$wheel"
 fi
+
+if [ "$SAGE_EDITABLE" = yes ]; then
+    sdh_pip_editable_install .
+fi
