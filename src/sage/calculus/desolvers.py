@@ -394,7 +394,7 @@ def fricas_desolve_system(des, dvars, ics, ivar):
 
 
 def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
-            algorithm='maxima'):
+            algorithm=None):
     r"""
     Solve a 1st or 2nd order linear ODE, including IVP and BVP.
 
@@ -437,12 +437,15 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
       can be used only if the result is one SymbolicEquation (does not
       contain a singular solution, for example).
 
-    - ``algorithm`` -- (default: ``'maxima'``) one of
+    - ``algorithm`` -- (default: ``None``) one of
 
       * ``'maxima'`` -- use maxima
       * ``'fricas'`` -- use FriCAS (the optional fricas spkg has to be installed)
       * ``'mathilda'`` -- use Mathilda, which also takes the initial
         conditions itself
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     OUTPUT:
 
@@ -722,6 +725,15 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
         sage: Y = desolve(de, y, algorithm='fricas'); Y               # optional - fricas
         1/2*(log(y(x))^2*y(x) - 2*x)/y(x)
 
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     desolve(diff(y, x) == y, y, ics=[0, 3])
+        3*e^x
+
     TESTS:
 
     :issue:`9961` fixed (allow assumptions on the dependent variable in desolve)::
@@ -798,6 +810,10 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
         if len(ivars) != 1:
             raise ValueError("Unable to determine independent variable, please specify.")
         ivar = ivars[0]
+
+    if algorithm is None:
+        from sage.calculus.calculus import automatic_algorithm
+        algorithm = automatic_algorithm()
 
     if algorithm == "fricas":
         return fricas_desolve(de, dvar, ics, ivar)
@@ -1029,7 +1045,7 @@ def desolve_laplace(de, dvar, ics=None, ivar=None):
     return soln
 
 
-def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
+def desolve_system(des, vars, ics=None, ivar=None, algorithm=None):
     r"""
     Solve a system of any size of 1st order ODEs. Initial conditions
     are optional.
@@ -1050,12 +1066,15 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
       specified if there is more than one independent variable in the
       equation
 
-    - ``algorithm`` -- (default: ``'maxima'``) one of
+    - ``algorithm`` -- (default: ``None``) one of
 
       * ``'maxima'`` -- use maxima
       * ``'fricas'`` -- use FriCAS (the optional fricas spkg has to be installed)
       * ``'mathilda'`` -- use Mathilda, which also takes the initial
         conditions itself
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     EXAMPLES::
 
@@ -1158,6 +1177,10 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
     if ics is not None:
         if len(ics) != (len(vars) + 1):
             raise ValueError("Initial conditions aren't complete: number of vars is different from number of dependent variables. Got ics = {0}, vars = {1}".format(ics, vars))
+
+    if algorithm is None:
+        from sage.calculus.calculus import automatic_algorithm
+        algorithm = automatic_algorithm()
 
     if len(des) == 1 and algorithm == "maxima":
         return desolve_laplace(des[0], vars[0], ics=ics, ivar=ivar)
