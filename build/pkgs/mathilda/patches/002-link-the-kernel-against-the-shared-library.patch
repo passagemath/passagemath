@@ -1,0 +1,169 @@
+--- a/kernel/CMakeLists.txt
++++ b/kernel/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ #
+ # Builds a native C++17 Jupyter kernel that embeds Mathilda's evaluator in
+ # process via its C ABI (src/ffi/mathilda_ffi.h). No Python is needed at
+-# runtime — only xeus and the Mathilda static library.
++# runtime — only xeus and the Mathilda shared library.
+ #
+ # Quick start (with the xeus toolchain from conda-forge on PATH / CMAKE_PREFIX_PATH):
+ #   cmake -S kernel -B kernel/build -DCMAKE_BUILD_TYPE=Release
+@@ -23,7 +23,7 @@
+ get_filename_component(MATHILDA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+ set(MATHILDA_ROOT "${MATHILDA_ROOT}" CACHE PATH "Path to the Mathilda source tree")
+ 
+-# Extra `make` flags used when (re)building libmathilda.a, e.g. to drop
++# Extra `make` flags used when (re)building libmathilda, e.g. to drop
+ # optional dependencies for a leaner, headless kernel. Either spelling works:
+ #   -DMATHILDA_MAKE_FLAGS="USE_GRAPHICS=0 USE_FFTW=0 USE_ECM=0"
+ #   -DMATHILDA_MAKE_FLAGS="USE_GRAPHICS=0;USE_FFTW=0;USE_ECM=0"
+@@ -55,77 +55,36 @@
+                    "(void shutdown_request_impl(), no interrupt hook)")
+ endif()
+ 
+-# --- Build (or locate) libmathilda.a ---------------------------------------
+-# The archive is the whole evaluator minus main() (repl.o), plus the FFI entry
+-# points. Built by the Mathilda makefile with its own GCC toolchain — which is
++# --- Build (or locate) libmathilda.so --------------------------------------
++# libmathilda.so.0 is the whole evaluator minus main() (repl.o), plus the FFI
++# entry points — the same objects as libmathilda.a, linked as a shared object.
++# xmathilda links the SHARED object, not the archive: the evaluator is some
++# 90 MB of code, so a static link gives every kernel process a private copy of
++# it, separate from the one the in-process Python binding of the same C ABI
++# (`sage.libs.mathilda`, linked with -lmathilda) loads into the Sage process.
++# Built by the Mathilda makefile with its own GCC toolchain — which is
+ # independent of this CMake project's C++ compiler (they meet only at the C
+ # ABI, which is portable).
+ #
+-# The target ALWAYS runs `make`: the makefile, not CMake, knows libmathilda.a's
++# The target ALWAYS runs `make`: the makefile, not CMake, knows the library's
+ # real prerequisites (every .o and, via -MMD, every header), and is a no-op when
+-# the archive is current. An add_custom_command(OUTPUT …) with no DEPENDS would
+-# build the archive once and then never again — the kernel silently embedded a
+-# weeks-old evaluator while the REPL moved on. xmathilda links the archive by
+-# full path, so CMake relinks it whenever make rewrites the file.
+-set(MATHILDA_LIB "${MATHILDA_ROOT}/libmathilda.a")
++# the library is current. An add_custom_command(OUTPUT …) with no DEPENDS would
++# build it once and then never again — the kernel silently embedded a weeks-old
++# evaluator while the REPL moved on. `lib` builds the archive as well; it is
++# what mathilda.pc documents for static consumers, and the objects are shared.
++#
++# The library is linked by name out of the source tree (see below), so the
++# linker takes whichever development name the makefile left there —
++# libmathilda.so, libmathilda.dylib or libmathilda.dll.a — and DT_NEEDED ends
++# up as the library's own soname (libmathilda.so.0). A rebuilt library is then
++# picked up without relinking the kernel.
+ add_custom_target(mathilda_lib
+-    COMMAND make -C "${MATHILDA_ROOT}" libmathilda.a ${_mth_make_flags}
+-    BYPRODUCTS "${MATHILDA_LIB}"
++    COMMAND make -C "${MATHILDA_ROOT}" lib ${_mth_make_flags}
++    BYPRODUCTS "${MATHILDA_ROOT}/libmathilda.a"
+     WORKING_DIRECTORY "${MATHILDA_ROOT}"
+-    COMMENT "make libmathilda.a (incremental)"
++    COMMENT "make lib (incremental)"
+     VERBATIM)
+ 
+-# --- Transitive C dependencies of libmathilda.a ----------------------------
+-# The makefile, not CMake, knows them: it probes for SuiteSparse, ARPACK,
+-# LAPACKE and its BLAS provider (FlexiBLAS on Fedora/RHEL), FLINT, PCRE2, ...
+-# with the same USE_* flags the archive is built with. So ask it — `make
+-# print-libs` prints the archive's exact link line, the words the installed
+-# mathilda.pc records as Libs.private. Guessing the set here with find_library
+-# missed every library the makefile autodetected beyond the core few, and the
+-# link failed with undefined references to umfpack_*, cholmod_*, dsaupd_c,
+-# LAPACKE_* (issue #131, Fedora).
+-#
+-# Set MATHILDA_EXTRA_LIBS to pin an exact list instead (a ;-list of -l/-L
+-# flags, library names or full paths). Empty (the default) means "query the
+-# makefile on every configure", so changing MATHILDA_MAKE_FLAGS re-derives it.
+-set(MATHILDA_EXTRA_LIBS "" CACHE STRING
+-    "Transitive libs for libmathilda.a (empty: ask `make print-libs`)")
+-
+-if(MATHILDA_EXTRA_LIBS)
+-    set(_mth_libs ${MATHILDA_EXTRA_LIBS})
+-    message(STATUS "xmathilda: MATHILDA_EXTRA_LIBS pinned: ${_mth_libs}")
+-else()
+-    execute_process(
+-        COMMAND make -s --no-print-directory -C "${MATHILDA_ROOT}"
+-                print-libs ${_mth_make_flags}
+-        OUTPUT_VARIABLE _mth_line
+-        ERROR_QUIET
+-        RESULT_VARIABLE _mth_rc
+-        OUTPUT_STRIP_TRAILING_WHITESPACE)
+-    if(NOT _mth_rc EQUAL 0 OR _mth_line STREQUAL "")
+-        message(FATAL_ERROR
+-            "xmathilda: `make -C ${MATHILDA_ROOT} print-libs` failed (exit "
+-            "${_mth_rc}); cannot determine libmathilda.a's link libraries. "
+-            "Pass them explicitly with -DMATHILDA_EXTRA_LIBS=\"gmp;mpfr;...\".")
+-    endif()
+-    # Split the shell words, then rejoin each two-word `-framework X` into one
+-    # item: CMake would otherwise read a bare `X` as a library name (-lX).
+-    separate_arguments(_mth_words UNIX_COMMAND "${_mth_line}")
+-    set(_mth_libs "")
+-    set(_mth_pending "")
+-    foreach(_w IN LISTS _mth_words)
+-        if(_mth_pending)
+-            list(APPEND _mth_libs "-framework ${_w}")
+-            set(_mth_pending "")
+-        elseif(_w STREQUAL "-framework")
+-            set(_mth_pending 1)
+-        else()
+-            list(APPEND _mth_libs "${_w}")
+-        endif()
+-    endforeach()
+-    message(STATUS "xmathilda: libmathilda.a links: ${_mth_line}")
+-endif()
+-
+ # --- The kernel executable -------------------------------------------------
+ add_executable(xmathilda
+     src/main.cpp
+@@ -136,10 +95,17 @@
+     "${MATHILDA_ROOT}/src"
+     "${MATHILDA_ROOT}/src/ffi")
+ 
++# The link needs no transitive library list of its own: the makefile links the
++# shared library with -Wl,--no-undefined, so it records its entire dependency
++# closure (FLINT, MPFR, GMP, ECM, SuiteSparse, LAPACK, ...) and those words —
++# the ones the makefile's `print-libs` target prints and mathilda.pc records as
++# Libs.private — are for consumers of the static archive (issue #131, Fedora,
++# was a static link that had to name them all here).
++target_link_directories(xmathilda PRIVATE "${MATHILDA_ROOT}")
++
+ target_link_libraries(xmathilda PRIVATE
+     xeus xeus-zmq nlohmann_json::nlohmann_json
+-    "${MATHILDA_LIB}"
+-    ${_mth_libs}
++    mathilda
+     Threads::Threads
+     m)
+ 
+@@ -153,7 +119,27 @@
+ # -Wl,-rpath via LDFLAGS — i.e. it worked by accident, and not for a packager.
+ # Distro builds that manage rpaths themselves can override with
+ # -DCMAKE_SKIP_INSTALL_RPATH=ON.
+-set_target_properties(xmathilda PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
++#
++# libmathilda is a second such library, and it is installed next to the
++# executable's prefix: bin/xmathilda and lib/libmathilda.so.0 (`make install`
++# puts them there). Name the library directory relative to the executable
++# rather than absolutely — the MATHILDA_ROOT this configured against is the
++# build tree, which does not survive packaging, and an install-time absolute
++# path would not survive relocation either (a wheel, a moved prefix). A packager
++# that passes -DCMAKE_INSTALL_RPATH is still obeyed and gets its path as well.
++if(APPLE)
++    set(_mth_libdir_relative "@loader_path/../lib")
++else()
++    set(_mth_libdir_relative "$ORIGIN/../lib")
++endif()
++set(_mth_install_rpath "")
++if(NOT CMAKE_INSTALL_RPATH STREQUAL "")
++    list(APPEND _mth_install_rpath "${CMAKE_INSTALL_RPATH}")
++endif()
++list(APPEND _mth_install_rpath "${_mth_libdir_relative}")
++set_target_properties(xmathilda PROPERTIES
++    INSTALL_RPATH "${_mth_install_rpath}"
++    INSTALL_RPATH_USE_LINK_PATH TRUE)
+ 
+ # --- Kernelspec installation ----------------------------------------------
+ # kernel.json tells Jupyter how to launch the kernel; MATHILDA_HOME points the

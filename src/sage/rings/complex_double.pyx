@@ -971,7 +971,7 @@ cdef class ComplexDoubleElement(FieldElement):
             0.5403023058681398 + 0.8414709848078965*I
             sage: s1._interface_init_()                                                 # needs sage.symbolic
             '0.54030230586813977 + 0.84147098480789650*I'
-            sage: s1 == CDF(gp(s1))                                                     # needs sage.symbolic
+            sage: s1 == CDF(gp(s1))                                                     # needs sage.libs.pari sage.symbolic
             True
         """
         # Sending to another computer algebra system is slow anyway, right?

@@ -1642,6 +1642,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         There may be many distinct short lattice vectors of the same length::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,-1,0,0], [-1,2,-1,-1], [0,-1,2,0], [0,-1,0,2]])
             sage: L = IntegralLattice(G)
             sage: short = L.enumerate_short_vectors()
@@ -1668,6 +1669,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Only a Gram matrix (standard basis)::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,5,3], [5,15,11], [3,11,13]])
             sage: L = IntegralLattice(G)
             sage: short = L.enumerate_short_vectors()
@@ -1677,6 +1679,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Only a basis (standard inner product)::
 
+            sage: # needs fpylll sage.libs.pari
             sage: L = IntegralLattice(3, [[1,2,3], [4,5,6], [7,8,10]])
             sage: short = L.enumerate_short_vectors()
             sage: vecs = [next(short) for _ in range(10)]
@@ -1685,6 +1688,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Non-standard basis and Gram matrix::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
             sage: L = IntegralLattice(G, basis=[[1,1,0], [0,2,1], [1,0,3]])
             sage: short = L.enumerate_short_vectors()
@@ -1694,6 +1698,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         Non-full rank with a non-standard basis and a non-standard inner product::
 
+            sage: # needs fpylll sage.libs.pari
             sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
             sage: L = IntegralLattice(G, basis=[[1,0,1], [0,1,1]])
             sage: L.gram_matrix()
@@ -1734,7 +1739,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([5, 7, 9])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs = [next(close) for _ in range(10)]                               # needs fpylll
             sage: dist(vecs[0])
             0
             sage: vecs[0] == t
@@ -1749,7 +1754,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([1, 1, 1/2, 1/2])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(16)]
+            sage: vecs = [next(close) for _ in range(16)]                               # needs fpylll
             sage: sorted(vecs[:8])
             [(0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 0, 1),
              (1, 1, 1, 0), (1, 1, 1, 1), (1, 2, 1, 1), (2, 2, 1, 1)]
@@ -1764,7 +1769,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([3/2, -1/3, 7])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs = [next(close) for _ in range(10)]                               # needs fpylll
             sage: vecs[0]
             (4, 3, 7)
             sage: sorted(dist(v) for v in vecs)
@@ -1779,7 +1784,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([7/3, -5/2, 11/4])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs = [next(close) for _ in range(10)]                               # needs fpylll
             sage: vecs[0]
             (3, -3, 3)
             sage: sorted(dist(v) for v in vecs)
@@ -1791,12 +1796,12 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([1/2, -17/3, 9])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs = [next(close) for _ in range(10)]                               # needs fpylll
             sage: vecs[0]
             (0, -6, 9)
             sage: sorted(dist(v) for v in vecs)
             [13/36, 49/36, 49/36, 73/36, 97/36, 97/36, 109/36, 109/36, 109/36, 133/36]
-            sage: next(L.enumerate_close_vectors(vector(RR, [0.5, -17/3, 9])))
+            sage: next(L.enumerate_close_vectors(vector(RR, [0.5, -17/3, 9])))          # needs fpylll
             (0, -6, 9)
 
         Non-standard basis and Gram matrix::
@@ -1806,7 +1811,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([3/2, -1/3, 7])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs = [next(close) for _ in range(10)]                               # needs fpylll
             sage: vecs[0]
             (1, -1, 6)
             sage: sorted(dist(v) for v in vecs)
@@ -1822,7 +1827,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: t = vector([3/2, -1/3, 7])
             sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
-            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs = [next(close) for _ in range(10)]                               # needs fpylll
             sage: vecs[0]
             (4, 3, 7)
             sage: sorted(dist(v) for v in vecs)

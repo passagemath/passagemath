@@ -454,7 +454,7 @@ class ComplexField_class(sage.rings.abc.ComplexField):
             2.00000000000000 + 3.00000000000000*I
             sage: CC(QQ[I].gen())                                                       # needs sage.symbolic
             1.00000000000000*I
-            sage: CC.gen() + QQ[I].gen()                                                # needs sage.symbolic
+            sage: CC.gen() + QQ[I].gen()                                                # needs sage.libs.pari sage.symbolic
             2.00000000000000*I
             sage: x = polygen(ZZ, 'x')
             sage: CC.gen() + QQ.extension(x^2 + 1, 'I', embedding=None).gen()           # needs sage.rings.number_field

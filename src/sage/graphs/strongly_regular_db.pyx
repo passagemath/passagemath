@@ -119,8 +119,8 @@ def is_mathon_PC_srg(int v, int k, int l, int mu):
 
     TESTS::
 
-        sage: t = is_mathon_PC_srg(5,5,5,5); t                                          # needs sage.libs.pari
-        sage: mu = 1895  # t=5 case -- the construction cannot work                     # needs sage.libs.pari
+        sage: t = is_mathon_PC_srg(5,5,5,5); t
+        sage: mu = 1895  # t=5 case -- the construction cannot work
         sage: t = is_mathon_PC_srg(4*mu+1,2*mu,mu-1,mu); t                              # needs sage.libs.pari
     """
     cdef int t
@@ -569,7 +569,7 @@ def is_NOodd(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_NOodd
-        sage: t = is_NOodd(120, 51, 18, 24); t                                          # needs sage.libs.pari
+        sage: t = is_NOodd(120, 51, 18, 24); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 5, 4, '-')
         sage: g = t[0](*t[1:]); g                                                       # needs sage.libs.gap sage.libs.pari
         NO^-(5, 4): Graph on 120 vertices
@@ -651,11 +651,11 @@ def is_NOperp_F5(int v, int k, int l, int mu):
 
     All of ``NO^+,perp(2m+1,5)`` and ``NO^-,perp(2m+1,5)`` appear::
 
-        sage: t = is_NOperp_F5(325, 60, 15, 10); t                                      # needs sage.libs.pari
+        sage: t = is_NOperp_F5(325, 60, 15, 10); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 5, 5, '+', 1)
-        sage: t = is_NOperp_F5(300, 65, 10, 15); t                                      # needs sage.libs.pari
+        sage: t = is_NOperp_F5(300, 65, 10, 15); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 5, 5, '-', 1)
-        sage: t = is_NOperp_F5(5,5,5,5); t                                              # needs sage.libs.pari
+        sage: t = is_NOperp_F5(5,5,5,5); t
     """
     cdef int n
     r, s = eigenvalues(v, k, l, mu)  # 2*e*5**(n-1), -e*5**(n-1); note exceptional case n=1
@@ -695,7 +695,7 @@ def is_NO_F2(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_NO_F2
-        sage: t = is_NO_F2(10, 3, 0, 1); t                                              # needs sage.libs.pari
+        sage: t = is_NO_F2(10, 3, 0, 1); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 4, 2, '-')
         sage: g = t[0](*t[1:]); g                                                       # needs sage.libs.gap sage.libs.pari
         NO^-(4, 2): Graph on 10 vertices
@@ -706,11 +706,11 @@ def is_NO_F2(int v, int k, int l, int mu):
 
     All of ``NO^+(2m,2)`` and ``NO^-(2m,2)`` appear::
 
-        sage: t = is_NO_F2(36, 15, 6, 6); t                                             # needs sage.libs.pari
+        sage: t = is_NO_F2(36, 15, 6, 6); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 6, 2, '-')
-        sage: t = is_NO_F2(28, 15, 6, 10); t                                            # needs sage.libs.pari
+        sage: t = is_NO_F2(28, 15, 6, 10); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 6, 2, '+')
-        sage: t = is_NO_F2(5,5,5,5); t                                                  # needs sage.libs.pari
+        sage: t = is_NO_F2(5,5,5,5); t
     """
     cdef int n, e, p
     p, n = is_prime_power(k+1, get_data=True)  # k+1==2**(2*n-2)
@@ -746,7 +746,7 @@ def is_NO_F3(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_NO_F3
-        sage: t = is_NO_F3(15, 6, 1, 3); t                                              # needs sage.libs.pari
+        sage: t = is_NO_F3(15, 6, 1, 3); t
         (<function NonisotropicOrthogonalPolarGraph at ...>, 4, 3, '-')
         sage: g = t[0](*t[1:]); g                                                       # needs sage.libs.gap sage.libs.pari
         NO^-(4, 3): Graph on 15 vertices
@@ -761,7 +761,7 @@ def is_NO_F3(int v, int k, int l, int mu):
         (<function NonisotropicOrthogonalPolarGraph at ...>, 6, 3, '-')
         sage: t = is_NO_F3(117, 36, 15, 9); t                                           # needs sage.libs.pari
         (<function NonisotropicOrthogonalPolarGraph at ...>, 6, 3, '+')
-        sage: t = is_NO_F3(5,5,5,5); t                                                  # needs sage.libs.pari
+        sage: t = is_NO_F3(5,5,5,5); t
     """
     cdef int n, e, p
     r, s = eigenvalues(v, k, l, mu)  # e*3**(n-1), -e*3**(n-2)
@@ -802,7 +802,7 @@ def is_NU(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_NU
-        sage: t = is_NU(40, 27, 18, 18); t                                              # needs sage.libs.pari
+        sage: t = is_NU(40, 27, 18, 18); t
         (<function NonisotropicUnitaryPolarGraph at ...>, 4, 2)
         sage: g = t[0](*t[1:]); g                                                       # needs sage.libs.gap sage.libs.pari
         NU(4, 2): Graph on 40 vertices
@@ -870,7 +870,7 @@ def is_haemers(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_haemers
-        sage: t = is_haemers(96, 19, 2, 4); t                                           # needs sage.libs.pari
+        sage: t = is_haemers(96, 19, 2, 4); t
         (<function HaemersGraph at ...>, 4)
         sage: g = t[0](*t[1:]); g                                                       # needs sage.libs.pari
         Haemers(4): Graph on 96 vertices
@@ -879,7 +879,7 @@ def is_haemers(int v, int k, int l, int mu):
 
     TESTS::
 
-        sage: t = is_haemers(5,5,5,5); t                                                # needs sage.libs.pari
+        sage: t = is_haemers(5,5,5,5); t
     """
     cdef int q, n, p
     p, n = is_prime_power(mu, get_data=True)
@@ -912,7 +912,7 @@ def is_cossidente_penttila(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_cossidente_penttila
-        sage: t =  is_cossidente_penttila(378, 52, 1, 8); t                             # needs sage.libs.pari
+        sage: t =  is_cossidente_penttila(378, 52, 1, 8); t
         (<function CossidentePenttilaGraph at ...>, 5)
         sage: g = t[0](*t[1:]); g                       # optional - gap_package_design, needs sage.libs.pari
         CossidentePenttila(5): Graph on 378 vertices
@@ -921,11 +921,11 @@ def is_cossidente_penttila(int v, int k, int l, int mu):
 
     TESTS::
 
-        sage: t =  is_cossidente_penttila(56,10,0,2); t                                 # needs sage.libs.pari
+        sage: t =  is_cossidente_penttila(56,10,0,2); t
         (<function CossidentePenttilaGraph at ...>, 3)
-        sage: t =  is_cossidente_penttila(1376,150,2,18); t                             # needs sage.libs.pari
+        sage: t =  is_cossidente_penttila(1376,150,2,18); t
         (<function CossidentePenttilaGraph at ...>, 7)
-        sage: t = is_cossidente_penttila(5,5,5,5); t                                    # needs sage.libs.pari
+        sage: t = is_cossidente_penttila(5,5,5,5); t
     """
     cdef int q, n, p
     q = 2*l + 3
@@ -1271,14 +1271,14 @@ def is_unitary_polar(int v, int k, int l, int mu):
     EXAMPLES::
 
         sage: from sage.graphs.strongly_regular_db import is_unitary_polar
-        sage: t = is_unitary_polar(45, 12, 3, 3); t                                     # needs sage.libs.pari
+        sage: t = is_unitary_polar(45, 12, 3, 3); t
         (<function UnitaryPolarGraph at ...>, 4, 2)
         sage: g = t[0](*t[1:]); g                                                       # needs sage.libs.gap sage.libs.pari
         Unitary Polar Graph U(4, 2); GQ(4, 2): Graph on 45 vertices
         sage: g.is_strongly_regular(parameters=True)                                    # needs sage.libs.gap sage.libs.pari
         (45, 12, 3, 3)
 
-        sage: t = is_unitary_polar(5,5,5,5); t                                          # needs sage.libs.pari
+        sage: t = is_unitary_polar(5,5,5,5); t
 
     TESTS:
 
@@ -1713,9 +1713,9 @@ def is_nowhere0_twoweight(int v, int k, int l, int mu):
     TESTS::
 
         sage: from sage.graphs.strongly_regular_db import is_nowhere0_twoweight
-        sage: t = is_nowhere0_twoweight(1800, 728, 268, 312); t                         # needs sage.libs.pari
+        sage: t = is_nowhere0_twoweight(1800, 728, 268, 312); t
         (<function Nowhere0WordsTwoWeightCodeGraph at ...>, 16)
-        sage: t = is_nowhere0_twoweight(5,5,5,5); t                                     # needs sage.libs.pari
+        sage: t = is_nowhere0_twoweight(5,5,5,5); t
     """
     from sage.graphs.generators.classical_geometries import Nowhere0WordsTwoWeightCodeGraph
     cdef int q
@@ -1818,7 +1818,7 @@ def eigenmatrix(int v, int k, int l, int mu):
         sage: # needs sage.modules
         sage: graphs.strongly_regular_graph(243,220,199,200, existence=True)            # needs database_graphs sage.combinat
         True
-        sage: graphs.strongly_regular_graph(243,110,37,60, existence=True)              # needs database_graphs sage.combinat
+        sage: graphs.strongly_regular_graph(243,110,37,60, existence=True)              # needs database_graphs
         True
         sage: P = eigenmatrix(243,220,199,200); P
         [  1 220  22]
@@ -2805,21 +2805,21 @@ def strongly_regular_graph(int v, int k, int l, int mu=-1, bint existence=False,
 
     Petersen's graph from its set of parameters::
 
-        sage: graphs.strongly_regular_graph(10,3,0,1, existence=True)                   # needs database_graphs sage.libs.pari
+        sage: graphs.strongly_regular_graph(10,3,0,1, existence=True)                   # needs database_graphs
         True
-        sage: graphs.strongly_regular_graph(10,3,0,1)           # needs database_graphs
+        sage: graphs.strongly_regular_graph(10,3,0,1)                                   # needs database_graphs
         complement(Johnson graph with parameters 5,2): Graph on 10 vertices
 
     Now without specifying `\mu`::
 
-        sage: graphs.strongly_regular_graph(10,3,0)             # needs database_graphs
+        sage: graphs.strongly_regular_graph(10,3,0)                                     # needs database_graphs
         complement(Johnson graph with parameters 5,2): Graph on 10 vertices
 
     An obviously infeasible set of parameters::
 
-        sage: graphs.strongly_regular_graph(5,5,5,5, existence=True)    # needs database_graphs
+        sage: graphs.strongly_regular_graph(5,5,5,5, existence=True)                    # needs database_graphs
         False
-        sage: graphs.strongly_regular_graph(5,5,5,5)                    # needs database_graphs
+        sage: graphs.strongly_regular_graph(5,5,5,5)                                    # needs database_graphs
         Traceback (most recent call last):
         ...
         ValueError: There exists no (5, 5, 5, 5)-strongly regular graph

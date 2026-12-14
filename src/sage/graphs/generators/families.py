@@ -564,7 +564,7 @@ def BarbellGraph(n1, n2):
         sage: g = graphs.BarbellGraph(n1, n2)
         sage: g.n_vertices() == 2 * n1 + n2
         True
-        sage: g.n_edges() == 2 * binomial(n1, 2) + n2 + 1                               # needs sage.symbolic
+        sage: g.n_edges() == 2 * binomial(n1, 2) + n2 + 1
         True
         sage: g.is_connected()
         True
@@ -641,7 +641,7 @@ def LollipopGraph(n1, n2):
         sage: g = graphs.LollipopGraph(n1, n2)
         sage: g.n_vertices() == n1 + n2
         True
-        sage: g.n_edges() == binomial(n1, 2) + n2                                       # needs sage.symbolic
+        sage: g.n_edges() == binomial(n1, 2) + n2
         True
         sage: g.is_connected()
         True
@@ -951,10 +951,10 @@ def chang_graphs():
 
         sage: c3c5 = graphs.CycleGraph(3).disjoint_union(graphs.CycleGraph(5))
         sage: c8 = graphs.CycleGraph(8)
-        sage: s = [K8.subgraph_search(c8).edges(sort=False),                            # needs sage.modules
+        sage: s = [K8.subgraph_search(c8).edges(sort=False),
         ....:      [(0,1,None),(2,3,None),(4,5,None),(6,7,None)],
         ....:      K8.subgraph_search(c3c5).edges(sort=False)]
-        sage: [T8.seidel_switching(x, inplace=False).is_isomorphic(G)                   # needs sage.modules
+        sage: [T8.seidel_switching(x, inplace=False).is_isomorphic(G)
         ....:  for x, G in zip(s, chang_graphs)]
         [True, True, True]
     """
@@ -1492,7 +1492,7 @@ def FuzzyBallGraph(partition, q):
     Laplacian::
 
         sage: m = 4; q = 2; k = 2
-        sage: g_list = [graphs.FuzzyBallGraph(p,q)                                      # needs sage.combinat sage.modules
+        sage: g_list = [graphs.FuzzyBallGraph(p,q)
         ....:           for p in Partitions(m, length=k)]
         sage: set(g.laplacian_matrix(normalized=True,   # long time (7s on sage.math, 2011), needs sage.combinat sage.modules
         ....:                        vertices=list(g)).charpoly()
@@ -2928,10 +2928,10 @@ def petersen_family(generate=False):
     The two different inputs generate the same graphs::
 
         sage: F1 = graphs.petersen_family(generate=False)
-        sage: F2 = graphs.petersen_family(generate=True)                                # needs sage.modules
+        sage: F2 = graphs.petersen_family(generate=True)
         sage: F1 = [g.canonical_label().graph6_string() for g in F1]
-        sage: F2 = [g.canonical_label().graph6_string() for g in F2]                    # needs sage.modules
-        sage: set(F1) == set(F2)                                                        # needs sage.modules
+        sage: F2 = [g.canonical_label().graph6_string() for g in F2]
+        sage: set(F1) == set(F2)
         True
     """
     from sage.graphs.generators.smallgraphs import PetersenGraph
@@ -3224,13 +3224,13 @@ def GeneralizedSierpinskiGraph(G, k, stretch=None):
         sage: G.get_pos() is not None
         True
         sage: H = graphs.GeneralizedSierpinskiGraph(G, 2)                               # needs sage.symbolic
-        sage: H.get_pos() is not None                                                   # needs sage.symbolic
+        sage: H.get_pos() is not None
         True
         sage: G = Graph([(0, 1)])
         sage: G.get_pos() is not None
         False
-        sage: H = graphs.GeneralizedSierpinskiGraph(G, 2)                               # needs sage.symbolic
-        sage: H.get_pos() is not None                                                   # needs sage.symbolic
+        sage: H = graphs.GeneralizedSierpinskiGraph(G, 2)
+        sage: H.get_pos() is not None
         False
 
     .. PLOT::
@@ -3508,8 +3508,8 @@ def RingedTree(k, vertex_labels=True):
         Traceback (most recent call last):
         ...
         ValueError: The number of levels must be >= 1.
-        sage: G = graphs.RingedTree(5, vertex_labels=False)                             # needs networkx
-        sage: G.vertices(sort=True)                                                     # needs networkx
+        sage: G = graphs.RingedTree(5, vertex_labels=False)
+        sage: G.vertices(sort=True)
         [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
         18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
     """
@@ -3676,8 +3676,8 @@ def MathonPseudocyclicStronglyRegularGraph(t, G=None, L=None):
         (441, 220, 109, 110)
         sage: G3x3.automorphism_group(algorithm='bliss').order()  # optional - bliss
         27
-        sage: G9 = graphs.MathonPseudocyclicStronglyRegularGraph(2)     # needs database_graphs
-        sage: G9.is_strongly_regular(parameters=True)                   # needs database_graphs
+        sage: G9 = graphs.MathonPseudocyclicStronglyRegularGraph(2)                     # needs database_graphs
+        sage: G9.is_strongly_regular(parameters=True)                                   # needs database_graphs
         (441, 220, 109, 110)
         sage: G9.automorphism_group(algorithm='bliss').order()  # optional - bliss, needs database_graphs
         9
@@ -4314,7 +4314,7 @@ def BiwheelGraph(n):
 
         sage: g = graphs.BiwheelGraph(5)
         sage: g.show()                          # long time                             # needs sage.plot
-        sage: g.is_planar()                                     # needs planarity
+        sage: g.is_planar()                                                             # needs planarity
         True
         sage: g.is_bipartite()
         True

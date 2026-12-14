@@ -575,18 +575,18 @@ class HasseDiagram(DiGraph):
 
         EXAMPLES::
 
-            sage: P = posets.IntegerPartitions(4)                                       # needs sage.combinat
-            sage: H = P._hasse_diagram; H                                               # needs sage.combinat
+            sage: P = posets.IntegerPartitions(4)
+            sage: H = P._hasse_diagram; H
             Hasse diagram of a poset containing 5 elements
-            sage: H.dual()                                                              # needs sage.combinat
+            sage: H.dual()
             Hasse diagram of a poset containing 5 elements
 
         TESTS::
 
-            sage: H = posets.IntegerPartitions(4)._hasse_diagram                        # needs sage.combinat
-            sage: H.is_isomorphic( H.dual().dual() )                                    # needs sage.combinat
+            sage: H = posets.IntegerPartitions(4)._hasse_diagram
+            sage: H.is_isomorphic( H.dual().dual() )
             True
-            sage: H.is_isomorphic( H.dual() )                                           # needs sage.combinat
+            sage: H.is_isomorphic( H.dual() )
             False
         """
         H = self.reverse(immutable=False)
@@ -1658,7 +1658,7 @@ class HasseDiagram(DiGraph):
             True
 
             sage: H = HasseDiagram({0:[2,3],1:[2,3]})
-            sage: H.is_meet_semilattice()                                               # needs sage.modules
+            sage: H.is_meet_semilattice()
             False
 
             sage: H = HasseDiagram({0:[1,2],1:[3,4],2:[3,4]})
@@ -1810,7 +1810,7 @@ class HasseDiagram(DiGraph):
             sage: H.is_join_semilattice()                                               # needs sage.modules
             True
             sage: H = HasseDiagram({0:[2,3],1:[2,3]})
-            sage: H.is_join_semilattice()                                               # needs sage.modules
+            sage: H.is_join_semilattice()
             False
             sage: H = HasseDiagram({0:[2,3],1:[2,3],2:[4],3:[4]})
             sage: H.is_join_semilattice()                                               # needs sage.modules
@@ -2026,10 +2026,10 @@ class HasseDiagram(DiGraph):
 
             sage: from sage.combinat.posets.hasse_diagram import HasseDiagram
             sage: H = HasseDiagram()  # Empty
-            sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
+            sage: list(H.orthocomplementations_iterator())
             [[]]
             sage: H = HasseDiagram({0:[]})  # One element
-            sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
+            sage: list(H.orthocomplementations_iterator())
             [[0]]
             sage: H = HasseDiagram({0:[1]})  # Two elements
             sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
@@ -2038,7 +2038,7 @@ class HasseDiagram(DiGraph):
         Trivial cases: odd number of elements, not self-dual, not complemented::
 
             sage: H = posets.DiamondPoset(5)._hasse_diagram
-            sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
+            sage: list(H.orthocomplementations_iterator())
             []
             sage: H = posets.ChainPoset(4)._hasse_diagram
             sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
@@ -2047,7 +2047,7 @@ class HasseDiagram(DiGraph):
             sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
             []
             sage: H = HasseDiagram({0:[1, 2, 3], 1: [4], 2:[4], 3: [5], 4:[5]})
-            sage: list(H.orthocomplementations_iterator())                              # needs sage.groups
+            sage: list(H.orthocomplementations_iterator())
             []
 
         Complemented, self-dual and even number of elements, but
@@ -2247,7 +2247,7 @@ class HasseDiagram(DiGraph):
         TESTS::
 
             sage: H = Poset()._hasse_diagram
-            sage: list(H.antichains_iterator())                                         # needs sage.modules
+            sage: list(H.antichains_iterator())
             [[]]
         """
         # NOTE: Ordering of antichains as a prefix tree is crucial for
@@ -2699,7 +2699,7 @@ class HasseDiagram(DiGraph):
             sage: H = HasseDiagram({0: [1, 2], 1:[3], 2:[3]})
             sage: it = H.sublattices_iterator(set(), 0); it
             <generator object ...sublattices_iterator at ...>
-            sage: next(it)                                                              # needs sage.modules
+            sage: next(it)
             set()
             sage: next(it)                                                              # needs sage.modules
             {0}

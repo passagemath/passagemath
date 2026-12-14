@@ -2659,7 +2659,7 @@ class FastCallableFloatWrapper:
         Traceback (most recent call last):
         ...
         ValueError: complex fast-callable function result
-        1.0*I for arguments (-1,)
+        ...1.0*I for arguments (-1,)
     """
     def __init__(self, ff, imag_tol):
         r"""

@@ -412,7 +412,7 @@ class FunctionSignum(BuiltinFunction):
 
         sage: sgn(x)._sympy_()                                                          # needs sympy sage.symbolic
         sign(x)
-        sage: sgn(x)._fricas_init_()                                                    # needs sage.symbolic
+        sage: sgn(x)._fricas_init_()                            # optional - fricas     # needs sage.symbolic
         '(x+->abs(x)/x)(x)'
         sage: sgn(x)._giac_()                                                           # needs giac sage.symbolic
         sign(sageVARx)

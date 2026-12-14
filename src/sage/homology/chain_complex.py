@@ -812,7 +812,7 @@ class ChainComplex_class(Parent):
 
             sage: G = AdditiveAbelianGroup([0, 3])
             sage: C = ChainComplex(grading_group=G, degree=G(vector([1,2])))
-            sage: C.grading_group()                                                     # needs sage.libs.pari
+            sage: C.grading_group()
             Additive abelian group isomorphic to Z + Z/3
             sage: C.degree_of_differential()
             (1, 2)
@@ -1202,12 +1202,12 @@ class ChainComplex_class(Parent):
         EXAMPLES::
 
             sage: C = ChainComplex({0: matrix(ZZ, 2, 3, [3, 0, 0, 0, 0, 0])})
-            sage: C.homology()                                                          # needs sage.libs.pari
+            sage: C.homology()
             {0: Z x Z, 1: Z x C3}
-            sage: C.homology(deg=1, base_ring=GF(3))                                    # needs sage.libs.pari
+            sage: C.homology(deg=1, base_ring=GF(3))
             Vector space of dimension 2 over Finite Field of size 3
             sage: D = ChainComplex({0: identity_matrix(ZZ, 4), 4: identity_matrix(ZZ, 30)})
-            sage: D.homology()                                                          # needs sage.libs.pari
+            sage: D.homology()
             {0: 0, 1: 0, 4: 0, 5: 0}
 
         Generators: generators are given as a list of cycles, each of
@@ -1215,7 +1215,7 @@ class ChainComplex_class(Parent):
         is represented as a vector. Each summand of the homology is
         listed separately, with a corresponding generator::
 
-            sage: C.homology(1, generators=True)                                        # needs sage.libs.pari
+            sage: C.homology(1, generators=True)
             [(C3, Chain(1:(1, 0))), (Z, Chain(1:(0, 1)))]
 
         Tests for :issue:`6100`, the Klein bottle with generators::
@@ -1278,7 +1278,7 @@ class ChainComplex_class(Parent):
         EXAMPLES::
 
             sage: C = ChainComplex({0: matrix(ZZ, 2, 3, [3, 0, 0, 0, 0, 0])})
-            sage: C.homology(1) == C._homology_in_degree(1, ZZ, False, False, 'auto')   # needs sage.libs.pari
+            sage: C.homology(1) == C._homology_in_degree(1, ZZ, False, False, 'auto')
             True
         """
         if deg not in self.nonzero_degrees():
@@ -1360,9 +1360,9 @@ class ChainComplex_class(Parent):
         EXAMPLES::
 
             sage: C = ChainComplex({0: matrix(ZZ, 2, 3, [3, 0, 0, 0, 0, 0])})
-            sage: C.homology(1)                                                         # needs sage.libs.pari
+            sage: C.homology(1)
             Z x C3
-            sage: C._homology_generators_snf(C.differential(0), C.differential(1), 0)   # needs sage.libs.pari
+            sage: C._homology_generators_snf(C.differential(0), C.differential(1), 0)
             ([3, 0], [(1, 0), (0, 1)])
 
         Check that :issue:`40469` is fixed::
@@ -1481,14 +1481,14 @@ class ChainComplex_class(Parent):
         EXAMPLES::
 
             sage: C = ChainComplex({0: matrix(ZZ, 2, 3, [3, 0, 0, 0, 0, 0])})
-            sage: C.homology()                                                          # needs sage.libs.pari
+            sage: C.homology()
             {0: Z x Z, 1: Z x C3}
             sage: C.torsion_list(11)                                                    # needs sage.rings.finite_rings
             [(3, [1])]
             sage: C = ChainComplex([matrix(ZZ, 1, 1, [2]), matrix(ZZ, 1, 1), matrix(1, 1, [3])])
-            sage: C.homology(1)                                                         # needs sage.libs.pari
+            sage: C.homology(1)
             C2
-            sage: C.homology(3)                                                         # needs sage.libs.pari
+            sage: C.homology(3)
             C3
             sage: C.torsion_list(5)                                                     # needs sage.rings.finite_rings
             [(2, [1]), (3, [3])]
@@ -1784,8 +1784,8 @@ class ChainComplex_class(Parent):
 
             sage: G = AdditiveAbelianGroup([0, 0])
             sage: m = matrix([0])
-            sage: C = ChainComplex(grading_group=G, degree=G(vector([1,2])), data={G.zero(): m})    # needs sage.libs.pari
-            sage: C._latex_()                                                                       # needs sage.libs.pari
+            sage: C = ChainComplex(grading_group=G, degree=G(vector([1,2])), data={G.zero(): m})
+            sage: C._latex_()
             '\\Bold{Z}^{1} \\xrightarrow{d_{\\text{\\texttt{(0,{ }0)}}}} \\Bold{Z}^{1}'
         """
 #         Warning: this is likely to screw up if, for example, the

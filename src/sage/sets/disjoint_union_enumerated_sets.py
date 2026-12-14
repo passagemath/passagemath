@@ -281,8 +281,21 @@ class DisjointUnionEnumeratedSets(UniqueRepresentation, Parent):
             ....:                                  2: FiniteEnumeratedSet([4,5,6])})
             sage: TestSuite(U).run()
 
-            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i) for i in range(5)})             # needs sage.combinat sage.libs.flint
-            sage: TestSuite(X).run()                                                    # needs sage.combinat sage.libs.flint
+            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i) for i in range(5)})
+            sage: TestSuite(X).run()
+
+        The category is guessed from the last set of the family. Sets whose
+        category does not record whether they are finite or infinite, such
+        as Cartesian products of enumerated sets, are recognized as
+        infinite by ``is_finite()``::
+
+            sage: U = DisjointUnionEnumeratedSets((
+            ....:     FiniteEnumeratedSet([0]),
+            ....:     cartesian_product([FiniteEnumeratedSet([1]), NonNegativeIntegers()])))
+            sage: U in InfiniteEnumeratedSets()
+            True
+            sage: U.cardinality()
+            +Infinity
         """
         self._family = family
         self._facade = facade
@@ -305,10 +318,17 @@ class DisjointUnionEnumeratedSets(UniqueRepresentation, Parent):
             # try to guess if the result is infinite or not.
             if self._family in InfiniteEnumeratedSets():
                 category = InfiniteEnumeratedSets()
-            elif self._family.last() in InfiniteEnumeratedSets():
-                category = InfiniteEnumeratedSets()
             else:
-                category = FiniteEnumeratedSets()
+                last = self._family.last()
+                try:
+                    infinite = not last.is_finite()
+                except (AttributeError, NotImplementedError):
+                    # not every set implements is_finite
+                    infinite = last in InfiniteEnumeratedSets()
+                if infinite:
+                    category = InfiniteEnumeratedSets()
+                else:
+                    category = FiniteEnumeratedSets()
         Parent.__init__(self, facade=facade, category=category)
 
     def _repr_(self):
@@ -666,11 +686,11 @@ class DisjointUnionEnumeratedSets(UniqueRepresentation, Parent):
         because this returns a `tuple`, where the coercion framework requires
         an :class:`Element` be returned.
 
-            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i)                     # needs sage.combinat sage.libs.flint
+            sage: X = DisjointUnionEnumeratedSets({i: Partitions(i)
             ....:                                  for i in range(5)},
             ....:                                 keepkey=True)
-            sage: p = X._element_constructor_((0, []))  # indirect doctest              # needs sage.combinat sage.libs.flint
-            sage: p[1].parent()                                                         # needs sage.combinat sage.libs.flint
+            sage: p = X._element_constructor_((0, []))  # indirect doctest
+            sage: p[1].parent()
             Partitions of the integer 0
 
         Test that facade parents can create and properly access elements

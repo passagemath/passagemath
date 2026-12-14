@@ -3,7 +3,17 @@ cd src
 export PIP_NO_INDEX=true
 export PIP_FIND_LINKS="$SAGE_SPKG_WHEELS"
 
-# Modularized install via wheels
-# --no-build-isolation so that declared build dependencies,
-# in particular sagemath-environment do not have to be present as wheels.
-sdh_pip_install --no-build-isolation .
+if [ "$SAGE_WHEELS" = yes ]; then
+    sdh_build_wheel --no-build-isolation .
+    if [ "$SAGE_EDITABLE" = yes ]; then
+        # Do not install the wheel
+        wheel=$(sdh_store_wheel . >&2 && echo $wheel)
+    else
+        wheel=$(sdh_store_and_pip_install_wheel . >&2 && echo $wheel)
+    fi
+    ls -l "$wheel"
+fi
+
+if [ "$SAGE_EDITABLE" = yes ]; then
+    sdh_pip_editable_install .
+fi
