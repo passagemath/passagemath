@@ -29,6 +29,7 @@ jobs:
         sagemath_cmr
         sagemath_combinat
         sagemath_flint
+        sagemath_gap
         sagemath_glpk
         sagemath_graphs
         sagemath_gsl
@@ -56,6 +57,7 @@ jobs:
         sagemath_cmr-check
         sagemath_combinat-check
         sagemath_flint-check
+        sagemath_gap-check
         sagemath_glpk-check
         sagemath_graphs-check
         sagemath_gsl-check
@@ -122,6 +124,7 @@ jobs:
         sagemath_cmr
         sagemath_combinat
         sagemath_flint
+        sagemath_gap
         sagemath_glpk
         sagemath_graphs
         sagemath_gsl
@@ -149,6 +152,7 @@ jobs:
         sagemath_cmr-check
         sagemath_combinat-check
         sagemath_flint-check
+        sagemath_gap-check
         sagemath_glpk-check
         sagemath_graphs-check
         sagemath_gsl-check
@@ -240,6 +244,7 @@ jobs:
         sagemath_cmr
         sagemath_combinat
         sagemath_flint
+        sagemath_gap
         sagemath_glpk
         sagemath_graphs
         sagemath_gsl
@@ -267,6 +272,7 @@ jobs:
         sagemath_cmr-check
         sagemath_combinat-check
         sagemath_flint-check
+        sagemath_gap-check
         sagemath_glpk-check
         sagemath_graphs-check
         sagemath_gsl-check
