@@ -5,6 +5,30 @@ GAP element wrapper
 This document describes the individual wrappers for various GAP
 elements. For general information about GAP, you should read the
 :mod:`~sage.libs.gap.libgap` module documentation.
+
+TESTS:
+
+The GAP modules can be imported in any order in a fresh Python
+process (:issue:`1028`)::
+
+    sage: import itertools, subprocess, sys
+    sage: from sage.misc.temporary_file import tmp_dir
+    sage: modules = ['sage.libs.gap.libgap', 'sage.libs.gap.util', 'sage.libs.gap.element']
+    sage: for order in itertools.permutations(modules):
+    ....:     code = '; '.join(f'import {m}' for m in order)
+    ....:     code += '; print(sage.libs.gap.libgap.libgap([1, 2]))'
+    ....:     result = subprocess.run([sys.executable, '-c', code], cwd=tmp_dir(),
+    ....:                             capture_output=True, text=True)
+    ....:     if result.returncode:
+    ....:         print(order, result.returncode, result.stderr.strip().splitlines()[-1:])
+    ....:     else:
+    ....:         print(result.stdout.strip())
+    [ 1, 2 ]
+    [ 1, 2 ]
+    [ 1, 2 ]
+    [ 1, 2 ]
+    [ 1, 2 ]
+    [ 1, 2 ]
 """
 # ****************************************************************************
 #       Copyright (C) 2012 Volker Braun <vbraun.name@gmail.com>
@@ -20,9 +44,7 @@ from cpython.object cimport Py_EQ, Py_NE, Py_LE, Py_GE, Py_LT, Py_GT
 from libc.stdlib cimport free
 
 from sage.libs.gap.gap_includes cimport *
-from sage.libs.gap.libgap import libgap
 from sage.libs.gap.util cimport *
-from sage.libs.gap.util import GAPError, gap_sig_on, gap_sig_off
 from sage.libs.gmp.mpz cimport *
 from sage.libs.gmp.pylong cimport mpz_get_pylong, mpz_set_pylong
 from sage.cpython.string cimport str_to_bytes, char_to_str
@@ -33,6 +55,24 @@ from sage.rings.real_double import RDF
 
 from sage.combinat.permutation import Permutation
 from sage.structure.coerce cimport coercion_model as cm
+
+
+# This module is imported by sage.libs.gap.util and sage.libs.gap.libgap
+# while they are still being initialized, so ``libgap`` cannot be imported
+# at the top of this file. It is imported on first use instead.
+cdef object _libgap = None
+
+
+cdef inline object get_libgap():
+    """
+    Return the ``libgap`` instance.
+    """
+    global _libgap
+    if _libgap is None:
+        from sage.libs.gap.libgap import libgap
+        _libgap = libgap
+    return _libgap
+
 
 ############################################################################
 ### helper functions to construct lists and records ########################
@@ -57,7 +97,7 @@ cdef Obj make_gap_list(sage_list) except NULL:
 
         for i, x in enumerate(sage_list):
             if not isinstance(x, GapElement):
-                elem = <GapElement>libgap(x)
+                elem = <GapElement>get_libgap()(x)
             else:
                 elem = <GapElement>x
 
@@ -92,7 +132,7 @@ cdef Obj make_gap_matrix(sage_list, gap_ring) except NULL:
     if gap_ring is not None:
         one = <GapElement>gap_ring.One()
     else:
-        one = <GapElement>libgap(1)
+        one = <GapElement>get_libgap()(1)
 
     try:
         GAP_Enter()
@@ -100,7 +140,7 @@ cdef Obj make_gap_matrix(sage_list, gap_ring) except NULL:
 
         for i, x in enumerate(sage_list):
             if not isinstance(x, GapElement):
-                elem = <GapElement>libgap(x)
+                elem = <GapElement>get_libgap()(x)
                 elem = elem * one
             else:
                 elem = <GapElement>x
@@ -201,7 +241,7 @@ cdef Obj make_gap_record(sage_dict) except NULL:
     cdef GapElement val
     cdef UInt rnam
 
-    data = [(str(key), libgap(value)) for key, value in sage_dict.items()]
+    data = [(str(key), get_libgap()(value)) for key, value in sage_dict.items()]
 
     try:
         GAP_Enter()
@@ -512,9 +552,9 @@ cpdef _from_sage(elem):
     to convert a Sage object to a `GapElement` where possible.
     """
     if isinstance(elem, str):
-        return libgap.eval(elem)
+        return get_libgap().eval(elem)
 
-    return libgap(elem)
+    return get_libgap()(elem)
 
 
 cdef class GapElement(RingElement):
@@ -752,7 +792,7 @@ cdef class GapElement(RingElement):
         if isinstance(other, GapElement):
             c_other = <GapElement>other
         else:
-            c_other = <GapElement>libgap(other)
+            c_other = <GapElement>get_libgap()(other)
 
         try:
             gap_sig_on()
@@ -859,7 +899,12 @@ cdef class GapElement(RingElement):
         try:
             proxy = make_GapElement_MethodProxy\
                 (self.parent(), gap_eval(name), self)
-        except GAPError:
+        except ValueError as error:
+            # imported here because sage.libs.gap.util imports this module
+            # before it defines GAPError (a subclass of ValueError)
+            from sage.libs.gap.util import GAPError
+            if not isinstance(error, GAPError):
+                raise
             raise AttributeError(f"'{name}' is not defined in GAP")
         if not proxy.is_function():
             raise AttributeError(f"'{name}' does not define a GAP function")
