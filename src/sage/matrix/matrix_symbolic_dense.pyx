@@ -762,7 +762,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: theta = var('theta')
             sage: M = matrix(SR, 2, 2, [cos(theta), sin(theta), -sin(theta), cos(theta)])
             sage: ~M

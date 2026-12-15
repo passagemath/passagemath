@@ -775,7 +775,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: theta = var('theta')
             sage: M = matrix(SR, 2, 2, [cos(theta), sin(theta), -sin(theta), cos(theta)], sparse=True)
             sage: ~M
