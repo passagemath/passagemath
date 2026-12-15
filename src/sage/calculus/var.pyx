@@ -328,7 +328,7 @@ def function(s, **kwds):
     Since Sage 4.0, you need to use :meth:`substitute_function` to
     replace all occurrences of a function with another::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: var('a, b')
         (a, b)
         sage: cr = function('cr')
