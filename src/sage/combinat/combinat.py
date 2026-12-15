@@ -513,7 +513,7 @@ def euler_number(n, algorithm='flint') -> Integer:
 
     TESTS::
 
-        sage: euler_number(6, 'maxima')                                                 # needs sage.symbolic
+        sage: euler_number(6, 'maxima')                                                 # needs sage.symbolic sage.libs.maxima
         -61
 
     REFERENCES:
@@ -964,7 +964,7 @@ def stirling_number2(n, k, algorithm=None) -> Integer:
         ....:         if not (s_sage == s_flint and s_sage == s_gap):
         ....:             print("Error with n<200")
 
-        sage: stirling_number2(20, 3, algorithm='maxima')                               # needs sage.symbolic
+        sage: stirling_number2(20, 3, algorithm='maxima')                               # needs sage.symbolic sage.libs.maxima
         580606446
 
         sage: s_sage = stirling_number2(5, 3, algorithm='namba')

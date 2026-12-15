@@ -151,7 +151,7 @@ def _eval_floor_ceil(self, x, method, bits=0, **kwds):
 
         sage: numbers = [SR(10^100 + exp(-100)), SR(10^100 - exp(-100)), SR(10^100)]    # needs sage.symbolic
         sage: numbers += [-n for n in numbers]                                          # needs sage.symbolic
-        sage: for n in numbers:                                                         # needs sage.symbolic
+        sage: for n in numbers:                                                         # needs sage.symbolic sage.libs.maxima
         ....:     f = floor(n)
         ....:     c = ceil(n)
         ....:     if f == c:
@@ -187,9 +187,9 @@ def _eval_floor_ceil(self, x, method, bits=0, **kwds):
     elements of ``SR``, :issue:`32724`::
 
         sage: SCR = SR.subring(no_variables=True)                                       # needs sage.symbolic
-        sage: floor(log(2^(3/2)) / log(2) + 1/2)                                        # needs sage.symbolic
+        sage: floor(log(2^(3/2)) / log(2) + 1/2)                                        # needs sage.symbolic sage.libs.maxima
         2
-        sage: floor(SCR(log(2^(-3/2)) / log(2) + 1/2))                                  # needs sage.symbolic
+        sage: floor(SCR(log(2^(-3/2)) / log(2) + 1/2))                                  # needs sage.symbolic sage.libs.maxima
         -1
     """
     # First, some obvious things...
@@ -355,7 +355,7 @@ class Function_ceil(BuiltinFunction):
 
             sage: ceil(factorial(50)/exp(1))                                            # needs sage.symbolic
             11188719610782480504630258070757734324011354208865721592720336801
-            sage: ceil(SR(10^50 + 10^(-50)))                                            # needs sage.symbolic
+            sage: ceil(SR(10^50 + 10^(-50)))                                            # needs sage.symbolic sage.libs.maxima
             100000000000000000000000000000000000000000000000001
             sage: ceil(SR(10^50 - 10^(-50)))                                            # needs sage.symbolic
             100000000000000000000000000000000000000000000000000
@@ -363,18 +363,18 @@ class Function_ceil(BuiltinFunction):
         Small numbers which are extremely close to an integer are hard to
         deal with::
 
-            sage: ceil((33^100 + 1)^(1/100))                                            # needs sage.symbolic
+            sage: ceil((33^100 + 1)^(1/100))                                            # needs sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: cannot compute ceil(...) using 256 bits of precision
 
         This can be fixed by giving a sufficiently large ``bits`` argument::
 
-            sage: ceil((33^100 + 1)^(1/100), bits=500)                                  # needs sage.symbolic
+            sage: ceil((33^100 + 1)^(1/100), bits=500)                                  # needs sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: cannot compute ceil(...) using 512 bits of precision
-            sage: ceil((33^100 + 1)^(1/100), bits=1000)                                 # needs sage.symbolic
+            sage: ceil((33^100 + 1)^(1/100), bits=1000)                                 # needs sage.symbolic sage.libs.maxima
             34
 
         ::
@@ -422,7 +422,7 @@ class Function_ceil(BuiltinFunction):
 
         TESTS::
 
-            sage: ceil(SR(10^50 + 10^(-50)))                                            # needs sage.symbolic
+            sage: ceil(SR(10^50 + 10^(-50)))                                            # needs sage.symbolic sage.libs.maxima
             100000000000000000000000000000000000000000000000001
             sage: ceil(SR(10^50 - 10^(-50)))                                            # needs sage.symbolic
             100000000000000000000000000000000000000000000000000
@@ -533,7 +533,7 @@ class Function_floor(BuiltinFunction):
             11188719610782480504630258070757734324011354208865721592720336800
             sage: floor(SR(10^50 + 10^(-50)))                                           # needs sage.symbolic
             100000000000000000000000000000000000000000000000000
-            sage: floor(SR(10^50 - 10^(-50)))                                           # needs sage.symbolic
+            sage: floor(SR(10^50 - 10^(-50)))                                           # needs sage.symbolic sage.libs.maxima
             99999999999999999999999999999999999999999999999999
             sage: floor(int(10^50))
             100000000000000000000000000000000000000000000000000
@@ -541,18 +541,18 @@ class Function_floor(BuiltinFunction):
         Small numbers which are extremely close to an integer are hard to
         deal with::
 
-            sage: floor((33^100 + 1)^(1/100))                                           # needs sage.symbolic
+            sage: floor((33^100 + 1)^(1/100))                                           # needs sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: cannot compute floor(...) using 256 bits of precision
 
         This can be fixed by giving a sufficiently large ``bits`` argument::
 
-            sage: floor((33^100 + 1)^(1/100), bits=500)                                 # needs sage.symbolic
+            sage: floor((33^100 + 1)^(1/100), bits=500)                                 # needs sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: cannot compute floor(...) using 512 bits of precision
-            sage: floor((33^100 + 1)^(1/100), bits=1000)                                # needs sage.symbolic
+            sage: floor((33^100 + 1)^(1/100), bits=1000)                                # needs sage.symbolic sage.libs.maxima
             33
 
         ::
@@ -592,7 +592,7 @@ class Function_floor(BuiltinFunction):
 
             sage: floor(SR(10^50 + 10^(-50)))                                           # needs sage.symbolic
             100000000000000000000000000000000000000000000000000
-            sage: floor(SR(10^50 - 10^(-50)))                                           # needs sage.symbolic
+            sage: floor(SR(10^50 - 10^(-50)))                                           # needs sage.symbolic sage.libs.maxima
             99999999999999999999999999999999999999999999999999
             sage: floor(int(10^50))
             100000000000000000000000000000000000000000000000000
@@ -1639,7 +1639,7 @@ class Function_binomial(GinacFunction):
 
         ::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: n, k = var('n,k')
             sage: maxima(binomial(n,k))
             binomial(_SAGE_VAR_n,_SAGE_VAR_k)
@@ -1804,7 +1804,7 @@ class Function_sum(BuiltinFunction):
         EXAMPLES::
 
             sage: from sage.functions.other import symbolic_sum as ssum
-            sage: maxima(ssum(x, x, 1, 10))                                             # needs sage.symbolic
+            sage: maxima(ssum(x, x, 1, 10))                                             # needs sage.symbolic sage.libs.maxima
             55
         """
         BuiltinFunction.__init__(self, "sum", nargs=4,
@@ -1860,7 +1860,7 @@ class Function_prod(BuiltinFunction):
         """
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: from sage.functions.other import symbolic_product as sprod
             sage: _ = var('m n', domain='integer')
             sage: r = maxima(sprod(sin(m), m, 1, n)).sage(); r
@@ -1898,8 +1898,8 @@ class Function_prod(BuiltinFunction):
 
             sage: var('k, n')                                                           # needs sage.symbolic
             (k, n)
-            sage: p = product(k^2 + k + 1, k, 1, n, hold=True)                          # needs sympy sage.symbolic
-            sage: p._sympy_()  # indirect test                                          # needs sympy sage.symbolic
+            sage: p = product(k^2 + k + 1, k, 1, n, hold=True)                          # needs sympy sage.symbolic sage.libs.maxima
+            sage: p._sympy_()  # indirect test                                          # needs sympy sage.symbolic sage.libs.maxima
             Product(k**2 + k + 1, (k, 1, n))
         """
         import sympy
@@ -1916,7 +1916,7 @@ class Function_limit(BuiltinFunction):
     This function is called to create formal wrappers of limits that
     Maxima can't compute::
 
-        sage: a = lim(zeta(x)-1/(x-1), x, 1); a                               # needs sage.symbolic
+        sage: a = lim(zeta(x)-1/(x-1), x, 1); a                               # needs sage.symbolic sage.libs.maxima
         limit(-1/(x - 1) + zeta(x), x, 1)
 
     EXAMPLES::
@@ -1939,7 +1939,7 @@ class Function_limit(BuiltinFunction):
         EXAMPLES::
 
             sage: from sage.functions.other import symbolic_limit as slimit
-            sage: maxima(slimit(1/x, x, +oo))                                           # needs sage.symbolic
+            sage: maxima(slimit(1/x, x, +oo))                                           # needs sage.symbolic sage.libs.maxima
             0
         """
         BuiltinFunction.__init__(self, "limit", nargs=0,

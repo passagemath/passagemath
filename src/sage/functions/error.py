@@ -94,7 +94,7 @@ class Function_erf(BuiltinFunction):
         sage: x = var("x")                                                              # needs sage.symbolic
         sage: diff(erf(x),x)                                                            # needs sage.symbolic
         2*e^(-x^2)/sqrt(pi)
-        sage: integrate(erf(x),x)                                                       # needs sage.symbolic
+        sage: integrate(erf(x),x)                                                       # needs sage.symbolic sage.libs.maxima
         x*erf(x) + e^(-x^2)/sqrt(pi)
 
     ALGORITHM:
@@ -127,7 +127,7 @@ class Function_erf(BuiltinFunction):
 
         sage: erf(3).n()                                                                # needs sage.symbolic
         0.999977909503001
-        sage: maxima.erf(3).n()                                                         # needs sage.symbolic
+        sage: maxima.erf(3).n()                                                         # needs sage.symbolic sage.libs.maxima
         0.999977909503001
         sage: 1 - pari(3).erfc()                                                        # needs sage.libs.pari
         0.999977909503...
@@ -157,8 +157,8 @@ class Function_erf(BuiltinFunction):
 
     Ensure conversion from maxima elements works::
 
-        sage: merf = maxima(erf(x)).sage().operator()                                   # needs sage.symbolic
-        sage: merf.parent() == erf.parent()                                             # needs sage.symbolic
+        sage: merf = maxima(erf(x)).sage().operator()                                   # needs sage.symbolic sage.libs.maxima
+        sage: merf.parent() == erf.parent()                                             # needs sage.symbolic sage.libs.maxima
         True
 
     Make sure we can dump and load it::
@@ -170,7 +170,7 @@ class Function_erf(BuiltinFunction):
 
         sage: erf(0)                                                                    # needs mpmath
         0
-        sage: solve(erf(x)==0, x)                                                       # needs sage.symbolic
+        sage: solve(erf(x)==0, x)                                                       # needs sage.symbolic sage.libs.maxima
         [x == 0]
 
     Make sure that we can hold::
@@ -192,7 +192,7 @@ class Function_erf(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: maxima(erf(2))                                                        # needs sage.symbolic
+            sage: maxima(erf(2))                                                        # needs sage.symbolic sage.libs.maxima
             erf(2)
             sage: erf(2)._sympy_()                                                      # needs sympy sage.symbolic
             erf(2)
@@ -304,7 +304,7 @@ class Function_erf(BuiltinFunction):
             (c, x)
             sage: derivative(erf(c*x),x)                                                # needs sage.symbolic
             2*c*e^(-c^2*x^2)/sqrt(pi)
-            sage: erf(c*x).diff(x)._maxima_init_()                                      # needs sage.symbolic
+            sage: erf(c*x).diff(x)._maxima_init_()                                      # needs sage.symbolic sage.libs.maxima
             '((%pi)^(-1/2))*(_SAGE_VAR_c)*(exp(((_SAGE_VAR_c)^(2))*((_SAGE_VAR_x)^(2))*(-1)))*(2)'
         """
         return 2*exp(-x**2)/sqrt(pi)
@@ -329,7 +329,7 @@ class Function_erfi(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: maxima(erfi(2))                                                       # needs sage.symbolic
+            sage: maxima(erfi(2))                                                       # needs sage.symbolic sage.libs.maxima
             erfi(2)
             sage: erfi(2)._sympy_()                                                     # needs sympy sage.symbolic
             erfi(2)
@@ -426,7 +426,7 @@ class Function_erfc(BuiltinFunction):
         r"""
         EXAMPLES::
 
-            sage: maxima(erfc(2))                                                       # needs sage.symbolic
+            sage: maxima(erfc(2))                                                       # needs sage.symbolic sage.libs.maxima
             erfc(2)
             sage: erfc(2)._sympy_()                                                     # needs sympy sage.symbolic
             erfc(2)
@@ -512,14 +512,14 @@ class Function_erfinv(BuiltinFunction):
 
             sage: erfinv(2)._sympy_()                                                   # needs sympy sage.symbolic
             erfinv(2)
-            sage: maxima(erfinv(2))                                                     # needs sage.symbolic
+            sage: maxima(erfinv(2))                                                     # needs sage.symbolic sage.libs.maxima
             inverse_erf(2)
 
         TESTS:
 
         Check that :issue:`11349` is fixed::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: _ = var('z,t')
             sage: PDF = exp(-x^2 /2)/sqrt(2*pi)
             sage: integralExpr = integrate(PDF,x,z,oo).subs(z==log(t))

@@ -225,7 +225,7 @@ def rotate_arbitrary(v, double theta):
 
         Do some simplifying here to avoid blow-up::
 
-            sage: m = m.simplify_rational()                                             # needs sage.symbolic
+            sage: m = m.simplify_rational()                                             # needs sage.symbolic sage.libs.maxima
 
         Now go back to the original coordinate system::
 

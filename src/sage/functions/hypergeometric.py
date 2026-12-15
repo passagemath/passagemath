@@ -15,7 +15,7 @@ EXAMPLES:
 
 Examples from :issue:`9908`::
 
-    sage: # needs sage.symbolic
+    sage: # needs sage.symbolic sage.libs.maxima
     sage: maxima('integrate(bessel_j(2, x), x)').sage()
     1/24*x^3*hypergeometric((3/2,), (5/2, 3), -1/4*x^2)
     sage: sum(((2*I)^x/(x^3 + 1)*(1/4)^x), x, 0, oo)
@@ -30,7 +30,7 @@ Examples from :issue:`9908`::
 Simplification (note that ``simplify_full`` does not yet call
 ``simplify_hypergeometric``)::
 
-    sage: # needs sage.symbolic
+    sage: # needs sage.symbolic sage.libs.maxima
     sage: hypergeometric([-2], [], x).simplify_hypergeometric()
     x^2 - 2*x + 1
     sage: hypergeometric([], [], x).simplify_hypergeometric()
@@ -122,7 +122,7 @@ Numeric evaluation::
 
 Conversions::
 
-    sage: maxima(hypergeometric([1, 1, 1], [3, 3, 3], x))                               # needs sage.symbolic
+    sage: maxima(hypergeometric([1, 1, 1], [3, 3, 3], x))                               # needs sage.symbolic sage.libs.maxima
     hypergeometric([1,1,1],[3,3,3],_SAGE_VAR_x)
     sage: hypergeometric((5,), (4,), 3)._sympy_()                                   # needs sympy sage.symbolic
     hyper((5,), (4,), 3)
@@ -131,9 +131,9 @@ Conversions::
 
 Arbitrary level of nesting for conversions::
 
-    sage: maxima(nest(lambda y: hypergeometric([y], [], x), 3, 1))                      # needs sage.symbolic
+    sage: maxima(nest(lambda y: hypergeometric([y], [], x), 3, 1))                      # needs sage.symbolic sage.libs.maxima
     1/(1-_SAGE_VAR_x)^(1/(1-_SAGE_VAR_x)^(1/(1-_SAGE_VAR_x)))
-    sage: maxima(nest(lambda y: hypergeometric([y], [3], x), 3, 1))._sage_()            # needs sage.symbolic
+    sage: maxima(nest(lambda y: hypergeometric([y], [3], x), 3, 1))._sage_()            # needs sage.symbolic sage.libs.maxima
     hypergeometric((hypergeometric((hypergeometric((1,), (3,), x),), (3,),...
     x),), (3,), x)
     sage: nest(lambda y: hypergeometric([y], [], x), 3, 1)._mathematica_init_()         # needs sage.symbolic
@@ -146,7 +146,7 @@ differential equations (example from `here <http://ask.sagemath.org/question/
     sage: var('m')                                                                      # needs sage.symbolic
     m
     sage: y = function('y')(x)                                                          # needs sage.symbolic
-    sage: desolve(diff(y, x, 2) + 2*x*diff(y, x) - 4*m*y, y,                            # needs sage.symbolic
+    sage: desolve(diff(y, x, 2) + 2*x*diff(y, x) - 4*m*y, y,                            # needs sage.symbolic sage.libs.maxima
     ....:         contrib_ode=true, ivar=x)
     [y(x) == _K1*hypergeometric_M(-m, 1/2, -x^2) +...
      _K2*hypergeometric_U(-m, 1/2, -x^2)]
@@ -250,7 +250,7 @@ class Hypergeometric(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: maxima(hypergeometric)                                                # needs sage.symbolic
+            sage: maxima(hypergeometric)                                                # needs sage.symbolic sage.libs.maxima
             hypergeometric
 
         TESTS::
@@ -977,7 +977,7 @@ class Hypergeometric_M(BuiltinFunction):
         r"""
         TESTS::
 
-            sage: maxima(hypergeometric_M(1,1,x))                                       # needs sage.symbolic
+            sage: maxima(hypergeometric_M(1,1,x))                                       # needs sage.symbolic sage.libs.maxima
             kummer_m(1,1,_SAGE_VAR_x)
             sage: latex(hypergeometric_M(1,1,x))                                        # needs sage.symbolic
             M\left(1, 1, x\right)
@@ -1085,14 +1085,14 @@ class Hypergeometric_U(BuiltinFunction):
 
         sage: hypergeometric_U(2 + I, 2, 1).n()                                         # needs sage.symbolic
         0.183481989942099 - 0.458685959185190*I
-        sage: hypergeometric_U(1, 3, x).simplify_hypergeometric()                       # needs sage.symbolic
+        sage: hypergeometric_U(1, 3, x).simplify_hypergeometric()                       # needs sage.symbolic sage.libs.maxima
         (x + 1)/x^2
     """
     def __init__(self):
         r"""
         TESTS::
 
-            sage: maxima(hypergeometric_U(1, 1, x))                                     # needs sage.symbolic
+            sage: maxima(hypergeometric_U(1, 1, x))                                     # needs sage.symbolic sage.libs.maxima
             kummer_u(1,1,_SAGE_VAR_x)
             sage: latex(hypergeometric_U(1, 1, x))                                      # needs sage.symbolic
             U\left(1, 1, x\right)

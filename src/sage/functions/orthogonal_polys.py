@@ -1372,7 +1372,7 @@ class Func_legendre_Q(BuiltinFunction):
 
             sage: loads(dumps(legendre_Q))
             legendre_Q
-            sage: maxima(legendre_Q(20, x, hold=True))._sage_().coefficient(x, 10)      # needs sage.symbolic
+            sage: maxima(legendre_Q(20, x, hold=True))._sage_().coefficient(x, 10)      # needs sage.symbolic sage.libs.maxima
             -29113619535/131072*log(-(x + 1)/(x - 1))
         """
         BuiltinFunction.__init__(self, "legendre_Q", nargs=2, latex_name=r"Q",
@@ -1664,7 +1664,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
     Here are some other random values with floating numbers::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: m = var('m'); assume(m, 'integer')
         sage: gen_legendre_P(m, m, .2)
         0.960000000000000^(1/2*m)*(-1)^m*factorial(2*m)/(2^m*factorial(m))
@@ -1702,7 +1702,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
             sage: loads(dumps(gen_legendre_P))
             gen_legendre_P
-            sage: maxima(gen_legendre_P(20, 6, x, hold=True))._sage_().expand().coefficient(x,10)   # needs sage.symbolic
+            sage: maxima(gen_legendre_P(20, 6, x, hold=True))._sage_().expand().coefficient(x,10)   # needs sage.symbolic sage.libs.maxima
             2508866163428625/128
 
         TESTS::
@@ -1769,7 +1769,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
         Case `m = n` for integers::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: m = var('m')
             sage: assume(m, 'integer')
             sage: gen_legendre_P(m, m, x)
@@ -1889,7 +1889,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: m, n = var('m,n')
             sage: derivative(gen_legendre_P(n,m,x), x)
             -((n + 1)*x*gen_legendre_P(n, m, x)
@@ -1919,7 +1919,7 @@ class Func_assoc_legendre_Q(BuiltinFunction):
 
             sage: loads(dumps(gen_legendre_Q))
             gen_legendre_Q
-            sage: maxima(gen_legendre_Q(2, 1, 3, hold=True))._sage_().simplify_full()   # needs sage.symbolic
+            sage: maxima(gen_legendre_Q(2, 1, 3, hold=True))._sage_().simplify_full()   # needs sage.symbolic sage.libs.maxima
             1/4*sqrt(2)*(36*pi - 36*I*log(2) + 25*I)
         """
         BuiltinFunction.__init__(self, "gen_legendre_Q", nargs=3, latex_name=r"Q",
@@ -1951,7 +1951,7 @@ class Func_assoc_legendre_Q(BuiltinFunction):
         EXAMPLES::
 
             sage: n, m = var('n m')                                                     # needs sage.symbolic
-            sage: gen_legendre_Q(n, m, 0)                                               # needs sage.symbolic
+            sage: gen_legendre_Q(n, m, 0)                                               # needs sage.symbolic sage.libs.maxima
             -sqrt(pi)*2^(m - 1)*gamma(1/2*m + 1/2*n + 1/2)*sin(1/2*pi*m + 1/2*pi*n)/gamma(-1/2*m + 1/2*n + 1)
         """
         if m == 0:
@@ -2019,7 +2019,7 @@ class Func_assoc_legendre_Q(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: m, n = var('m,n')
             sage: derivative(gen_legendre_Q(n,m,x), x)
             -((n + 1)*x*gen_legendre_Q(n, m, x)
@@ -2558,7 +2558,7 @@ class Func_gen_laguerre(OrthogonalFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: from sage.interfaces.maxima_lib import maxima
             sage: a, n, x = var('a, n, x')
             sage: gen_laguerre(x, x, x)._sympy_()                                       # needs sympy
@@ -2732,7 +2732,7 @@ class Func_krawtchouk(OrthogonalFunction):
     We verify the relationship between the Krawtchouk implementations::
 
         sage: q = SR.var('q')                                                           # needs sage.symbolic
-        sage: all(codes.bounds.krawtchouk(n, 1/q, j, x)*(-q)^j                          # needs sage.symbolic
+        sage: all(codes.bounds.krawtchouk(n, 1/q, j, x)*(-q)^j                          # needs sage.symbolic sage.libs.maxima
         ....:     == krawtchouk(j, x, n, 1-q) for j in range(n+1))
         True
     """
@@ -2781,8 +2781,8 @@ class Func_krawtchouk(OrthogonalFunction):
             sage: krawtchouk(k, x, n, p)
             (-1)^k*p^k*binomial(n, k)*hypergeometric((-k, -x), (-n,), 1/p)
 
-            sage: k3_hypergeo = krawtchouk(k,x,n,p)(k=3).simplify_hypergeometric()      # needs sage.symbolic
-            sage: bool(k3_hypergeo == krawtchouk(3,x,n,p))                              # needs sage.symbolic
+            sage: k3_hypergeo = krawtchouk(k,x,n,p)(k=3).simplify_hypergeometric()      # needs sage.symbolic sage.libs.maxima
+            sage: bool(k3_hypergeo == krawtchouk(3,x,n,p))                              # needs sage.symbolic sage.libs.maxima
             True
 
             sage: krawtchouk(2, x, n, p, hold=True)                                     # needs sage.symbolic
@@ -2899,7 +2899,7 @@ class Func_meixner(OrthogonalFunction):
             sage: meixner(n, x, b, c)
             gamma(b + n)*hypergeometric((-n, -x), (b,), -1/c + 1)/gamma(b)
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: n3_hypergeo = meixner(n, x, b, c)(n=3).simplify_hypergeometric()
             sage: n3_hypergeo = n3_hypergeo.simplify_full()
             sage: bool(n3_hypergeo == meixner(3, x, b, c))
@@ -2980,7 +2980,7 @@ class Func_hahn(OrthogonalFunction):
 
     We verify the orthogonality for `n = 3`::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: n = 2
         sage: a, b = SR.var('a,b')
         sage: def rho(k, a, b, n):
@@ -3018,7 +3018,7 @@ class Func_hahn(OrthogonalFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: k, x, a, b, n = var('k,x,a,b,n')
             sage: Q2 = hahn.eval_formula(2, x, a, b, n).simplify_full()
             sage: Q2.coefficient(x^2).factor()
@@ -3044,7 +3044,7 @@ class Func_hahn(OrthogonalFunction):
             sage: hahn(k, x, a, b, n)                                                   # needs sage.symbolic
             hypergeometric((-k, a + b + k + 1, -x), (a + 1, -n), 1)
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: k2_hypergeo = hahn(k, x, a, b, n)(k=2).simplify_hypergeometric()
             sage: bool(k2_hypergeo == hahn(2, x, a, b, n))
             True

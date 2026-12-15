@@ -174,7 +174,7 @@ class SphericalHarmonic(BuiltinFunction):
 
     EXAMPLES::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: x, y = var('x, y')
         sage: spherical_harmonic(3, 2, x, y)
         1/8*sqrt(30)*sqrt(7)*cos(x)*e^(2*I*y)*sin(x)^2/sqrt(pi)
@@ -189,7 +189,7 @@ class SphericalHarmonic(BuiltinFunction):
 
     The degree `n` and the order `m` can be symbolic::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: n, m = var('n m')
         sage: spherical_harmonic(n, m, x, y)
         spherical_harmonic(n, m, x, y)
@@ -204,7 +204,7 @@ class SphericalHarmonic(BuiltinFunction):
     The convention regarding the Condon-Shortley phase `(-1)^m` is the same
     as for SymPy's spherical harmonics and :wikipedia:`Spherical_harmonics`::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: spherical_harmonic(1, 1, x, y)
         -1/4*sqrt(3)*sqrt(2)*e^(I*y)*sin(x)/sqrt(pi)
         sage: from sympy import Ynm                                                     # needs sympy
@@ -234,7 +234,7 @@ class SphericalHarmonic(BuiltinFunction):
     Note that this convention differs from the one in Maxima, as revealed by
     the sign difference for odd values of `m`::
 
-        sage: maxima.spherical_harmonic(1, 1, x, y).sage()                              # needs sage.symbolic
+        sage: maxima.spherical_harmonic(1, 1, x, y).sage()                              # needs sage.symbolic sage.libs.maxima
         1/2*sqrt(3/2)*e^(I*y)*sin(x)/sqrt(pi)
 
     It follows that, contrary to Maxima, SageMath uses the same sign convention
@@ -282,7 +282,7 @@ class SphericalHarmonic(BuiltinFunction):
         Check that :issue:`20939` is fixed::
 
             sage: ex = spherical_harmonic(3, 2, 1, 2*pi/3)                              # needs sage.symbolic
-            sage: QQbar(ex * sqrt(pi)/cos(1)/sin(1)^2).minpoly()                        # needs sage.rings.number_field sage.symbolic
+            sage: QQbar(ex * sqrt(pi)/cos(1)/sin(1)^2).minpoly()                        # needs sage.rings.number_field sage.symbolic sage.libs.maxima
             x^4 + 105/32*x^2 + 11025/1024
 
         Check whether Sage yields correct results compared to Maxima,
@@ -301,9 +301,9 @@ class SphericalHarmonic(BuiltinFunction):
 
         Check that :issue:`33501` is fixed::
 
-            sage: spherical_harmonic(2, 1, x, y)                                        # needs sage.symbolic
+            sage: spherical_harmonic(2, 1, x, y)                                        # needs sage.symbolic sage.libs.maxima
             -1/4*sqrt(6)*sqrt(5)*cos(x)*e^(I*y)*sin(x)/sqrt(pi)
-            sage: spherical_harmonic(5, -3, x, y)                                       # needs sage.symbolic
+            sage: spherical_harmonic(5, -3, x, y)                                       # needs sage.symbolic sage.libs.maxima
             -1/32*(9*sqrt(385)*sin(x)^4 - 8*sqrt(385)*sin(x)^2)*e^(-3*I*y)*sin(x)/sqrt(pi)
         """
         if n in ZZ and m in ZZ and n > -1:
@@ -354,7 +354,7 @@ class SphericalHarmonic(BuiltinFunction):
 
         Check that :issue:`33117` is fixed::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: DY_theta.subs({n: 1, m: 0})
             -1/2*sqrt(3)*sin(theta)/sqrt(pi)
             sage: Ynm.subs({n: 1, m: 0}).diff(theta)
@@ -784,7 +784,7 @@ class EllipticEU(BuiltinFunction):
             sage: x, m = var('x,m')                                                     # needs sage.symbolic
             sage: elliptic_eu(x, m).diff(x)                                             # needs sage.symbolic
             sqrt(-m*jacobi_sn(x, m)^2 + 1)*jacobi_dn(x, m)
-            sage: elliptic_eu(x, m).diff(m)                                             # needs sage.symbolic
+            sage: elliptic_eu(x, m).diff(m)                                             # needs sage.symbolic sage.libs.maxima
             1/2*(elliptic_eu(x, m)
              - elliptic_f(jacobi_am(x, m), m))/m
              - 1/2*(m*jacobi_cn(x, m)*jacobi_sn(x, m)
@@ -857,7 +857,7 @@ class EllipticF(BuiltinFunction):
         sage: z = var("z")                                                              # needs sage.symbolic
         sage: elliptic_f(z, 0)                                                          # needs sage.symbolic
         z
-        sage: elliptic_f(z, 1).simplify()                                               # needs sage.symbolic
+        sage: elliptic_f(z, 1).simplify()                                               # needs sage.symbolic sage.libs.maxima
         log(tan(1/4*pi + 1/2*z))
         sage: elliptic_f(0.2, 0.1)                                                      # needs mpmath
         0.200132506747543
@@ -1047,7 +1047,7 @@ class EllipticKC(BuiltinFunction):
         correctly (see :issue:`7557`)::
 
             sage: t = jacobi_sn(1.2 + 2*I*elliptic_kc(1 - .5), .5)                      # needs sage.symbolic
-            sage: maxima(t)  # abs tol 1e-13                                            # needs sage.symbolic
+            sage: maxima(t)  # abs tol 1e-13                                            # needs sage.symbolic sage.libs.maxima
             0.88771548861928029 - 1.7301614091485560e-15*%i
             sage: t.n()  # abs tol 1e-13                                                # needs sage.symbolic
             0.887715488619280 - 1.73016140914856e-15*I
