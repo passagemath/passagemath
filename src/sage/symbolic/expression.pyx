@@ -11165,7 +11165,7 @@ cdef class Expression(Expression_abc):
 
         return result
 
-    def simplify_trig(self, expand=True):
+    def simplify_trig(self, expand=True, algorithm=None):
         r"""
         Optionally expand and then employ identities such as
         `\sin(x)^2 + \cos(x)^2 = 1`, `\cosh(x)^2 - \sinh(x)^2 = 1`,
@@ -11182,6 +11182,20 @@ cdef class Expression(Expression_abc):
           multiple angles occurring in ``self`` first. For best results,
           ``self`` should be expanded. See also :meth:`expand_trig` to
           get more controls on this expansion.
+
+        - ``algorithm`` -- (default: ``None``) the backend to use, one of
+
+          - ``'maxima'`` -- rewrite tan, sec, ... in terms of sin and cos and
+            then apply the identities
+
+          - ``'mathilda'`` -- simplify, then reduce products and powers of
+            sin, cos, sinh and cosh to multiples of the argument; Mathilda
+            does not rewrite tan and sec in terms of them, so the result has
+            a different form, and a call with ``expand=False`` on an
+            expression in tan returns it unchanged
+
+          ``None`` selects Maxima, or Mathilda when Maxima is not available;
+          an explicitly given algorithm is used as given.
 
         ALIAS: :meth:`trig_simplify` and :meth:`simplify_trig` are the same
 
@@ -11207,13 +11221,51 @@ cdef class Expression(Expression_abc):
             -(4*cos(x)^2 - 1)*sin(x)/(4*cos(x)*sin(x)^2 - cos(x))
             sage: f.simplify_trig(False)
             sin(3*x)/cos(3*x)
+
+        Mathilda reduces products and powers to multiples of the argument as
+        well, which gives the same value in another form, and it leaves tan
+        and sec as they are::
+
+            sage: # needs sage.libs.mathilda
+            sage: (sin(x)^2 + cos(x)^2).simplify_trig(algorithm='mathilda')
+            1
+            sage: (sin(x)*cos(x)).simplify_trig(algorithm='mathilda')
+            1/2*sin(2*x)
+            sage: tan(3*x).simplify_trig(algorithm='mathilda')
+            tan(3*x)
+            sage: (tanh(x)*cosh(2*x)).simplify_trig(algorithm='mathilda')
+            sinh(2*x) - tanh(x)
+
+        Without an algorithm, Mathilda is used when Maxima is not available::
+
+            sage: from unittest import mock
+            sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+            ....:                          maxima_is_available=lambda: False,
+            ....:                          mathilda_is_available=lambda: True):
+            ....:     (sin(x)*cos(x)).simplify_trig()
+            1/2*sin(2*x)
         """
-        # much better to expand first, since it often doesn't work
-        # right otherwise!
-        if expand:
-            return self.parent()(self._maxima_().trigexpand().trigsimp())
-        else:
-            return self.parent()(self._maxima_().trigsimp())
+        if algorithm is None:
+            from sage.calculus.calculus import automatic_algorithm
+            algorithm = automatic_algorithm()
+        if algorithm == 'maxima':
+            # much better to expand first, since it often doesn't work
+            # right otherwise!
+            if expand:
+                return self.parent()(self._maxima_().trigexpand().trigsimp())
+            else:
+                return self.parent()(self._maxima_().trigsimp())
+        if algorithm == 'mathilda':
+            from sage.interfaces.mathilda import mathilda
+            # Simplify first: it cancels what TrigExpand turns a rational
+            # function into, and TrigReduce after it keeps the reduction,
+            # which Simplify alone would undo.
+            code = ("TrigReduce[Simplify[TrigExpand[%s]]]" if expand
+                    else "TrigReduce[Simplify[%s]]")
+            result = mathilda("Quiet[%s]" % (code % self._mathilda_init_()))
+            return self.parent()(result.sage(
+                locals={str(v): v for v in self.variables()}))
+        raise ValueError(f"algorithm {algorithm} unknown to simplify_trig")
 
     trig_simplify = simplify_trig
 

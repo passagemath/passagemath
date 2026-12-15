@@ -750,8 +750,16 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
         """
         return self.parent()([x.simplify() for x in self.list()])
 
-    def simplify_trig(self):
+    def simplify_trig(self, algorithm=None):
         """
+        Apply :meth:`~sage.symbolic.expression.Expression.simplify_trig` to
+        each entry.
+
+        INPUT:
+
+        - ``algorithm`` -- (default: ``None``) the backend to use, see
+          :meth:`~sage.symbolic.expression.Expression.simplify_trig`
+
         EXAMPLES::
 
             sage: # needs sage.libs.maxima
@@ -764,7 +772,8 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
             [ cos(theta) -sin(theta)]
             [ sin(theta)  cos(theta)]
         """
-        return self._maxima_(maxima).trigexpand().trigsimp()._sage_()
+        return self.parent()([x.simplify_trig(algorithm=algorithm)
+                             for x in self.list()])
 
     def simplify_rational(self):
         """
