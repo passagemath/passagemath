@@ -2291,7 +2291,7 @@ cdef class NumberFieldElement(NumberFieldElement_base):
         Using the ``extend`` keyword::
 
             sage: K = QuadraticField(-5)
-            sage: z = K(-7).sqrt(extend=True); z                                        # needs sage.symbolic
+            sage: z = K(-7).sqrt(extend=True); z                                        # needs sage.symbolic sage.libs.maxima
             sqrt(-7)
             sage: CyclotomicField(4)(4).sqrt(extend=False)
             2
@@ -2413,7 +2413,7 @@ cdef class NumberFieldElement(NumberFieldElement_base):
         Test :issue:`14895`::
 
             sage: K.<sqrt2> = QuadraticField(2)
-            sage: 2^sqrt2                                                               # needs sage.symbolic
+            sage: 2^sqrt2                                                               # needs sage.symbolic sage.libs.maxima
             2^sqrt(2)
             sage: x = polygen(ZZ, 'x')
             sage: K.<a> = NumberField(x^2+1)
@@ -2933,16 +2933,16 @@ cdef class NumberFieldElement(NumberFieldElement_base):
         Now a more complicated example::
 
             sage: K.<a> = NumberField(x^3 + x - 1, embedding=0.68)                      # needs sage.symbolic
-            sage: b = SR(a); b  # indirect doctest                                      # needs sage.symbolic
+            sage: b = SR(a); b  # indirect doctest                                      # needs sage.symbolic sage.libs.maxima
             (1/18*sqrt(31)*sqrt(3) + 1/2)^(1/3) - 1/3/(1/18*sqrt(31)*sqrt(3) + 1/2)^(1/3)
-            sage: (b^3 + b - 1).canonicalize_radical()                                  # needs sage.symbolic
+            sage: (b^3 + b - 1).canonicalize_radical()                                  # needs sage.symbolic sage.libs.maxima
             0
 
         Make sure we got the right one::
 
             sage: CC(a)                                                                 # needs sage.symbolic
             0.682327803828019
-            sage: CC(b)                                                                 # needs sage.symbolic
+            sage: CC(b)                                                                 # needs sage.symbolic sage.libs.maxima
             0.682327803828019
 
         Special case for cyclotomic fields::
@@ -2970,7 +2970,7 @@ cdef class NumberFieldElement(NumberFieldElement_base):
         ::
 
             sage: K.<a> = NumberField(x^6-x^3-1, embedding=1)                           # needs sage.symbolic
-            sage: SR(a)                                                                 # needs sage.symbolic
+            sage: SR(a)                                                                 # needs sage.symbolic sage.libs.maxima
             (1/2*sqrt(5) + 1/2)^(1/3)
 
         In this field, general elements cannot be written in terms of
@@ -2991,9 +2991,9 @@ cdef class NumberFieldElement(NumberFieldElement_base):
 
             sage: K.<a> = NumberField(QQ['x']([6, -65, 163, -185, 81, -15, 1]), embedding=4.9)
             sage: b = a + a^3
-            sage: SR(b.minpoly()).solve(SR('x'), explicit_solutions=True)               # needs sage.symbolic
+            sage: SR(b.minpoly()).solve(SR('x'), explicit_solutions=True)               # needs sage.symbolic sage.libs.maxima
             []
-            sage: SR(b)                                                                 # needs sage.symbolic
+            sage: SR(b)                                                                 # needs sage.symbolic sage.libs.maxima
             1/8*(sqrt(4*(1/9*sqrt(109)*sqrt(3) + 2)^(1/3) - 4/3/(1/9*sqrt(109)*sqrt(3) + 2)^(1/3) + 17) + 5)^3
              + 1/2*sqrt(4*(1/9*sqrt(109)*sqrt(3) + 2)^(1/3) - 4/3/(1/9*sqrt(109)*sqrt(3) + 2)^(1/3) + 17) + 5/2
 

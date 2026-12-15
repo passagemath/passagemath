@@ -1067,8 +1067,10 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
 
     A product computed by Mathilda::
 
-        sage: x = var('x')                                                              # needs sage.symbolic
-        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda sage.libs.maxima
+        sage: # needs sage.symbolic sage.libs.mathilda
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: x = var('x')
+        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')
         5040
 
     As for the sum, the free symbols of the answer are bound when it is

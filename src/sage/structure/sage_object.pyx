@@ -605,8 +605,8 @@ cdef class SageObject:
 
             sage: t = log(sqrt(2) - 1) + log(sqrt(2) + 1); t                            # needs sage.symbolic
             log(sqrt(2) + 1) + log(sqrt(2) - 1)
-            sage: u = t.maxima_methods()                                                # needs sage.symbolic
-            sage: u.parent()                                                            # needs sage.symbolic
+            sage: u = t.maxima_methods()                                                # needs sage.symbolic sage.libs.maxima
+            sage: u.parent()                                                            # needs sage.symbolic sage.libs.maxima
             <class 'sage.symbolic.maxima_wrapper.MaximaWrapper'>
         """
         return type(self)

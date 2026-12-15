@@ -462,17 +462,17 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
         sage: x = var('x')
         sage: y = function('y')(x)
-        sage: desolve(diff(y,x) + y - 1, y)                                             # needs sage.libs.maxima
+        sage: desolve(diff(y,x) + y - 1, y)                                             # needs sage.calculus
         (_C + e^x)*e^(-x)
 
     ::
 
-        sage: f = desolve(diff(y,x) + y - 1, y, ics=[10,2]); f                          # needs sage.libs.maxima
+        sage: f = desolve(diff(y,x) + y - 1, y, ics=[10,2]); f                          # needs sage.calculus
         (e^10 + e^x)*e^(-x)
 
     ::
 
-        sage: plot(f)                                                                   # needs sage.libs.maxima sage.plot
+        sage: plot(f)                                                                   # needs sage.calculus sage.plot
         Graphics object consisting of 1 graphics primitive
 
     We can also solve second-order differential equations::
@@ -485,17 +485,17 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     ::
 
-        sage: f = desolve(de, y, [10,2,1]); f                                           # needs sage.libs.maxima
+        sage: f = desolve(de, y, [10,2,1]); f                                           # needs sage.calculus
         -x + 7*e^(x - 10) + 5*e^(-x + 10)
 
     ::
 
-        sage: f(x=10)                                                                   # needs sage.libs.maxima
+        sage: f(x=10)                                                                   # needs sage.calculus
         2
 
     ::
 
-        sage: diff(f,x)(x=10)                                                           # needs sage.libs.maxima
+        sage: diff(f,x)(x=10)                                                           # needs sage.calculus
         1
 
     ::
@@ -506,7 +506,7 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     ::
 
-        sage: desolve(de, y, [0,1,pi/2,4])                                              # needs sage.libs.maxima
+        sage: desolve(de, y, [0,1,pi/2,4])                                              # needs sage.calculus
         cos(x) + 4*sin(x)
 
     ::
@@ -567,7 +567,7 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     Linear equation - Sage returns the expression on the right hand side only::
 
-        sage: desolve(diff(y,x) + y == cos(x), y)                                       # needs sage.libs.maxima
+        sage: desolve(diff(y,x) + y == cos(x), y)                                       # needs sage.calculus
         1/2*((cos(x) + sin(x))*e^x + 2*_C)*e^(-x)
 
     ::
@@ -761,12 +761,12 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
         sage: x = var('x')
         sage: y = function('y')(x)
-        sage: desolve(diff(y,x,x) == 0, y, [0,0,1])                                     # needs sage.libs.maxima
+        sage: desolve(diff(y,x,x) == 0, y, [0,0,1])                                     # needs sage.calculus
         x
 
     ::
 
-        sage: desolve(diff(y,x,x) == 0, y, [0,1,1])                                     # needs sage.libs.maxima
+        sage: desolve(diff(y,x,x) == 0, y, [0,1,1])                                     # needs sage.calculus
         x + 1
 
     :issue:`9835` fixed::
@@ -1095,12 +1095,12 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm=None):
 
     Now we give some initial conditions::
 
-        sage: sol = desolve_system([de1, de2], [x,y], ics=[0,1,2]); sol                 # needs sage.libs.maxima
+        sage: sol = desolve_system([de1, de2], [x,y], ics=[0,1,2]); sol                 # needs sage.calculus
         [x(t) == -sin(t) + 1, y(t) == cos(t) + 1]
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: solnx, solny = sol[0].rhs(), sol[1].rhs()
         sage: plot([solnx,solny],(0,1))  # not tested
         sage: parametric_plot((solnx,solny),(0,1))  # not tested
@@ -1125,19 +1125,19 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm=None):
         sage: des = [de1,de2]
         sage: ics = [0,1,-1]
         sage: vars = [x,y]
-        sage: sol = desolve_system(des, vars, ics); sol                                 # needs sage.libs.maxima
+        sage: sol = desolve_system(des, vars, ics); sol                                 # needs sage.calculus
         [x(t) == 2*sin(t) + 1, y(t) == -2*cos(t) + 1]
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: solx, soly = sol[0].rhs(), sol[1].rhs()
         sage: RR(solx(t=3))
         1.28224001611973
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: P1 = plot([solx,soly], (0,1))                                             # needs sage.plot
         sage: P2 = parametric_plot((solx,soly), (0,1))                                  # needs sage.plot
 

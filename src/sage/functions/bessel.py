@@ -162,7 +162,7 @@ EXAMPLES:
     Symbolically solve a second order differential equation with initial
     conditions `y(1) = a` and `y'(1) = b` in terms of Bessel functions::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: y = function('y')(x)
         sage: a, b = var('a, b')
         sage: diffeq = x^2*diff(y,x,x) + x*diff(y,x) + x^2*y == 0
@@ -1145,7 +1145,7 @@ def Bessel(*args, **kwds):
 
     Conversion to other systems::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: x,y = var('x,y')
         sage: f = Bessel(typ='K')(x,y)
         sage: expected = f.derivative(y)
@@ -1157,7 +1157,7 @@ def Bessel(*args, **kwds):
     satisfies `y(1) = 1` and `y'(1) = 1`, then verify the initial conditions
     and plot it::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: y = function('y')(x)
         sage: diffeq = x^2*diff(y,x,x) + x*diff(y,x) + x^2*y == 0
         sage: f = desolve(diffeq, y, [1, 1, 1]); f
@@ -1171,13 +1171,13 @@ def Bessel(*args, **kwds):
         sage: fp.subs(x=1).n()
         1.00000000000000
 
-        sage: f.subs(x=1).simplify_full()  # symbolic verification                      # needs sage.symbolic
+        sage: f.subs(x=1).simplify_full()  # symbolic verification                      # needs sage.symbolic sage.libs.maxima
         1
-        sage: fp = f.diff(x)                                                            # needs sage.symbolic
-        sage: fp.subs(x=1).simplify_full()                                              # needs sage.symbolic
+        sage: fp = f.diff(x)                                                            # needs sage.symbolic sage.libs.maxima
+        sage: fp.subs(x=1).simplify_full()                                              # needs sage.symbolic sage.libs.maxima
         1
 
-        sage: plot(f, (x,0,5))                                                          # needs sage.plot sage.symbolic
+        sage: plot(f, (x,0,5))                                                          # needs sage.plot sage.symbolic sage.libs.maxima
         Graphics object consisting of 1 graphics primitive
 
     Plotting::
@@ -1270,7 +1270,7 @@ class Function_Struve_H(BuiltinFunction):
         r"""
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: n = var('n')
             sage: maxima("struve_h(n,x);").sage()
             struve_H(n, x)
@@ -1385,7 +1385,7 @@ class Function_Struve_L(BuiltinFunction):
         r"""
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: n = var('n')
             sage: maxima("struve_l(n,x);").sage()
             struve_L(n, x)

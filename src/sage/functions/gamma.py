@@ -120,7 +120,7 @@ class Function_gamma(GinacFunction):
         convert back to Sage::
 
             sage: z = var('z')                                                          # needs sage.symbolic
-            sage: maxima(gamma1(z)).sage()                                              # needs sage.symbolic
+            sage: maxima(gamma1(z)).sage()                                              # needs sage.symbolic sage.libs.maxima
             gamma(z)
             sage: latex(gamma1(z))                                                      # needs sage.symbolic
             \Gamma\left(z\right)
@@ -339,9 +339,9 @@ class Function_gamma_inc(BuiltinFunction):
             0.0404276819945128
 
             sage: x, y = var('x,y')                                                     # needs sage.symbolic
-            sage: gamma_inc(x,y).diff(x)                                                # needs sage.symbolic
+            sage: gamma_inc(x,y).diff(x)                                                # needs sage.symbolic sage.libs.maxima
             diff(gamma(x, y), x)
-            sage: (gamma_inc(x, x + 1).diff(x)).simplify()                              # needs sage.symbolic
+            sage: (gamma_inc(x, x + 1).diff(x)).simplify()                              # needs sage.symbolic sage.libs.maxima
             -(x + 1)^(x - 1)*e^(-x - 1) + D[0](gamma)(x, x + 1)
 
         TESTS:
@@ -532,7 +532,7 @@ class Function_gamma_inc_lower(BuiltinFunction):
 
             sage: gamma_inc_lower(x, x)._sympy_()                                       # needs sympy sage.symbolic
             lowergamma(x, x)
-            sage: maxima(gamma_inc_lower(x, x))                                         # needs sage.symbolic
+            sage: maxima(gamma_inc_lower(x, x))                                         # needs sage.symbolic sage.libs.maxima
             gamma_incomplete_lower(_SAGE_VAR_x,_SAGE_VAR_x)
 
         .. SEEALSO::
@@ -621,9 +621,9 @@ class Function_gamma_inc_lower(BuiltinFunction):
         EXAMPLES::
 
             sage: x, y = var('x,y')                                                     # needs sage.symbolic
-            sage: gamma_inc_lower(x, y).diff(y)                                         # needs sage.symbolic
+            sage: gamma_inc_lower(x, y).diff(y)                                         # needs sage.symbolic sage.libs.maxima
             y^(x - 1)*e^(-y)
-            sage: gamma_inc_lower(x, y).diff(x)                                         # needs sage.symbolic
+            sage: gamma_inc_lower(x, y).diff(x)                                         # needs sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             NotImplementedError: cannot differentiate gamma_inc_lower in the first parameter
@@ -885,9 +885,9 @@ class Function_psi2(GinacFunction):
         These are indirect doctests for this function.::
 
             sage: from sage.functions.gamma import psi2
-            sage: psi2(2, x)._maxima_()                                                 # needs sage.symbolic
+            sage: psi2(2, x)._maxima_()                                                 # needs sage.symbolic sage.libs.maxima
             psi[2](_SAGE_VAR_x)
-            sage: psi2(4, x)._maxima_()                                                 # needs sage.symbolic
+            sage: psi2(4, x)._maxima_()                                                 # needs sage.symbolic sage.libs.maxima
             psi[4](_SAGE_VAR_x)
         """
         args_maxima = []

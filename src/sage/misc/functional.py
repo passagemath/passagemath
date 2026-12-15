@@ -155,7 +155,7 @@ def characteristic_polynomial(x, var='x'):
     variables used within the matrix, and that non-integral powers of
     variables do not confuse the computation (:issue:`14403`)::
 
-        sage: # needs sage.libs.pari sage.symbolic
+        sage: # needs sage.libs.pari sage.symbolic sage.libs.maxima
         sage: y = var('y')
         sage: a = matrix([[x,0,0,0], [0,1,0,0], [0,0,1,0], [0,0,0,1]])
         sage: characteristic_polynomial(a).list()
@@ -512,12 +512,12 @@ def symbolic_sum(expression, *args, **kwds):
 
     ::
 
-        sage: sum((-1)^k * binomial(n, k), k, 0, n)                                     # needs sage.symbolic
+        sage: sum((-1)^k * binomial(n, k), k, 0, n)                                     # needs sage.symbolic sage.libs.maxima
         0
 
     ::
 
-        sage: sum(2^(-k)/(k*(k+1)), k, 1, oo)                                           # needs sage.symbolic
+        sage: sum(2^(-k)/(k*(k+1)), k, 1, oo)                                           # needs sage.symbolic sage.libs.maxima
         -log(2) + 1
 
     Another binomial identity (:issue:`7952`)::
@@ -525,12 +525,12 @@ def symbolic_sum(expression, *args, **kwds):
         sage: t, k, i = var('t,k,i')                                                    # needs sage.symbolic
         sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # needs sage.symbolic  # random - depends on maxima version
         binomial(k + t + 1, k)
-        sage: bool(s == binomial(k + t + 1, k))                                         # needs sage.symbolic
+        sage: bool(s == binomial(k + t + 1, k))                                         # needs sage.symbolic sage.libs.maxima
         True
 
     Summing a hypergeometric term::
 
-        sage: sum(binomial(n, k) * factorial(k) / factorial(n+1+k), k, 0, n)            # needs sage.symbolic
+        sage: sum(binomial(n, k) * factorial(k) / factorial(n+1+k), k, 0, n)            # needs sage.symbolic sage.libs.maxima
         1/2*sqrt(pi)/factorial(n + 1/2)
 
     We check a well known identity::
@@ -541,7 +541,7 @@ def symbolic_sum(expression, *args, **kwds):
     A geometric sum::
 
         sage: a, q = var('a, q')                                                        # needs sage.symbolic
-        sage: sum(a*q^k, k, 0, n)                                                       # needs sage.symbolic
+        sage: sum(a*q^k, k, 0, n)                                                       # needs sage.symbolic sage.libs.maxima
         (a*q^(n + 1) - a)/(q - 1)
 
     The geometric series::
@@ -555,7 +555,7 @@ def symbolic_sum(expression, *args, **kwds):
 
         sage: forget()                                                                  # needs sage.symbolic
         sage: assume(q > 1)                                                             # needs sage.symbolic
-        sage: sum(a * q^k, k, 0, oo)                                                    # needs sage.symbolic
+        sage: sum(a * q^k, k, 0, oo)                                                    # needs sage.symbolic sage.libs.maxima
         Traceback (most recent call last):
         ...
         ValueError: Sum is divergent.
@@ -710,7 +710,7 @@ def integral(x, *args, **kwds):
 
     Specific algorithm can be used for integration::
 
-        sage: integral(sin(x)^2, x, algorithm='maxima')                                 # needs sage.symbolic
+        sage: integral(sin(x)^2, x, algorithm='maxima')                                 # needs sage.symbolic sage.libs.maxima
         1/2*x - 1/4*sin(2*x)
         sage: integral(sin(x)^2, x, algorithm='sympy')                                  # needs sage.symbolic
         -1/2*cos(x)*sin(x) + 1/2*x
@@ -732,7 +732,7 @@ def integral(x, *args, **kwds):
     with the default settings, so we temporarily use the Maxima
     setting ``domain: real``::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: sage.calculus.calculus.maxima('domain: real')
         real
         sage: f = exp(-x) * sinh(sqrt(x))
@@ -946,7 +946,7 @@ def krull_dimension(x):
         0
         sage: ZZ.krull_dimension()
         1
-        sage: ZZ[sqrt(5)].krull_dimension()                                             # needs fpylll sage.rings.number_field sage.symbolic
+        sage: ZZ[sqrt(5)].krull_dimension()                                             # needs fpylll sage.rings.number_field sage.symbolic sage.libs.maxima
         1
         sage: U.<x,y,z> = PolynomialRing(ZZ, 3); U
         Multivariate Polynomial Ring in x, y, z over Integer Ring
