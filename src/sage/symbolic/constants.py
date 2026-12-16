@@ -495,14 +495,14 @@ class Constant:
 
             sage: from sage.symbolic.constants import Constant
             sage: p = Constant('p', conversions=dict(maxima='%pi'))
-            sage: p._maxima_init_()                                                     # needs sage.libs.maxima
+            sage: p._maxima_init_()                                                     # needs sage.calculus
             '%pi'
 
         The above ``_maxima_init_`` is constructed like ``mi`` below::
 
             sage: from functools import partial
             sage: mi = partial(p._generic_interface_init, '%pi')
-            sage: mi()                                                                  # needs sage.libs.maxima
+            sage: mi()                                                                  # needs sage.calculus
             '%pi'
         """
         return value

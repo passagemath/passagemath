@@ -180,7 +180,7 @@ class Function_exp(GinacFunction):
 
             sage: loads(dumps(exp))
             exp
-            sage: maxima(exp(x))._sage_()                                               # needs sage.symbolic
+            sage: maxima(exp(x))._sage_()                                               # needs sage.symbolic sage.libs.maxima
             e^x
         """
         GinacFunction.__init__(self, "exp", latex_name=r"\exp",
@@ -261,7 +261,7 @@ class Function_log1(GinacFunction):
 
             sage: loads(dumps(ln))
             log
-            sage: maxima(ln(x))._sage_()                                                # needs sage.symbolic
+            sage: maxima(ln(x))._sage_()                                                # needs sage.symbolic sage.libs.maxima
             log(x)
         """
         GinacFunction.__init__(self, 'log', latex_name=r'\log',
@@ -383,11 +383,11 @@ class Function_polylog(GinacFunction):
 
         Check if :issue:`8459` is fixed::
 
-            sage: t = maxima(polylog(5,x)).sage(); t                                    # needs sage.symbolic
+            sage: t = maxima(polylog(5,x)).sage(); t                                    # needs sage.symbolic sage.libs.maxima
             polylog(5, x)
-            sage: t.operator() == polylog                                               # needs sage.symbolic
+            sage: t.operator() == polylog                                               # needs sage.symbolic sage.libs.maxima
             True
-            sage: t.subs(x=.5).n()                                                      # needs sage.symbolic
+            sage: t.subs(x=.5).n()                                                      # needs sage.symbolic sage.libs.maxima
             0.50840057924226...
 
         Check if :issue:`18386` is fixed::
@@ -433,9 +433,9 @@ class Function_polylog(GinacFunction):
 
         These are indirect doctests for this function::
 
-            sage: polylog(2, x)._maxima_()                                              # needs sage.symbolic
+            sage: polylog(2, x)._maxima_()                                              # needs sage.symbolic sage.libs.maxima
             li[2](_SAGE_VAR_x)
-            sage: polylog(4, x)._maxima_()                                              # needs sage.symbolic
+            sage: polylog(4, x)._maxima_()                                              # needs sage.symbolic sage.libs.maxima
             polylog(4,_SAGE_VAR_x)
         """
         args_maxima = []
@@ -627,10 +627,10 @@ class Function_lambert_w(BuiltinFunction):
 
     Solutions to certain exponential equations are returned in terms of lambert_w::
 
-        sage: S = solve(e^(5*x)+x==0, x, to_poly_solve=True)                            # needs sage.symbolic
-        sage: z = S[0].rhs(); z                                                         # needs sage.symbolic
+        sage: S = solve(e^(5*x)+x==0, x, to_poly_solve=True)                            # needs sage.symbolic sage.libs.maxima
+        sage: z = S[0].rhs(); z                                                         # needs sage.symbolic sage.libs.maxima
         -1/5*lambert_w(5)
-        sage: N(z)                                                                      # needs sage.symbolic
+        sage: N(z)                                                                      # needs sage.symbolic sage.libs.maxima
         -0.265344933048440
 
     Check the defining equation numerically at `z=5`::
@@ -650,11 +650,11 @@ class Function_lambert_w(BuiltinFunction):
 
     Integration (of the principal branch) is evaluated using Maxima::
 
-        sage: integrate(lambert_w(x), x)                                                # needs sage.symbolic
+        sage: integrate(lambert_w(x), x)                                                # needs sage.symbolic sage.libs.maxima
         (lambert_w(x)^2 - lambert_w(x) + 1)*x/lambert_w(x)
-        sage: integrate(lambert_w(x), x, 0, 1)                                          # needs sage.symbolic
+        sage: integrate(lambert_w(x), x, 0, 1)                                          # needs sage.symbolic sage.libs.maxima
         (lambert_w(1)^2 - lambert_w(1) + 1)/lambert_w(1) - 1
-        sage: integrate(lambert_w(x), x, 0, 1.0)                                        # needs sage.symbolic
+        sage: integrate(lambert_w(x), x, 0, 1.0)                                        # needs sage.symbolic sage.libs.maxima
         0.3303661247616807
 
     Warning: The integral of a non-principal branch is not implemented,
@@ -868,16 +868,16 @@ class Function_lambert_w(BuiltinFunction):
 
         These are indirect doctests for this function.::
 
-            sage: lambert_w(0, x)._maxima_()                                            # needs sage.symbolic
+            sage: lambert_w(0, x)._maxima_()                                            # needs sage.symbolic sage.libs.maxima
             lambert_w(_SAGE_VAR_x)
-            sage: lambert_w(1, x)._maxima_()                                            # needs sage.symbolic
+            sage: lambert_w(1, x)._maxima_()                                            # needs sage.symbolic sage.libs.maxima
             generalized_lambert_w(1,_SAGE_VAR_x)
 
         TESTS::
 
-            sage: lambert_w(x)._maxima_()._sage_()                                      # needs sage.symbolic
+            sage: lambert_w(x)._maxima_()._sage_()                                      # needs sage.symbolic sage.libs.maxima
             lambert_w(x)
-            sage: lambert_w(2, x)._maxima_()._sage_()                                   # needs sage.symbolic
+            sage: lambert_w(2, x)._maxima_()._sage_()                                   # needs sage.symbolic sage.libs.maxima
             lambert_w(2, x)
         """
         if isinstance(z, str):
@@ -1031,7 +1031,7 @@ class Function_exp_polar(BuiltinFunction):
 
         Check that :issue:`24441` is fixed::
 
-            sage: exp_polar(arcsec(jacobi_sn(1.1*I*x, x)))  # should be fast            # needs sage.symbolic
+            sage: exp_polar(arcsec(jacobi_sn(1.1*I*x, x)))  # should be fast            # needs sage.symbolic sage.libs.maxima
             exp_polar(arcsec(jacobi_sn(1.10000000000000*I*x, x)))
         """
         try:
@@ -1101,7 +1101,7 @@ class Function_harmonic_number_generalized(BuiltinFunction):
     Solutions to certain sums are returned in terms of harmonic numbers::
 
         sage: k = var('k')                                                              # needs sage.symbolic
-        sage: sum(1/k^7,k,1,x)                                                          # needs sage.symbolic
+        sage: sum(1/k^7,k,1,x)                                                          # needs sage.symbolic sage.libs.maxima
         harmonic_number(x, 7)
 
     Check the defining integral at a random integer::
@@ -1126,7 +1126,7 @@ class Function_harmonic_number_generalized(BuiltinFunction):
 
             sage: loads(dumps(harmonic_number(x, 5)))                                   # needs sage.symbolic
             harmonic_number(x, 5)
-            sage: harmonic_number(x, x)._sympy_()                                       # needs sympy sage.symbolic
+            sage: harmonic_number(x, x)._sympy_()                                       # needs sympy sage.symbolic sage.libs.maxima
             harmonic(x, x)
         """
         BuiltinFunction.__init__(self, "harmonic_number", nargs=2,
@@ -1215,9 +1215,9 @@ class Function_harmonic_number_generalized(BuiltinFunction):
         """
         EXAMPLES::
 
-            sage: maxima_calculus(harmonic_number(x, 2))                                # needs sage.symbolic
+            sage: maxima_calculus(harmonic_number(x, 2))                                # needs sage.symbolic sage.libs.maxima
             gen_harmonic_number(2,_SAGE_VAR_x)
-            sage: maxima_calculus(harmonic_number(3, harmonic_number(x,3), hold=True))  # needs sage.symbolic
+            sage: maxima_calculus(harmonic_number(3, harmonic_number(x,3), hold=True))  # needs sage.symbolic sage.libs.maxima
             1/3^gen_harmonic_number(3,_SAGE_VAR_x)+1/2^gen_harmonic_number(3,_SAGE_VAR_x)+1
         """
         if isinstance(n, str):
@@ -1240,7 +1240,7 @@ class Function_harmonic_number_generalized(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.symbolic sage.libs.maxima
             sage: k,m,n = var('k,m,n')
             sage: sum(1/k, k, 1, x).diff(x)
             1/6*pi^2 - harmonic_number(x, 2)
@@ -1298,7 +1298,7 @@ class _Function_swap_harmonic(BuiltinFunction):
 
     EXAMPLES::
 
-        sage: # needs sage.symbolic
+        sage: # needs sage.symbolic sage.libs.maxima
         sage: maxima(harmonic_number(x, 2))  # maxima expect interface
         gen_harmonic_number(2,_SAGE_VAR_x)
         sage: from sage.calculus.calculus import symbolic_expression_from_maxima_string as sefms
@@ -1344,7 +1344,7 @@ class Function_harmonic_number(BuiltinFunction):
         EXAMPLES::
 
             sage: k = var('k')                                                          # needs sage.symbolic
-            sage: loads(dumps(sum(1/k, k, 1, x)))                                       # needs sage.symbolic
+            sage: loads(dumps(sum(1/k, k, 1, x)))                                       # needs sage.symbolic sage.libs.maxima
             harmonic_number(x)
             sage: harmonic_number(x)._sympy_()                                          # needs sympy sage.symbolic
             harmonic(x)
@@ -1403,7 +1403,7 @@ class Function_harmonic_number(BuiltinFunction):
         EXAMPLES::
 
             sage: k = var('k')                                                          # needs sage.symbolic
-            sage: sum(1/k, k, 1, x).diff(x)                                             # needs sage.symbolic
+            sage: sum(1/k, k, 1, x).diff(x)                                             # needs sage.symbolic sage.libs.maxima
             1/6*pi^2 - harmonic_number(x, 2)
         """
         return zeta(2) - harmonic_number(z, 2)
@@ -1413,7 +1413,7 @@ class Function_harmonic_number(BuiltinFunction):
         EXAMPLES::
 
             sage: k = var('k')                                                          # needs sage.symbolic
-            sage: latex(sum(1/k, k, 1, x))                                              # needs sage.symbolic
+            sage: latex(sum(1/k, k, 1, x))                                              # needs sage.symbolic sage.libs.maxima
             H_{x}
         """
         return r"H_{%s}" % z
