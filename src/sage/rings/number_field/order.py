@@ -1183,20 +1183,20 @@ class Order(Parent, sage.rings.abc.Order):
 
         EXAMPLES::
 
-            sage: ZZ[2^(1/3)].class_number()                                            # needs fpylll sage.symbolic
+            sage: ZZ[2^(1/3)].class_number()                                            # needs fpylll sage.symbolic sage.libs.maxima
             1
-            sage: QQ[sqrt(-23)].maximal_order().class_number()                          # needs fpylll sage.symbolic
+            sage: QQ[sqrt(-23)].maximal_order().class_number()                          # needs fpylll sage.symbolic sage.libs.maxima
             3
-            sage: ZZ[120*sqrt(-23)].class_number()                                      # needs fpylll sage.symbolic
+            sage: ZZ[120*sqrt(-23)].class_number()                                      # needs fpylll sage.symbolic sage.libs.maxima
             288
 
         Note that non-maximal orders are only supported in quadratic fields::
 
-            sage: ZZ[120*sqrt(-23)].class_number()                                      # needs fpylll sage.symbolic
+            sage: ZZ[120*sqrt(-23)].class_number()                                      # needs fpylll sage.symbolic sage.libs.maxima
             288
-            sage: ZZ[100*sqrt(3)].class_number()                                        # needs fpylll sage.symbolic
+            sage: ZZ[100*sqrt(3)].class_number()                                        # needs fpylll sage.symbolic sage.libs.maxima
             4
-            sage: ZZ[11*2^(1/3)].class_number()                                         # needs fpylll sage.symbolic
+            sage: ZZ[11*2^(1/3)].class_number()                                         # needs fpylll sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             NotImplementedError: computation of class numbers of non-maximal orders

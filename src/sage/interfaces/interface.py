@@ -1044,7 +1044,7 @@ class InterfaceElement(Element):
             sage: mathematica('10.^80')._sage_repr()  # optional - mathematica
             '1.e80'
             sage: mathilda('10.^80')._sage_repr()     # needs sage.libs.mathilda
-            '1e+80'
+            '1.0e80'
 
         AUTHORS:
 

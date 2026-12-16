@@ -1067,8 +1067,10 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
 
     A product computed by Mathilda::
 
-        sage: x = var('x')                                                              # needs sage.symbolic
-        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')                        # needs sage.libs.mathilda sage.libs.maxima
+        sage: # needs sage.symbolic sage.libs.mathilda
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: x = var('x')
+        sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')
         5040
 
     As for the sum, the free symbols of the answer are bound when it is
@@ -2452,8 +2454,7 @@ def inverse_laplace(ex, s, t, algorithm=None):
 
       - ``'giac'`` -- use Giac (optional)
 
-      - ``'mathilda'`` -- use Mathilda (optional); Mathilda 0.6764 has no
-        inverse Laplace transform, so this returns the formal wrapper
+      - ``'mathilda'`` -- use Mathilda (optional)
 
       ``None`` selects Maxima, or Mathilda when Maxima is not available; an
       explicitly given algorithm is used as given.
@@ -2569,11 +2570,17 @@ def inverse_laplace(ex, s, t, algorithm=None):
         sage: inverse_laplace(cos(s), s, t, algorithm='giac')
         ilt(cos(s), t, s)
 
-    Mathilda knows no inverse Laplace transform (as of 0.6764), so it returns
-    the formal wrapper, as Maxima does::
+    Mathilda has an inverse Laplace transform of rational functions::
 
         sage: inverse_laplace(1/(s^2 + 1), s, t, algorithm='mathilda')                  # needs sage.libs.mathilda
-        ilt(1/(s^2 + 1), s, t)
+        sin(t)
+        sage: inverse_laplace(1/s^2, s, t, algorithm='mathilda')                        # needs sage.libs.mathilda
+        t
+
+    Testing the same with Mathilda::
+
+        sage: inverse_laplace(cos(s), s, t, algorithm='mathilda')                       # needs sage.libs.mathilda
+        ilt(cos(s), s, t)
     """
     if not isinstance(ex, Expression):
         ex = SR(ex)
@@ -2619,8 +2626,7 @@ def inverse_laplace(ex, s, t, algorithm=None):
                                                          t._mathilda_init_())
         result = mathilda("Quiet[%s]" % input)
         if 'InverseLaplaceTransform' in str(result):
-            # Mathilda (0.6764) knows LaplaceTransform but no inverse of it, so
-            # it echoes the call for every input.
+            # Mathilda echoes a transform it cannot compute.
             return dummy_inverse_laplace(ex, s, t)
         return result.sage(locals={str(v): v for v in ex.variables() + (s, t)})
 

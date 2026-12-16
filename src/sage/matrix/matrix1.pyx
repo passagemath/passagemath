@@ -248,11 +248,11 @@ cdef class Matrix(Matrix0):
             [0 1 2]
             [3 4 5]
             [6 7 8]
-            sage: m._maxima_init_()                                                     # needs sage.symbolic
+            sage: m._maxima_init_()                                                     # needs sage.symbolic sage.libs.maxima
             'matrix([0,1,2],[3,4,5],[6,7,8])'
-            sage: a = maxima(m); a                                                      # needs sage.symbolic
+            sage: a = maxima(m); a                                                      # needs sage.symbolic sage.libs.maxima
             matrix([0,1,2],[3,4,5],[6,7,8])
-            sage: a.charpoly('x').expand()                                              # needs sage.symbolic
+            sage: a.charpoly('x').expand()                                              # needs sage.symbolic sage.libs.maxima
             ...-x^3...+12*x^2+18*x
             sage: m.charpoly()
             x^3 - 12*x^2 - 18*x

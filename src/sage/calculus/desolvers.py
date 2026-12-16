@@ -120,6 +120,225 @@ def fricas_desolve(de, dvar, ics, ivar):
     return y
 
 
+def _mathilda_dsolve(de, dvar, ics, ivar):
+    r"""
+    Solve an ODE, IVP or BVP using Mathilda's ``DSolve``.
+
+    INPUT:
+
+    - ``de`` -- an expression or equation representing the ODE
+    - ``dvar`` -- the dependent variable, as a function of ``ivar``
+    - ``ics`` -- ``None``, or a list of initial or boundary values; see
+      :func:`desolve`
+    - ``ivar`` -- the independent variable
+
+    Mathilda reports the solution as a function; the return value is its
+    right hand side, which is what :func:`desolve` returns for the other
+    algorithms.
+
+    Mathilda names the constants of integration ``C[1]``, ``C[2]``, ...; they
+    are renamed to ``_C`` for a single one and to ``_K1``, ``_K2``, ... for
+    several, as the Maxima backend names them.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.desolvers import _mathilda_dsolve
+        sage: x = var('x')
+        sage: y = function('y')(x)
+        sage: _mathilda_dsolve(diff(y, x) == y, y, None, x)                     # needs sage.libs.mathilda
+        _C*e^x
+        sage: _mathilda_dsolve(diff(y, x) == y, y, [0, 3], x)                   # needs sage.libs.mathilda
+        3*e^x
+        sage: _mathilda_dsolve(diff(y, x, 2) + y == 0, y, None, x)              # needs sage.libs.mathilda
+        _K1*cos(x) - _K2*sin(x)
+    """
+    from sage.interfaces.mathilda import mathilda
+    from sage.structure.element import Expression
+    from sage.symbolic.ring import SR
+
+    ivar = SR(ivar)
+    if isinstance(de, Expression) and de.is_relational():
+        equation = str(de._mathilda_init_())
+    else:
+        # desolve() hands the equation over as one side of "== 0" already
+        equation = "%s == 0" % de._mathilda_init_()
+    equations = [equation]
+    if ics is not None:
+        # The initial conditions go into the same DSolve call; Mathilda takes
+        # a derivative at a point as it is.
+        x0 = ics[0]
+        equations.append(str((dvar.subs({ivar: x0}) == ics[1])._mathilda_init_()))
+        if len(ics) == 3:
+            d0 = dvar.diff(ivar).subs({ivar: x0})
+            equations.append(str((d0 == ics[2])._mathilda_init_()))
+        elif len(ics) == 4:
+            x1 = ics[2]
+            equations.append(str((dvar.subs({ivar: x1}) == ics[3])._mathilda_init_()))
+        elif len(ics) != 2:
+            raise ValueError("initial conditions must be [x0, y0], "
+                             "[x0, y0, dy0] or [x0, y0, x1, y1], not %s"
+                             % (ics,))
+    if len(equations) == 1:
+        system = equations[0]
+    else:
+        system = "{%s}" % ", ".join(equations)
+    dvar_str = dvar._mathilda_init_()
+    code = "DSolve[%s, %s, %s]" % (system, dvar_str, ivar._mathilda_init_())
+    solved = str(mathilda("Quiet[%s]" % code)).strip()
+    if 'DSolve' in solved or solved == '{}':
+        raise NotImplementedError("Mathilda was unable to solve this ODE.")
+    if str(mathilda("Quiet[Head[First[First[%s]]]]" % code)).strip() != 'Rule':
+        # DSolve also answers with an equation that defines the solution
+        # implicitly; that equation holds an unevaluated integral, which the
+        # conversion to Sage does not know.
+        raise NotImplementedError("Mathilda reports an implicit solution, "
+                                  "which cannot be converted to Sage")
+    value = str(mathilda("Quiet[Last[First[First[%s]]]]" % code)).strip()
+    value, constants = _mathilda_rename_constants(value)
+    bound = {str(v): SR(v) for v in de.variables()}
+    bound.update({str(v): SR(v) for v in dvar.variables()})
+    bound.update(constants)
+    return mathilda(value).sage(locals=bound)
+
+
+def _mathilda_rename_constants(value):
+    r"""
+    Replace Mathilda's constants of integration by their Sage names.
+
+    The text is returned with ``C[1]``, ``C[2]``, ... replaced by the
+    placeholders ``C1``, ``C2``, ..., together with the binding of those
+    placeholders to the symbols ``_C`` for a single constant and ``_K1``,
+    ``_K2``, ... for several, as the other backends name them.
+
+    The placeholders cannot be the names themselves: reading Mathilda output
+    does not continue an identifier over an underscore, so a symbol named
+    ``_C`` would be glued to whatever precedes it.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.desolvers import _mathilda_rename_constants
+        sage: _mathilda_rename_constants('E^x C[1]')
+        ('E^x C1', {'C1': _C})
+        sage: _mathilda_rename_constants('C[1] Cos[x] - C[2] Sin[x]')
+        ('C1 Cos[x] - C2 Sin[x]', {'C1': _K1, 'C2': _K2})
+    """
+    import re
+    from sage.symbolic.ring import SR
+
+    indices = sorted({int(i) for i in re.findall(r"\bC\[(\d+)\]", value)})
+    bound = {}
+    for i in indices:
+        name = "_C" if indices == [1] else "_K%d" % i
+        bound["C%d" % i] = SR.var(name)
+    value = re.sub(r"\bC\[(\d+)\]", r"C\1", value)
+    return value, bound
+
+
+def mathilda_desolve(de, dvar, ics, ivar):
+    r"""
+    Solve an ODE, IVP or BVP using Mathilda.
+
+    EXAMPLES::
+
+        sage: x = var('x')
+        sage: y = function('y')(x)
+        sage: desolve(diff(y, x) + y - 1, y, algorithm='mathilda')              # needs sage.libs.mathilda
+        (_C + e^x)*e^(-x)
+        sage: desolve(diff(y, x) + y - 1, y, algorithm='mathilda').expand()     # needs sage.libs.mathilda
+        _C*e^(-x) + 1
+
+        sage: desolve(diff(y, x) == y^2, y, algorithm='mathilda')               # needs sage.libs.mathilda
+        1/(_C - x)
+
+    Initial conditions, including a derivative one::
+
+        sage: desolve(diff(y, x) == y, y, ics=[0, 3], algorithm='mathilda')     # needs sage.libs.mathilda
+        3*e^x
+        sage: desolve(diff(y, x, 2) + y == 0, y, ics=[0, 1, 0],                 # needs sage.libs.mathilda
+        ....:         algorithm='mathilda')
+        cos(x)
+
+    A boundary value problem::
+
+        sage: desolve(diff(y, x, 2) + y == 0, y, ics=[0, 1, 1, 2],              # needs sage.libs.mathilda
+        ....:         algorithm='mathilda')
+        -(cot(1) - 2*csc(1))*sin(x) + cos(x)
+
+    An equation Mathilda does not solve::
+
+        sage: desolve(diff(y, x) == sin(y)*log(y), y, algorithm='mathilda')     # needs sage.libs.mathilda
+        Traceback (most recent call last):
+        ...
+        NotImplementedError: Mathilda reports an implicit solution, which cannot be converted to Sage
+
+        The other options of :func:`desolve` are Maxima's::
+
+        sage: desolve(diff(y, x) == y, y, algorithm='mathilda', show_method=True)  # needs sage.libs.mathilda
+        Traceback (most recent call last):
+        ...
+        ValueError: algorithm='mathilda' does not report the method it used
+    """
+    return _mathilda_dsolve(de, dvar, ics, ivar)
+
+
+def mathilda_desolve_system(des, dvars, ics, ivar):
+    r"""
+    Solve a system of first order ODEs using Mathilda.
+
+    EXAMPLES::
+
+        sage: t = var('t')
+        sage: x = function('x')(t)
+        sage: y = function('y')(t)
+        sage: de1 = diff(x, t) + y - 1 == 0
+        sage: de2 = diff(y, t) - x + 1 == 0
+        sage: desolve_system([de1, de2], [x, y], algorithm='mathilda')          # needs sage.libs.mathilda
+        [x(t) == _K1*cos(t) - _K2*sin(t) + 1, y(t) == _K2*cos(t) + _K1*sin(t) + 1]
+
+    With initial conditions::
+
+        sage: desolve_system([de1, de2], [x, y], ics=[0, 1, 2],                # needs sage.libs.mathilda
+        ....:                algorithm='mathilda')
+        [x(t) == -sin(t) + 1, y(t) == cos(t) + 1]
+
+    TESTS::
+
+        sage: from sage.calculus.desolvers import mathilda_desolve_system
+        sage: mathilda_desolve_system([diff(x, t) + 1 == 0], [x], None, t)     # needs sage.libs.mathilda
+        [x(t) == _C - t]
+    """
+    from sage.interfaces.mathilda import mathilda
+    from sage.structure.element import Expression
+    from sage.symbolic.ring import SR
+
+    equations = []
+    for de in des:
+        if not (isinstance(de, Expression) and de.is_relational()):
+            de = de == 0
+        equations.append(str(de._mathilda_init_()))
+    if ics is not None:
+        t0 = ics[0]
+        for dvar, value in zip(dvars, ics[1:]):
+            equations.append(str((dvar.subs({ivar: t0}) == value)._mathilda_init_()))
+    system = "{%s}" % ", ".join(equations)
+    unknowns = "{%s}" % ", ".join(dvar._mathilda_init_() for dvar in dvars)
+    code = "DSolve[%s, %s, %s]" % (system, unknowns, SR(ivar)._mathilda_init_())
+    solved = str(mathilda("Quiet[%s]" % code)).strip()
+    if 'DSolve' in solved or solved == '{}':
+        raise NotImplementedError("Mathilda was unable to solve this system.")
+    values = str(mathilda("Quiet[%s /. First[%s]]" % (unknowns, code))).strip()
+    if 'DSolve' in values or 'ReplaceAll' in values:
+        raise NotImplementedError("Mathilda was unable to solve this system.")
+    values, constants = _mathilda_rename_constants(values)
+    bound = {str(v): SR(v) for de in des for v in de.variables()}
+    bound.update({str(v): SR(v) for dvar in dvars for v in dvar.variables()})
+    bound.update(constants)
+    values = mathilda(values).sage(locals=bound)
+    if not isinstance(values, (list, tuple)):
+        values = [values]
+    return [dvar == value for dvar, value in zip(dvars, values)]
+
+
 def fricas_desolve_system(des, dvars, ics, ivar):
     r"""
     Solve a system of first order ODEs using FriCAS.
@@ -175,7 +394,7 @@ def fricas_desolve_system(des, dvars, ics, ivar):
 
 
 def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
-            algorithm='maxima'):
+            algorithm=None):
     r"""
     Solve a 1st or 2nd order linear ODE, including IVP and BVP.
 
@@ -218,10 +437,15 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
       can be used only if the result is one SymbolicEquation (does not
       contain a singular solution, for example).
 
-    - ``algorithm`` -- (default: ``'maxima'``) one of
+    - ``algorithm`` -- (default: ``None``) one of
 
       * ``'maxima'`` -- use maxima
       * ``'fricas'`` -- use FriCAS (the optional fricas spkg has to be installed)
+      * ``'mathilda'`` -- use Mathilda, which also takes the initial
+        conditions itself
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     OUTPUT:
 
@@ -238,17 +462,17 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
         sage: x = var('x')
         sage: y = function('y')(x)
-        sage: desolve(diff(y,x) + y - 1, y)                                             # needs sage.libs.maxima
+        sage: desolve(diff(y,x) + y - 1, y)                                             # needs sage.calculus
         (_C + e^x)*e^(-x)
 
     ::
 
-        sage: f = desolve(diff(y,x) + y - 1, y, ics=[10,2]); f                          # needs sage.libs.maxima
+        sage: f = desolve(diff(y,x) + y - 1, y, ics=[10,2]); f                          # needs sage.calculus
         (e^10 + e^x)*e^(-x)
 
     ::
 
-        sage: plot(f)                                                                   # needs sage.libs.maxima sage.plot
+        sage: plot(f)                                                                   # needs sage.calculus sage.plot
         Graphics object consisting of 1 graphics primitive
 
     We can also solve second-order differential equations::
@@ -261,17 +485,17 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     ::
 
-        sage: f = desolve(de, y, [10,2,1]); f                                           # needs sage.libs.maxima
+        sage: f = desolve(de, y, [10,2,1]); f                                           # needs sage.calculus
         -x + 7*e^(x - 10) + 5*e^(-x + 10)
 
     ::
 
-        sage: f(x=10)                                                                   # needs sage.libs.maxima
+        sage: f(x=10)                                                                   # needs sage.calculus
         2
 
     ::
 
-        sage: diff(f,x)(x=10)                                                           # needs sage.libs.maxima
+        sage: diff(f,x)(x=10)                                                           # needs sage.calculus
         1
 
     ::
@@ -282,7 +506,7 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     ::
 
-        sage: desolve(de, y, [0,1,pi/2,4])                                              # needs sage.libs.maxima
+        sage: desolve(de, y, [0,1,pi/2,4])                                              # needs sage.calculus
         cos(x) + 4*sin(x)
 
     ::
@@ -343,7 +567,7 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     Linear equation - Sage returns the expression on the right hand side only::
 
-        sage: desolve(diff(y,x) + y == cos(x), y)                                       # needs sage.libs.maxima
+        sage: desolve(diff(y,x) + y == cos(x), y)                                       # needs sage.calculus
         1/2*((cos(x) + sin(x))*e^x + 2*_C)*e^(-x)
 
     ::
@@ -501,6 +725,15 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
         sage: Y = desolve(de, y, algorithm='fricas'); Y               # optional - fricas
         1/2*(log(y(x))^2*y(x) - 2*x)/y(x)
 
+    Without an algorithm, Mathilda is used when Maxima is not available::
+
+        sage: from unittest import mock
+        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        ....:                          maxima_is_available=lambda: False,
+        ....:                          mathilda_is_available=lambda: True):
+        ....:     desolve(diff(y, x) == y, y, ics=[0, 3])
+        3*e^x
+
     TESTS:
 
     :issue:`9961` fixed (allow assumptions on the dependent variable in desolve)::
@@ -528,12 +761,12 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
         sage: x = var('x')
         sage: y = function('y')(x)
-        sage: desolve(diff(y,x,x) == 0, y, [0,0,1])                                     # needs sage.libs.maxima
+        sage: desolve(diff(y,x,x) == 0, y, [0,0,1])                                     # needs sage.calculus
         x
 
     ::
 
-        sage: desolve(diff(y,x,x) == 0, y, [0,1,1])                                     # needs sage.libs.maxima
+        sage: desolve(diff(y,x,x) == 0, y, [0,1,1])                                     # needs sage.calculus
         x + 1
 
     :issue:`9835` fixed::
@@ -578,8 +811,20 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
             raise ValueError("Unable to determine independent variable, please specify.")
         ivar = ivars[0]
 
+    if algorithm is None:
+        from sage.calculus.calculus import automatic_algorithm
+        algorithm = automatic_algorithm()
+
     if algorithm == "fricas":
         return fricas_desolve(de, dvar, ics, ivar)
+    if algorithm == "mathilda":
+        if show_method:
+            raise ValueError("algorithm='mathilda' does not report the "
+                             "method it used")
+        if contrib_ode:
+            raise ValueError("algorithm='mathilda' does not support "
+                             "contrib_ode")
+        return mathilda_desolve(de, dvar, ics, ivar)
     elif algorithm != "maxima":
         raise ValueError("unknown algorithm %s" % algorithm)
 
@@ -800,7 +1045,7 @@ def desolve_laplace(de, dvar, ics=None, ivar=None):
     return soln
 
 
-def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
+def desolve_system(des, vars, ics=None, ivar=None, algorithm=None):
     r"""
     Solve a system of any size of 1st order ODEs. Initial conditions
     are optional.
@@ -821,10 +1066,15 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
       specified if there is more than one independent variable in the
       equation
 
-    - ``algorithm`` -- (default: ``'maxima'``) one of
+    - ``algorithm`` -- (default: ``None``) one of
 
       * ``'maxima'`` -- use maxima
       * ``'fricas'`` -- use FriCAS (the optional fricas spkg has to be installed)
+      * ``'mathilda'`` -- use Mathilda, which also takes the initial
+        conditions itself
+
+      ``None`` selects Maxima, or Mathilda when Maxima is not available; an
+      explicitly given algorithm is used as given.
 
     EXAMPLES::
 
@@ -845,12 +1095,12 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
 
     Now we give some initial conditions::
 
-        sage: sol = desolve_system([de1, de2], [x,y], ics=[0,1,2]); sol                 # needs sage.libs.maxima
+        sage: sol = desolve_system([de1, de2], [x,y], ics=[0,1,2]); sol                 # needs sage.calculus
         [x(t) == -sin(t) + 1, y(t) == cos(t) + 1]
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: solnx, solny = sol[0].rhs(), sol[1].rhs()
         sage: plot([solnx,solny],(0,1))  # not tested
         sage: parametric_plot((solnx,solny),(0,1))  # not tested
@@ -875,19 +1125,19 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
         sage: des = [de1,de2]
         sage: ics = [0,1,-1]
         sage: vars = [x,y]
-        sage: sol = desolve_system(des, vars, ics); sol                                 # needs sage.libs.maxima
+        sage: sol = desolve_system(des, vars, ics); sol                                 # needs sage.calculus
         [x(t) == 2*sin(t) + 1, y(t) == -2*cos(t) + 1]
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: solx, soly = sol[0].rhs(), sol[1].rhs()
         sage: RR(solx(t=3))
         1.28224001611973
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: P1 = plot([solx,soly], (0,1))                                             # needs sage.plot
         sage: P2 = parametric_plot((solx,soly), (0,1))                                  # needs sage.plot
 
@@ -928,6 +1178,10 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
         if len(ics) != (len(vars) + 1):
             raise ValueError("Initial conditions aren't complete: number of vars is different from number of dependent variables. Got ics = {0}, vars = {1}".format(ics, vars))
 
+    if algorithm is None:
+        from sage.calculus.calculus import automatic_algorithm
+        algorithm = automatic_algorithm()
+
     if len(des) == 1 and algorithm == "maxima":
         return desolve_laplace(des[0], vars[0], ics=ics, ivar=ivar)
     ivars = set()
@@ -943,6 +1197,8 @@ def desolve_system(des, vars, ics=None, ivar=None, algorithm='maxima'):
 
     if algorithm == "fricas":
         return fricas_desolve_system(des, vars, ics, ivar)
+    if algorithm == "mathilda":
+        return mathilda_desolve_system(des, vars, ics, ivar)
     elif algorithm != "maxima":
         raise ValueError("unknown algorithm %s" % algorithm)
 

@@ -296,7 +296,7 @@ class AnInfinity:
         """
         TESTS::
 
-            sage: maxima(-oo)                                                           # needs sage.symbolic
+            sage: maxima(-oo)                                                           # needs sage.symbolic sage.libs.maxima
             minf
             sage: [x._maxima_init_() for x in [unsigned_infinity, oo, -oo]]
             ['inf', 'inf', 'minf']

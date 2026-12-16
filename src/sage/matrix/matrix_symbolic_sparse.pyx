@@ -763,11 +763,19 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
         """
         return self.parent()([x.simplify() for x in self.list()])
 
-    def simplify_trig(self):
+    def simplify_trig(self, algorithm=None):
         """
+        Apply :meth:`~sage.symbolic.expression.Expression.simplify_trig` to
+        each entry.
+
+        INPUT:
+
+        - ``algorithm`` -- (default: ``None``) the backend to use, see
+          :meth:`~sage.symbolic.expression.Expression.simplify_trig`
+
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: theta = var('theta')
             sage: M = matrix(SR, 2, 2, [cos(theta), sin(theta), -sin(theta), cos(theta)], sparse=True)
             sage: ~M
@@ -777,7 +785,8 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
             [ cos(theta) -sin(theta)]
             [ sin(theta)  cos(theta)]
         """
-        return self._maxima_(maxima).trigexpand().trigsimp()._sage_()
+        return self.parent()([x.simplify_trig(algorithm=algorithm)
+                             for x in self.list()])
 
     def simplify_rational(self):
         """

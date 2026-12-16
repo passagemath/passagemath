@@ -59,7 +59,7 @@ The first way yields a Maxima object.
 
 ::
 
-    sage: # needs sage.symbolic
+    sage: # needs sage.symbolic sage.libs.maxima
     sage: from sage.interfaces.maxima import maxima
     sage: x,y = SR.var('x,y')
     sage: F = maxima.factor('x^5 - y^5')
@@ -78,7 +78,7 @@ use the print command: use ``str(x)``.
 
 ::
 
-    sage: print(F)                                                                      # needs sage.symbolic
+    sage: print(F)                                                                      # needs sage.symbolic sage.libs.maxima
                                4      3    2  2    3      4
                    - (y - x) (y  + x y  + x  y  + x  y + x )
 
@@ -743,7 +743,7 @@ class Maxima(MaximaAbstract, Expect):
             []
             sage: var('a')                                                              # needs sage.symbolic
             a
-            sage: maxima('limit(x^a,x,0)')                                              # needs sage.symbolic
+            sage: maxima('limit(x^a,x,0)')                                              # needs sage.symbolic sage.libs.maxima
             Traceback (most recent call last):
             ...
             TypeError: Computation failed since Maxima requested additional
@@ -1174,7 +1174,7 @@ class MaximaElement(MaximaAbstractElement, ExpectElement):
 
         sage: maxima(3)
         3
-        sage: maxima(cos(x)+e^234)                                                      # needs sage.symbolic
+        sage: maxima(cos(x)+e^234)                                                      # needs sage.symbolic sage.libs.maxima
         cos(_SAGE_VAR_x)+%e^234
     """
 
@@ -1185,7 +1185,7 @@ class MaximaElement(MaximaAbstractElement, ExpectElement):
 
         EXAMPLES::
 
-           sage: maxima(zeta(7))                                                        # needs sage.symbolic
+           sage: maxima(zeta(7))                                                        # needs sage.symbolic sage.libs.maxima
            zeta(7)
 
         TESTS::
@@ -1196,7 +1196,7 @@ class MaximaElement(MaximaAbstractElement, ExpectElement):
             sage: a = maxima(5)
             sage: type(a)
             <class 'sage.interfaces.maxima.MaximaElement'>
-            sage: loads(dumps(a)) == a                                                  # needs sage.symbolic
+            sage: loads(dumps(a)) == a                                                  # needs sage.symbolic sage.libs.maxima
             True
         """
         ExpectElement.__init__(self, parent, value, is_name=False, name=None)

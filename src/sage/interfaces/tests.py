@@ -13,9 +13,9 @@ We test coercions::
     4
     sage: parent(a)
     Gap
-    sage: a = 2 * maxima('2'); a                                                        # needs sage.symbolic
+    sage: a = 2 * maxima('2'); a                                                        # needs sage.symbolic sage.libs.maxima
     4
-    sage: parent(a)                                                                     # needs sage.symbolic
+    sage: parent(a)                                                                     # needs sage.symbolic sage.libs.maxima
     Maxima
     sage: a = 2 * singular('2'); a
     4

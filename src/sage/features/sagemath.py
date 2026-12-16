@@ -43,6 +43,7 @@ Hence, we conditionalize this doctest on the presence of the feature
 
 from . import PythonModule, StaticFile
 from .join_feature import JoinFeature
+from .meet_feature import MeetFeature
 
 
 class SAGE_SRC(StaticFile):
@@ -126,6 +127,59 @@ class sage__all(PythonModule):
             True
         """
         PythonModule.__init__(self, 'sage.all')
+
+
+class sage__calculus(JoinFeature):
+    r"""
+    A :class:`~sage.features.Feature` describing the presence of the symbolic
+    calculus of :mod:`sage.calculus` with a computer algebra system behind it.
+
+    Sage itself provides the symbolic side of the calculus -- algebraic
+    manipulation and GiNaC's series expansion -- but the heavy computations,
+    namely indefinite and definite integrals, limits, sums, products, the
+    Laplace transforms, simplification and equation solving, are handed to a
+    computer algebra system.  That is Maxima, and
+    :func:`~sage.calculus.calculus.automatic_algorithm` selects Mathilda
+    instead when Maxima is not available; both cover that functionality well
+    enough that the examples written for one pass with the other.
+
+    So this feature is present when :mod:`sage.symbolic` is present and at least
+    one of Maxima and Mathilda is.  It is the tag for examples whose expected
+    output is the same whichever of the two computes it::
+
+        sage: from sage.features.sagemath import sage__calculus
+        sage: sage__calculus().is_present()                                             # needs sage.libs.maxima
+        FeatureTestResult('sage.calculus', True)
+
+    Such an example can be tagged ``# needs sage.calculus`` rather than
+    ``# needs sage.libs.maxima``, and then also runs in an installation that
+    has Mathilda instead of Maxima.  The members of the join, in the order in
+    which they are tested::
+
+        sage: from sage.features.sagemath import sage__calculus
+        sage: for feature in sage__calculus()._features: feature.name
+        'sage.symbolic'
+        'sage.calculus.cas'
+        sage: [feature.name for feature in sage__calculus()._features[1]._features]
+        ['sage.libs.maxima', 'sage.libs.mathilda']
+    """
+
+    def __init__(self):
+        r"""
+        TESTS::
+
+            sage: from sage.features.sagemath import sage__calculus
+            sage: isinstance(sage__calculus(), sage__calculus)
+            True
+            sage: sage__calculus()._spkg_type()
+            'standard'
+        """
+        JoinFeature.__init__(self, 'sage.calculus',
+                             [sage__symbolic(),
+                              MeetFeature('sage.calculus.cas',
+                                           (sage__libs__maxima(),
+                                            sage__libs__mathilda()))],
+                             spkg='sagemath_symbolics', type='standard')
 
 
 class sage__combinat(JoinFeature):
@@ -1414,6 +1468,7 @@ def all_features():
     return [SAGE_SRC(),
             sagemath_doc_html(),
             sage__all(),
+            sage__calculus(),
             sage__combinat(),
             sage__geometry__polyhedron(),
             sage__graphs(),

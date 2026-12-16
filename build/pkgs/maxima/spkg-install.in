@@ -38,7 +38,9 @@ sdh_configure --enable-ecl git_found=false
 #---------------------------------------------------------------
 
 sdh_make
-sdh_make share-binaries
+if [ -n "$CIBUILDWHEEL" ]; then
+    sdh_make share-binaries
+fi
 sdh_make_install
 
 

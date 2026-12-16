@@ -15,8 +15,24 @@ import os
 import sys
 import argparse
 import errno
+import subprocess
 
 from sage_bootstrap.compat import quote
+
+
+def _keeps_lock_across_exec():
+    """
+    Whether handing the process over to the command keeps the lock.
+
+    On POSIX systems the lock is attached to the open file description, which
+    exec keeps, so the command can simply replace this process.  Cygwin (and
+    thus MSYS2) implements flock with an NT byte-range lock, which Windows
+    associates with the locking process, and it can only emulate exec of a
+    native Windows program -- such as the Python that runs pip on MSYS2 -- by
+    starting a new process and closing the descriptors of the old one.  There
+    the lock has to stay in this process, which then waits for the command.
+    """
+    return not sys.platform.startswith(('msys', 'cygwin'))
 
 
 class FileType(argparse.FileType):
@@ -155,7 +171,15 @@ def run(argv=None):
         os.set_inheritable(lock.fileno(), True)
 
     if not (args.unlock or isinstance(lock, int)):
-        os.execvp(command[0], command)
+        if _keeps_lock_across_exec():
+            os.execvp(command[0], command)
+        else:
+            # close_fds=False keeps the locked descriptor in the command and
+            # its descendants, as exec would.
+            status = subprocess.call(command, close_fds=False)
+            # Propagate the command's exit status, including death by a
+            # signal, as exec would have.
+            sys.exit(status if status >= 0 else 128 - status)
 
 
 if __name__ == '__main__':

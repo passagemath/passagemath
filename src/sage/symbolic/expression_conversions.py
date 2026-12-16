@@ -527,6 +527,24 @@ class InterfaceInit(Converter):
             sage: print(m.derivative(b, b.operator()))                                  # needs sage.libs.maxima
             diff('f(_SAGE_VAR_x), _SAGE_VAR_x, 2)
 
+        Mathematica, and Mathilda, which reads its input syntax, write a
+        derivative as a ``Derivative`` expression, which can also stand for a
+        derivative evaluated at a point::
+
+            sage: from sage.interfaces.mathematica import mathematica
+            sage: mm = InterfaceInit(mathematica)
+            sage: a = f(x).diff(x)
+            sage: print(mm.derivative(a, a.operator()))
+            Derivative[1][F][x]
+            sage: b = f(x).diff(x, x)
+            sage: print(mm.derivative(b, b.operator()))
+            Derivative[2][F][x]
+            sage: c = a.subs({x: 1})
+            sage: c
+            D[0](f)(1)
+            sage: print(mm.derivative(c, c.operator()))
+            Derivative[1][F][1]
+
         We can also convert expressions where the argument is not just a
         variable, but the result is an "at" expression using temporary
         variables::
@@ -620,6 +638,24 @@ class InterfaceInit(Converter):
         """
         # This code should probably be moved into the interface
         # object in a nice way.
+        if self.name_init in ("_mathematica_init_", "_mathilda_init_"):
+            # Mathematica already has a form for a derivative evaluated at a
+            # point, so unlike the Maxima branch below, no temporary
+            # variables are needed for the arguments.  Mathilda reads the
+            # Mathematica syntax, and Expression._mathilda_init_ delegates to
+            # the Mathematica conversion.
+            args = ex.operands()
+            orders = [0] * len(args)
+            for i in operator.parameter_set():
+                orders[i] += 1
+            # The function's spelling is the one the interface gives it
+            # (Mathilda's names are capitalized), which is the part of the
+            # applied form before the argument list.
+            applied = self(operator.function()(*args))
+            name = applied.split("[", 1)[0]
+            return "Derivative[%s][%s][%s]" % (
+                ", ".join(str(n) for n in orders), name,
+                ", ".join(self(arg) for arg in args))
         if self.name_init != "_maxima_init_":
             raise NotImplementedError
         args = ex.operands()

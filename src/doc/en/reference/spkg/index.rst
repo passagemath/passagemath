@@ -30,6 +30,7 @@ Features
 
    sage/features
    sage/features/join_feature
+   sage/features/meet_feature
    sage/features/all
    sage/features/sagemath
    sage/features/pkg_systems

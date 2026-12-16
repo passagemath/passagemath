@@ -1,10 +1,10 @@
-httpx: The next generation HTTP client.
+httpx2: The next generation HTTP client
 =======================================
 
 Description
 -----------
 
-The next generation HTTP client.
+The next generation HTTP client
 
 License
 -------
@@ -12,5 +12,5 @@ License
 Upstream Contact
 ----------------
 
-https://pypi.org/project/httpx/
+https://pypi.org/project/httpx2/
 
