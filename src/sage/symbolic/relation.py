@@ -251,6 +251,21 @@ Conversion to Maxima::
     sage: z.parent() is sage.interfaces.maxima_lib.maxima
     True
 
+Conversion to Mathilda::
+
+    sage: # needs sage.libs.mathilda
+    sage: x = var('x')
+    sage: eq = (x^(3/5) >= pi^2 + e^I)
+    sage: eq._mathilda_init_()
+    '(x)^(3/5) >= ((Pi)^(2))+(Exp[I])'
+    sage: e1 = x^3 + x == sin(2*x)
+    sage: z = e1._mathilda_()
+    sage: z.parent() is sage.interfaces.mathilda.mathilda
+    True
+    sage: z = mathilda(e1)
+    sage: z.parent() is sage.interfaces.mathilda.mathilda
+    True
+
 Conversion to Maple::
 
     sage: x = var('x')

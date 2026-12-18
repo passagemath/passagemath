@@ -143,6 +143,11 @@ Conversion to Maxima::
     sage: m._maxima_()                                                                  # needs sage.libs.maxima
     matrix([sqrt(2),3],[%pi,%e])
 
+Conversion to Mathilda::
+
+    sage: m._mathilda_()                                                                # needs sage.libs.mathilda
+    {{Sqrt[2], 3}, {Pi, E}}
+
 TESTS:
 
 Check that :issue:`12778` is fixed::

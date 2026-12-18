@@ -1394,6 +1394,11 @@ cdef class RealIntervalFieldElement(RingElement):
             Traceback (most recent call last):
             ...
             TypeError
+
+            sage: mathilda(a)                                                           # needs sage.libs.mathilda sage.symbolic
+            Traceback (most recent call last):
+            ...
+            TypeError
         """
         raise TypeError
 

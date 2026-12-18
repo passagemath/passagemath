@@ -458,6 +458,8 @@ class InterfaceInit(Converter):
             sage: z = SR(complex(1, 2))
             sage: (z * x)._maxima_init_()                                               # needs sage.libs.maxima
             '(_SAGE_VAR_x)*(1.0000000000000000 + 2.0000000000000000*%i)'
+            sage: (z * x)._mathilda_init_()                                             # needs sage.libs.mathilda
+            '(x)*(1.0000000000000000 + 2.0000000000000000*I)'
 
         In particular, this fixes symbolic matrix inversion after NumPy has
         converted complex scalars to Python objects::
@@ -544,6 +546,17 @@ class InterfaceInit(Converter):
             sage: print(mm.derivative(c, c.operator()))
             Derivative[1][F][1]
 
+        The same with Mathilda::
+
+            sage: from sage.interfaces.mathilda import mathilda
+            sage: mi = InterfaceInit(mathilda)                                          # needs sage.libs.mathilda
+            sage: print(mi.derivative(a, a.operator()))                                 # needs sage.libs.mathilda
+            Derivative[1][F][x]
+            sage: print(mi.derivative(b, b.operator()))                                 # needs sage.libs.mathilda
+            Derivative[2][F][x]
+            sage: print(mi.derivative(c, c.operator()))                                 # needs sage.libs.mathilda
+            Derivative[1][F][1]
+
         We can also convert expressions where the argument is not just a
         variable, but the result is an "at" expression using temporary
         variables::
@@ -571,6 +584,8 @@ class InterfaceInit(Converter):
             diff(f(x), x)
             sage: maxima(df)                                                            # needs sage.libs.maxima
             'diff('f(_SAGE_VAR_x),_SAGE_VAR_x,1)
+            sage: mathilda(df)                                                          # needs sage.libs.mathilda
+            Derivative[1][F][x]
 
         ::
 
@@ -585,6 +600,15 @@ class InterfaceInit(Converter):
 
         ::
 
+            sage: # needs sage.libs.mathilda
+            sage: from sage.interfaces.mathilda import mathilda
+            sage: a = df.subs(x=exp(x)); a
+            D[0](f)(e^x)
+            sage: b = mathilda(a); b
+            Derivative[1][F][E^x]
+
+        ::
+
             sage: # needs sage.libs.maxima
             sage: from sage.interfaces.maxima_lib import maxima
             sage: a = df.subs(x=4); a
@@ -593,6 +617,15 @@ class InterfaceInit(Converter):
             %at('diff('f(_SAGE_VAR__symbol0),_SAGE_VAR__symbol0,1),_SAGE_VAR__symbol0 = 4)
             sage: bool(b.sage() == a)
             True
+
+        ::
+
+            sage: # needs sage.libs.mathilda
+            sage: from sage.interfaces.mathilda import mathilda
+            sage: a = df.subs(x=4); a
+            D[0](f)(4)
+            sage: b = mathilda(a); b
+            Derivative[1][F][4]
 
         It also works with more than one variable.  Note the preferred
         syntax ``function('f')(x, y)`` to create a general symbolic
@@ -604,6 +637,8 @@ class InterfaceInit(Converter):
             diff(f(x, y), x)
             sage: maxima(f_x)                                                           # needs sage.libs.maxima
             'diff('f(_SAGE_VAR_x,_SAGE_VAR_y),_SAGE_VAR_x,1)
+            sage: mathilda(f_x)                                                         # needs sage.libs.mathilda
+            Derivative[1, 0][F][x, y]
 
         ::
 
@@ -618,6 +653,15 @@ class InterfaceInit(Converter):
 
         ::
 
+            sage: # needs sage.libs.mathilda
+            sage: from sage.interfaces.mathilda import mathilda
+            sage: a = f_x.subs(x=4); a
+            D[0](f)(4, y)
+            sage: b = mathilda(a); b
+            Derivative[1, 0][F][4, y]
+
+        ::
+
             sage: # needs sage.libs.maxima
             sage: from sage.interfaces.maxima_lib import maxima
             sage: a = f_x.subs(x=4).subs(y=8); a
@@ -626,6 +670,15 @@ class InterfaceInit(Converter):
             %at('diff('f(_SAGE_VAR__symbol0,8),_SAGE_VAR__symbol0,1),_SAGE_VAR__symbol0 = 4)
             sage: bool(b.sage() == a)
             True
+
+        ::
+
+            sage: # needs sage.libs.mathilda
+            sage: from sage.interfaces.mathilda import mathilda
+            sage: a = f_x.subs(x=4).subs(y=8); a
+            D[0](f)(4, 8)
+            sage: b = mathilda(a); b
+            Derivative[1, 0][F][4, 8]
 
         Test a special case (:issue:`16697`)::
 

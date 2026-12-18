@@ -161,6 +161,12 @@ class Function_erf(BuiltinFunction):
         sage: merf.parent() == erf.parent()                                             # needs sage.symbolic sage.libs.maxima
         True
 
+    The same with Mathilda::
+
+        sage: merf = mathilda(erf(x)).sage(locals={'x': x}).operator()                  # needs sage.libs.mathilda sage.symbolic
+        sage: merf.parent() == erf.parent()                                             # needs sage.libs.mathilda sage.symbolic
+        True
+
     Make sure we can dump and load it::
 
         sage: loads(dumps(erf(2)))                                                      # needs sage.symbolic
@@ -194,6 +200,8 @@ class Function_erf(BuiltinFunction):
 
             sage: maxima(erf(2))                                                        # needs sage.symbolic sage.libs.maxima
             erf(2)
+            sage: mathilda(erf(2))                                                      # needs sage.libs.mathilda sage.symbolic
+            Erf[2]
             sage: erf(2)._sympy_()                                                      # needs sympy sage.symbolic
             erf(2)
         """
@@ -306,6 +314,8 @@ class Function_erf(BuiltinFunction):
             2*c*e^(-c^2*x^2)/sqrt(pi)
             sage: erf(c*x).diff(x)._maxima_init_()                                      # needs sage.symbolic sage.libs.maxima
             '((%pi)^(-1/2))*(_SAGE_VAR_c)*(exp(((_SAGE_VAR_c)^(2))*((_SAGE_VAR_x)^(2))*(-1)))*(2)'
+            sage: erf(c*x).diff(x)._mathilda_init_()                                    # needs sage.libs.mathilda sage.symbolic
+            '((Pi)^(-1/2))*(c)*(Exp[((c)^(2))*((x)^(2))*(-1)])*(2)'
         """
         return 2*exp(-x**2)/sqrt(pi)
 
@@ -331,6 +341,8 @@ class Function_erfi(BuiltinFunction):
 
             sage: maxima(erfi(2))                                                       # needs sage.symbolic sage.libs.maxima
             erfi(2)
+            sage: mathilda(erfi(2))                                                     # needs sage.libs.mathilda sage.symbolic
+            Erfi[2]
             sage: erfi(2)._sympy_()                                                     # needs sympy sage.symbolic
             erfi(2)
         """
@@ -428,6 +440,8 @@ class Function_erfc(BuiltinFunction):
 
             sage: maxima(erfc(2))                                                       # needs sage.symbolic sage.libs.maxima
             erfc(2)
+            sage: mathilda(erfc(2))                                                     # needs sage.libs.mathilda sage.symbolic
+            Erfc[2]
             sage: erfc(2)._sympy_()                                                     # needs sympy sage.symbolic
             erfc(2)
         """
@@ -514,6 +528,8 @@ class Function_erfinv(BuiltinFunction):
             erfinv(2)
             sage: maxima(erfinv(2))                                                     # needs sage.symbolic sage.libs.maxima
             inverse_erf(2)
+            sage: mathilda(erfinv(2))                                                   # needs sage.libs.mathilda sage.symbolic
+            Erfinv[2]
 
         TESTS:
 

@@ -300,6 +300,12 @@ class AnInfinity:
             minf
             sage: [x._maxima_init_() for x in [unsigned_infinity, oo, -oo]]
             ['inf', 'inf', 'minf']
+            sage: mathilda(-oo)                                                         # needs sage.libs.mathilda sage.symbolic
+            -Infinity
+            sage: mathilda(oo)                                                          # needs sage.libs.mathilda sage.symbolic
+            Infinity
+            sage: [x._mathilda_init_() for x in [unsigned_infinity, oo, -oo]]
+            ['Infinity', '+Infinity', '-Infinity']
         """
         if self._sign < 0:
             return 'minf'

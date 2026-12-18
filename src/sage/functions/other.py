@@ -1650,6 +1650,17 @@ class Function_binomial(GinacFunction):
             sage: binomial._maxima_init_()
             'binomial'
 
+        The same with Mathilda::
+
+            sage: # needs sage.libs.mathilda sage.symbolic
+            sage: n, k = var('n,k')
+            sage: mathilda(binomial(n,k))
+            Binomial[n, k]
+            sage: _.sage(locals={'n': n, 'k': k})
+            binomial(n, k)
+            sage: binomial._mathilda_init_()
+            'Binomial'
+
         For polynomials::
 
             sage: y = polygen(QQ, 'y')
