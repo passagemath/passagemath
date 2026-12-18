@@ -1867,7 +1867,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
             sage: v == w
             False
             sage: assume(x > 0)
-            sage: v == w
+            sage: v == w                                                                # needs sage.libs.maxima
             False
             sage: forget()
         """
@@ -3726,7 +3726,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         The same with Mathilda, which reads Mathematica's list syntax::
 
-            sage: mathilda(vector((1,2,3), QQ))                    # needs sage.libs.mathilda
+            sage: mathilda(vector((1,2,3), QQ))                                         # needs sage.libs.mathilda
             {1, 2, 3}
         """
         return '{' + ', '.join(x._mathematica_init_() for x in self.list()) + '}'
@@ -4143,7 +4143,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.calculus sage.symbolic
             sage: t = var('t')
             sage: r = vector([t,t^2,sin(t)])
             sage: r.integral(t)
@@ -4168,7 +4168,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.libs.maxima sage.symbolic
             sage: t = var('t')
             sage: r = vector([t,t^2,sin(t)])
             sage: vec, answers = r.nintegral(t,0,1)
@@ -4181,7 +4181,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
              (0.3333333333333..., 3.70074341541719...e-15, 21, 0),
              (0.45969769413186..., 5.10366964392284...e-15, 21, 0)]
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.libs.maxima sage.symbolic
             sage: r = vector([t,0,1], sparse=True)
             sage: r.nintegral(t, 0, 1)
             ((0.5, 0.0, 1.0),
@@ -4298,14 +4298,14 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.calculus sage.symbolic
             sage: f(x, y, z) = (y, z, x)
             sage: f.compositional_inverse()
             (x, y, z) |--> (z, x, y)
 
         TESTS::
 
-            sage: # needs sage.symbolic
+            sage: # needs sage.calculus sage.symbolic
             sage: f.change_ring(SR)
             (y, z, x)
             sage: f.change_ring(SR).compositional_inverse()
@@ -5225,7 +5225,7 @@ cdef class FreeModuleElement_generic_sparse(FreeModuleElement):
 
         Using iteritems as an alias::
 
-            sage: list(v.items())                                                   # needs sage.symbolic
+            sage: list(v.items())                                                       # needs sage.symbolic
             [(0, 1), (1, 2/3), (2, pi)]
         """
         return iter(self._entries.items())

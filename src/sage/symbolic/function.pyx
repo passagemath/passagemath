@@ -531,7 +531,7 @@ cdef class Function(SageObject):
         a method with the name of the function on the object::
 
             sage: M = matrix(SR, 2, 2, [x, 0, 0, I*pi])                                 # needs sage.modules sage.symbolic
-            sage: exp(M)                                                                # needs sage.modules sage.symbolic
+            sage: exp(M)                                                                # needs sage.libs.maxima sage.modules sage.symbolic
             [e^x   0]
             [  0  -1]
 
@@ -720,7 +720,7 @@ cdef class Function(SageObject):
         """
         EXAMPLES::
 
-             sage: sin._interface_init_(maxima)                                         # needs sage.symbolic
+             sage: sin._interface_init_(maxima)                                         # needs sage.libs.maxima sage.symbolic
              'sin'
         """
         if I is None:
