@@ -34,6 +34,8 @@ type the following::
 
     sage: maxima(pi)                                                                    # needs sage.libs.maxima
     %pi
+    sage: mathilda(pi)                                                                  # needs sage.libs.mathilda
+    Pi
     sage: singular(pi)                                                                  # needs sage.libs.singular
     pi
     sage: gap(pi)                                                                       # needs sage.libs.gap
@@ -60,6 +62,8 @@ can be coerced into other systems or evaluated.
     pi + 4/5*e
     sage: maxima(a)                                                                     # needs sage.libs.maxima
     %pi+(4*%e)/5
+    sage: mathilda(a)                                                                   # needs sage.libs.mathilda
+    4/5 E + Pi
     sage: RealField(15)(a)           # 15 *bits* of precision
     5.316
     sage: gp(a)                                                                         # needs sage.libs.pari
@@ -204,6 +208,14 @@ Check that :issue:`8237` is fixed::
     sage: maxima('inf').sage()
     +Infinity
     sage: maxima('minf').sage()
+    -Infinity
+
+The same with Mathilda::
+
+    sage: # needs sage.libs.mathilda
+    sage: mathilda('Infinity').sage()
+    +Infinity
+    sage: mathilda('-Infinity').sage()
     -Infinity
 
 Each constant knows the name Mathilda uses for it (see
@@ -477,12 +489,21 @@ class Constant:
             sage: p._maxima_(maxima)                                                    # needs sage.libs.maxima
             %pi
 
+            sage: p = Constant('p', conversions=dict(mathilda='Pi'))
+            sage: p._mathilda_(mathilda)                                                # needs sage.libs.mathilda
+            Pi
+
         The above ``_maxima_`` is constructed like ``m`` below::
 
             sage: from functools import partial
             sage: m = partial(p._generic_interface, '%pi')
             sage: m(maxima)                                                             # needs sage.libs.maxima
             %pi
+
+            sage: p = Constant('p', conversions=dict(mathilda='Pi'))
+            sage: m = partial(p._generic_interface, 'Pi')
+            sage: m(mathilda)                                                           # needs sage.libs.mathilda
+            Pi
         """
         return I(value)
 
@@ -688,6 +709,8 @@ We can convert to complex fields::
     x^2 + 1
     sage: maxima(2*SR.I())                                                              # needs sage.libs.maxima
     2*%i
+    sage: mathilda(2*SR.I())                                                            # needs sage.libs.mathilda
+    2*I
 
 TESTS::
 
@@ -789,6 +812,14 @@ class GoldenRatio(Constant):
         sqrt(5)+1
         sage: float(grm + grm)
         3.23606797749979
+
+        The same with Mathilda::
+
+            sage: # needs sage.libs.mathilda
+            sage: grm = mathilda(golden_ratio); grm
+            GoldenRatio
+            sage: grm + grm
+            2 GoldenRatio
     """
     def __init__(self, name='golden_ratio'):
         """
@@ -901,6 +932,10 @@ class Log2(Constant):
         log(2)
         sage: maxima(log2).float()                                                      # needs sage.libs.maxima
         0.6931471805599453
+        sage: mathilda(log2)                                                            # needs sage.libs.mathilda
+        Log[2]
+        sage: mathilda(log2).n()                                                        # needs sage.libs.mathilda
+        0.693147
         sage: gp(log2)                                                                  # needs sage.libs.pari
         0.69314718055994530941723212145817656807
         sage: RealField(150)(2).log()

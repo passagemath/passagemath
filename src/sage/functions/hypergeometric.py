@@ -27,6 +27,12 @@ Examples from :issue:`9908`::
     sage: res in [hypergeometric((1/2,), (3/2, 3/2), -1/4), sin_integral(1)]
     True
 
+The same with Mathilda::
+
+    sage: # needs sage.libs.mathilda sage.symbolic
+    sage: mathilda('Integrate[BesselJ[2, x], x]')
+    1/24 x^3 HypergeometricPFQ[{3/2}, {3, 5/2}, -1/4 x^2]
+
 Simplification (note that ``simplify_full`` does not yet call
 ``simplify_hypergeometric``)::
 
@@ -124,6 +130,8 @@ Conversions::
 
     sage: maxima(hypergeometric([1, 1, 1], [3, 3, 3], x))                               # needs sage.symbolic sage.libs.maxima
     hypergeometric([1,1,1],[3,3,3],_SAGE_VAR_x)
+    sage: mathilda(hypergeometric([1, 1, 1], [3, 3, 3], x))                             # needs sage.libs.mathilda sage.symbolic
+    HypergeometricPFQ[{1, 1, 1}, {3, 3, 3}, x]
     sage: hypergeometric((5,), (4,), 3)._sympy_()                                   # needs sympy sage.symbolic
     hyper((5,), (4,), 3)
     sage: hypergeometric((5, 4), (4, 4), 3)._mathematica_init_()                        # needs sage.symbolic
@@ -136,6 +144,10 @@ Arbitrary level of nesting for conversions::
     sage: maxima(nest(lambda y: hypergeometric([y], [3], x), 3, 1))._sage_()            # needs sage.symbolic sage.libs.maxima
     hypergeometric((hypergeometric((hypergeometric((1,), (3,), x),), (3,),...
     x),), (3,), x)
+    sage: mathilda(nest(lambda y: hypergeometric([y], [], x), 3, 1))                    # needs sage.libs.mathilda sage.symbolic
+    (1 - x)^(-1/(1 - x)^(1/(1 - x)))
+    sage: nest(lambda y: hypergeometric([y], [3], x), 3, 1)._mathilda_init_()           # needs sage.libs.mathilda sage.symbolic
+    'HypergeometricPFQ[{HypergeometricPFQ[{HypergeometricPFQ[{1},{3},x]},{3},x]},{3},x]'
     sage: nest(lambda y: hypergeometric([y], [], x), 3, 1)._mathematica_init_()         # needs sage.symbolic
     'HypergeometricPFQ[{HypergeometricPFQ[{HypergeometricPFQ[{1},{},x]},...
 
@@ -252,6 +264,8 @@ class Hypergeometric(BuiltinFunction):
 
             sage: maxima(hypergeometric)                                                # needs sage.symbolic sage.libs.maxima
             hypergeometric
+            sage: mathilda(hypergeometric)                                              # needs sage.libs.mathilda sage.symbolic
+            HypergeometricPFQ
 
         TESTS::
 
@@ -979,6 +993,8 @@ class Hypergeometric_M(BuiltinFunction):
 
             sage: maxima(hypergeometric_M(1,1,x))                                       # needs sage.symbolic sage.libs.maxima
             kummer_m(1,1,_SAGE_VAR_x)
+            sage: mathilda(hypergeometric_M(1,1,x))                                     # needs sage.libs.mathilda sage.symbolic
+            E^x
             sage: latex(hypergeometric_M(1,1,x))                                        # needs sage.symbolic
             M\left(1, 1, x\right)
         """
@@ -1094,6 +1110,8 @@ class Hypergeometric_U(BuiltinFunction):
 
             sage: maxima(hypergeometric_U(1, 1, x))                                     # needs sage.symbolic sage.libs.maxima
             kummer_u(1,1,_SAGE_VAR_x)
+            sage: mathilda(hypergeometric_U(1, 1, x))                                   # needs sage.libs.mathilda sage.symbolic
+            HypergeometricU[1, 1, x]
             sage: latex(hypergeometric_U(1, 1, x))                                      # needs sage.symbolic
             U\left(1, 1, x\right)
         """

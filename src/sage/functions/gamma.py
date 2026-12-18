@@ -122,6 +122,8 @@ class Function_gamma(GinacFunction):
             sage: z = var('z')                                                          # needs sage.symbolic
             sage: maxima(gamma1(z)).sage()                                              # needs sage.symbolic sage.libs.maxima
             gamma(z)
+            sage: mathilda(gamma1(z)).sage(locals={'z': z})                             # needs sage.libs.mathilda sage.symbolic
+            gamma(z)
             sage: latex(gamma1(z))                                                      # needs sage.symbolic
             \Gamma\left(z\right)
 
@@ -534,6 +536,8 @@ class Function_gamma_inc_lower(BuiltinFunction):
             lowergamma(x, x)
             sage: maxima(gamma_inc_lower(x, x))                                         # needs sage.symbolic sage.libs.maxima
             gamma_incomplete_lower(_SAGE_VAR_x,_SAGE_VAR_x)
+            sage: mathilda(gamma_inc_lower(x, x))                                       # needs sage.libs.mathilda sage.symbolic
+            Gamma[x, 0] - Gamma[x, x]
 
         .. SEEALSO::
 
@@ -889,6 +893,10 @@ class Function_psi2(GinacFunction):
             psi[2](_SAGE_VAR_x)
             sage: psi2(4, x)._maxima_()                                                 # needs sage.symbolic sage.libs.maxima
             psi[4](_SAGE_VAR_x)
+            sage: psi2(2, x)._mathilda_()                                               # needs sage.libs.mathilda sage.symbolic
+            PolyGamma[2, x]
+            sage: psi2(4, x)._mathilda_()                                               # needs sage.libs.mathilda sage.symbolic
+            PolyGamma[4, x]
         """
         args_maxima = []
         for a in args:

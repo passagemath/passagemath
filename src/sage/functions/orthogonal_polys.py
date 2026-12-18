@@ -1374,6 +1374,8 @@ class Func_legendre_Q(BuiltinFunction):
             legendre_Q
             sage: maxima(legendre_Q(20, x, hold=True))._sage_().coefficient(x, 10)      # needs sage.symbolic sage.libs.maxima
             -29113619535/131072*log(-(x + 1)/(x - 1))
+            sage: mathilda(legendre_Q(20, x, hold=True)).sage(locals={'x': x}).coefficient(x, 10)   # needs sage.libs.mathilda sage.symbolic
+            -29113619535/131072*log(x + 1) + 29113619535/131072*log(-x + 1)
         """
         BuiltinFunction.__init__(self, "legendre_Q", nargs=2, latex_name=r"Q",
                                  conversions={'maxima': 'legendre_q',
@@ -1704,6 +1706,8 @@ class Func_assoc_legendre_P(BuiltinFunction):
             gen_legendre_P
             sage: maxima(gen_legendre_P(20, 6, x, hold=True))._sage_().expand().coefficient(x,10)   # needs sage.symbolic sage.libs.maxima
             2508866163428625/128
+            sage: mathilda(gen_legendre_P(20, 6, x, hold=True)).sage(locals={'x': x}).expand().coefficient(x, 10)       # needs sage.libs.mathilda sage.symbolic
+            2508866163428625/128
 
         TESTS::
 
@@ -1921,6 +1925,8 @@ class Func_assoc_legendre_Q(BuiltinFunction):
             gen_legendre_Q
             sage: maxima(gen_legendre_Q(2, 1, 3, hold=True))._sage_().simplify_full()   # needs sage.symbolic sage.libs.maxima
             1/4*sqrt(2)*(36*pi - 36*I*log(2) + 25*I)
+            sage: mathilda(gen_legendre_Q(2, 1, 3, hold=True)).sage().simplify(algorithm='mathilda')                    # needs sage.libs.mathilda sage.symbolic
+            -1/4*sqrt(2)*(36*pi + 36*I*log(2) - 25*I)
         """
         BuiltinFunction.__init__(self, "gen_legendre_Q", nargs=3, latex_name=r"Q",
                                  conversions={'maxima': 'assoc_legendre_q',
@@ -2567,6 +2573,14 @@ class Func_gen_laguerre(OrthogonalFunction):
             3*(1-_SAGE_VAR_x/3)
             sage: maxima(gen_laguerre(n, a, gen_laguerre(n, a, x)))
             gen_laguerre(_SAGE_VAR_n,_SAGE_VAR_a,gen_laguerre(_SAGE_VAR_n,_SAGE_VAR_a,_SAGE_VAR_x))
+
+            sage: # needs sage.libs.mathilda sage.symbolic
+            sage: from sage.interfaces.mathilda import mathilda
+            sage: a, n, x = var('a, n, x')
+            sage: mathilda(gen_laguerre(1, 2, x, hold=True))
+            3 - x
+            sage: mathilda(gen_laguerre(n, a, gen_laguerre(n, a, x)))
+            LaguerreL[n, a, LaguerreL[n, a, x]]
 
         TESTS::
 

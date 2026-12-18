@@ -1133,6 +1133,8 @@ cdef class Expression(Expression_abc):
             sage: f = sin(e + 2)
             sage: f._interface_(sage.calculus.calculus.maxima)                          # needs sage.libs.maxima
             sin(%e+2)
+            sage: f._interface_(mathilda)                                               # needs sage.libs.mathilda
+            Sin[2 + E]
         """
         if is_a_constant(self._gobj):
             return self.pyobject()._interface_(I)
@@ -1147,6 +1149,10 @@ cdef class Expression(Expression_abc):
             sin(%e+2)
             sage: _.parent() is sage.calculus.calculus.maxima                           # needs sage.libs.maxima
             True
+            sage: f._mathilda_()                                                        # needs sage.libs.mathilda
+            Sin[2 + E]
+            sage: _.parent() is sage.interfaces.mathilda.mathilda                       # needs sage.libs.mathilda
+            True
 
         TESTS:
 
@@ -1155,6 +1161,8 @@ cdef class Expression(Expression_abc):
 
             sage: var('ξ')._maxima_()                                                   # needs sage.libs.maxima
             _SAGE_VAR_ξ
+            sage: var('ξ')._mathilda_()                                                 # needs sage.libs.mathilda
+            ξ
         """
         if session is None:
             # This chooses the Maxima interface used by calculus
@@ -1171,6 +1179,8 @@ cdef class Expression(Expression_abc):
             sage: a = (pi + 2).sin()
             sage: a._maxima_init_()                                                     # needs sage.libs.maxima
             'sin((%pi)+(2))'
+            sage: a._mathilda_init_()                                                   # needs sage.libs.mathilda
+            'Sin[(Pi)+(2)]'
 
             sage: a = (pi + 2).sin()
             sage: a._maple_init_()
@@ -1195,6 +1205,12 @@ cdef class Expression(Expression_abc):
             '1.0000000000000000*%i'
             sage: SR(CDF.0)._maxima_init_()                                             # needs sage.libs.maxima
             '1.0000000000000000*%i'
+            sage: SR(1.5*I)._mathilda_init_()                                           # needs sage.libs.mathilda
+            '1.5000000000000000*I'
+            sage: SR(CC.0)._mathilda_init_()                                            # needs sage.libs.mathilda
+            '1.0000000000000000*I'
+            sage: SR(CDF.0)._mathilda_init_()                                           # needs sage.libs.mathilda
+            '1.0000000000000000*I'
         """
         from sage.symbolic.expression_conversions import InterfaceInit
         return InterfaceInit(I)(self)

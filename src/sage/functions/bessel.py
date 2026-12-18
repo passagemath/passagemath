@@ -1278,6 +1278,13 @@ class Function_Struve_H(BuiltinFunction):
             struve_h(7/5,1)
             sage: loads(dumps(struve_H(n,x)))
             struve_H(n, x)
+
+            sage: # needs sage.libs.mathilda sage.symbolic
+            sage: n = var('n')
+            sage: struve_H(n, x)._mathilda_()
+            StruveH[n, x]
+            sage: struve_H(7/5, 1)._mathilda_()
+            StruveH[7/5, 1]
         """
         BuiltinFunction.__init__(self, 'struve_H', nargs=2,
                                  conversions=dict(maple='StruveH',
@@ -1393,6 +1400,13 @@ class Function_Struve_L(BuiltinFunction):
             struve_l(7/5,1)
             sage: loads(dumps(struve_L(n, x)))
             struve_L(n, x)
+
+            sage: # needs sage.libs.mathilda sage.symbolic
+            sage: n = var('n')
+            sage: struve_L(n, x)._mathilda_()
+            StruveL[n, x]
+            sage: struve_L(7/5, 1)._mathilda_()
+            StruveL[7/5, 1]
         """
         BuiltinFunction.__init__(self, 'struve_L', nargs=2,
                                  conversions=dict(maple='StruveL',
