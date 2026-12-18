@@ -122,6 +122,9 @@ _FUNCTION_NAMES = {
     'ArcSinh': 'asinh', 'ArcCosh': 'acosh', 'ArcTanh': 'atanh',
     'Factorial': 'factorial', 'Binomial': 'binomial', 'Fibonacci': 'fibonacci',
     'GCD': 'gcd', 'LCM': 'lcm', 'Mod': 'mod',
+    'DiracDelta': 'dirac_delta', 'HeavisideTheta': 'heaviside',
+    'HypergeometricPFQ': 'hypergeometric',
+    'Sum': '_mathilda_sum', 'Product': '_mathilda_product',
 }
 
 #: Constants whose Sage spelling differs from Mathilda's.
@@ -194,6 +197,8 @@ def _to_sage(expr):
         'sqrt(pi)'
         sage: _to_sage('E^x')
         'e**x'
+        sage: _to_sage('HypergeometricPFQ[{1, 1}, {3}, 1/2]')
+        'hypergeometric([1, 1], [3], 1/2)'
         sage: _to_sage('1e+80')
         '1e+80'
 
@@ -285,6 +290,44 @@ def _to_sage(expr):
         prev_atom = False
         i += 1
     return ''.join(out)
+
+
+def _mathilda_sum(expression, *args):
+    r"""
+    Return Mathilda's ``Sum[expr, {v, a, b}]`` as Sage's formal sum.
+
+    EXAMPLES::
+
+        sage: from sage.interfaces.mathilda import mathilda
+        sage: m, n = var('m, n')
+        sage: mathilda('Sum[Sin[m], {m, 1, n}]').sage(locals={'m': m, 'n': n})
+        sum(sin(m), m, 1, n)
+    """
+    if len(args) == 1 and isinstance(args[0], (list, tuple)):
+        args = tuple(args[0])
+    if len(args) != 3:
+        raise TypeError("Sum expects an iterator {v, a, b}")
+    from sage.functions.other import symbolic_sum
+    return symbolic_sum(expression, *args, hold=True)
+
+
+def _mathilda_product(expression, *args):
+    r"""
+    Return Mathilda's ``Product[expr, {v, a, b}]`` as Sage's formal product.
+
+    EXAMPLES::
+
+        sage: from sage.interfaces.mathilda import mathilda
+        sage: m, n = var('m, n')
+        sage: mathilda('Product[Sin[m], {m, 1, n}]').sage(locals={'m': m, 'n': n})
+        product(sin(m), m, 1, n)
+    """
+    if len(args) == 1 and isinstance(args[0], (list, tuple)):
+        args = tuple(args[0])
+    if len(args) != 3:
+        raise TypeError("Product expects an iterator {v, a, b}")
+    from sage.functions.other import symbolic_product
+    return symbolic_product(expression, *args, hold=True)
 
 
 def mathilda_assumptions(expr):
@@ -911,7 +954,9 @@ class MathildaElement(ExtraTabCompletion, InterfaceElement):
             TypeError: cannot convert Mathilda output '1 + z^2' to a Sage object ...
         """
         text = str(self)
-        bound = _registered_function_names()
+        bound = {'_mathilda_sum': _mathilda_sum,
+                 '_mathilda_product': _mathilda_product}
+        bound.update(_registered_function_names())
         bound.update(locals)
         try:
             return sage_eval(_to_sage(text), locals=bound)

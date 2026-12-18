@@ -1817,9 +1817,31 @@ class Function_sum(BuiltinFunction):
             sage: from sage.functions.other import symbolic_sum as ssum
             sage: maxima(ssum(x, x, 1, 10))                                             # needs sage.symbolic sage.libs.maxima
             55
+            sage: mathilda(ssum(x, x, 1, 10))                                           # needs sage.libs.mathilda sage.symbolic
+            55
+
+            sage: # needs sage.libs.mathilda sage.symbolic
+            sage: m, n = var('m, n')
+            sage: mathilda(ssum(sin(m), m, 1, n)).sage(locals={'m': m, 'n': n})
+            sum(sin(m), m, 1, n)
         """
         BuiltinFunction.__init__(self, "sum", nargs=4,
                                conversions=dict(maxima='sum'))
+
+    def _mathematica_init_evaled_(self, expression, v, a, b):
+        r"""
+        Return the Mathematica string for this formal sum, which Mathilda
+        reads as its own input syntax.
+
+        EXAMPLES::
+
+            sage: from sage.functions.other import symbolic_sum as ssum
+            sage: ssum(x, x, 1, 10)._mathilda_init_()                                   # needs sage.symbolic
+            'Sum[x, {x, 1, 10}]'
+        """
+        from sage.symbolic.ring import SR
+        return "Sum[%s, {%s, %s, %s}]" % tuple(
+            SR(e)._mathematica_init_() for e in (expression, v, a, b))
 
     def _print_latex_(self, x, var, a, b):
         r"""
@@ -1878,6 +1900,14 @@ class Function_prod(BuiltinFunction):
             product(sin(m), m, 1, n)
             sage: isinstance(r.operator(), sage.functions.other.Function_prod)
             True
+
+            sage: # needs sage.libs.mathilda sage.symbolic
+            sage: from sage.functions.other import symbolic_product as sprod
+            sage: _ = var('m n', domain='integer')
+            sage: r = mathilda(sprod(sin(m), m, 1, n)).sage(locals={'m': m, 'n': n}); r
+            product(sin(m), m, 1, n)
+            sage: isinstance(r.operator(), sage.functions.other.Function_prod)
+            True
             sage: r = sympy(sprod(sin(m), m, 1, n)).sage(); r   # known bug             # needs sympy
             product(sin(m), m, 1, n)
             sage: isinstance(r.operator(),      # known bug                             # needs sympy
@@ -1889,6 +1919,21 @@ class Function_prod(BuiltinFunction):
         BuiltinFunction.__init__(self, "product", nargs=4,
                                conversions=dict(maxima='product',
                                    sympy='Product', giac='product'))
+
+    def _mathematica_init_evaled_(self, expression, v, a, b):
+        r"""
+        Return the Mathematica string for this formal product, which Mathilda
+        reads as its own input syntax.
+
+        EXAMPLES::
+
+            sage: from sage.functions.other import symbolic_product as sprod
+            sage: sprod(x, x, 1, 10)._mathilda_init_()                                  # needs sage.symbolic
+            'Product[x, {x, 1, 10}]'
+        """
+        from sage.symbolic.ring import SR
+        return "Product[%s, {%s, %s, %s}]" % tuple(
+            SR(e)._mathematica_init_() for e in (expression, v, a, b))
 
     def _print_latex_(self, x, var, a, b):
         r"""
@@ -1952,9 +1997,40 @@ class Function_limit(BuiltinFunction):
             sage: from sage.functions.other import symbolic_limit as slimit
             sage: maxima(slimit(1/x, x, +oo))                                           # needs sage.symbolic sage.libs.maxima
             0
+            sage: mathilda(slimit(1/x, x, +oo))                                         # needs sage.libs.mathilda sage.symbolic
+            0
         """
         BuiltinFunction.__init__(self, "limit", nargs=0,
                                conversions=dict(maxima='limit'))
+
+    def _mathematica_init_evaled_(self, expression, v, a, *direction):
+        r"""
+        Return the Mathematica string for this formal limit, which Mathilda
+        reads as its own input syntax.
+
+        EXAMPLES::
+
+            sage: from sage.functions.other import symbolic_limit as slimit
+            sage: slimit(1/x, x, +oo)._mathilda_init_()                                 # needs sage.symbolic
+            'Limit[(x)^(-1), x -> +Infinity]'
+            sage: var('minus, plus')
+            (minus, plus)
+            sage: slimit(1/x, x, 0, plus)._mathilda_init_()                             # needs sage.symbolic
+            'Limit[(x)^(-1), x -> 0, Direction -> "FromAbove"]'
+        """
+        from sage.symbolic.ring import SR
+        s = "Limit[%s, %s -> %s" % (SR(expression)._mathematica_init_(),
+                                    SR(v)._mathematica_init_(),
+                                    SR(a)._mathematica_init_())
+        if direction:
+            d = str(direction[0])
+            # Direction is a symbolic variable named 'plus' or 'minus' in the
+            # formal limit; Mathematica and Mathilda take FromAbove/FromBelow.
+            if d == 'plus':
+                s += ', Direction -> "FromAbove"'
+            elif d == 'minus':
+                s += ', Direction -> "FromBelow"'
+        return s + "]"
 
     def _latex_(self):
         r"""

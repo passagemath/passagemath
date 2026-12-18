@@ -710,6 +710,75 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
         sage: symbolic_sum(x*k, k, 1, n, algorithm='mathilda')                          # needs sage.libs.mathilda
         1/2*(n + 1)*n*x
 
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: k, n = var('k, n')
+        sage: from sage.calculus.calculus import symbolic_sum
+        sage: symbolic_sum(k, k, 1, n, algorithm='mathilda').factor()
+        1/2*(n + 1)*n
+        sage: symbolic_sum(1/k^4, k, 1, oo, algorithm='mathilda')
+        1/90*pi^4
+        sage: symbolic_sum(1/k^5, k, 1, oo, algorithm='mathilda')
+        zeta(5)
+        sage: symbolic_sum(binomial(n,k), k, 0, n, algorithm='mathilda')
+        2^n
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: m, n = var('m, n')
+        sage: from sage.calculus.calculus import symbolic_sum
+        sage: symbolic_sum(sin(m), m, 1, n, algorithm='mathilda')
+        sum(sin(m), m, 1, n)
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: assume(n > 1)
+        sage: symbolic_sum(binomial(n,k), k, 1, n, algorithm='mathilda')
+        2^n - 1
+        sage: symbolic_sum(binomial(n,k), k, 2, n, algorithm='mathilda')
+        2^n - n - 1
+        sage: symbolic_sum(binomial(n,k), k, 0, n-1, algorithm='mathilda')
+        2^n - 1
+        sage: symbolic_sum(binomial(n,k), k, 1, n-1, algorithm='mathilda')
+        2^n - 2
+        sage: forget()
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: k, n, x, y = var('k, n, x, y')
+        sage: symbolic_sum(binomial(n,k) * x^k * y^(n-k), k, 0, n, algorithm='mathilda')
+        (x + y)^n
+        sage: symbolic_sum(k * binomial(n, k), k, 1, n, algorithm='mathilda')
+        2^(n - 1)*n
+        sage: symbolic_sum(binomial(n, k) * factorial(k) / factorial(n+1+k), k, 0, n, algorithm='mathilda')
+        2^(2*n + 1)*factorial(n + 1)/factorial(2*n + 2)
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: a, q = var('a, q')
+        sage: symbolic_sum(a*q^k, k, 0, n, algorithm='mathilda')
+        a*q^(n + 1)/(q - 1) - a/(q - 1)
+        sage: assume(abs(q) < 1)
+        sage: symbolic_sum(a*q^k, k, 0, oo, algorithm='mathilda')
+        -a/(q - 1)
+        sage: forget()
+        sage: from sage.calculus.calculus import symbolic_sum
+        sage: symbolic_sum(2^(-k)/(k*(k+1)), k, 1, oo, algorithm='mathilda')
+        1/4*hypergeometric((1, 1), (3,), 1/2)
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: sum(1/((2*n+1)^2-4)^2, n, 0, Infinity, algorithm='mathilda')
+        1/64*pi^2
+        sage: sum(n^3 * x^n, n, 0, infinity, algorithm='mathilda')
+        (x^2 + 4*x + 1)*x/(x - 1)^4
+
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: k = var('k')
@@ -777,7 +846,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
         else:
             raise TypeError("need a summation variable")
 
-    if v in SR(a).variables() or v in SR(b).variables():
+    if any(str(w) == str(v) for w in SR(a).variables()) or any(str(w) == str(v) for w in SR(b).variables()):
         raise ValueError("summation limits must not depend on the summation variable")
 
     if hold:
@@ -1081,6 +1150,22 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
         sage: symbolic_product(k, k, 1, n, algorithm='mathilda')                        # needs sage.libs.mathilda
         factorial(n)
 
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x, i, k, n = var('x, i, k, n')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: symbolic_product(x + i*(i+1)/2, i, 1, 4, algorithm='mathilda')
+        (x + 10)*(x + 6)*(x + 3)*(x + 1)
+        sage: symbolic_product(i^2, i, 1, 7, algorithm='mathilda')
+        25401600
+        sage: symbolic_product(-x^2, x, 1, n, algorithm='mathilda')
+        (-1)^n*factorial(n)^2
+        sage: m, n = var('m, n')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: symbolic_product(sin(m), m, 1, n, algorithm='mathilda')
+        product(sin(m), m, 1, n)
+
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: x = var('x')
@@ -1105,7 +1190,7 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
         else:
             raise TypeError("need a multiplication variable")
 
-    if v in SR(a).variables() or v in SR(b).variables():
+    if any(str(w) == str(v) for w in SR(a).variables()) or any(str(w) == str(v) for w in SR(b).variables()):
         raise ValueError("product limits must not depend on the multiplication variable")
 
     if hold:
@@ -1683,6 +1768,44 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
         e
         sage: limit(e^(-1/x), x=0, dir='left', algorithm='mathilda')                    # needs sage.libs.mathilda
         +Infinity
+
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x = var('x')
+        sage: f = (1 + 1/x)^x
+        sage: limit(f, x=oo, algorithm='mathilda')
+        e
+        sage: limit(f, x, oo, algorithm='mathilda')
+        e
+        sage: f.limit(x=5, algorithm='mathilda')
+        7776/3125
+        sage: limit(1/x, x, 0, dir='+', algorithm='mathilda')
+        +Infinity
+        sage: limit(1/x, x=0, dir='-', algorithm='mathilda')
+        -Infinity
+        sage: limit(exp(-1/x), x, 0, dir='left', algorithm='mathilda')
+        +Infinity
+        sage: limit(x*log(x), x=0, dir='+', algorithm='mathilda')
+        0
+        sage: limit((x+1)^(1/x), x=0, algorithm='mathilda')
+        e
+        sage: limit(sqrt(x^2+1) - x, x=oo, algorithm='mathilda')
+        0
+        sage: limit(x^2/(sec(x)-1), x=0, algorithm='mathilda')
+        2
+        sage: limit(x*sin(1/x), x=0, algorithm='mathilda')
+        0
+        sage: limit(exp(-1/x), x=0, dir='right', algorithm='mathilda')
+        0
+        sage: limit(tanh(x), x=0, algorithm='mathilda')
+        0
+        sage: limit(1/x, x=0, algorithm='mathilda')
+        Infinity
+        sage: limit(1/x, x=0, dir='+', algorithm='mathilda')
+        +Infinity
+        sage: limit(1/x, x=0, dir='-', algorithm='mathilda')
+        -Infinity
 
     Without an algorithm, Mathilda is used when Maxima is not available::
 
@@ -2318,6 +2441,15 @@ def laplace(ex, t, s, algorithm=None):
         sage: laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s, algorithm='mathilda')      # needs sage.libs.mathilda
         laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s)
 
+        sage: # needs sage.libs.mathilda
+        sage: x, s, z, t = var('x, s, z, t')
+        sage: laplace(exp(x), x, s, algorithm='mathilda')
+        1/(s - 1)
+        sage: laplace(dirac_delta(t), t, s, algorithm='mathilda')
+        1
+        sage: laplace(heaviside(t-1), t, s, algorithm='mathilda')
+        e^(-s)/s
+
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: t, s = var('t, s')
@@ -2581,6 +2713,19 @@ def inverse_laplace(ex, s, t, algorithm=None):
 
         sage: inverse_laplace(cos(s), s, t, algorithm='mathilda')                       # needs sage.libs.mathilda
         ilt(cos(s), s, t)
+
+        sage: # needs sage.libs.mathilda
+        sage: inverse_laplace(1/(s^3+1), s, t, algorithm='mathilda')
+        -e^(-(-1)^(2/3)*t)/((-1)^(2/3) + 2*(-1)^(1/3) + 1) + e^((-1)^(1/3)*t)/(2*(-1)^(2/3) + (-1)^(1/3) - 1) + 1/3*e^(-t)
+        sage: inverse_laplace(1/(s - 1), s, x, algorithm='mathilda')
+        e^x
+        sage: inverse_laplace(1, s, t, algorithm='mathilda')
+        dirac_delta(t)
+        sage: inverse_laplace(exp(-s)/s, s, t, algorithm='mathilda')
+        heaviside(t - 1)
+        sage: n = var('n')
+        sage: inverse_laplace(1/s^n, s, t, algorithm='mathilda')
+        t^(n - 1)/gamma(n)
     """
     if not isinstance(ex, Expression):
         ex = SR(ex)
