@@ -2249,7 +2249,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             True
 
             sage: E = EllipticCurve([-127^2,0])
-            sage: E.gens(use_database=False, algorithm='pari', pari_effort=4)   # long time, needs eclib  # random
+            sage: E.gens(use_database=False, algorithm='pari', pari_effort=4)   # random  # long time, needs eclib
             [(611429153205013185025/9492121848205441 : 15118836457596902442737698070880/924793900700594415341761 : 1)]
 
         TESTS::

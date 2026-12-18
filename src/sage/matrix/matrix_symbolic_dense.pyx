@@ -278,11 +278,11 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
             sage: qqbar_evalue
             0.618033988749895?
             sage: am = G.adjacency_matrix().change_ring(SR)
-            sage: spectrum = am.eigenvectors_left()
+            sage: spectrum = am.eigenvectors_left()                                     # needs sage.libs.maxima
             sage: symbolic_evalue = spectrum[2][0]
-            sage: type(symbolic_evalue)
+            sage: type(symbolic_evalue)                                                 # needs sage.libs.maxima
             <class 'sage.symbolic.expression.Expression'>
-            sage: symbolic_evalue
+            sage: symbolic_evalue                                                       # needs sage.libs.maxima
             1/2*sqrt(5) - 1/2
             sage: bool(qqbar_evalue == symbolic_evalue)
             True
@@ -415,7 +415,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
             []
             sage: m = matrix(SR,1,[2]); m
             [2]
-            sage: m.exp()  # not tested, requires patched maxima                        # needs sage.libs.maxima
+            sage: m.exp()                       # not tested (requires patched maxima), needs sage.libs.maxima
             [e^2]
 
         Commuting matrices `m, n` have the property that
@@ -443,7 +443,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
         In this example we take the symbolic answer and make it
         numerical at the end::
 
-            sage: exp(matrix(SR, [[1.2, 5.6], [3,4]])).change_ring(RDF)  # rel tol 1e-15    # needs sage.libs.maxima
+            sage: exp(matrix(SR, [[1.2, 5.6], [3,4]])).change_ring(RDF)  # rel tol 1e-15            # needs sage.libs.maxima
             [ 346.5574872980695  661.7345909344504]
             [354.50067371488416  677.4247827652946]
 
@@ -451,7 +451,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
         we clumsily create::
 
             sage: m = identity_matrix(SR,4); m = matrix(list(reversed(m.rows()))) * x
-            sage: exp(m)                                                                    # needs sage.libs.maxima
+            sage: exp(m)                                                                # needs sage.libs.maxima
             [1/2*(e^(2*x) + 1)*e^(-x)                        0                        0 1/2*(e^(2*x) - 1)*e^(-x)]
             [                       0 1/2*(e^(2*x) + 1)*e^(-x) 1/2*(e^(2*x) - 1)*e^(-x)                        0]
             [                       0 1/2*(e^(2*x) - 1)*e^(-x) 1/2*(e^(2*x) + 1)*e^(-x)                        0]
@@ -488,9 +488,9 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
         EXAMPLES::
 
             sage: M = matrix(SR, 2, 2, var('a,b,c,d'))
-            sage: M.charpoly('t')                                                           # needs sage.libs.maxima
+            sage: M.charpoly('t')                                                       # needs sage.libs.maxima
             t^2 + (-a - d)*t - b*c + a*d
-            sage: matrix(SR, 5, [1..5^2]).charpoly()                                        # needs sage.libs.maxima
+            sage: matrix(SR, 5, [1..5^2]).charpoly()                                    # needs sage.libs.maxima
             x^5 - 65*x^4 - 250*x^3
 
         TESTS:
@@ -504,28 +504,28 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
             sage: A = M(range(0, 2^2))
             sage: type(A)
             <class 'sage.matrix.matrix_symbolic_dense.Matrix_symbolic_dense'>
-            sage: A.charpoly('x')                                                           # needs sage.libs.maxima
+            sage: A.charpoly('x')                                                       # needs sage.libs.maxima
             x^2 - 3*x - 2
-            sage: A.charpoly('y')                                                           # needs sage.libs.maxima
+            sage: A.charpoly('y')                                                       # needs sage.libs.maxima
             y^2 - 3*y - 2
-            sage: A._cache['charpoly']                                                      # needs sage.libs.maxima
+            sage: A._cache['charpoly']                                                  # needs sage.libs.maxima
             x^2 - 3*x - 2
 
         Ensure the variable name of the polynomial does not conflict
         with variables used within the matrix (:issue:`14403`)::
 
-            sage: Matrix(SR, [[sqrt(x), x],[1,x]]).charpoly().list()                        # needs sage.libs.maxima
+            sage: Matrix(SR, [[sqrt(x), x],[1,x]]).charpoly().list()                    # needs sage.libs.maxima
             [x^(3/2) - x, -x - sqrt(x), 1]
 
         Test that :issue:`13711` is fixed::
 
-            sage: matrix([[sqrt(2), -1], [pi, e^2]]).charpoly()                             # needs sage.libs.maxima
+            sage: matrix([[sqrt(2), -1], [pi, e^2]]).charpoly()                         # needs sage.libs.maxima
             x^2 + (-sqrt(2) - e^2)*x + pi + sqrt(2)*e^2
 
         Test that :issue:`26427` is fixed::
 
             sage: M = matrix(SR, 7, 7, SR.var('a', 49))
-            sage: M.charpoly().degree() # long time                                         # needs sage.libs.maxima
+            sage: M.charpoly().degree()         # long time                             # needs sage.libs.maxima
             7
         """
         cache_key = 'charpoly'
@@ -558,12 +558,12 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
         EXAMPLES::
 
             sage: M = Matrix.identity(SR, 2)
-            sage: M.minpoly()                                                               # needs sage.libs.maxima
+            sage: M.minpoly()                                                           # needs sage.libs.maxima
             x - 1
 
             sage: t = var('t')
             sage: m = matrix(2, [1, 2, 4, t])
-            sage: m.minimal_polynomial()                                                    # needs sage.libs.maxima
+            sage: m.minimal_polynomial()                                                # needs sage.libs.maxima
             x^2 + (-t - 1)*x + t - 8
 
         TESTS:
@@ -571,7 +571,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
         Check that the variable `x` can occur in the matrix::
 
             sage: m = matrix([[x]])
-            sage: m.minimal_polynomial('y')                                                 # needs sage.libs.maxima
+            sage: m.minimal_polynomial('y')                                             # needs sage.libs.maxima
             y - x
         """
         mp = self.fetch('minpoly')

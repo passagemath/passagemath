@@ -462,7 +462,7 @@ class InterfaceInit(Converter):
         In particular, this fixes symbolic matrix inversion after NumPy has
         converted complex scalars to Python objects::
 
-            sage: # needs numpy
+            sage: # needs numpy sage.libs.maxima
             sage: import numpy
             sage: a = numpy.eye(2, dtype=complex)
             sage: matrix(x * a).inverse()[0, 0].simplify_full()
@@ -770,7 +770,7 @@ class PolynomialConverter(Converter):
         TESTS::
 
             sage: t, x, z = SR.var('t,x,z')
-            sage: QQ[i]['x,y,z,t'](4*I*t + 2*x -12*z + 2)                       # needs sage.rings.number_field
+            sage: QQ[i]['x,y,z,t'](4*I*t + 2*x -12*z + 2)                               # needs sage.rings.number_field
             2*x - 12*z + (4*I)*t + 2
         """
         if not (ring is None or base_ring is None):

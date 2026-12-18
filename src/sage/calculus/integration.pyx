@@ -140,7 +140,7 @@ def numerical_integral(func, a, b=None,
 
     We check this with a symbolic integration::
 
-        sage: (sin(x)^3+sin(x)).integral(x,0,pi)
+        sage: (sin(x)^3+sin(x)).integral(x,0,pi)                                        # needs sage.calculus
         10/3
 
     If we want to change the error tolerances and Gauss rule used::
@@ -179,13 +179,13 @@ def numerical_integral(func, a, b=None,
     +Infinity or -Infinity in the interval argument. For example::
 
         sage: f = exp(-x)
-        sage: numerical_integral(f, 0, +Infinity)  # abs tol 1e-6
+        sage: numerical_integral(f, 0, +Infinity)  # abs tol 1e-6                       # needs sage.calculus
         (0.99999999999957279, 1.8429811298996553e-07)
 
     Note the coercion to the real field RR, which prevents underflow::
 
         sage: f = exp(-x**2)
-        sage: numerical_integral(f, -Infinity, +Infinity)  # abs tol 1e-6
+        sage: numerical_integral(f, -Infinity, +Infinity)  # abs tol 1e-6               # needs sage.calculus
         (1.7724538509060035, 3.4295192165889879e-08)
 
     One can integrate any real-valued callable function::
@@ -196,7 +196,7 @@ def numerical_integral(func, a, b=None,
     We can also numerically integrate symbolic expressions using either this
     function (which uses GSL) or the native integration (which uses Maxima)::
 
-        sage: exp(-1/x).nintegral(x, 1, 2)  # via maxima
+        sage: exp(-1/x).nintegral(x, 1, 2)  # via maxima                                # needs sage.libs.maxima
         (0.50479221787318..., 5.60431942934407...e-15, 21, 0)
         sage: numerical_integral(exp(-1/x), 1, 2)
         (0.50479221787318..., 5.60431942934407...e-15)
@@ -255,7 +255,7 @@ def numerical_integral(func, a, b=None,
 
         sage: f = x^2/exp(-1/(x^2+1))/(x^2+1)
         sage: D = integrate(f,(x,-infinity,infinity),hold=True)
-        sage: D.n()
+        sage: D.n()                                                                     # needs sage.calculus
         Traceback (most recent call last):
         ...
         ValueError: integral does not converge at -infinity
@@ -516,7 +516,7 @@ def monte_carlo_integral(func, xl, xu, size_t calls, algorithm='plain',
         sage: x, y = SR.var('x,y')
         sage: monte_carlo_integral(x*y, [0,0], [2,2], 10000)   # abs tol 0.1
         (4.0, 0.0)
-        sage: integral(integral(x*y, (x,0,2)), (y,0,2))
+        sage: integral(integral(x*y, (x,0,2)), (y,0,2))                                 # needs sage.calculus
         4
 
     An example with a parameter::

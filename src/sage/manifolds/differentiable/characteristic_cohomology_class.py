@@ -124,7 +124,7 @@ The Chern character is then given by::
 The corresponding characteristic form w.r.t. the bundle connection can be
 obtained via :meth:`get_form`::
 
-    sage: ch_form = ch.get_form(nab); ch_form.display_expansion()
+    sage: ch_form = ch.get_form(nab); ch_form.display_expansion()                       # needs sage.libs.maxima
     ch(E, nabla^E) = 1 + 1/2*d(A)/dt/pi dt∧dx
 
 .. _multiplicative:
@@ -173,9 +173,9 @@ We consider the **Chern class** of the tautological line bundle `\gamma^1` over
     sage: M = Manifold(2, 'CP^1', start_index=1)
     sage: U = M.open_subset('U')
     sage: c_cart.<x,y> = U.chart() # homogeneous coordinates in real terms
-    sage: c_comp.<z, zbar> = U.chart(r'z:z zbar:\bar{z}') # complexification
-    sage: cart_to_comp = c_cart.transition_map(c_comp, (x+I*y, x-I*y))
-    sage: comp_to_cart = cart_to_comp.inverse()
+    sage: c_comp.<z, zbar> = U.chart(r'z:z zbar:\bar{z}')  # complexification           # needs sage.libs.maxima
+    sage: cart_to_comp = c_cart.transition_map(c_comp, (x+I*y, x-I*y))                  # needs sage.libs.maxima
+    sage: comp_to_cart = cart_to_comp.inverse()                                         # needs sage.libs.maxima
     sage: E = M.vector_bundle(1, 'gamma^1', field='complex')
     sage: e = E.local_frame('e', domain=U)
 
@@ -188,7 +188,7 @@ is given by `1+|z|^2`::
 
     sage: nab = E.bundle_connection('nabla')
     sage: omega = U.one_form(name='omega')
-    sage: omega[c_comp.frame(),1,c_comp] = zbar/(1+z*zbar)
+    sage: omega[c_comp.frame(),1,c_comp] = zbar/(1+z*zbar)                              # needs sage.libs.maxima
     sage: nab[e, 1, 1] = omega
     sage: nab.set_immutable()
 
@@ -199,13 +199,13 @@ Now, the Chern class can be constructed::
      vector bundle gamma^1 -> CP^1 of rank 1 over the base space 2-dimensional
      differentiable manifold CP^1
     sage: c_form = c.get_form(nab)
-    sage: c_form.display_expansion(c_comp.frame(), chart=c_comp)
+    sage: c_form.display_expansion(c_comp.frame(), chart=c_comp)                        # needs sage.libs.maxima
     c(gamma^1, nabla) = 1 + 1/2*I/(pi + pi*z^2*zbar^2 + 2*pi*z*zbar) dz∧dzbar
 
 Since `U` and `\CC\mathbf{P}^1` differ only by a point and therefore a null
 set, it is enough to integrate the top form over the domain `U`::
 
-    sage: integrate(integrate(c_form[2][[1,2]].expr(c_cart), x, -infinity, infinity).full_simplify(),
+    sage: integrate(integrate(c_form[2][[1,2]].expr(c_cart), x, -infinity, infinity).full_simplify(),                   # needs sage.libs.maxima
     ....:           y, -infinity, infinity)
     1
 
@@ -240,9 +240,9 @@ EXAMPLES:
 
 We consider the **Euler class** of `S^2`::
 
-    sage: M.<x,y> = manifolds.Sphere(2, coordinates='stereographic')
+    sage: M.<x,y> = manifolds.Sphere(2, coordinates='stereographic')                    # needs sage.libs.maxima
     sage: TM = M.tangent_bundle()
-    sage: e_class = TM.characteristic_cohomology_class('Euler'); e_class
+    sage: e_class = TM.characteristic_cohomology_class('Euler'); e_class                # needs sage.libs.maxima
     Characteristic cohomology class e(TS^2) of the Tangent bundle TS^2 over the
      2-sphere S^2 of radius 1 smoothly embedded in the Euclidean space E^3
 
@@ -369,11 +369,11 @@ class CharacteristicCohomologyClassRingElement(IndexedFreeModuleElement):
         ::
 
             sage: x = var('x')
-            sage: k = TM.characteristic_cohomology_class(1+x^2, class_type='multiplicative')
-            sage: k._repr_()
+            sage: k = TM.characteristic_cohomology_class(1+x^2, class_type='multiplicative')        # needs sage.libs.maxima
+            sage: k._repr_()                                                            # needs sage.libs.maxima
             'Characteristic cohomology class (1 + p_1^2 - 2*p_2)(TM) of the
              Tangent bundle TM over the 8-dimensional differentiable manifold M'
-            sage: k  # indirect doctest
+            sage: k  # indirect doctest                                                 # needs sage.libs.maxima
             Characteristic cohomology class (1 + p_1^2 - 2*p_2)(TM) of the
              Tangent bundle TM over the 8-dimensional differentiable manifold M
         """
@@ -402,10 +402,10 @@ class CharacteristicCohomologyClassRingElement(IndexedFreeModuleElement):
         ::
 
             sage: x = var('x')
-            sage: k = TM.characteristic_cohomology_class(1+x^2, class_type='multiplicative')
-            sage: k._latex_()
+            sage: k = TM.characteristic_cohomology_class(1+x^2, class_type='multiplicative')        # needs sage.libs.maxima
+            sage: k._latex_()                                                           # needs sage.libs.maxima
             '\\left(1 + p_1^{2} - 2 p_2\\right)\\left(TM\\right)'
-            sage: latex(k)
+            sage: latex(k)                                                              # needs sage.libs.maxima
             \left(1 + p_1^{2} - 2 p_2\right)\left(TM\right)
         """
         if self._latex_name is None:
@@ -600,15 +600,15 @@ class CharacteristicCohomologyClassRingElement(IndexedFreeModuleElement):
             sage: M = Manifold(8, 'M')
             sage: TM = M.tangent_bundle()
             sage: x = var('x')
-            sage: k = TM.characteristic_cohomology_class(1+x^2,
+            sage: k = TM.characteristic_cohomology_class(1+x^2,                         # needs sage.libs.maxima
             ....:                               class_type='multiplicative'); k
             Characteristic cohomology class (1 + p_1^2 - 2*p_2)(TM) of the
              Tangent bundle TM over the 8-dimensional differentiable manifold M
-            sage: k.set_name(name='k', latex_name=r'\kappa')
-            sage: k
+            sage: k.set_name(name='k', latex_name=r'\kappa')                            # needs sage.libs.maxima
+            sage: k                                                                     # needs sage.libs.maxima
             Characteristic cohomology class k(TM) of the Tangent bundle TM over
              the 8-dimensional differentiable manifold M
-            sage: latex(k)
+            sage: latex(k)                                                              # needs sage.libs.maxima
             \kappa\left(TM\right)
         """
         if name is not None:
@@ -723,12 +723,12 @@ class CharacteristicCohomologyClassRing(FiniteGCAlgebra):
 
     Characteristic cohomology class ring over an oriented manifold::
 
-        sage: S2 = manifolds.Sphere(2, coordinates='stereographic')
-        sage: TS2 = S2.tangent_bundle()
-        sage: S2.has_orientation()
+        sage: S2 = manifolds.Sphere(2, coordinates='stereographic')                     # needs sage.libs.maxima
+        sage: TS2 = S2.tangent_bundle()                                                 # needs sage.libs.maxima
+        sage: S2.has_orientation()                                                      # needs sage.libs.maxima
         True
-        sage: CR = TS2.characteristic_cohomology_class_ring()
-        sage: CR.gens()
+        sage: CR = TS2.characteristic_cohomology_class_ring()                           # needs sage.libs.maxima
+        sage: CR.gens()                                                                 # needs sage.libs.maxima
         (Characteristic cohomology class (e)(TS^2) of the Tangent bundle TS^2
          over the 2-sphere S^2 of radius 1 smoothly embedded in the Euclidean
          space E^3,)
@@ -883,7 +883,7 @@ class CharacteristicCohomologyClassRing(FiniteGCAlgebra):
             sage: TM = M.tangent_bundle()
             sage: x = var('x')
             sage: f = cos(x)
-            sage: f_class = TM.characteristic_cohomology_class(f, class_type='multiplicative'); f_class
+            sage: f_class = TM.characteristic_cohomology_class(f, class_type='multiplicative'); f_class                 # needs sage.libs.maxima
             Characteristic cohomology class (1 - 1/2*p_1^2 + p_2)(TM) of the Tangent
              bundle TM over the 8-dimensional differentiable manifold M
         """
@@ -1175,14 +1175,14 @@ def fast_wedge_power(form, n):
         sage: M = Manifold(4, 'M')
         sage: X.<x,y,z,t> = M.chart()
         sage: omega = M.diff_form(2, name='omega')
-        sage: omega[0,1] = t*y^2 + 2*x
-        sage: omega[0,3] = z - 2*y
+        sage: omega[0,1] = t*y^2 + 2*x                                                  # needs sage.libs.maxima
+        sage: omega[0,3] = z - 2*y                                                      # needs sage.libs.maxima
         sage: from sage.manifolds.differentiable.characteristic_cohomology_class import fast_wedge_power
         sage: fast_wedge_power(omega, 0)
         Scalar field 1 on the 4-dimensional differentiable manifold M
         sage: fast_wedge_power(omega, 1)
         2-form omega on the 4-dimensional differentiable manifold M
-        sage: fast_wedge_power(omega, 2)
+        sage: fast_wedge_power(omega, 2)                                                # needs sage.libs.maxima
         4-form omega∧omega on the 4-dimensional differentiable manifold M
     """
     if n == 0:
@@ -1374,17 +1374,17 @@ class ChernAlgorithm(Singleton, Algorithm_generic):
 
         sage: from sage.manifolds.differentiable.characteristic_cohomology_class import ChernAlgorithm
         sage: algorithm = ChernAlgorithm()
-        sage: algorithm.get(nab)
+        sage: algorithm.get(nab)                                                        # needs sage.libs.maxima
         [2-form on the 2-dimensional Lorentzian manifold M]
-        sage: algorithm.get(nab)[0].display()
+        sage: algorithm.get(nab)[0].display()                                           # needs sage.libs.maxima
         1/2*d(A)/dt/pi dt∧dx
 
     Check some equalities::
 
-        sage: cmat = [[nab.curvature_form(0, 0, e)]]
-        sage: algorithm.get(nab)[0] == algorithm.get_local(cmat)[0]  # bundle trivial
+        sage: cmat = [[nab.curvature_form(0, 0, e)]]                                    # needs sage.libs.maxima
+        sage: algorithm.get(nab)[0] == algorithm.get_local(cmat)[0]  # bundle trivial   # needs sage.libs.maxima
         True
-        sage: algorithm.get_gen_pow(nab, 0, 1) == algorithm.get(nab)[0]
+        sage: algorithm.get_gen_pow(nab, 0, 1) == algorithm.get(nab)[0]                 # needs sage.libs.maxima
         True
     """
     def get_local(self, cmat):
@@ -1419,14 +1419,14 @@ class ChernAlgorithm(Singleton, Algorithm_generic):
             sage: nab[0, 0].display()
             connection (0,0) of bundle connection nabla^E w.r.t. Local frame
              (E|_M, (e_0)) = I*A(t) dx
-            sage: cmat = [[nab.curvature_form(i, j, e) for j in E.irange()]
+            sage: cmat = [[nab.curvature_form(i, j, e) for j in E.irange()]             # needs sage.libs.maxima
             ....:         for i in E.irange()]
 
         Import the algorithm and apply ``cmat`` to it::
 
             sage: from sage.manifolds.differentiable.characteristic_cohomology_class import ChernAlgorithm
             sage: algorithm = ChernAlgorithm()
-            sage: algorithm.get_local(cmat)
+            sage: algorithm.get_local(cmat)                                             # needs sage.libs.maxima
             [2-form on the 2-dimensional Lorentzian manifold M]
         """
         from sage.symbolic.constants import I, pi
@@ -1589,7 +1589,7 @@ class EulerAlgorithm(Singleton, Algorithm_generic):
 
         Consider the 2-sphere::
 
-            sage: M.<x,y> = manifolds.Sphere(2, coordinates='stereographic')
+            sage: M.<x,y> = manifolds.Sphere(2, coordinates='stereographic')            # needs sage.libs.maxima
             sage: g = M.metric() # long time
             sage: nab = g.connection() # long time
             sage: nab.set_immutable() # long time
@@ -1666,15 +1666,15 @@ class EulerAlgorithm(Singleton, Algorithm_generic):
 
             sage: M.<th,phi> = manifolds.Sphere(2)  # use spherical coordinates
             sage: TM = M.tangent_bundle()
-            sage: g = M.metric()
-            sage: nab = g.connection()
+            sage: g = M.metric()                                                        # needs sage.libs.maxima
+            sage: nab = g.connection()                                                  # needs sage.libs.maxima
             sage: e = M.frames()[0]  # select frame (opposite orientation!)
-            sage: cmat = [[nab.curvature_form(i, j, e) for j in TM.irange()]
+            sage: cmat = [[nab.curvature_form(i, j, e) for j in TM.irange()]            # needs sage.libs.maxima
             ....:         for i in TM.irange()]
 
         We need some preprocessing because the frame is not orthonormal::
 
-            sage: gcmat = [[sum(g[[e, i, j]] * nab.curvature_form(j, k, e)
+            sage: gcmat = [[sum(g[[e, i, j]] * nab.curvature_form(j, k, e)              # needs sage.libs.maxima
             ....:               for j in TM.irange())
             ....:           for k in TM.irange()] for i in TM.irange()]
 
@@ -1683,8 +1683,8 @@ class EulerAlgorithm(Singleton, Algorithm_generic):
 
             sage: from sage.manifolds.differentiable.characteristic_cohomology_class import EulerAlgorithm
             sage: algorithm = EulerAlgorithm()
-            sage: euler = -algorithm.get_local(gcmat)[0] / sqrt(g.det(frame=e))
-            sage: euler.display()
+            sage: euler = -algorithm.get_local(gcmat)[0] / sqrt(g.det(frame=e))         # needs sage.libs.maxima
+            sage: euler.display()                                                       # needs sage.libs.maxima
             1/2*sin(th)/pi dth∧dphi
         """
         from sage.symbolic.constants import pi
