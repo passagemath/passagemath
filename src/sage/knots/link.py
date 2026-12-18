@@ -4809,22 +4809,22 @@ class Link(SageObject):
             sage: L == L7a7(0)
             True
             sage: l = L.link()
-            sage: l.is_isotopic(L7a7(1).link())                                         # needs sage.libs.braiding sage.libs.homf;y
+            sage: l.is_isotopic(L7a7(1).link())                                         # needs sage.libs.braiding sage.libs.homfly
             Traceback (most recent call last):
             ...
             NotImplementedError: comparison not possible!
-            sage: l.is_isotopic(L7a7(2).link())                                         # needs sage.libs.braiding sage.libs.homf;y
+            sage: l.is_isotopic(L7a7(2).link())                                         # needs sage.libs.braiding sage.libs.homfly
             True
-            sage: l.is_isotopic(L7a7(3).link())                                         # needs sage.libs.braiding sage.libs.homf;y
+            sage: l.is_isotopic(L7a7(3).link())                                         # needs sage.libs.braiding sage.libs.homfly
             False
 
         Using verbosity::
 
             sage: set_verbose(1)
-            sage: l1.is_isotopic(l2)                                                    # needs sage.libs.braiding sage.libs.homf;y
+            sage: l1.is_isotopic(l2)                                                    # needs sage.libs.braiding sage.libs.homfly
             verbose 1 (... link.py, is_isotopic) identified by KnotInfo (KnotInfo.K7_2, SymmetryMutant.mirror_image)
             True
-            sage: l1.is_isotopic(l3)                                                    # needs sage.libs.braiding sage.libs.homf;y
+            sage: l1.is_isotopic(l3)                                                    # needs sage.libs.braiding sage.libs.homfly
             verbose 1 (... link.py, is_isotopic) different Homfly-PT polynomials
             False
             sage: set_verbose(0)
@@ -4837,14 +4837,14 @@ class Link(SageObject):
             sage: L1 = L.link()
             sage: L2 = L.link(L.items.braid_notation)
             sage: set_verbose(1)
-            sage: L1.is_isotopic(L2)                                                    # needs sage.libs.braiding sage.libs.homf;y
+            sage: L1.is_isotopic(L2)                                                    # needs sage.libs.braiding sage.libs.homfly
             verbose 1 (... link.py, is_isotopic) identified by KnotInfo uniquely (KnotInfo.L6a2_0, SymmetryMutant.itself)
             True
-            sage: KnotInfo.K0_1.link().is_isotopic(KnotInfo.L2a1_0.link())              # needs sage.libs.braiding sage.libs.homf;y
+            sage: KnotInfo.K0_1.link().is_isotopic(KnotInfo.L2a1_0.link())              # needs sage.libs.braiding sage.libs.homfly
             verbose 1 (... link.py, is_isotopic) different number of components
             False
 
-            sage: # optional - database_knotinfo, needs sage.libs.braiding sage.libs.homf;y
+            sage: # optional - database_knotinfo, needs sage.libs.braiding sage.libs.homfly
             sage: K = KnotInfo.K10_67
             sage: K1 = K.link()
             sage: K1r = K.link().reverse()

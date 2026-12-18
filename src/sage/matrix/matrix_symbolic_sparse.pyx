@@ -423,7 +423,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
             []
             sage: m = matrix(SR,1,[2], sparse=True); m
             [2]
-            sage: m.exp()                       # not tested                            # needs sage.libs.maxima
+            sage: m.exp()                       # not tested (requires patched maxima), needs sage.libs.maxima
             [e^2]
 
         Commuting matrices `m, n` have the property that

@@ -611,7 +611,7 @@ class GraphGenerators:
 
     ::
 
-        sage: # needs nauty, known bug: windows (hangs - https://github.com/msys2/MINGW-packages/issues/24738#issuecomment-3659190630)
+        sage: # hangs - https://github.com/msys2/MINGW-packages/issues/24738#issuecomment-3659190630 # known bug: windows, needs nauty
         sage: for G in graphs(3):
         ....:    print(G)
         Graph on 3 vertices

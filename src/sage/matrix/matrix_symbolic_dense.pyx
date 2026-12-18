@@ -415,7 +415,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
             []
             sage: m = matrix(SR,1,[2]); m
             [2]
-            sage: m.exp()                       # not tested                            # needs sage.libs.maxima
+            sage: m.exp()                       # not tested (requires patched maxima), needs sage.libs.maxima
             [e^2]
 
         Commuting matrices `m, n` have the property that

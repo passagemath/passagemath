@@ -725,7 +725,7 @@ cdef class Matrix(Matrix0):
         typecodes::
 
             sage: import numpy                            # needs numpy
-            sage: numpy.typecodes.items()                 # needs numpy # random
+            sage: numpy.typecodes.items()                 # random                      # needs numpy
             [('All', '?bhilqpBHILQPefdgFDGSUVOMm'), ('AllFloat', 'efdgFDG'),
             ...
 
