@@ -1,3 +1,6 @@
+# distutils: language = c++
+# distutils: libraries = primesieve primecount
+# sage_setup: distribution = sagemath-primesieve-primecount
 r"""
 Interface to the `primecount <https://github.com/kimwalisch/primecount>`_ C++ library
 """
@@ -15,7 +18,7 @@ from libc.stdint cimport int64_t
 from libcpp.string cimport string as cppstring
 
 from cysignals.signals cimport sig_on, sig_off
-cimport defs as pcount
+from . cimport defs as pcount
 
 cdef inline int _do_sig(int64_t n):
     "threshold for sig_on/sig_off"

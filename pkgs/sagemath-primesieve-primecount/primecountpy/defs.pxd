@@ -1,5 +1,4 @@
-# distutils: libraries = primesieve primecount
-# distutils: language = c++
+# sage_setup: distribution = sagemath-primesieve-primecount
 
 from libc.stdint cimport int64_t, uint64_t
 from libcpp.string cimport string as cppstring
