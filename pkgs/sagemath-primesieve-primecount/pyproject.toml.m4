@@ -7,6 +7,7 @@ requires = [
     SPKG_INSTALL_REQUIRES_sage_conf
     SPKG_INSTALL_REQUIRES_sage_setup
     SPKG_INSTALL_REQUIRES_sagemath_environment
+    SPKG_INSTALL_REQUIRES_sagemath_objects
     SPKG_INSTALL_REQUIRES_cython
     SPKG_INSTALL_REQUIRES_cysignals
 ]
@@ -17,6 +18,7 @@ name = "passagemath-primesieve-primecount"
 description = "passagemath: Cython interface to the primecount library"
 dependencies = [
     SPKG_INSTALL_REQUIRES_cysignals
+    SPKG_INSTALL_REQUIRES_sagemath_objects
 ]
 dynamic = ["version"]
 include(`pyproject_toml_metadata.m4')dnl'
