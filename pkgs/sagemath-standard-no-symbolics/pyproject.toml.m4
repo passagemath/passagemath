@@ -81,7 +81,7 @@ dnl From build/pkgs/sagelib/dependencies
     SPKG_INSTALL_REQUIRES_numpy
     SPKG_INSTALL_REQUIRES_pkgconfig
     SPKG_INSTALL_REQUIRES_pplpy
-    SPKG_INSTALL_REQUIRES_primecountpy
+    SPKG_INSTALL_REQUIRES_sagemath_primesieve_primecount
     SPKG_INSTALL_REQUIRES_requests
 dnl From Makefile.in: SAGERUNTIME
     SPKG_INSTALL_REQUIRES_ipython
