@@ -1143,6 +1143,23 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         sage: solve((x - 1)*(x + 2) <= 0, x, algorithm='mathilda')                      # needs sage.libs.mathilda
         [[-2 <= x, x <= 1]]
 
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x, y = var('x, y')
+        sage: solve([x+y==6, x-y==4], x, y, algorithm='mathilda')
+        [[x == 5, y == 1]]
+        sage: solve([x^2 - 1], x, algorithm='mathilda', solution_dict=True)
+        [{x: -1}, {x: 1}]
+        sage: solve(x^2 == 4, x, algorithm='mathilda')
+        [x == -2, x == 2]
+        sage: solve(x^2 > 8, x, algorithm='mathilda')
+        [[x < -2*sqrt(2)], [x > 2*sqrt(2)]]
+        sage: solve((x^2 - 1)^2, x, algorithm='mathilda')
+        [x == -1, x == -1, x == 1, x == 1]
+        sage: solve(x - 4, x, algorithm='mathilda')
+        [x == 4]
+
     TESTS::
 
         sage: # needs sage.libs.maxima

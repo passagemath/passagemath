@@ -4890,6 +4890,8 @@ cdef class Expression(Expression_abc):
 
             sage: ((1 - x)^-x).series(x, 8, algorithm="maxima")                         # needs sage.libs.maxima
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
+            sage: ((1 - x)^-x).series(x, 8, algorithm='mathilda')                       # needs sage.libs.mathilda
+            1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
             sage: ((1 - x)^-x).series(x, 8, algorithm="ginac")
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
             sage: sin(x).series(x, 6, algorithm="mathilda")                             # needs sage.libs.mathilda
@@ -5314,6 +5316,8 @@ cdef class Expression(Expression_abc):
             5*cos(x)^4*sin(x) - 10*cos(x)^2*sin(x)^3 + sin(x)^5
             sage: cos(2*x + var('y')).expand_trig()                                     # needs sage.libs.maxima
             cos(2*x)*cos(y) - sin(2*x)*sin(y)
+            sage: cos(2*x + var('y')).expand_trig(algorithm='mathilda')                 # needs sage.libs.mathilda
+            cos(x)^2*cos(y) - cos(y)*sin(x)^2 - 2*cos(x)*sin(x)*sin(y)
 
         We illustrate various options to this function::
 
@@ -5325,6 +5329,11 @@ cdef class Expression(Expression_abc):
                   + sin(cos(x)^2)*sin(sin(x)^2))^2*(cos(sin(x)^2)*sin(cos(x)^2)
                                                      - cos(cos(x)^2)*sin(sin(x)^2))
                   - (cos(sin(x)^2)*sin(cos(x)^2) - cos(cos(x)^2)*sin(sin(x)^2))^3)*x)
+
+            sage: # needs sage.libs.mathilda
+            sage: f = sin(sin(3*cos(2*x))*x)
+            sage: f.expand_trig(algorithm='mathilda')
+            sin((3*(cos(cos(x)^2)*cos(sin(x)^2) + sin(cos(x)^2)*sin(sin(x)^2))^2*(cos(sin(x)^2)*sin(cos(x)^2) - cos(cos(x)^2)*sin(sin(x)^2)) - (cos(sin(x)^2)*sin(cos(x)^2) - cos(cos(x)^2)*sin(sin(x)^2))^3)*x)
             sage: sin(2*x).expand_trig(times=False)                                     # needs sage.libs.maxima
             sin(2*x)
             sage: sin(2*x).expand_trig(times=True)                                      # needs sage.libs.maxima
@@ -5335,6 +5344,12 @@ cdef class Expression(Expression_abc):
             cos(x)*sin(2) + cos(2)*sin(x)
             sage: sin(x/2).expand_trig(half_angles=False)                               # needs sage.libs.maxima
             sin(1/2*x)
+            sage: sin(2*x).expand_trig(times=True, algorithm='mathilda')                # needs sage.libs.mathilda
+            2*cos(x)*sin(x)
+            sage: sin(2 + x).expand_trig(plus=True, algorithm='mathilda')               # needs sage.libs.mathilda
+            cos(x)*sin(2) + cos(2)*sin(x)
+            sage: sin(x/2).expand_trig(half_angles=False, algorithm='mathilda')         # needs sage.libs.mathilda
+            sin(1/2*x)
             sage: sin(x/2).expand_trig(half_angles=True)                                # needs sage.libs.maxima
             (-1)^floor(1/2*x/pi)*sqrt(-1/2*cos(x) + 1/2)
 
@@ -5342,6 +5357,8 @@ cdef class Expression(Expression_abc):
 
             sage: (x, k1, k2) = var('x, k1, k2')
             sage: cos((k1-k2)*x).expand().expand_trig()                                 # needs sage.libs.maxima
+            cos(k1*x)*cos(k2*x) + sin(k1*x)*sin(k2*x)
+            sage: cos((k1-k2)*x).expand().expand_trig(algorithm='mathilda')             # needs sage.libs.mathilda
             cos(k1*x)*cos(k2*x) + sin(k1*x)*sin(k2*x)
 
         Mathilda's ``TrigExpand`` always expands completely, so it gives the
@@ -5388,7 +5405,7 @@ cdef class Expression(Expression_abc):
 
     trig_expand = expand_trig
 
-    def reduce_trig(self, var=None):
+    def reduce_trig(self, var=None, algorithm=None):
         r"""
         Combine products and powers of trigonometric and hyperbolic
         sin's and cos's of x into those of multiples of x. It also
@@ -5402,6 +5419,10 @@ cdef class Expression(Expression_abc):
         - ``var`` -- (default: ``None``) the variable which is used for
           these transformations. If not specified, all variables are
           used.
+
+        - ``algorithm`` -- (default: ``None``) ``'maxima'`` or ``'mathilda'``;
+          ``None`` selects Maxima.  Mathilda's ``TrigReduce`` takes no
+          variable, so ``var`` must be ``None`` for it.
 
         OUTPUT: a symbolic expression
 
@@ -5417,8 +5438,22 @@ cdef class Expression(Expression_abc):
             sage: f.reduce_trig(x)                                                      # needs sage.libs.maxima
             sin(y)^2 + 1/8*sin(4*x) + 1/4*sin(2*x)
 
+        With Mathilda, whose ``TrigReduce`` takes no variable argument::
+
+            sage: f.reduce_trig(algorithm='mathilda')                                   # needs sage.libs.mathilda
+            -1/2*cos(2*y) + 1/8*sin(4*x) + 1/4*sin(2*x) + 1/2
+
         ALIAS: :meth:`trig_reduce` and :meth:`reduce_trig` are the same
         """
+        if algorithm == 'mathilda':
+            if var is not None:
+                raise NotImplementedError("Mathilda's TrigReduce takes no variable argument")
+            from sage.interfaces.mathilda import mathilda
+            result = mathilda("Quiet[TrigReduce[%s]]" % self._mathilda_init_())
+            return self.parent()(result.sage(
+                locals={str(v): v for v in self.variables()}))
+        if algorithm is not None:
+            raise ValueError(f"algorithm {algorithm} unknown to reduce_trig")
         M = self._maxima_()
         P = M.parent()
         if var is None:
@@ -10432,6 +10467,8 @@ cdef class Expression(Expression_abc):
             sage: f = x^2/(x+1)^3
             sage: f.partial_fraction()                                                  # needs sage.libs.maxima
             1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
+            sage: f.partial_fraction(algorithm='mathilda')                              # needs sage.libs.mathilda
+            1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
 
         Notice that the first variable in the expression is used by
         default::
@@ -10440,15 +10477,21 @@ cdef class Expression(Expression_abc):
             sage: f = y^2/(y+1)^3
             sage: f.partial_fraction()                                                  # needs sage.libs.maxima
             1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
+            sage: f.partial_fraction(algorithm='mathilda')                              # needs sage.libs.mathilda
+            1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
 
             sage: f = y^2/(y+1)^3 + x/(x-1)^3
             sage: f.partial_fraction()                                                  # needs sage.libs.maxima
             y^2/(y^3 + 3*y^2 + 3*y + 1) + 1/(x - 1)^2 + 1/(x - 1)^3
+            sage: f.partial_fraction(algorithm='mathilda')                              # needs sage.libs.mathilda
+            y^2/(y + 1)^3 + 1/(x - 1)^2 + 1/(x - 1)^3
 
         You can explicitly specify which variable is used::
 
             sage: f.partial_fraction(y)                                                 # needs sage.libs.maxima
             x/(x^3 - 3*x^2 + 3*x - 1) + 1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
+            sage: f.partial_fraction(y, algorithm='mathilda')                           # needs sage.libs.mathilda
+            1/(y + 1) + x/(x - 1)^3 - 2/(y + 1)^2 + 1/(y + 1)^3
 
         Mathilda's ``Apart`` gives the same expansion::
 
@@ -10494,6 +10537,10 @@ cdef class Expression(Expression_abc):
             [1/(x + 1), -2/(x + 1)^2, (x + 1)^(-3)]
             sage: (4+f).partial_fraction_decomposition()                                # needs sage.libs.maxima
             [1/(x + 1), -2/(x + 1)^2, (x + 1)^(-3), 4]
+            sage: f.partial_fraction_decomposition(algorithm='mathilda')                # needs sage.libs.mathilda
+            [(x + 1)^(-3), -2/(x + 1)^2, 1/(x + 1)]
+            sage: (4+f).partial_fraction_decomposition(algorithm='mathilda')            # needs sage.libs.mathilda
+            [4, (x + 1)^(-3), -2/(x + 1)^2, 1/(x + 1)]
 
         Notice that the first variable in the expression is used by
         default::
@@ -10502,15 +10549,21 @@ cdef class Expression(Expression_abc):
             sage: f = y^2/(y+1)^3
             sage: f.partial_fraction_decomposition()                                    # needs sage.libs.maxima
             [1/(y + 1), -2/(y + 1)^2, (y + 1)^(-3)]
+            sage: f.partial_fraction_decomposition(algorithm='mathilda')                # needs sage.libs.mathilda
+            [(y + 1)^(-3), -2/(y + 1)^2, 1/(y + 1)]
 
             sage: f = y^2/(y+1)^3 + x/(x-1)^3
             sage: f.partial_fraction_decomposition()                                    # needs sage.libs.maxima
             [y^2/(y^3 + 3*y^2 + 3*y + 1), (x - 1)^(-2), (x - 1)^(-3)]
+            sage: f.partial_fraction_decomposition(algorithm='mathilda')                # needs sage.libs.mathilda
+            [(x - 1)^(-3), (x - 1)^(-2), y^2/(y + 1)^3]
 
         You can explicitly specify which variable is used::
 
             sage: f.partial_fraction_decomposition(y)                                   # needs sage.libs.maxima
             [1/(y + 1), -2/(y + 1)^2, (y + 1)^(-3), x/(x^3 - 3*x^2 + 3*x - 1)]
+            sage: f.partial_fraction_decomposition(y, algorithm='mathilda')             # needs sage.libs.mathilda
+            [x/(x - 1)^3, (y + 1)^(-3), -2/(y + 1)^2, 1/(y + 1)]
 
         With Mathilda, whose ``Apart`` groups the terms of the expansion in
         its own order::
@@ -10835,11 +10888,19 @@ cdef class Expression(Expression_abc):
                 locals={str(v): v for v in variables}))
         raise ValueError(f"algorithm {algorithm} unknown to simplify")
 
-    def simplify_full(self):
+    def simplify_full(self, algorithm=None):
         """
         Apply :meth:`simplify_factorial`, :meth:`simplify_rectform`,
         :meth:`simplify_trig`, :meth:`simplify_rational`, and
         then :meth:`expand_sum` to ``self`` (in that order).
+
+        INPUT:
+
+        - ``algorithm`` -- (default: ``None``) the backend to use.  With
+          ``'mathilda'``, send the expression to Mathilda's ``FullSimplify``
+          (under Sage's assumptions on the variables) and convert the result
+          back to Sage.  ``None`` applies the sequence of Sage
+          simplifications above.
 
         ALIAS: ``simplify_full`` and ``full_simplify`` are the same.
 
@@ -10848,11 +10909,15 @@ cdef class Expression(Expression_abc):
             sage: f = sin(x)^2 + cos(x)^2
             sage: f.simplify_full()                                                     # needs sage.libs.maxima
             1
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            1
 
         ::
 
             sage: f = sin(x/(x^2 + x))
             sage: f.simplify_full()                                                     # needs sage.libs.maxima
+            sin(1/(x + 1))
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
             sin(1/(x + 1))
 
         ::
@@ -10861,6 +10926,8 @@ cdef class Expression(Expression_abc):
             (n, k)
             sage: f = binomial(n,k)*factorial(k)*factorial(n-k)
             sage: f.simplify_full()                                                     # needs sage.libs.maxima
+            factorial(n)
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
             factorial(n)
 
         TESTS:
@@ -10871,6 +10938,8 @@ cdef class Expression(Expression_abc):
             sage: f = sqrt((x + 1)^2)
             sage: f.simplify_full()                                                     # needs sage.libs.maxima
             sqrt(x^2 + 2*x + 1)
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            sqrt((x + 1)^2)
 
         The imaginary part of an expression should not change under
         simplification; :issue:`11934`::
@@ -10879,6 +10948,15 @@ cdef class Expression(Expression_abc):
             sage: original = f.imag_part()
             sage: simplified = f.full_simplify().imag_part()                            # needs sage.libs.maxima
             sage: original - simplified                                                 # needs sage.libs.maxima
+            0
+
+        The same with Mathilda::
+
+            sage: # needs sage.libs.mathilda
+            sage: f = sqrt(-8*(4*sqrt(2) - 7)*x^4 + 16*(3*sqrt(2) - 5)*x^3)
+            sage: original = f.imag_part()
+            sage: simplified = f.simplify_full(algorithm='mathilda').imag_part()
+            sage: original - simplified
             0
 
         The invalid simplification from :issue:`12322` should not occur
@@ -10893,6 +10971,14 @@ cdef class Expression(Expression_abc):
             1/2*log(2*t) - 1/2*log(t)
             sage: forget()
 
+            sage: # needs sage.libs.mathilda
+            sage: t = var('t')
+            sage: assume(t, 'complex')
+            sage: f = (1/2)*log(2*t) + (1/2)*log(1/t)
+            sage: f.simplify_full(algorithm='mathilda')
+            1/2*log(2) + 1/2*log(t) + 1/2*log(1/t)
+            sage: forget()
+
         Complex logs are not contracted, :issue:`17556`::
 
             sage: x,y = SR.var('x,y')
@@ -10902,18 +10988,42 @@ cdef class Expression(Expression_abc):
             log(x*y) - log(x) - log(y)
             sage: forget()
 
+            sage: # needs sage.libs.mathilda
+            sage: x, y = SR.var('x,y')
+            sage: assume(y, 'complex')
+            sage: f = log(x*y) - (log(x) + log(y))
+            sage: f.simplify_full(algorithm='mathilda')
+            log(x*y) - log(x) - log(y)
+            sage: forget()
+
         The simplifications from :meth:`simplify_rectform` are
         performed, :issue:`17556`::
 
             sage: f = ( e^(I*x) - e^(-I*x) ) / ( I*e^(I*x) + I*e^(-I*x) )
             sage: f.simplify_full()                                                     # needs sage.libs.maxima
             sin(x)/cos(x)
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            tan(x)
 
         Check that :issue:`20846` is fixed::
 
             sage: ((1/6*pi^2).series(x)).simplify_full()                                # needs sage.libs.maxima
             1/6*pi^2
+            sage: ((1/6*pi^2).series(x)).simplify_full(algorithm='mathilda')            # needs sage.libs.mathilda
+            1/6*pi^2
         """
+        if algorithm == 'mathilda':
+            from sage.interfaces.mathilda import mathilda, mathilda_assumptions
+            assumptions, assumption_variables = mathilda_assumptions(self)
+            if assumptions:
+                assumptions = ", " + assumptions
+            result = mathilda("Quiet[FullSimplify[%s%s]]"
+                              % (self._mathilda_init_(), assumptions))
+            variables = self.variables() + assumption_variables
+            return self._parent(result.sage(
+                locals={str(v): v for v in variables}))
+        if algorithm is not None:
+            raise ValueError(f"algorithm {algorithm} unknown to simplify_full")
         x = self
         x = x.simplify_factorial()
         x = x.simplify_rectform()
@@ -11222,6 +11332,8 @@ cdef class Expression(Expression_abc):
             cos(x)^2 + sin(x)^2
             sage: f.simplify()                                                          # needs sage.libs.maxima
             cos(x)^2 + sin(x)^2
+            sage: f.simplify(algorithm='mathilda')                                      # needs sage.libs.mathilda
+            1
             sage: f.simplify_trig()                                                     # needs sage.calculus
             1
             sage: h = sin(x)*csc(x)
@@ -11230,6 +11342,8 @@ cdef class Expression(Expression_abc):
             sage: k = tanh(x)*cosh(2*x)
             sage: k.simplify_trig()                                                     # needs sage.libs.maxima
             (2*sinh(x)^3 + sinh(x))/cosh(x)
+            sage: k.simplify_trig(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            sinh(2*x) - tanh(x)
 
         In some cases we do not want to expand::
 
@@ -11238,6 +11352,10 @@ cdef class Expression(Expression_abc):
             -(4*cos(x)^2 - 1)*sin(x)/(4*cos(x)*sin(x)^2 - cos(x))
             sage: f.simplify_trig(False)                                                # needs sage.libs.maxima
             sin(3*x)/cos(3*x)
+            sage: f.simplify_trig(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            tan(3*x)
+            sage: f.simplify_trig(False, algorithm='mathilda')                          # needs sage.libs.mathilda
+            tan(3*x)
 
         Mathilda reduces products and powers to multiples of the argument as
         well, which gives the same value in another form, and it leaves tan
@@ -13574,6 +13692,8 @@ cdef class Expression(Expression_abc):
             (x, s, z)
             sage: (z + exp(x)).laplace(x, s)                                            # needs sage.libs.maxima
             z/s + 1/(s - 1)
+            sage: (z + exp(x)).laplace(x, s, algorithm='mathilda')                      # needs sage.libs.mathilda
+            z/s + 1/(s - 1)
             sage: (x^2).laplace(x, s, algorithm='mathilda')                             # needs sage.libs.mathilda
             2/s^3
         """
@@ -13598,6 +13718,8 @@ cdef class Expression(Expression_abc):
             sage: var('w, m')
             (w, m)
             sage: f = (1/(w^2+10)).inverse_laplace(w, m); f                             # needs sage.libs.maxima
+            1/10*sqrt(10)*sin(sqrt(10)*m)
+            sage: f = (1/(w^2+10)).inverse_laplace(w, m, algorithm='mathilda'); f       # needs sage.libs.mathilda
             1/10*sqrt(10)*sin(sqrt(10)*m)
         """
         from sage.calculus.calculus import inverse_laplace

@@ -734,6 +734,26 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
         ....:     desolve(diff(y, x) == y, y, ics=[0, 3])
         3*e^x
 
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x = var('x')
+        sage: y = function('y')(x)
+        sage: desolve(diff(y,x,2) - y == x, y, algorithm='mathilda')
+        _K1*e^(-x) + _K2*e^x - x
+        sage: desolve(diff(y,x,2) + y == 0, y, algorithm='mathilda')
+        _K1*cos(x) - _K2*sin(x)
+        sage: desolve(y*diff(y,x)+sin(x)==0, y, algorithm='mathilda')
+        sqrt(_C + 2*cos(x))
+        sage: desolve(diff(y,x)*sin(y) == cos(x), y, algorithm='mathilda')
+        -arccos(-_C - sin(x))
+        sage: desolve(diff(y,x) == exp(x-y), y, algorithm='mathilda')
+        log(_C + e^(x - 2)) + 2
+        sage: desolve(diff(y,x,2) + 2*diff(y,x) + y == cos(x), y, algorithm='mathilda')
+        _K2*x*e^(-x) + _K1*e^(-x) + 1/2*sin(x)
+        sage: desolve(diff(y,x,2) + 2*diff(y,x) + y == 0, y, algorithm='mathilda')
+        _K2*x*e^(-x) + _K1*e^(-x)
+
     TESTS:
 
     :issue:`9961` fixed (allow assumptions on the dependent variable in desolve)::
