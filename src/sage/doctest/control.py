@@ -534,6 +534,7 @@ class DocTestController(SageObject):
                                         'pari_seadata_big', 'pari_seadata_small',
                                         'pari_galdata', 'pari_nflistdata', 'pari_nftables',
                                         'planarity', 'plantri', 'polytopes_db', 'polytopes_db_4d',
+                                        'primesieve',
                                         'pynormaliz', 'python_igraph', 'qepcad', 'rubiks', 'semigroups',
                                         'sirocco', 'sympow', 'tachyon', 'tdlib', 'tides', 'topcom']:
                             continue
