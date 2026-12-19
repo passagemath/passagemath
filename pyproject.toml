@@ -305,3 +305,4 @@ module-name = []
 
 [tool.uv.sources]
 passagemath-standard = { workspace = true }
+passagemath-primesieve-primecount = { workspace = true }

@@ -217,6 +217,7 @@ PYPI_WHEEL_PACKAGES = $(PYPI_NOARCH_WHEEL_PACKAGES) \
 	sagemath_bliss 				\
 	sagemath_cmr 				\
 	sagemath_mcqd 				\
+	sagemath_primesieve_primecount		\
 	sagemath_tdlib				\
 	sagemath_giac				\
 	sagemath_singular			\

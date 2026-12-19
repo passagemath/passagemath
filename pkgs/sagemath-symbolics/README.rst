@@ -147,7 +147,7 @@ Available as extras, from other distributions
 
 ``pip install "passagemath-symbolics[primecount]"``
  `Prime counting function <https://passagemath.org/docs/latest/html/en/reference/functions/sage/functions/prime_pi.html>`_
- implementation `primecount <https://passagemath.org/docs/latest/html/en/reference/spkg/primecount.html>`_, via `primecountpy <https://passagemath.org/docs/latest/html/en/reference/spkg/primecountpy.html>`_
+ implementation `primecount <https://passagemath.org/docs/latest/html/en/reference/spkg/primecount.html>`_, via `passagemath-primesieve-primecount <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_primesieve_primecount.html>`_
 
 ``pip install "passagemath-symbolics[singular]"``
  Computer algebra system `Singular <https://passagemath.org/docs/latest/html/en/reference/spkg/singular.html>`_ via `passagemath-singular <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_singular.html>`_
