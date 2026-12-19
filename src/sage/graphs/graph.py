@@ -2131,7 +2131,7 @@ class Graph(GenericGraph):
             sage: g = graphs.ClawGraph()
             sage: g
             Claw graph: Graph on 4 vertices
-            sage: edge_coloring(g, value_only=True)                                     # needs sage.numerical_mip
+            sage: edge_coloring(g, value_only=True)                                     # needs sage.numerical.mip
             3
             sage: g.is_overfull()
             False
@@ -2186,7 +2186,7 @@ class Graph(GenericGraph):
             sage: g.is_overfull()
             False
             sage: from sage.graphs.graph_coloring import edge_coloring
-            sage: max(g.degree()) + 1 ==  edge_coloring(g, value_only=True)             # needs sage.numerical_mip
+            sage: max(g.degree()) + 1 ==  edge_coloring(g, value_only=True)             # needs sage.numerical.mip
             True
         """
         # # A possible optimized version. But the gain in speed is very little.

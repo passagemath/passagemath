@@ -2134,7 +2134,6 @@ class MatchingCoveredGraph(Graph):
             sage: G = graphs.HexahedralGraph()
             sage: H = MatchingCoveredGraph(G)
             sage: A, _ = H.bipartite_sets()
-            sage: # needs random
             sage: import random
             sage: a = random.choice(list(A))
             sage: A == H.maximal_barrier(a)
@@ -2627,7 +2626,6 @@ class MatchingCoveredGraph(Graph):
             sage: G.is_brace()
             True
             sage: A, _ = G.bipartite_sets()
-            sage: # needs random
             sage: X = random.sample(list(A), random.randint(1, len(A) - 1))
             sage: N = {v for u in X for v in G.neighbor_iterator(u)}
             sage: len(N) >= len(X) + 2

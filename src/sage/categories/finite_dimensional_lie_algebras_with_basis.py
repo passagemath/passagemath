@@ -2603,7 +2603,7 @@ class FiniteDimensionalLieAlgebrasWithBasis(CategoryWithAxiom_over_base_ring):
                 sage: L.an_element().to_vector(sparse=True)
                 (0, 0, 0)
 
-                sage: # needs sage.combinat sage.groupssage.modules
+                sage: # needs sage.combinat sage.groups sage.modules
                 sage: D = DescentAlgebra(QQ, 4).D()
                 sage: L = LieAlgebra(associative=D)
                 sage: L.an_element().to_vector()

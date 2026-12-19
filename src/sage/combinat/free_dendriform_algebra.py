@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-combinat
-# sage.doctest: needs sage.combinat sage.graphs age.modules
+# sage.doctest: needs sage.combinat sage.graphs sage.modules
 r"""
 Free dendriform algebras
 

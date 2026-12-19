@@ -952,7 +952,7 @@ cdef class FiniteField(Field):
             x + 1
             sage: GF(2, implementation="ntl").modulus()
             x + 1
-            sage: GF(2, implementation="modn", modulus=x).modulus()                     # needs sage.symbolics
+            sage: GF(2, implementation="modn", modulus=x).modulus()                     # needs sage.symbolic
             x
             sage: GF(2, implementation="givaro", modulus=x).modulus()                   # needs sage.libs.linbox sage.symbolic
             x

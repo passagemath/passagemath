@@ -1305,7 +1305,7 @@ class FiniteComplexReflectionGroups(CategoryWithAxiom):
                         1
 
                         sage: W = CoxeterGroup("B3")                                    # needs sage.combinat sage.graphs sage.groups
-                        sage: W.number_of_reflections_of_full_support()                 # needs sage.combinat sage.graohs sage.groups
+                        sage: W.number_of_reflections_of_full_support()                 # needs sage.combinat sage.graphs sage.groups
                         3
 
                         sage: W = ColoredPermutations(3,3)                              # needs sage.combinat
