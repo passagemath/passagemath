@@ -1900,6 +1900,13 @@ class Function_prod(BuiltinFunction):
             product(sin(m), m, 1, n)
             sage: isinstance(r.operator(), sage.functions.other.Function_prod)
             True
+            sage: r = sympy(sprod(sin(m), m, 1, n)).sage(); r   # known bug             # needs sympy
+            product(sin(m), m, 1, n)
+            sage: isinstance(r.operator(),      # known bug                             # needs sympy
+            ....:     sage.functions.other.Function_prod)
+            True
+            sage: giac(sprod(m, m, 1, n)).sage()  # needs giac
+            factorial(n)
 
             sage: # needs sage.libs.mathilda sage.symbolic
             sage: from sage.functions.other import symbolic_product as sprod
@@ -1908,13 +1915,6 @@ class Function_prod(BuiltinFunction):
             product(sin(m), m, 1, n)
             sage: isinstance(r.operator(), sage.functions.other.Function_prod)
             True
-            sage: r = sympy(sprod(sin(m), m, 1, n)).sage(); r   # known bug             # needs sympy
-            product(sin(m), m, 1, n)
-            sage: isinstance(r.operator(),      # known bug                             # needs sympy
-            ....:     sage.functions.other.Function_prod)
-            True
-            sage: giac(sprod(m, m, 1, n)).sage()  # needs giac
-            factorial(n)
         """
         BuiltinFunction.__init__(self, "product", nargs=4,
                                conversions=dict(maxima='product',
