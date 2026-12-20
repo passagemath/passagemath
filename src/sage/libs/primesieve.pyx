@@ -1,4 +1,7 @@
 # sage_setup: distribution = sagemath-primesieve-primecount
+# distutils: libraries = PRIMESIEVE_LIBRARIES
+# distutils: library_dirs = PRIMESIEVE_LIBDIR
+# distutils: include_dirs = PRIMESIEVE_INCDIR
 # sage.doctest: needs primesieve
 r"""
 Cython wrapper for the primesieve library
