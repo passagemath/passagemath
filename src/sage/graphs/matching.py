@@ -1154,7 +1154,7 @@ def matching(G, value_only=False, algorithm='Edmonds',
     Maximum matching in a Pappus Graph::
 
         sage: g = graphs.PappusGraph()
-        sage: g.matching(value_only=True)                                            # needs sage.networkx
+        sage: g.matching(value_only=True)                                            # needs networkx
         9
 
     Same test with the Linear Program formulation::
@@ -1174,7 +1174,7 @@ def matching(G, value_only=False, algorithm='Edmonds',
     and LP formulation::
 
         sage: g = Graph([(0,1,0), (1,2,999), (2,3,-5)])
-        sage: sorted(g.matching())                                                  # needs sage.networkx
+        sage: sorted(g.matching())                                                  # needs networkx
         [(0, 1, 0), (2, 3, -5)]
         sage: sorted(g.matching(algorithm='LP'))                                    # needs sage.numerical.mip
         [(0, 1, 0), (2, 3, -5)]
@@ -1183,7 +1183,7 @@ def matching(G, value_only=False, algorithm='Edmonds',
     LP formulation::
 
         sage: g = Graph([(0,1,0), (1,2,999), (2,3,-5)])
-        sage: g.matching(use_edge_labels=True)                                      # needs sage.networkx
+        sage: g.matching(use_edge_labels=True)                                      # needs networkx
         [(1, 2, 999)]
         sage: g.matching(algorithm='LP', use_edge_labels=True)                      # needs sage.numerical.mip
         [(1, 2, 999)]
@@ -1193,10 +1193,10 @@ def matching(G, value_only=False, algorithm='Edmonds',
         sage: edge_list = [(0,0,5), (0,1,1), (0,2,2), (0,3,3), (1,2,6)
         ....: , (1,2,3), (1,3,3), (2,3,3)]
         sage: g = Graph(edge_list, loops=True, multiedges=True)
-        sage: m = g.matching(use_edge_labels=True)                                  # needs sage.networkx
-        sage: type(m)                                                               # needs sage.networkx
+        sage: m = g.matching(use_edge_labels=True)                                  # needs networkx
+        sage: type(m)                                                               # needs networkx
         <class 'sage.graphs.views.EdgesView'>
-        sage: sorted(m)                                                             # needs sage.networkx
+        sage: sorted(m)                                                             # needs networkx
         [(0, 3, 3), (1, 2, 6)]
 
     Self-loops are filtered out before the matching is computed, so they do

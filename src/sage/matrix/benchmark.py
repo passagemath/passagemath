@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-modules
-# sage.doctest: needs sage.flint
+# sage.doctest: needs sage.libs.flint
 """
 Benchmarks for matrices
 

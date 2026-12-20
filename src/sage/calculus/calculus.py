@@ -2466,7 +2466,7 @@ def laplace(ex, t, s, algorithm=None):
         sage: F, a, cond = laplace(t^n, t, s, algorithm='sympy')
         sage: a, cond
         (0, re(n) > -1)
-        sage: F.simplify()                                                              # needs saeg.libs.maxima
+        sage: F.simplify()                                                              # needs sage.libs.maxima
         s^(-n - 1)*gamma(n + 1)
 
 

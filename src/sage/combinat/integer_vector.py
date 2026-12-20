@@ -294,7 +294,7 @@ def gale_ryser_theorem(p1, p2, algorithm='gale',
 
     Null matrix::
 
-        sage: gale_ryser_theorem([0,0,0],[0,0,0,0], algorithm='gale')                   # needs sage.combinat sage.modules sage.numerical_mip
+        sage: gale_ryser_theorem([0,0,0],[0,0,0,0], algorithm='gale')                   # needs sage.combinat sage.modules sage.numerical.mip
         [0 0 0 0]
         [0 0 0 0]
         [0 0 0 0]
