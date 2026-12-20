@@ -1781,7 +1781,7 @@ class ModulesWithBasis(CategoryWithAxiom_over_base_ring):
 
             EXAMPLES::
 
-                sage: # needs sage.algebras
+                sage: # needs sage.modules
                 sage: B = FiniteDimensionalAlgebra(QQ, [Matrix([[1,0], [0,1]]),
                 ....:                                   Matrix([[0,1], [-1,0]])])
                 sage: elt = B(Matrix([[1,2], [-2,1]]))

@@ -29,7 +29,7 @@ def all_features():
             PythonModule('pexpect', spkg='pexpect', type='standard'),
             JoinFeature('pillow', (PythonModule('PIL'),), spkg='pillow', type='standard'),
             JoinFeature('pplpy', (PythonModule('ppl'),), spkg='pplpy', type='standard'),
-            PythonModule('primecountpy', spkg='primecountpy', type='standard'),
+            PythonModule('primecountpy', spkg='sagemath_primesieve_primecount', type='standard'),
             PythonModule('ptyprocess', spkg='ptyprocess', type='standard'),
             PythonModule('pyparsing', spkg='pyparsing', type='standard'),
             PythonModule('pytest', spkg='pytest', type='standard'),

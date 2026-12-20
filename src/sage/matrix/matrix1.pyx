@@ -254,6 +254,8 @@ cdef class Matrix(Matrix0):
             matrix([0,1,2],[3,4,5],[6,7,8])
             sage: a.charpoly('x').expand()                                              # needs sage.symbolic sage.libs.maxima
             ...-x^3...+12*x^2+18*x
+            sage: mathilda(m)                                                           # needs sage.libs.mathilda sage.symbolic
+            {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}}
             sage: m.charpoly()
             x^3 - 12*x^2 - 18*x
         """
@@ -725,7 +727,7 @@ cdef class Matrix(Matrix0):
         typecodes::
 
             sage: import numpy                            # needs numpy
-            sage: numpy.typecodes.items()                 # needs numpy # random
+            sage: numpy.typecodes.items()                 # random                      # needs numpy
             [('All', '?bhilqpBHILQPefdgFDGSUVOMm'), ('AllFloat', 'efdgFDG'),
             ...
 

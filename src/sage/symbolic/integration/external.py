@@ -32,7 +32,7 @@ def maxima_integrator(expression, v, a=None, b=None):
 
     Check that :issue:`25817` is fixed::
 
-        sage: maxima_integrator(log(e^x*log(x)*sin(x))/x^2, x)  # random - depends on maxima version, needs sage.libs.maxima
+        sage: maxima_integrator(log(e^x*log(x)*sin(x))/x^2, x)  # random - depends on maxima version                    # needs sage.libs.maxima
         1/2*(-I*pi + 2*x*(Ei(-log(x)) - I*integrate(1/(x*(e^(I*x) + 1)), x) + I*integrate(1/(x*(e^(I*x) - 1)), x)) + (2*I + 2)*x*log(x) + 2*log(2) - 2*log(e^(I*x) + 1) - 2*log(-e^(I*x) + 1) - 2*log(log(x)))/x
     """
     from sage.calculus.calculus import maxima

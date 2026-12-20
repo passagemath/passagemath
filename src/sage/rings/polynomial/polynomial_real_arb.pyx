@@ -48,7 +48,7 @@ cdef class Polynomial_real_arb(Polynomial):
         sage: type(x)
         <class 'sage.rings.polynomial.polynomial_real_arb.Polynomial_real_arb'>
 
-        sage: Pol(), Pol(1), Pol([0,1,2]), Pol({1: pi, 3: e})                          # needs sage.symbolic  # abs tol 1e-15
+        sage: Pol(), Pol(1), Pol([0,1,2]), Pol({1: pi, 3: e})                          # abs tol 1e-15                  # needs sage.symbolic
         (0,
          1.000000000000000,
          2.000000000000000*x^2 + x,
@@ -130,7 +130,7 @@ cdef class Polynomial_real_arb(Polynomial):
             x + 2.000000000000000
             sage: Polynomial_real_arb(Pol, QQ['x'](0))
             0
-            sage: Polynomial_real_arb(Pol, {10: pi})                                 # needs sage.symbolic  # abs tol 1e-15
+            sage: Polynomial_real_arb(Pol, {10: pi})                                 # abs tol 1e-15                    # needs sage.symbolic
             [3.141592653589793 +/- 3.39e-16]*x^10
             sage: Polynomial_real_arb(Pol, pi)                                       # needs sage.symbolic
             [3.141592653589793 +/- ...e-16]

@@ -740,6 +740,12 @@ jobs:
         run: |
           ~/runner-venv/bin/python3 -m cibuildwheel unpacked/passagemath_mcqd
 
+      - name: sagemath-primesieve-primecount
+        id:   sagemath-primesieve-primecount
+        if:   (success() || failure())
+        run: |
+          ~/runner-venv/bin/python3 -m cibuildwheel unpacked/passagemath_primesieve_primecount
+
       - name: sagemath-coxeter3
         id:   sagemath-coxeter3
         if:   (success() || failure())

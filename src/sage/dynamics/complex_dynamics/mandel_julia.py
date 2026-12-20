@@ -123,7 +123,7 @@ def mandelbrot_plot(f=None, **kwds):
 
     ::
 
-        sage: mandelbrot_plot(x_center=-1.11, y_center=0.2283,               # long time, needs sage.plot
+        sage: mandelbrot_plot(x_center=-1.11, y_center=0.2283,  # long time             # needs sage.plot
         ....:                 image_width=1/128, max_iteration=2000,
         ....:                 number_of_colors=500, base_color=[40, 100, 100])
         500x500px 24-bit RGB image
@@ -161,7 +161,7 @@ def mandelbrot_plot(f=None, **kwds):
 
         sage: R.<z,c> = CC[]
         sage: f = z^2 + c
-        sage: mandelbrot_plot(f)                                                        # needs sage.plot
+        sage: mandelbrot_plot(f)                                                        # needs sage.libs.maxima sage.plot
         500x500px 24-bit RGB image
 
     ::
@@ -169,7 +169,7 @@ def mandelbrot_plot(f=None, **kwds):
         sage: B.<c> = CC[]
         sage: R.<z> = B[]
         sage: f = z^5 + c
-        sage: mandelbrot_plot(f)  # long time                                           # needs sage.plot
+        sage: mandelbrot_plot(f)                # long time                             # needs sage.plot
         500x500px 24-bit RGB image
 
     When the polynomial is defined over a multivariate polynomial ring it is
@@ -177,14 +177,14 @@ def mandelbrot_plot(f=None, **kwds):
 
         sage: R.<a,b> = CC[]
         sage: f = a^2 + b^3
-        sage: mandelbrot_plot(f, parameter=b)  # long time                              # needs sage.plot
+        sage: mandelbrot_plot(f, parameter=b)   # long time                             # needs sage.plot
         500x500px 24-bit RGB image
 
     Interact functionality is not implemented for general polynomial maps::
 
         sage: R.<z,c> = CC[]
         sage: f = z^3 + c
-        sage: mandelbrot_plot(f, interact=True)                                         # needs sage.plot
+        sage: mandelbrot_plot(f, interact=True)                                         # needs sage.libs.maxima sage.plot
         Traceback (most recent call last):
         ...
         NotImplementedError: interact only implemented for z^2 + c
@@ -358,8 +358,8 @@ def external_ray(theta, **kwds):
     which parameters to use when drawing the external ray.
     For example, the following is incorrect::
 
-        sage: M = mandelbrot_plot(x_center=0)  # not tested                             # needs sage.plot
-        sage: external_ray(5/7, image=M)       # not tested                             # needs sage.plot
+        sage: M = mandelbrot_plot(x_center=0)   # not tested                            # needs sage.plot
+        sage: external_ray(5/7, image=M)        # not tested                            # needs sage.plot
         500x500px 24-bit RGB image
 
     To get the correct external ray, we adjust our parameters::
@@ -591,7 +591,7 @@ def julia_plot(f=None, **kwds):
 
         sage: R.<z> = CC[]
         sage: f = z^3 - z + 1
-        sage: julia_plot(f)  # long time                                                # needs sage.plot
+        sage: julia_plot(f)                     # long time                             # needs sage.plot
         500x500px 24-bit RGB image
 
     To display an interactive plot of the Julia set in the Notebook,

@@ -898,13 +898,13 @@ class HyperbolicGeodesic(SageObject):
 
         TESTS::
 
-            sage: # needs scipy
+            sage: # needs scipy sage.libs.maxima
             sage: g = HyperbolicPlane().PD().random_geodesic()
             sage: h = g.perpendicular_bisector().complete()
             sage: bool(h.intersection(g)[0].coordinates() - g.midpoint().coordinates() < 10**-9)
             True
 
-            sage: # needs scipy
+            sage: # needs scipy sage.libs.maxima
             sage: g = HyperbolicPlane().UHP().random_geodesic()
             sage: h = g.perpendicular_bisector().complete()
             sage: bool(h.intersection(g)[0].coordinates() - g.midpoint().coordinates() < 10**-9)
@@ -1534,7 +1534,7 @@ class HyperbolicGeodesicUHP(HyperbolicGeodesic):
 
             sage: UHP = HyperbolicPlane().UHP()
 
-            sage: # needs scipy
+            sage: # needs scipy sage.libs.maxima
             sage: g = UHP.random_geodesic()
             sage: h = g.perpendicular_bisector().complete()
             sage: c = lambda x: x.coordinates()

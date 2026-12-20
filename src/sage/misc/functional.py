@@ -523,7 +523,7 @@ def symbolic_sum(expression, *args, **kwds):
     Another binomial identity (:issue:`7952`)::
 
         sage: t, k, i = var('t,k,i')                                                    # needs sage.symbolic
-        sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # needs sage.symbolic  # random - depends on maxima version
+        sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # random - depends on maxima version                                    # needs sage.symbolic
         binomial(k + t + 1, k)
         sage: bool(s == binomial(k + t + 1, k))                                         # needs sage.symbolic sage.libs.maxima
         True

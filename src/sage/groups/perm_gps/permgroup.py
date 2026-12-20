@@ -3515,7 +3515,7 @@ class PermutationGroup_generic(FiniteGroup):
             sage: G = PermutationGroup([[(1,2),(3,4)], [(1,2,3)]])
             sage: G.order()
             12
-            sage: Gct = G.character_table(); Gct                                        # random, needs sage.rings.number_field
+            sage: Gct = G.character_table(); Gct                                        # random    # needs sage.rings.number_field
             [         1          1          1          1]
             [         1 -zeta3 - 1      zeta3          1]
             [         1      zeta3 -zeta3 - 1          1]
@@ -3535,7 +3535,7 @@ class PermutationGroup_generic(FiniteGroup):
             sage: G = PermutationGroup([[(1,2),(3,4)], [(1,2,3,4)]])
             sage: G.order()
             8
-            sage: Gct = G.character_table(); Gct                                        # random, needs sage.rings.number_field
+            sage: Gct = G.character_table(); Gct                                        # random    # needs sage.rings.number_field
             [ 1  1  1  1  1]
             [ 1 -1 -1  1  1]
             [ 1 -1  1 -1  1]

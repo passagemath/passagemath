@@ -3522,7 +3522,7 @@ class SmallPermutationGroup(PermutationGroup_generic):
         Group of order 12 and GAP Id 4 as a permutation group
         sage: G.gens()
         ((4,5), (1,2), (3,4,5))
-        sage: Gct = G.character_table(); Gct  # random, needs sage.modules sage.rings.number_field
+        sage: Gct = G.character_table(); Gct  # random                                  # needs sage.modules sage.rings.number_field
         [ 1  1  1  1  1  1]
         [ 1 -1  1 -1  1 -1]
         [ 1 -1  1  1 -1  1]

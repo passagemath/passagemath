@@ -128,6 +128,7 @@ passagemath-plantri                     @ file://${SAGE_ROOT}/pkgs/sagemath-plan
 passagemath-plot                        @ file://${SAGE_ROOT}/pkgs/sagemath-plot
 passagemath-polyhedra                   @ file://${SAGE_ROOT}/pkgs/sagemath-polyhedra
 passagemath-polymake                    @ file://${SAGE_ROOT}/pkgs/sagemath-polymake
+passagemath-primesieve-primecount       @ file://${SAGE_ROOT}/pkgs/sagemath-primesieve-primecount
 passagemath-qepcad                      @ file://${SAGE_ROOT}/pkgs/sagemath-qepcad
 passagemath-rankwidth                   @ file://${SAGE_ROOT}/pkgs/sagemath-rankwidth
 passagemath-repl                        @ file://${SAGE_ROOT}/pkgs/sagemath-repl

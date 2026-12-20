@@ -48,11 +48,11 @@ instead of SymPy.
 
 ::
 
-    sage: limit(sin(x)/x, x=0)
+    sage: limit(sin(x)/x, x=0)                                                          # needs sage.calculus
     1
-    sage: limit(x, x=oo)
+    sage: limit(x, x=oo)                                                                # needs sage.calculus
     +Infinity
-    sage: limit((5^x + 3^x)^(1/x), x=oo)
+    sage: limit((5^x + 3^x)^(1/x), x=oo)                                                # needs sage.calculus
     5
 
 ::
@@ -63,7 +63,7 @@ instead of SymPy.
     2*cos(2*x)
     sage: diff(tan(x), x)
     tan(x)^2 + 1
-    sage: limit((tan(x+y) - tan(x))/y, y=0)
+    sage: limit((tan(x+y) - tan(x))/y, y=0)                                             # needs sage.calculus
     tan(x)^2 + 1
     sage: diff(sin(2*x), x, 1)
     2*cos(2*x)
@@ -74,9 +74,9 @@ instead of SymPy.
 
 ::
 
-    sage: cos(x).taylor(x,0,10)
+    sage: cos(x).taylor(x,0,10)                                                         # needs sage.libs.maxima
     -1/3628800*x^10 + 1/40320*x^8 - 1/720*x^6 + 1/24*x^4 - 1/2*x^2 + 1
-    sage: (1/cos(x)).taylor(x,0,10)
+    sage: (1/cos(x)).taylor(x,0,10)                                                     # needs sage.libs.maxima
     50521/3628800*x^10 + 277/8064*x^8 + 61/720*x^6 + 5/24*x^4 + 1/2*x^2 + 1
 
 ::
@@ -136,7 +136,7 @@ And the functionality to convert from sympy format to Sage format::
 
     sage: e._sage_()                                                                    # needs sympy
     cos(x)^(-3)
-    sage: e._sage_().taylor(x._sage_(), 0, 8)                                           # needs sympy
+    sage: e._sage_().taylor(x._sage_(), 0, 8)                                           # needs sympy sage.libs.maxima
     8651/13440*x^8 + 241/240*x^6 + 11/8*x^4 + 3/2*x^2 + 1
     sage: f._sage_()                                                                    # needs sympy
     8651/13440*x^8 + 241/240*x^6 + 11/8*x^4 + 3/2*x^2 + Order(x^10) + 1

@@ -1338,7 +1338,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
         EXAMPLES::
 
             sage: L = IntegralLattice("U")
-            sage: L.genus()                                                             # needs sage.padics
+            sage: L.genus()                                                             # needs sage.rings.padics
             Genus of
             [0 1]
             [1 0]

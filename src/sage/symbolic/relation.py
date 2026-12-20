@@ -251,6 +251,21 @@ Conversion to Maxima::
     sage: z.parent() is sage.interfaces.maxima_lib.maxima
     True
 
+Conversion to Mathilda::
+
+    sage: # needs sage.libs.mathilda
+    sage: x = var('x')
+    sage: eq = (x^(3/5) >= pi^2 + e^I)
+    sage: eq._mathilda_init_()
+    '(x)^(3/5) >= ((Pi)^(2))+(Exp[I])'
+    sage: e1 = x^3 + x == sin(2*x)
+    sage: z = e1._mathilda_()
+    sage: z.parent() is sage.interfaces.mathilda.mathilda
+    True
+    sage: z = mathilda(e1)
+    sage: z.parent() is sage.interfaces.mathilda.mathilda
+    True
+
 Conversion to Maple::
 
     sage: x = var('x')
@@ -1127,6 +1142,23 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         [[x < -1], [x > 1]]
         sage: solve((x - 1)*(x + 2) <= 0, x, algorithm='mathilda')                      # needs sage.libs.mathilda
         [[-2 <= x, x <= 1]]
+
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x, y = var('x, y')
+        sage: solve([x+y==6, x-y==4], x, y, algorithm='mathilda')
+        [[x == 5, y == 1]]
+        sage: solve([x^2 - 1], x, algorithm='mathilda', solution_dict=True)
+        [{x: -1}, {x: 1}]
+        sage: solve(x^2 == 4, x, algorithm='mathilda')
+        [x == -2, x == 2]
+        sage: solve(x^2 > 8, x, algorithm='mathilda')
+        [[x < -2*sqrt(2)], [x > 2*sqrt(2)]]
+        sage: solve((x^2 - 1)^2, x, algorithm='mathilda')
+        [x == -1, x == -1, x == 1, x == 1]
+        sage: solve(x - 4, x, algorithm='mathilda')
+        [x == 4]
 
     TESTS::
 
