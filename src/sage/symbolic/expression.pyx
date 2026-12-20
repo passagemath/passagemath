@@ -12267,13 +12267,14 @@ cdef class Expression(Expression_abc):
 
         Check that :issue:`27304` is fixed::
 
-            sage: factor(2*exp(x) + exp(-x))                                            # needs sage.libs.maxima
+            sage: # needs sage.libs.maxima
+            sage: factor(2*exp(x) + exp(-x))
             (2*e^(2*x) + 1)*e^(-x)
-            sage: factor(x*exp(-x) + exp(-x))                                           # needs sage.libs.maxima
+            sage: factor(x*exp(-x) + exp(-x))
             (x + 1)*e^(-x)
-            sage: factor(x + sqrt(x))                                                   # needs sage.libs.maxima
+            sage: factor(x + sqrt(x))
             x + sqrt(x)
-            sage: factor((x + sqrt(x))/(x - sqrt(x)))                                   # needs sage.libs.maxima
+            sage: factor((x + sqrt(x))/(x - sqrt(x)))
             (x + sqrt(x))/(x - sqrt(x))
 
         Check that :issue:`33640` is fixed::
@@ -13364,13 +13365,14 @@ cdef class Expression(Expression_abc):
 
         And some truncations thereof::
 
-            sage: binomial(n,k).sum(k,1,n)                                              # needs sage.libs.maxima
+            sage: # needs sage.libs.maxima
+            sage: binomial(n,k).sum(k,1,n)
             2^n - 1
-            sage: binomial(n,k).sum(k,2,n)                                              # needs sage.libs.maxima
+            sage: binomial(n,k).sum(k,2,n)
             2^n - n - 1
-            sage: binomial(n,k).sum(k,0,n-1)                                            # needs sage.libs.maxima
+            sage: binomial(n,k).sum(k,0,n-1)
             2^n - 1
-            sage: binomial(n,k).sum(k,1,n-1)                                            # needs sage.libs.maxima
+            sage: binomial(n,k).sum(k,1,n-1)
             2^n - 2
 
         The binomial theorem::

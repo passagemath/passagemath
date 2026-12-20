@@ -2439,7 +2439,7 @@ def laplace(ex, t, s, algorithm=None):
         sage: laplace(sin(t), t, s, algorithm='mathilda')                               # needs sage.libs.mathilda
         1/(s^2 + 1)
         sage: laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s, algorithm='mathilda')      # needs sage.libs.mathilda
-        laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s)
+        5*(s*cos(6)*cos(2) + s*sin(6)*sin(2) - 3*cos(2)*sin(6) + 3*cos(6)*sin(2))/(s^2*e^(2*s) + 9*e^(2*s))
 
         sage: # needs sage.libs.mathilda
         sage: x, s, z, t = var('x, s, z, t')
