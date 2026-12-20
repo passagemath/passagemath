@@ -141,10 +141,10 @@ class FunctionField_polymod(FunctionField):
             z
             sage: M('z')
             z
-            sage: M('x')
+            sage: M('foo')
             Traceback (most recent call last):
             ...
-            TypeError: unable to evaluate 'x' in Fraction Field of Univariate
+            TypeError: unable to evaluate 'foo' in Fraction Field of Univariate
             Polynomial Ring in t over Rational Field
         """
         from sage.rings.polynomial.polynomial_element import Polynomial

@@ -2626,6 +2626,7 @@ class MatchingCoveredGraph(Graph):
             sage: G.is_brace()
             True
             sage: A, _ = G.bipartite_sets()
+            sage: import random
             sage: X = random.sample(list(A), random.randint(1, len(A) - 1))
             sage: N = {v for u in X for v in G.neighbor_iterator(u)}
             sage: len(N) >= len(X) + 2
