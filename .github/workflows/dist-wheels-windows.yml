@@ -382,6 +382,13 @@ jobs:
         with:
           package-dir: unpacked/passagemath_categories
 
+      - name: sagemath-primesieve-primecount
+        id:   sagemath-primesieve-primecount
+        if:   (success() || failure()) && steps.unpack.outcome == 'success'
+        uses: pypa/cibuildwheel@v4.3.1
+        with:
+          package-dir: unpacked/passagemath_primesieve_primecount
+
       - name: sagemath-mathilda
         id:   sagemath-mathilda
         if:   (success() || failure()) && steps.unpack.outcome == 'success'
@@ -555,6 +562,7 @@ jobs:
          'sagemath-modules',
          'sagemath-planarity',
          'sagemath-plot',
+         'sagemath-primesieve-primecount',
          'sagemath-rankwidth',
         ]
       sage-doctest-options: >-
