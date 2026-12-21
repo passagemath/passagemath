@@ -2013,7 +2013,7 @@ class Function_limit(BuiltinFunction):
             sage: from sage.functions.other import symbolic_limit as slimit
             sage: slimit(1/x, x, +oo)._mathilda_init_()                                 # needs sage.symbolic
             'Limit[(x)^(-1), x -> +Infinity]'
-            sage: var('minus, plus')
+            sage: var('minus, plus')                                                    # needs sage.symbolic
             (minus, plus)
             sage: slimit(1/x, x, 0, plus)._mathilda_init_()                             # needs sage.symbolic
             'Limit[(x)^(-1), x -> 0, Direction -> "FromAbove"]'
