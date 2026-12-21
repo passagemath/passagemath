@@ -124,7 +124,7 @@ Sage knows about monoids::
 
 and sure enough, binary powering is defined there::
 
-    sage: # crash - https://github.com/passagemath/passagemath/issues/1892#issuecomment-3673607183 # known bug: windows, needs sage.modules
+    sage: # crash - https://github.com/passagemath/passagemath/issues/1892#issuecomment-3673607183 # known bug: windows, needs sage.libs.gsl sage.modules
     sage: m._pow_int.__module__
     'sage.categories.monoids'
 

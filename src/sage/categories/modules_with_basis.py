@@ -1251,7 +1251,7 @@ class ModulesWithBasis(CategoryWithAxiom_over_base_ring):
                 True
                 sage: GroupAlgebra(SymmetricGroup(2)).is_finite()                       # needs sage.combinat sage.groups sage.modules
                 False
-                sage: GroupAlgebra(AbelianGroup(1), IntegerModRing(10)).is_finite()     # needs sage.groups sage.modules
+                sage: GroupAlgebra(AbelianGroup(1), IntegerModRing(10)).is_finite()     # needs sage.modules
                 False
             """
             return (self.base_ring().is_finite() and self.basis().keys().is_finite())
