@@ -35,6 +35,7 @@ jobs:
         sagemath_highs
         sagemath_homfly
         sagemath_iml
+        sagemath_latte_4ti2
         sagemath_libbraiding
         sagemath_m4ri_m4rie
         sagemath_mathilda
@@ -63,6 +64,7 @@ jobs:
         sagemath_highs-check
         sagemath_homfly-check
         sagemath_iml-check
+        sagemath_latte_4ti2-check
         sagemath_m4ri_m4rie-check
         sagemath_mathilda-check
         sagemath_modules-check
@@ -81,6 +83,7 @@ jobs:
     with:
       logs_artifact_suffix: "-standard"
       extra_sage_packages: >-
+        4ti2
         bliss
         bzip2
         cddlib
@@ -94,6 +97,7 @@ jobs:
         highs
         iml
         info
+        latte_int
         libbraiding
         libhomfly
         libjpeg
@@ -130,6 +134,7 @@ jobs:
         sagemath_highs
         sagemath_homfly
         sagemath_iml
+        sagemath_latte_4ti2
         sagemath_libbraiding
         sagemath_m4ri_m4rie
         sagemath_mathilda
@@ -158,6 +163,7 @@ jobs:
         sagemath_highs-check
         sagemath_homfly-check
         sagemath_iml-check
+        sagemath_latte_4ti2-check
         sagemath_m4ri_m4rie-check
         sagemath_mathilda-check
         sagemath_modules-check
@@ -179,6 +185,7 @@ jobs:
         --enable-system-site-packages
         --without-system-typing_extensions
       extra_sage_packages: >-
+        4ti2
         bliss
         bzip2
         cddlib
@@ -192,6 +199,7 @@ jobs:
         highs
         iml
         info
+        latte_int
         libbraiding
         libhomfly
         libjpeg
@@ -250,6 +258,7 @@ jobs:
         sagemath_highs
         sagemath_homfly
         sagemath_iml
+        sagemath_latte_4ti2
         sagemath_libbraiding
         sagemath_m4ri_m4rie
         sagemath_mathilda
@@ -278,6 +287,7 @@ jobs:
         sagemath_highs-check
         sagemath_homfly-check
         sagemath_iml-check
+        sagemath_latte_4ti2-check
         sagemath_m4ri_m4rie-check
         sagemath_mathilda-check
         sagemath_modules-check
