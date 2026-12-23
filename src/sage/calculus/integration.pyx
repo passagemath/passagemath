@@ -270,7 +270,7 @@ def numerical_integral(func, a, b=None,
     Ensure :issue:`30379` is fixed::
 
         sage: g(x) = gamma_inc(2,11/5) * x
-        sage: numerical_integral(g(x), 2, 5)  # abs tol 1e-10
+        sage: numerical_integral(g(x), 2, 5)  # abs tol 1e-10                           # needs sage.libs.pari
         (3.722986120974418, 4.1333449118656977e-14)
 
     Check interruptibility::
