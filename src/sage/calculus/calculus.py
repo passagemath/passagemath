@@ -2716,7 +2716,7 @@ def inverse_laplace(ex, s, t, algorithm=None):
 
         sage: # needs sage.libs.mathilda
         sage: inverse_laplace(1/(s^3+1), s, t, algorithm='mathilda')
-        -e^(-(-1)^(2/3)*t)/((-1)^(2/3) + 2*(-1)^(1/3) + 1) + e^((-1)^(1/3)*t)/(2*(-1)^(2/3) + (-1)^(1/3) - 1) + 1/3*e^(-t)
+        1/3*sqrt(3)*e^(1/2*t)*sin(1/2*sqrt(3)*t) - 1/3*cos(1/2*sqrt(3)*t)*e^(1/2*t) + 1/3*e^(-t)
         sage: inverse_laplace(1/(s - 1), s, x, algorithm='mathilda')
         e^x
         sage: inverse_laplace(1, s, t, algorithm='mathilda')

@@ -18,7 +18,7 @@ explicit calls to Maxima or other systems.
     sage: # (YES) factorial of 50, and factor it
     sage: factorial(50)
     30414093201713378043612608166064768844377641568960512000000000000
-    sage: factor(factorial(50))
+    sage: factor(factorial(50))                                                         # needs sage.libs.pari
     2^47 * 3^22 * 5^12 * 7^8 * 11^4 * 13^3 * 17^2 * 19^2 * 23^2 * 29 * 31 * 37 * 41 * 43 * 47
 
 ::
@@ -47,7 +47,7 @@ explicit calls to Maxima or other systems.
     sage: a = 1/7
     sage: a
     1/7
-    sage: a.period()
+    sage: a.period()                                                                    # needs sage.libs.pari
     6
 
 ::
@@ -66,7 +66,7 @@ explicit calls to Maxima or other systems.
     sage: a = sqrt(2*sqrt(3) + 4); b = 1 + sqrt(3)
     sage: float(a-b)
     0.0
-    sage: bool(a == b)
+    sage: bool(a == b)                                                                  # needs sage.libs.pari
     True
     sage: # We can, of course, do this in a quadratic field
     sage: k.<sqrt3> = QuadraticField(3)
@@ -82,7 +82,7 @@ explicit calls to Maxima or other systems.
     sage: b = 3+sqrt(2)
     sage: a, b
     (sqrt(3*sqrt(2*sqrt(-12*sqrt(-2*sqrt(2) + 3) + 5) + 3) + 14), sqrt(2) + 3)
-    sage: bool(a==b)
+    sage: bool(a==b)                                                                    # needs sage.libs.pari
     True
     sage: abs(float(a-b)) < 1e-10
     True
@@ -141,7 +141,7 @@ explicit calls to Maxima or other systems.
     sage: deriv = f.derivative()
     sage: deriv
     20*x^19 + 380*x^18 + 3420*x^17 + 19380*x^16 + 77520*x^15 + 232560*x^14 + 542640*x^13 + 1007760*x^12 + 1511640*x^11 + 1847560*x^10 + 1847560*x^9 + 1511640*x^8 + 1007760*x^7 + 542640*x^6 + 232560*x^5 + 77520*x^4 + 19380*x^3 + 3420*x^2 + 380*x + 20
-    sage: deriv.factor()
+    sage: deriv.factor()                                                                # needs sage.libs.pari
     (20) * (x + 1)^19
     sage: restore('x')
     sage: # next do it symbolically
@@ -163,7 +163,7 @@ explicit calls to Maxima or other systems.
     (x^40 - x^30 + x^20 - x^10 + 1)*(x^20 + x^15 + x^10 + x^5 + 1)*(x^20 - x^15 + x^10 - x^5 + 1)*(x^8 - x^6 + x^4 - x^2 + 1)*(x^4 + x^3 + x^2 + x + 1)*(x^4 - x^3 + x^2 - x + 1)*(x^2 + 1)*(x + 1)*(x - 1)
     sage: # Also, algebraically
     sage: x = polygen(QQ)
-    sage: factor(x^100 - 1)
+    sage: factor(x^100 - 1)                                                             # needs sage.libs.pari
     (x - 1) * (x + 1) * (x^2 + 1) * (x^4 - x^3 + x^2 - x + 1) * (x^4 + x^3 + x^2 + x + 1) * (x^8 - x^6 + x^4 - x^2 + 1) * (x^20 - x^15 + x^10 - x^5 + 1) * (x^20 + x^15 + x^10 + x^5 + 1) * (x^40 - x^30 + x^20 - x^10 + 1)
     sage: restore('x')
 
@@ -176,7 +176,7 @@ explicit calls to Maxima or other systems.
     sage: f = y^4 - 3*y^2 + 1
     sage: f
     y^4 - 3*y^2 + 1
-    sage: factor(f)
+    sage: factor(f)                                                                     # needs sage.libs.pari
     (y - a) * (y - a + 1) * (y + a - 1) * (y + a)
 
 ::
@@ -274,14 +274,14 @@ explicit calls to Maxima or other systems.
     sage: a = sqrt(997) - (997^3)^(1/6)
     sage: a.simplify()                                                                  # needs sage.calculus
     0
-    sage: bool(a == 0)
+    sage: bool(a == 0)                                                                  # needs sage.libs.pari
     True
 
 ::
 
     sage: # (YES) Sqrt(99983)-99983^3^(1/6)=0
     sage: a = sqrt(99983) - (99983^3)^(1/6)
-    sage: bool(a==0)
+    sage: bool(a==0)                                                                    # needs sage.libs.pari
     True
     sage: float(a)
     1.1368683772...e-13
@@ -293,7 +293,7 @@ explicit calls to Maxima or other systems.
     sage: # (YES) (2^(1/3) + 4^(1/3))^3 - 6*(2^(1/3) + 4^(1/3))-6 = 0
     sage: a = (2^(1/3) + 4^(1/3))^3 - 6*(2^(1/3) + 4^(1/3)) - 6; a
     (4^(1/3) + 2^(1/3))^3 - 6*4^(1/3) - 6*2^(1/3) - 6
-    sage: bool(a==0)
+    sage: bool(a==0)                                                                    # needs sage.libs.pari
     True
     sage: abs(float(a)) < 1e-10
     True
@@ -484,7 +484,7 @@ Or we can do it using number fields. ::
 
     sage: # (YES) Find the eigenvalues of a 3x3 integer matrix.
     sage: m = matrix(QQ, 3, [5,-3,-7, -2,1,2, 2,-3,-4])
-    sage: m.eigenspaces_left()
+    sage: m.eigenspaces_left()                                                          # needs sage.libs.pari
     [(3,
       Vector space of degree 3 and dimension 1 over Rational Field
       User basis matrix:
