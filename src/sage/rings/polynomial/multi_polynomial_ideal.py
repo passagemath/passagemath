@@ -4354,6 +4354,10 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
         ``'msolve'``
             :ref:`optional package msolve <spkg_msolve>` (degrevlex order)
 
+        ``'mathilda'``
+            Mathilda's ``GroebnerBasis`` command over `\QQ` (lex, degree lex,
+            and degree reverse lexicographic orders)
+
         ``'grobx'``
             :ref:`optional package grobx_sage <spkg_grobx_sage>` (over `\QQ` and `\GF{p}`)
 
@@ -4505,6 +4509,82 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
             sage: I = sage.rings.ideal.Katsura(P, 3)  # regenerate to prevent caching
             sage: I.groebner_basis('grobx')                     # optional - grobx_sage
             [a - 60*c^3 + 158/7*c^2 + 8/7*c - 1, b + 30*c^3 - 79/7*c^2 + 3/7*c, c^4 - 10/21*c^3 + 1/84*c^2 + 1/84*c]
+
+        Mathilda provides Groebner bases over `\QQ` with lexicographic,
+        degree lexicographic, and degree reverse lexicographic term orders::
+
+            sage: R.<x,y> = PolynomialRing(QQ, order='lex')
+            sage: I = R.ideal([x^2 - 2*y^2, x*y - 3])
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G.is_groebner()                                # needs sage.libs.mathilda sage.libs.singular
+            True
+            sage: R.ideal(G) == I                                # needs sage.libs.mathilda sage.libs.singular
+            True
+            sage: G == I.groebner_basis('libsingular:groebner')  # needs sage.libs.mathilda sage.libs.singular
+            True
+
+            sage: R.<x,y> = PolynomialRing(QQ, order='deglex')
+            sage: I = R.ideal([x^2 - y, x^3 - y^2])
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G == I.groebner_basis('libsingular:groebner')  # needs sage.libs.mathilda sage.libs.singular
+            True
+
+            sage: R.<x,y> = PolynomialRing(QQ, order='degrevlex')
+            sage: I = R.ideal([x^2 - y, x^3 - y^2])
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G == I.groebner_basis('libsingular:groebner')  # needs sage.libs.mathilda sage.libs.singular
+            True
+
+        Sage variable names that are built-in Mathilda symbols are preserved
+        by using temporary names during the conversion::
+
+            sage: R.<Pi,E,Infinity> = PolynomialRing(QQ, order='lex')
+            sage: I = R.ideal([Pi + E - 1/2, E*Infinity - 2/3])
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: R.ideal(G) == I                                # needs sage.libs.mathilda sage.libs.singular
+            True
+            sage: G.is_groebner()                                # needs sage.libs.mathilda sage.libs.singular
+            True
+            sage: G == I.groebner_basis('libsingular:groebner')  # needs sage.libs.mathilda sage.libs.singular
+            True
+
+        The zero and unit ideals have immediate answers::
+
+            sage: R.<x,y> = PolynomialRing(QQ)
+            sage: R.ideal(0).groebner_basis('mathilda')
+            [0]
+            sage: R.ideal(1).groebner_basis('mathilda')
+            [1]
+
+        Unsupported coefficient rings, term orders, and options are rejected
+        explicitly::
+
+            sage: R.<x,y> = PolynomialRing(GF(2))
+            sage: R.ideal(x,y).groebner_basis('mathilda')
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: Mathilda Groebner bases are currently implemented only over QQ
+            sage: R.<x,y> = PolynomialRing(QQ, order=TermOrder('wdegrevlex',(1,2)))
+            sage: R.ideal(x^2+y).groebner_basis('mathilda')
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: term order '...' is not supported by the Mathilda backend
+
+            sage: R.<x,y> = QQ[]
+            sage: R.ideal(x,y).groebner_basis('mathilda', deg_bound=2)
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: unsupported options for Mathilda
+            sage: R.ideal(x,y).groebner_basis('mathilda', prot=True)
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: unsupported options for Mathilda
+            sage: R.ideal(x,y).groebner_basis('mathilda', extra_option=True)
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: positional and keyword options are not supported for Mathilda
+            sage: R.ideal(x,y).groebner_basis('mathilda', prot=False).is_groebner()  # needs sage.libs.mathilda sage.libs.singular
+            True
 
         ::
 
@@ -4833,6 +4913,71 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
                 raise NotImplementedError("unsupported options for msolve")
             from . import msolve
             return msolve.groebner_basis_degrevlex(self, *args, **kwds)
+        elif algorithm == 'mathilda':
+            if not (deg_bound is mult_bound is None) or prot:
+                raise NotImplementedError("unsupported options for Mathilda")
+            if args or kwds:
+                raise NotImplementedError("positional and keyword options are not supported for Mathilda")
+
+            R = self.ring()
+            from sage.rings.rational_field import QQ
+            if R.base_ring() != QQ:
+                raise NotImplementedError("Mathilda Groebner bases are currently implemented only over QQ")
+
+            term_order_map = {
+                'lex': 'Lexicographic',
+                'deglex': 'DegreeLexicographic',
+                'degrevlex': 'DegreeReverseLexicographic',
+            }
+            term_order = R.term_order()
+            try:
+                mathilda_order = term_order_map[term_order.name()]
+            except (AttributeError, KeyError):
+                raise NotImplementedError(
+                    "term order '%s' is not supported by the Mathilda backend" % term_order)
+
+            if self.is_zero():
+                gb = [R.zero()]
+            elif self.is_one():
+                gb = [R.one()]
+            else:
+                try:
+                    from sage.interfaces.mathilda import mathilda
+                except ImportError as error:
+                    raise ImportError("the optional Mathilda package is not available") from error
+
+                from uuid import uuid4
+                existing_names = set(mathilda('Names[]').sage())
+                while True:
+                    alias_prefix = 'SageMathildaVar' + uuid4().hex
+                    aliases = ['%sV%d' % (alias_prefix, i)
+                               for i in range(R.ngens())]
+                    if existing_names.isdisjoint(aliases):
+                        break
+                alias_locals = dict(zip(aliases, R.gens()))
+
+                def serialize(poly):
+                    terms = []
+                    for exponents, coefficient in poly.dict().items():
+                        factors = [alias + ('^%d' % exponent if exponent != 1 else '')
+                                   for alias, exponent in zip(aliases, exponents)
+                                   if exponent]
+                        term = str(coefficient)
+                        if factors:
+                            term = '(%s)*%s' % (term, '*'.join(factors))
+                        terms.append(term)
+                    return ' + '.join(terms) or '0'
+
+                polys = '{%s}' % ', '.join(serialize(g) for g in self.gens())
+                variables = '{%s}' % ', '.join(aliases)
+                expression = ('GroebnerBasis[%s, %s, '
+                              'MonomialOrder -> %s]' %
+                              (polys, variables, mathilda_order))
+                result = mathilda(expression).sage(locals=alias_locals)
+
+                if not isinstance(result, (list, tuple)):
+                    raise TypeError("Mathilda returned a non-list Groebner basis")
+                gb = [R(g) for g in result]
         elif algorithm.lower() == 'grobx':
             if not (deg_bound is mult_bound is None) or prot:
                 raise NotImplementedError("unsupported options for grobx")
