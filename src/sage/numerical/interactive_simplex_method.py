@@ -457,7 +457,7 @@ def _art_product(coefficients, variables, head=None, tail=None,
                             allow_empty, str, relations, ("(", ")"))
 
 
-def _art_table(rows, alignment, rule="-"):
+def _art_table(rows, alignment, rule="-", bar="|", cross="+"):
     r"""
     Lay out rows of cells as aligned columns of text.
 
@@ -470,17 +470,24 @@ def _art_table(rows, alignment, rule="-"):
       ``None``, which stands for a horizontal rule
 
     - ``alignment`` -- string with one character per column, ``'l'``,
-      ``'c'``, or ``'r'``
+      ``'c'``, or ``'r'``, and ``'|'`` for a vertical rule; rows have no
+      cells for vertical rules
 
     - ``rule`` -- string (default: ``'-'``); the character used for
       horizontal rules
 
+    - ``bar`` -- string (default: ``'|'``); the character used for
+      vertical rules
+
+    - ``cross`` -- string (default: ``'+'``); the character used where
+      horizontal and vertical rules cross
+
     OUTPUT:
 
     A pair consisting of the list of lines, without trailing whitespace, and
-    the list of positions before the columns aligned with ``'c'``, which are
-    used as breakpoints for wide output. Columns that are empty in every row
-    are left out.
+    the list of positions before the columns aligned with ``'c'`` and before
+    the vertical rules, which are used as breakpoints for wide output.
+    Columns that are empty in every row are left out.
 
     TESTS::
 
@@ -496,18 +503,34 @@ def _art_table(rows, alignment, rule="-"):
         [2]
         sage: _art_table([["", "a", "", "b"], ["", "cc", "", ""]], "lrlr")
         ([' a b', 'cc'], [])
+        sage: lines, breakpoints = _art_table([["a", "b", "c"], None,
+        ....:                                  ["10", "200", ""]], "r|rl")
+        sage: for line in lines:
+        ....:     print(line)
+         a |   b c
+        ---+------
+        10 | 200
+        sage: breakpoints
+        [2]
     """
-    widths = [0] * len(alignment)
-    for row in rows:
-        if row is not None:
-            for j, cell in enumerate(row):
-                widths[j] = max(widths[j], len(cell))
+    n = len(alignment) - alignment.count("|")
+    rows = [row if row is None else list(row) + [""] * (n - len(row))
+            for row in rows]
+    widths = []
+    j = 0
+    for a in alignment:
+        if a == "|":
+            widths.append(len(bar))
+        else:
+            widths.append(max([len(row[j]) for row in rows if row is not None],
+                              default=0))
+            j += 1
     justify = {"l": str.ljust, "c": str.center, "r": str.rjust}
     breakpoints = []
     position = 0
     for a, w in zip(alignment, widths):
         if w:
-            if a == "c" and position:
+            if a in "c|" and position:
                 breakpoints.append(position - 1)
             position += w + 1
     lines = []
@@ -515,11 +538,18 @@ def _art_table(rows, alignment, rule="-"):
         if row is None:
             lines.append(None)
             continue
-        cells = [justify[a](cell, w)
-                 for cell, a, w in zip(row, alignment, widths) if w]
-        lines.append(" ".join(cells).rstrip())
+        cells = iter(row)
+        line = [bar if a == "|" else justify[a](next(cells), w)
+                for a, w in zip(alignment, widths)]
+        lines.append(" ".join(c for c, w in zip(line, widths) if w).rstrip())
     width = max([len(line) for line in lines if line is not None], default=0)
-    return ([rule * width if line is None else line for line in lines],
+    if "|" in alignment:
+        line = rule.join(cross if a == "|" else rule * w
+                         for a, w in zip(alignment, widths) if w)
+        full_rule = line[:width]
+    else:
+        full_rule = rule * width
+    return ([full_rule if line is None else line for line in lines],
             breakpoints)
 
 
@@ -4869,6 +4899,24 @@ class LPRevisedDictionary(LPAbstractDictionary):
     any case the top table shows `B^{-1}` and a few extra columns, while the
     bottom one shows several rows: these are related to columns and rows of
     dictionary entries.
+
+    In a text-only environment, such as a terminal, use
+    :func:`~sage.typeset.ascii_art.ascii_art` or
+    :func:`~sage.typeset.unicode_art.unicode_art` to see the same tables::
+
+        sage: ascii_art(D)
+        x_B | c_B |    B^-1   |   y | B^-1 b
+        ----+-----+-----------+-----+-------
+        x1  |  10 | -1/2  1/2 | 5/2 |    250
+        x2  |   5 |  3/2 -1/2 | 5/2 |    750
+        <BLANKLINE>
+                    x_N |   x3   x4
+        ----------------+----------
+                  c_N^T |    0    0
+        ----------------+----------
+                y^T A_N |  5/2  5/2
+        ----------------+----------
+        c_N^T - y^T A_N | -5/2 -5/2
     """
 
     def __init__(self, problem, basic_variables):
@@ -5050,6 +5098,225 @@ class LPRevisedDictionary(LPAbstractDictionary):
         lines.append(r"\end{array}")
         bottom = "\n".join(lines)
         return _assemble_arrayl([top, "", bottom], 1.5)
+
+    def _character_art(self, unicode=False):
+        r"""
+        Return an ASCII or Unicode art representation of ``self``.
+
+        INPUT:
+
+        - ``unicode`` -- boolean (default: ``False``); whether to return
+          Unicode art
+
+        OUTPUT: :class:`~sage.typeset.ascii_art.AsciiArt` or
+        :class:`~sage.typeset.unicode_art.UnicodeArt`
+
+        TESTS:
+
+        Columns are aligned, with spaces shown as dots::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.revised_dictionary(1, 2)
+            sage: for line in D._character_art():
+            ....:     print(line.replace(" ", "."))
+            x_B.|.c_B.|....B^-1...|...y.|.B^-1.b
+            ----+-----+-----------+-----+-------
+            x1..|..10.|.-1/2..1/2.|.5/2.|....250
+            x2..|...5.|..3/2.-1/2.|.5/2.|....750
+            <BLANKLINE>
+            ............x_N.|...x3...x4
+            ----------------+----------
+            ..........c_N^T.|....0....0
+            ----------------+----------
+            ........y^T.A_N.|..5/2..5/2
+            ----------------+----------
+            c_N^T.-.y^T.A_N.|.-5/2.-5/2
+
+        The entering variable adds a column and, if the dictionary is
+        feasible, the ratios. Wide output is split only between cells::
+
+            sage: D = P.revised_dictionary()
+            sage: D.enter(1)
+            sage: D.leave(3)
+            sage: for line in D._character_art():
+            ....:     print(line.replace(" ", "."))
+            x_B.|.c_B.|.B^-1.|.y.|.B^-1.b.|.B^-1.A_x1.|.Ratio
+            ----+-----+------+---+--------+-----------+------
+            x3..|...0.|..1.0.|.0.|...1000.|.........1.|..1000
+            x4..|...0.|..0.1.|.0.|...1500.|.........3.|...500
+            <BLANKLINE>
+            ............x_N.|.x1.x2
+            ----------------+------
+            ..........c_N^T.|.10..5
+            ----------------+------
+            ........y^T.A_N.|..0..0
+            ----------------+------
+            c_N^T.-.y^T.A_N.|.10..5
+            sage: D._character_art()._breakpoints
+            [20, 29, 41]
+
+        The leaving variable adds two rows if the dictionary is dual
+        feasible::
+
+            sage: A = ([1, 1], [3, 1], [-1, -1])
+            sage: b = (1000, 1500, -400)
+            sage: c = (-1, -1)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.revised_dictionary(3, 4, 5)
+            sage: D.leave(5)
+            sage: ascii_art(D)
+            x_B | c_B |  B^-1 | y | B^-1 b
+            ----+-----+-------+---+-------
+            x3  |   0 | 1 0 0 | 0 |   1000
+            x4  |   0 | 0 1 0 | 0 |   1500
+            x5  |   0 | 0 0 1 | 0 |   -400
+            <BLANKLINE>
+                        x_N | x1 x2
+            ----------------+------
+                      c_N^T | -1 -1
+            ----------------+------
+                    y^T A_N |  0  0
+            ----------------+------
+            c_N^T - y^T A_N | -1 -1
+            ----------------+------
+                B^-1_x5 A_N | -1 -1
+            ----------------+------
+                      Ratio |  1  1
+        """
+        x_B = self._x_B
+        m = len(x_B)
+        entering = self._entering
+        leaving = self._leaving
+        show_ratios = entering is not None and self.is_feasible()
+        if unicode:
+            B_inv, T = "B⁻¹", "ᵀ"
+            rules = ("─", "│", "┼")
+        else:
+            B_inv, T = "B^-1", "^T"
+            rules = ("-", "|", "+")
+        # B^-1 is shown as a single column, aligned inside, so that its
+        # header can be centered over all of it.
+        Bi = [[str(e) for e in row] for row in self.B_inverse().rows()]
+        Bi_widths = [max(len(row[j]) for row in Bi) for j in range(m)]
+        Bi = [" ".join(e.rjust(w) for e, w in zip(row, Bi_widths))
+              for row in Bi]
+        Bi_width = max(len(B_inv), len(Bi[0]))
+        headers = ["x_B", "c_B", B_inv.center(Bi_width), "y", B_inv + " b"]
+        alignment = "l|r|r|r|r"
+        if entering is not None:
+            headers.append("%s A_%s" % (B_inv, entering))
+            alignment += "|r"
+            Biae = self.entering_coefficients()
+        if show_ratios:
+            headers.append("Ratio")
+            alignment += "|r"
+            ratios = self.ratios()
+        rows = [headers, None]
+        c_B = self.c_B()
+        y = self.y()
+        Bib = self.constant_terms()
+        for i in range(m):
+            row = [x_B[i], c_B[i], Bi[i].rjust(Bi_width), y[i], Bib[i]]
+            if entering is not None:
+                row.append(Biae[i])
+            if show_ratios:
+                if ratios and ratios[0][1] == x_B[i]:
+                    row.append(ratios.pop(0)[0])
+            rows.append([str(e) for e in row])
+        top, top_breakpoints = _art_table(rows, alignment, *rules)
+
+        x_N = self.x_N()
+        rows = [["x_N"] + list(x_N), None,
+                ["c_N" + T] + list(self.c_N()), None,
+                ["y%s A_N" % T] + list(y * self.A_N()), None,
+                ["c_N%s - y%s A_N" % (T, T)]
+                + list(self.objective_coefficients())]
+        if leaving is not None and self.is_dual_feasible():
+            ratios = self.dual_ratios()
+            rows.extend([None,
+                         ["%s_%s A_N" % (B_inv, leaving)]
+                         + list(self.leaving_coefficients()),
+                         None,
+                         ["Ratio"] + [ratios.pop(0)[0]
+                                      if ratios and ratios[0][1] == x else ""
+                                      for x in x_N]])
+        rows = [row if row is None else [str(e) for e in row] for row in rows]
+        bottom, bottom_breakpoints = _art_table(rows, "r|" + "r" * len(x_N),
+                                                *rules)
+
+        lines = top + [""] + bottom
+        # Both tables are split at the same positions, so keep only the
+        # breakpoints that fall between cells in every line with text.
+        text = [line for line in lines if line.strip("".join(rules))]
+        breakpoints = sorted(set(
+            bp for bp in top_breakpoints + bottom_breakpoints
+            if all(bp >= len(line) or line[bp] == " " for line in text)))
+        if unicode:
+            from sage.typeset.unicode_art import UnicodeArt as Art
+        else:
+            from sage.typeset.ascii_art import AsciiArt as Art
+        return Art(lines, breakpoints=breakpoints)
+
+    def _ascii_art_(self):
+        r"""
+        Return an ASCII art representation of ``self``.
+
+        OUTPUT: :class:`~sage.typeset.ascii_art.AsciiArt`
+
+        EXAMPLES::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.revised_dictionary(1, 2)
+            sage: ascii_art(D)
+            x_B | c_B |    B^-1   |   y | B^-1 b
+            ----+-----+-----------+-----+-------
+            x1  |  10 | -1/2  1/2 | 5/2 |    250
+            x2  |   5 |  3/2 -1/2 | 5/2 |    750
+            <BLANKLINE>
+                        x_N |   x3   x4
+            ----------------+----------
+                      c_N^T |    0    0
+            ----------------+----------
+                    y^T A_N |  5/2  5/2
+            ----------------+----------
+            c_N^T - y^T A_N | -5/2 -5/2
+        """
+        return self._character_art()
+
+    def _unicode_art_(self):
+        r"""
+        Return a Unicode art representation of ``self``.
+
+        OUTPUT: :class:`~sage.typeset.unicode_art.UnicodeArt`
+
+        EXAMPLES::
+
+            sage: A = ([1, 1], [3, 1])
+            sage: b = (1000, 1500)
+            sage: c = (10, 5)
+            sage: P = InteractiveLPProblemStandardForm(A, b, c)
+            sage: D = P.revised_dictionary(1, 2)
+            sage: unicode_art(D)
+            x_B │ c_B │    B⁻¹    │   y │ B⁻¹ b
+            ────┼─────┼───────────┼─────┼──────
+            x1  │  10 │ -1/2  1/2 │ 5/2 │   250
+            x2  │   5 │  3/2 -1/2 │ 5/2 │   750
+            <BLANKLINE>
+                      x_N │   x3   x4
+            ──────────────┼──────────
+                     c_Nᵀ │    0    0
+            ──────────────┼──────────
+                   yᵀ A_N │  5/2  5/2
+            ──────────────┼──────────
+            c_Nᵀ - yᵀ A_N │ -5/2 -5/2
+        """
+        return self._character_art(unicode=True)
 
     def _preupdate_output(self, direction):
         r"""
