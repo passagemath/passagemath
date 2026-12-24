@@ -4954,21 +4954,12 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
                                for i in range(R.ngens())]
                     if existing_names.isdisjoint(aliases):
                         break
+                alias_ring = PolynomialRing(QQ, names=aliases,
+                                             order=term_order)
+                to_alias_ring = R.hom(alias_ring.gens(), alias_ring)
                 alias_locals = dict(zip(aliases, R.gens()))
-
-                def serialize(poly):
-                    terms = []
-                    for exponents, coefficient in poly.dict().items():
-                        factors = [alias + ('^%d' % exponent if exponent != 1 else '')
-                                   for alias, exponent in zip(aliases, exponents)
-                                   if exponent]
-                        term = str(coefficient)
-                        if factors:
-                            term = '(%s)*%s' % (term, '*'.join(factors))
-                        terms.append(term)
-                    return ' + '.join(terms) or '0'
-
-                polys = '{%s}' % ', '.join(serialize(g) for g in self.gens())
+                polys = '{%s}' % ', '.join(
+                    str(mathilda(to_alias_ring(g))) for g in self.gens())
                 variables = '{%s}' % ', '.join(aliases)
                 expression = ('GroebnerBasis[%s, %s, '
                               'MonomialOrder -> %s]' %
