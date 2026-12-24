@@ -4515,7 +4515,9 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
 
             sage: R.<x,y> = PolynomialRing(QQ, order='lex')
             sage: I = R.ideal([x^2 - 2*y^2, x*y - 3])
-            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda
+            sage: all(g.parent() is R for g in G)                # needs sage.libs.mathilda
+            True
             sage: G.is_groebner()                                # needs sage.libs.mathilda sage.libs.singular
             True
             sage: R.ideal(G) == I                                # needs sage.libs.mathilda sage.libs.singular
@@ -4525,13 +4527,17 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
 
             sage: R.<x,y> = PolynomialRing(QQ, order='deglex')
             sage: I = R.ideal([x^2 - y, x^3 - y^2])
-            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda
+            sage: all(g.parent() is R for g in G)                # needs sage.libs.mathilda
+            True
             sage: G == I.groebner_basis('libsingular:groebner')  # needs sage.libs.mathilda sage.libs.singular
             True
 
             sage: R.<x,y> = PolynomialRing(QQ, order='degrevlex')
             sage: I = R.ideal([x^2 - y, x^3 - y^2])
-            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda
+            sage: all(g.parent() is R for g in G)                # needs sage.libs.mathilda
+            True
             sage: G == I.groebner_basis('libsingular:groebner')  # needs sage.libs.mathilda sage.libs.singular
             True
 
@@ -4540,7 +4546,9 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
 
             sage: R.<Pi,E,Infinity> = PolynomialRing(QQ, order='lex')
             sage: I = R.ideal([Pi + E - 1/2, E*Infinity - 2/3])
-            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda sage.libs.singular
+            sage: G = I.groebner_basis('mathilda')               # needs sage.libs.mathilda
+            sage: all(g.parent() is R for g in G)                # needs sage.libs.mathilda
+            True
             sage: R.ideal(G) == I                                # needs sage.libs.mathilda sage.libs.singular
             True
             sage: G.is_groebner()                                # needs sage.libs.mathilda sage.libs.singular
@@ -4938,7 +4946,7 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
 
             if self.is_zero():
                 gb = [R.zero()]
-            elif self.is_one():
+            elif R.ngens() == 0:
                 gb = [R.one()]
             else:
                 try:
