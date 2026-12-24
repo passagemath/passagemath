@@ -49,8 +49,8 @@
  # ---------------------------------------------------------------------------
  # Static library for embedding the kernel in-process (mobile hosts, FFI tests).
  #
-@@ -807,16 +817,18 @@
- 	$(AR) rcs $@ $(LIB_OBJ)
+@@ -836,16 +846,18 @@
+ 	       echo "  find $(SRC_DIR) -name '*.o' -size 0 -delete; rm -f libmathilda.a && make libmathilda.a" >&2; exit 1; }
  
  # ---------------------------------------------------------------------------
 -# Shared library (issue #88): the same LIB_OBJ, linked as a shared object whose
@@ -77,7 +77,7 @@
  #
  # The library is linked against the same autodetected dependencies as the
  # executable, so a consumer needs only -lmathilda; a static consumer gets the
-@@ -834,7 +846,7 @@
+@@ -863,7 +875,7 @@
  else ifeq ($(BUILD_PLATFORM),Windows)
    SHLIB          = libmathilda.dll
    SHLIB_IMPLIB   = libmathilda.dll.a
@@ -86,7 +86,7 @@
  else
    SHLIB          = libmathilda.so.$(SHLIB_ABI)
    SHLIB_DEVLINK  = libmathilda.so
-@@ -851,6 +863,33 @@
+@@ -888,6 +900,33 @@
  
  lib: libmathilda.a $(SHLIB)
  

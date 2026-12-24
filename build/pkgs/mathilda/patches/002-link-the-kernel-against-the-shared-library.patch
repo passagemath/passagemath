@@ -9,7 +9,7 @@
  #
  # Quick start (with the xeus toolchain from conda-forge on PATH / CMAKE_PREFIX_PATH):
  #   cmake -S kernel -B kernel/build -DCMAKE_BUILD_TYPE=Release
-@@ -23,7 +23,7 @@
+@@ -23,7 +23,7 @@ endif()
  get_filename_component(MATHILDA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
  set(MATHILDA_ROOT "${MATHILDA_ROOT}" CACHE PATH "Path to the Mathilda source tree")
  
@@ -18,7 +18,7 @@
  # optional dependencies for a leaner, headless kernel. Either spelling works:
  #   -DMATHILDA_MAKE_FLAGS="USE_GRAPHICS=0 USE_FFTW=0 USE_ECM=0"
  #   -DMATHILDA_MAKE_FLAGS="USE_GRAPHICS=0;USE_FFTW=0;USE_ECM=0"
-@@ -55,99 +55,36 @@
+@@ -55,106 +55,36 @@ else()
                     "(void shutdown_request_impl(), no interrupt hook)")
  endif()
  
@@ -43,12 +43,17 @@
 -# build the archive once and then never again — the kernel silently embedded a
 -# weeks-old evaluator while the REPL moved on. xmathilda links the archive by
 -# full path, so CMake relinks it whenever make rewrites the file.
--set(MATHILDA_LIB "${MATHILDA_ROOT}/libmathilda.a")
 +# the library is current. An add_custom_command(OUTPUT …) with no DEPENDS would
 +# build it once and then never again — the kernel silently embedded a weeks-old
 +# evaluator while the REPL moved on. `lib` builds the archive as well; it is
 +# what mathilda.pc documents for static consumers, and the objects are shared.
-+#
+ #
+-# `check-lib-archive` then verifies the archive make left (no rebuild): a bad
+-# one that make considers up to date -- an empty member captured while another
+-# build rewrote that object, before the makefile wrote objects atomically --
+-# fails here with the remedy, not at the link as
+-# "ld: archive member 'X.o' not a mach-o file".
+-set(MATHILDA_LIB "${MATHILDA_ROOT}/libmathilda.a")
 +# The library is linked by name out of the source tree (see below), so the
 +# linker takes whichever development name the makefile left there —
 +# libmathilda.so, libmathilda.dylib or libmathilda.dll.a — and DT_NEEDED ends
@@ -56,6 +61,7 @@
 +# picked up without relinking the kernel.
  add_custom_target(mathilda_lib
 -    COMMAND make -C "${MATHILDA_ROOT}" libmathilda.a ${_mth_make_flags}
+-    COMMAND make -s --no-print-directory -C "${MATHILDA_ROOT}" check-lib-archive ${_mth_make_flags}
 -    BYPRODUCTS "${MATHILDA_LIB}"
 +    COMMAND make -C "${MATHILDA_ROOT}" lib ${_mth_make_flags}
 +    BYPRODUCTS "${MATHILDA_ROOT}/libmathilda.a"
@@ -140,7 +146,7 @@
  # --- The kernel executable -------------------------------------------------
  add_executable(xmathilda
      src/main.cpp
-@@ -158,10 +95,17 @@
+@@ -165,10 +95,17 @@ target_include_directories(xmathilda PRIVATE
      "${MATHILDA_ROOT}/src"
      "${MATHILDA_ROOT}/src/ffi")
  
@@ -160,7 +166,7 @@
      Threads::Threads
      m)
  
-@@ -175,7 +119,27 @@
+@@ -182,7 +119,27 @@ target_link_libraries(xmathilda PRIVATE
  # -Wl,-rpath via LDFLAGS — i.e. it worked by accident, and not for a packager.
  # Distro builds that manage rpaths themselves can override with
  # -DCMAKE_SKIP_INSTALL_RPATH=ON.
