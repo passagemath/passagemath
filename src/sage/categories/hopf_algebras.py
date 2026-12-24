@@ -138,8 +138,8 @@ class HopfAlgebras(Category_over_base_ring):
 
                 EXAMPLES::
 
-                    sage: A = SteenrodAlgebra(3)                                        # needs sage.combinat sage.modules
-                    sage: a = A.an_element()                                            # needs sage.combinat sage.modules
+                    sage: A = SteenrodAlgebra(3)                                        # needs sage.modules
+                    sage: a = A.an_element()                                            # needs sage.modules
                     sage: a, a.antipode()                                               # needs sage.combinat sage.modules
                     (2 Q_1 Q_3 P(2,1), Q_1 Q_3 P(2,1))
                 """

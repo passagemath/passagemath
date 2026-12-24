@@ -341,8 +341,8 @@ class Groups(CategoryWithAxiom):
 
             ::
 
-                sage: A = AbelianGroup([2, 2])                                          # needs sage.groups sage.modules
-                sage: A.cayley_table(names='elements')                                  # needs sage.groups sage.modules
+                sage: A = AbelianGroup([2, 2])                                          # needs sage.modules
+                sage: A.cayley_table(names='elements')                                  # needs sage.modules
                     *      1    f1    f0 f0*f1
                      +------------------------
                     1|     1    f1    f0 f0*f1

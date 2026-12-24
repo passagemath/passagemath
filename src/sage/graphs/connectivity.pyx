@@ -1706,7 +1706,7 @@ def edge_connectivity(G,
     We check that the result with Boost is the same as the result without Boost::
 
         sage: g = graphs.RandomGNP(15, .3)
-        sage: (edge_connectivity(g, implementation='boost')
+        sage: (edge_connectivity(g, implementation='boost')                             # needs sage.numerical.mip
         ....:    == edge_connectivity(g, implementation='sage'))
         True
 
