@@ -50,13 +50,17 @@ mathics3        = ["mathics3"]
 mathilda        = [SPKG_INSTALL_REQUIRES_sagemath_mathilda]
 maxima          = [SPKG_INSTALL_REQUIRES_sagemath_maxima]
 ntl             = []  # no extra needed
-primecount      = [SPKG_INSTALL_REQUIRES_primecountpy]
+primecount      = [SPKG_INSTALL_REQUIRES_sagemath_primesieve_primecount]
 pynac           = []  # no extra needed
 singular        = [SPKG_INSTALL_REQUIRES_sagemath_singular]
 sympy           = []  # no extra needed
 tides           = [SPKG_INSTALL_REQUIRES_sagemath_tides]
 
 # extras by other features
+calculus        = [
+    "passagemath_symbolics[maxima];   sys_platform == 'darwin' or  sys_platform == 'linux'",
+    "passagemath_symbolics[mathilda]; sys_platform != 'darwin' and sys_platform != 'linux'",
+]
 plot            = [SPKG_INSTALL_REQUIRES_sagemath_plot]
 
 standard        = ["passagemath-symbolics[maxima,primecount,singular,test]"]

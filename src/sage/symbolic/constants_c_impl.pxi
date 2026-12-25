@@ -85,7 +85,7 @@ cdef class E(Expression):
             e^(-e + 1) + 1
             sage: R(em)
             1.1793740787340171819619895873183164984596816017589156131574
-            sage: maxima(e).float()
+            sage: maxima(e).float()                                                     # needs sage.libs.maxima
             2.718281828459045
             sage: t = mathematica(e)               # optional - mathematica
             sage: t                                # optional - mathematica
@@ -157,7 +157,7 @@ cdef class E(Expression):
         It also works with matrices (see :issue:`4735`)::
 
             sage: m = matrix(QQ, 2, 2, [1,0,0,1])
-            sage: e^m
+            sage: e^m                                                                   # needs sage.libs.maxima
             [e 0]
             [0 e]
             sage: A = matrix(RDF, [[1,2],[3,4]])

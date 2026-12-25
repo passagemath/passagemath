@@ -1502,7 +1502,7 @@ def MoebiusLadderGraph(n, immutable=False):
 
     Create several Möbius ladder graphs in a Sage graphics array::
 
-        sage: # needs sage.plots
+        sage: # needs sage.plot
         sage: g = []
         sage: j = []
         sage: for i in range(9):

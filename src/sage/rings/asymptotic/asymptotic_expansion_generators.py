@@ -509,20 +509,20 @@ class AsymptoticExpansionGenerators(SageObject):
 
         ::
 
-            sage: asymptotic_expansions.Binomial_kn_over_n('n', k=7/5, precision=3)
+            sage: asymptotic_expansions.Binomial_kn_over_n('n', k=7/5, precision=3)     # needs sage.libs.maxima
             1/2*sqrt(7)/sqrt(pi)*(7/10*7^(2/5)*2^(3/5))^n*n^(-1/2)
             - 13/112*sqrt(7)/sqrt(pi)*(7/10*7^(2/5)*2^(3/5))^n*n^(-3/2)
             + 169/12544*sqrt(7)/sqrt(pi)*(7/10*7^(2/5)*2^(3/5))^n*n^(-5/2)
             + O((7/10*7^(2/5)*2^(3/5))^n*n^(-7/2))
-            sage: _.parent()
+            sage: _.parent()                                                            # needs sage.libs.maxima
             Asymptotic Ring <(Symbolic Constants Subring)^n * n^QQ>
             over Symbolic Constants Subring
 
         TESTS::
 
-            sage: expansion = asymptotic_expansions.Binomial_kn_over_n('n', k=7/5, precision=3)
-            sage: n = expansion.parent().gen()
-            sage: expansion.compare_with_values(n, lambda x: binomial(7/5*x, x), [5, 10, 20])  # rel tol 1e-6
+            sage: expansion = asymptotic_expansions.Binomial_kn_over_n('n', k=7/5, precision=3)     # needs sage.libs.maxima
+            sage: n = expansion.parent().gen()                                          # needs sage.libs.maxima
+            sage: expansion.compare_with_values(n, lambda x: binomial(7/5*x, x), [5, 10, 20])  # rel tol 1e-6           # needs sage.libs.maxima
             [(5, -0.0287383845047?), (10, -0.030845971026?), (20, -0.03162833549?)]
             sage: asymptotic_expansions.Binomial_kn_over_n(
             ....:     'n', k=5, precision=3, skip_constant_factor=True)
@@ -673,7 +673,7 @@ class AsymptoticExpansionGenerators(SageObject):
         ::
 
             sage: S = SR.subring(rejecting_variables=('n',))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.libs.maxima
             ....:     'n', alpha=S.var('a'),
             ....:     precision=4).map_coefficients(lambda c: c.factor())
             1/gamma(a)*n^(a - 1)
@@ -681,19 +681,19 @@ class AsymptoticExpansionGenerators(SageObject):
             + (1/24*(3*a - 1)*(a - 1)*(a - 2)*a/gamma(a))*n^(a - 3)
             + (1/48*(a - 1)^2*(a - 2)*(a - 3)*a^2/gamma(a))*n^(a - 4)
             + O(n^(a - 5))
-            sage: _.parent()
+            sage: _.parent()                                                            # needs sage.libs.maxima
             Asymptotic Ring <n^(Symbolic Subring rejecting the variable n)>
             over Symbolic Subring rejecting the variable n
 
         ::
 
-            sage: ae = asymptotic_expansions.SingularityAnalysis('n',
+            sage: ae = asymptotic_expansions.SingularityAnalysis('n',                   # needs sage.libs.maxima
             ....:          alpha=1/2, beta=1, precision=4); ae
             1/sqrt(pi)*n^(-1/2)*log(n) + ((euler_gamma + 2*log(2))/sqrt(pi))*n^(-1/2)
             - 5/8/sqrt(pi)*n^(-3/2)*log(n) + (1/8*(3*euler_gamma + 6*log(2) - 8)/sqrt(pi)
             - (euler_gamma + 2*log(2) - 2)/sqrt(pi))*n^(-3/2) + O(n^(-5/2)*log(n))
-            sage: n = ae.parent().gen()
-            sage: ae.subs(n=n-1).map_coefficients(lambda x: x.canonicalize_radical())
+            sage: n = ae.parent().gen()                                                 # needs sage.libs.maxima
+            sage: ae.subs(n=n-1).map_coefficients(lambda x: x.canonicalize_radical())   # needs sage.libs.maxima
             1/sqrt(pi)*n^(-1/2)*log(n)
             + ((euler_gamma + 2*log(2))/sqrt(pi))*n^(-1/2)
             - 1/8/sqrt(pi)*n^(-3/2)*log(n)
@@ -702,7 +702,7 @@ class AsymptoticExpansionGenerators(SageObject):
 
         ::
 
-            sage: asymptotic_expansions.SingularityAnalysis('n',
+            sage: asymptotic_expansions.SingularityAnalysis('n',                        # needs sage.libs.maxima
             ....:     alpha=1, beta=1/2, precision=4)
             log(n)^(1/2) + 1/2*euler_gamma*log(n)^(-1/2)
             + (-1/8*euler_gamma^2 + 1/48*pi^2)*log(n)^(-3/2)
@@ -711,20 +711,20 @@ class AsymptoticExpansionGenerators(SageObject):
 
         ::
 
-            sage: ae = asymptotic_expansions.SingularityAnalysis('n',
+            sage: ae = asymptotic_expansions.SingularityAnalysis('n',                   # needs sage.calculus
             ....:     alpha=0, beta=2, precision=14)
-            sage: n = ae.parent().gen()
-            sage: ae.subs(n=n-2)
+            sage: n = ae.parent().gen()                                                 # needs sage.calculus
+            sage: ae.subs(n=n-2)                                                        # needs sage.calculus
             2*n^(-1)*log(n) + 2*euler_gamma*n^(-1) - n^(-2) - 1/6*n^(-3) + O(n^(-5))
 
         ::
 
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.libs.maxima
             ....:     'n', 1, alpha=-1/2, beta=1, precision=2, normalized=False)
             -1/2/sqrt(pi)*n^(-3/2)*log(n)
             + (-1/2*(euler_gamma + 2*log(2) - 2)/sqrt(pi))*n^(-3/2)
             + O(n^(-5/2)*log(n))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', 1/2, alpha=0, beta=1, precision=3, normalized=False)
             2^n*n^(-1) + O(2^n*n^(-2))
 
@@ -809,45 +809,45 @@ class AsymptoticExpansionGenerators(SageObject):
         The following tests correspond to Table VI.5 in [FS2009]_. ::
 
             sage: A.<n> = AsymptoticRing('n^QQ * log(n)^QQ', QQ)
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.libs.maxima
             ....:     'n', 1, alpha=-1/2, beta=1, precision=2,
             ....:     normalized=False) * (- sqrt(pi*n^3))
             1/2*log(n) + 1/2*euler_gamma + log(2) - 1 + O(n^(-1)*log(n))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', 1, alpha=0, beta=1, precision=3,
             ....:     normalized=False)
             n^(-1) + O(n^(-2))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', 1, alpha=0, beta=2,  precision=14,
             ....:     normalized=False) * n
             2*log(n) + 2*euler_gamma - n^(-1) - 1/6*n^(-2) +  O(n^(-4))
-            sage: (asymptotic_expansions.SingularityAnalysis(
+            sage: (asymptotic_expansions.SingularityAnalysis(                           # needs sage.libs.maxima
             ....:     'n', 1, alpha=1/2, beta=1, precision=4,
             ....:     normalized=False) * sqrt(pi*n)).\
             ....:     map_coefficients(lambda x: x.expand())
             log(n) + euler_gamma + 2*log(2) - 1/8*n^(-1)*log(n) +
             (-1/8*euler_gamma - 1/4*log(2))*n^(-1) + O(n^(-2)*log(n))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', 1, alpha=1, beta=1, precision=13,
             ....:     normalized=False)
             log(n) + euler_gamma + 1/2*n^(-1) - 1/12*n^(-2) + 1/120*n^(-4)
             + O(n^(-6))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', 1, alpha=1, beta=2, precision=4,
             ....:     normalized=False)
             log(n)^2 + 2*euler_gamma*log(n) + euler_gamma^2 - 1/6*pi^2
             + O(n^(-1)*log(n))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.libs.maxima
             ....:     'n', 1, alpha=3/2, beta=1, precision=3,
             ....:     normalized=False) * sqrt(pi/n)
             2*log(n) + 2*euler_gamma + 4*log(2) - 4 + 3/4*n^(-1)*log(n)
             + O(n^(-1))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', 1, alpha=2, beta=1, precision=5,
             ....:     normalized=False)
             n*log(n) + (euler_gamma - 1)*n + log(n) + euler_gamma + 1/2
             + O(n^(-1))
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.libs.maxima
             ....:     'n', 1, alpha=2, beta=2, precision=4,
             ....:     normalized=False) / n
             log(n)^2 + (2*euler_gamma - 2)*log(n)
@@ -882,12 +882,12 @@ class AsymptoticExpansionGenerators(SageObject):
 
             sage: from sage.groups.misc_gps.argument_groups import SignGroup
             sage: Signs = SignGroup()
-            sage: asymptotic_expansions.SingularityAnalysis(
+            sage: asymptotic_expansions.SingularityAnalysis(                            # needs sage.calculus
             ....:     'n', Signs(-1), alpha=2, beta=1, precision=5,
             ....:     normalized=False)
             n*log(n)*(-1)^n + (euler_gamma - 1)*n*(-1)^n + log(n)*(-1)^n
             + (euler_gamma + 1/2)*(-1)^n + O(n^(-1)*(-1)^n)
-            sage: _.parent()
+            sage: _.parent()                                                            # needs sage.calculus
             Asymptotic Ring <n^ZZ * log(n)^ZZ * Signs^n> over Symbolic Constants Subring
         """
         from itertools import islice, count
@@ -1067,7 +1067,7 @@ class AsymptoticExpansionGenerators(SageObject):
         We can, for example, determine the singular expansion of the well-known
         tree function `T` (which satisfies `T(z) = z \exp(T(z))`)::
 
-            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=exp, precision=8)
+            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=exp, precision=8)    # needs sage.libs.maxima
             doctest:warning
             ...
             FutureWarning: This class/method/function is marked as experimental. It, its functionality or its interface might change without a formal deprecation.
@@ -1087,7 +1087,7 @@ class AsymptoticExpansionGenerators(SageObject):
             sage: B((1-1/Z)/4)
             1 - 2*Z^(-1/2) + 2*Z^(-1) - 2*Z^(-3/2) + 2*Z^(-2)
             - 2*Z^(-5/2) + O(Z^(-3))
-            sage: asymptotic_expansions.ImplicitExpansion(Z, phi=lambda u: 1 + 2*u + u^2, precision=7)
+            sage: asymptotic_expansions.ImplicitExpansion(Z, phi=lambda u: 1 + 2*u + u^2, precision=7)                  # needs sage.libs.maxima
             1 - 2*Z^(-1/2) + 2*Z^(-1) - 2*Z^(-3/2) + 2*Z^(-2)
             - 2*Z^(-5/2) + O(Z^(-3))
 
@@ -1105,14 +1105,14 @@ class AsymptoticExpansionGenerators(SageObject):
         satisfies the requirements. Only the first of the following
         expansions is correct::
 
-            sage: asymptotic_expansions.ImplicitExpansion('Z',
+            sage: asymptotic_expansions.ImplicitExpansion('Z',                          # needs sage.libs.maxima
             ....:     phi=lambda u: 1 + 2*u + u^2, precision=5) # correct expansion
             1 - 2*Z^(-1/2) + 2*Z^(-1) - 2*Z^(-3/2) + O(Z^(-2))
             sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + 2*u + u^2, tau=2, precision=5)
             Traceback (most recent call last):
             ...
             ZeroDivisionError: symbolic division by zero
-            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + 2*u + u^2, tau=3, precision=5)
+            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + 2*u + u^2, tau=3, precision=5)         # needs sage.libs.maxima
             3 - 4*I*sqrt(3)*Z^(-1/2) + 6*I*sqrt(3)*Z^(-3/2) + O(Z^(-2))
 
         .. SEEALSO::
@@ -1130,7 +1130,7 @@ class AsymptoticExpansionGenerators(SageObject):
             Traceback (most recent call last):
             ...
             ValueError: the function phi does not satisfy the requirements
-            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + u^2 + u^42, precision=5)
+            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + u^2 + u^42, precision=5)               # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: fundamental constant tau could not be determined
@@ -1243,7 +1243,7 @@ class AsymptoticExpansionGenerators(SageObject):
         explicitly we have `g(z) = \frac{1 - \sqrt{1 - 4z}}{2z}`. We
         compare the corresponding expansions::
 
-            sage: asymptotic_expansions.ImplicitExpansionPeriodicPart('Z', phi=lambda u: 1 + u^2,
+            sage: asymptotic_expansions.ImplicitExpansionPeriodicPart('Z', phi=lambda u: 1 + u^2,   # needs sage.libs.maxima
             ....:                                                     period=2, precision=7)
             doctest:warning
             ...
@@ -1322,13 +1322,13 @@ class AsymptoticExpansionGenerators(SageObject):
         `C_n` and obtained via the analysis of `B(z)`::
 
             sage: assume(SR.an_element() > 0)
-            sage: A.<n> = AsymptoticRing('QQ^n * n^QQ', SR)
-            sage: binomial_expansion = asymptotic_expansions.Binomial_kn_over_n(n, k=2, precision=3)
-            sage: catalan_expansion = binomial_expansion / (n+1)
-            sage: catalan_expansion.subs(n=(n-1)/2)
+            sage: A.<n> = AsymptoticRing('QQ^n * n^QQ', SR)                             # needs sage.libs.maxima
+            sage: binomial_expansion = asymptotic_expansions.Binomial_kn_over_n(n, k=2, precision=3)                    # needs sage.libs.maxima
+            sage: catalan_expansion = binomial_expansion / (n+1)                        # needs sage.libs.maxima
+            sage: catalan_expansion.subs(n=(n-1)/2)                                     # needs sage.libs.maxima
             2*sqrt(1/2)/sqrt(pi)*2^n*n^(-3/2) - 3/2*sqrt(1/2)/sqrt(pi)*2^n*n^(-5/2)
             + 25/16*sqrt(1/2)/sqrt(pi)*2^n*n^(-7/2) + O(2^n*n^(-9/2))
-            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + u^2, period=2,
+            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + u^2, period=2,                     # needs sage.libs.maxima
             ....:                                               tau=1, precision=8)
             2*sqrt(1/2)/sqrt(pi)*2^n*n^(-3/2) - 3/2*sqrt(1/2)/sqrt(pi)*2^n*n^(-5/2)
             + 25/16*sqrt(1/2)/sqrt(pi)*2^n*n^(-7/2) + O(2^n*n^(-9/2))
@@ -1339,10 +1339,10 @@ class AsymptoticExpansionGenerators(SageObject):
         binary trees with `n` internal nodes. The corresponding generating function
         satisfies `B(z) = z (1 + 2B(z) + B(z)^2)`::
 
-            sage: catalan_expansion
+            sage: catalan_expansion                                                     # needs sage.libs.maxima
             1/sqrt(pi)*4^n*n^(-3/2) - 9/8/sqrt(pi)*4^n*n^(-5/2)
             + 145/128/sqrt(pi)*4^n*n^(-7/2) + O(4^n*n^(-9/2))
-            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + 2*u + u^2,
+            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + 2*u + u^2,     # needs sage.libs.maxima
             ....:                                               tau=1, precision=8)
             1/sqrt(pi)*4^n*n^(-3/2) - 9/8/sqrt(pi)*4^n*n^(-5/2)
             + 145/128/sqrt(pi)*4^n*n^(-7/2) + O(4^n*n^(-9/2))
@@ -1362,7 +1362,7 @@ class AsymptoticExpansionGenerators(SageObject):
         in an earlier version of the code)::
 
             sage: set_series_precision(int(5))
-            sage: asymptotic_expansions.InverseFunctionAnalysis('n', phi=lambda u: 1 + 2*u + u^2,
+            sage: asymptotic_expansions.InverseFunctionAnalysis('n', phi=lambda u: 1 + 2*u + u^2,   # needs sage.libs.maxima
             ....:                                               tau=1)
             1/sqrt(pi)*4^n*n^(-3/2) - 9/8/sqrt(pi)*4^n*n^(-5/2) + O(4^n*n^(-3))
         """
@@ -1404,11 +1404,11 @@ def _fundamental_constant_implicit_function_(phi):
 
         sage: from sage.rings.asymptotic.asymptotic_expansion_generators \
         ....:     import _fundamental_constant_implicit_function_
-        sage: _fundamental_constant_implicit_function_(phi=exp)
+        sage: _fundamental_constant_implicit_function_(phi=exp)                         # needs sage.libs.maxima
         1
-        sage: _fundamental_constant_implicit_function_(phi=lambda u: 1 + u^2)
+        sage: _fundamental_constant_implicit_function_(phi=lambda u: 1 + u^2)           # needs sage.calculus
         1
-        sage: _fundamental_constant_implicit_function_(phi=lambda u: 1 + 2*u + 2*u^2)
+        sage: _fundamental_constant_implicit_function_(phi=lambda u: 1 + 2*u + 2*u^2)   # needs sage.calculus
         1/2*sqrt(2)
     """
     from sage.symbolic.ring import SR

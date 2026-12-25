@@ -2370,7 +2370,7 @@ def init_pynac_I():
 
         sage: symbolic_I.minpoly()
         x^2 + 1
-        sage: maxima(2*symbolic_I)
+        sage: maxima(2*symbolic_I)                                                      # needs sage.libs.maxima
         2*%i
 
     TESTS::

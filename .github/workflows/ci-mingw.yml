@@ -45,6 +45,7 @@ jobs:
         sagemath_planarity
         sagemath_plot
         sagemath_polyhedra
+        sagemath_primesieve_primecount
         sagemath_rankwidth
         sagemath_sirocco
         sagemath_tdlib
@@ -69,8 +70,9 @@ jobs:
         sagemath_ntl-check
         sagemath_objects-check
         sagemath_planarity-check
-        sagemath_polyhedra-check
         sagemath_plot-check
+        sagemath_polyhedra-check
+        sagemath_primesieve_primecount-check
         sagemath_rankwidth-check
         sagemath_tdlib-check
 
@@ -138,6 +140,7 @@ jobs:
         sagemath_planarity
         sagemath_plot
         sagemath_polyhedra
+        sagemath_primesieve_primecount
         sagemath_rankwidth
         sagemath_sirocco
         sagemath_tdlib
@@ -162,8 +165,9 @@ jobs:
         sagemath_ntl-check
         sagemath_objects-check
         sagemath_planarity-check
-        sagemath_polyhedra-check
         sagemath_plot-check
+        sagemath_polyhedra-check
+        sagemath_primesieve_primecount-check
         sagemath_rankwidth-check
         sagemath_tdlib-check
 
@@ -256,6 +260,7 @@ jobs:
         sagemath_planarity
         sagemath_plot
         sagemath_polyhedra
+        sagemath_primesieve_primecount
         sagemath_rankwidth
         sagemath_sirocco
         sagemath_tdlib
@@ -282,5 +287,6 @@ jobs:
         sagemath_planarity-check
         sagemath_plot-check
         sagemath_polyhedra-check
+        sagemath_primesieve_primecount-check
         sagemath_rankwidth-check
         sagemath_tdlib-check

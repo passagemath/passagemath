@@ -1238,9 +1238,9 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
                 sage: G(x^(1/2))._singularity_analysis_('n', 2, precision=2)
                 1/sqrt(pi)*(1/2)^n*n^(-1/2) - 1/8/sqrt(pi)*(1/2)^n*n^(-3/2)
                 + O((1/2)^n*n^(-5/2))
-                sage: G(log(x))._singularity_analysis_('n', 1, precision=5)
+                sage: G(log(x))._singularity_analysis_('n', 1, precision=5)             # needs sage.calculus
                 n^(-1) + O(n^(-3))
-                sage: G(x*log(x))._singularity_analysis_('n', 1, precision=5)
+                sage: G(x*log(x))._singularity_analysis_('n', 1, precision=5)           # needs sage.calculus
                 log(n) + euler_gamma + 1/2*n^(-1) + O(n^(-2))
 
             TESTS::

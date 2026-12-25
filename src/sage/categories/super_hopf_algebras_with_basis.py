@@ -43,8 +43,8 @@ class SuperHopfAlgebrasWithBasis(SuperModulesCategory):
 
             EXAMPLES::
 
-                sage: A = SteenrodAlgebra(7)                                            # needs sage.combinat sage.modules
-                sage: a = A.an_element()                                                # needs sage.combinat sage.modules
+                sage: A = SteenrodAlgebra(7)                                            # needs sage.modules
+                sage: a = A.an_element()                                                # needs sage.modules
                 sage: a, A.antipode(a)                                                  # needs sage.combinat sage.modules
                 (6 Q_1 Q_3 P(2,1), Q_1 Q_3 P(2,1))
 
@@ -89,7 +89,7 @@ class SuperHopfAlgebrasWithBasis(SuperModulesCategory):
 
             TESTS::
 
-                sage: A = SteenrodAlgebra(7)                                            # needs sage.combinat sage.modules
+                sage: A = SteenrodAlgebra(7)                                            # needs sage.modules
                 sage: A._test_antipode()        # long time                             # needs sage.combinat sage.modules
             """
             tester = self._tester(**options)

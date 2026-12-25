@@ -1438,8 +1438,8 @@ class Polyhedron_base3(Polyhedron_base2):
             sage: L.is_lattice_polytope()
             True
 
-            sage: egyptian_pyramid = polytopes.regular_polygon(4).pyramid()             # needs sage.number_field
-            sage: egyptian_pyramid.is_lawrence_polytope()                               # needs sage.number_field
+            sage: egyptian_pyramid = polytopes.regular_polygon(4).pyramid()             # needs sage.rings.number_field
+            sage: egyptian_pyramid.is_lawrence_polytope()                               # needs sage.rings.number_field
             True
 
             sage: polytopes.octahedron().is_lawrence_polytope()

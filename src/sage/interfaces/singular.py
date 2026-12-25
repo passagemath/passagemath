@@ -2337,7 +2337,7 @@ def get_docstring(name, prefix=False, code=False):
     EXAMPLES::
 
         sage: from sage.interfaces.singular import get_docstring
-        sage: 'groebner' in get_docstring('groebner')  # needs_info
+        sage: 'groebner' in get_docstring('groebner')  # needs info
         True
         sage: 'standard.lib' in get_docstring('groebner')  # needs info
         True

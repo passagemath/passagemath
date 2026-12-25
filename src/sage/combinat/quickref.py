@@ -63,8 +63,8 @@ Polytopes::
 
 :mod:`Symmetric functions and combinatorial Hopf algebras <sage.combinat.algebraic_combinatorics>`::
 
-    sage: Sym = SymmetricFunctions(QQ); Sym.inject_shorthands(verbose=False)            # needs sage.sage.modules
-    sage: m( ( h[2,1] * (1 + 3 * p[2,1]) ) + s[2](s[3]) )                               # needs sage.sage.modules
+    sage: Sym = SymmetricFunctions(QQ); Sym.inject_shorthands(verbose=False)            # needs sage.modules
+    sage: m( ( h[2,1] * (1 + 3 * p[2,1]) ) + s[2](s[3]) )                               # needs sage.modules
     3*m[1, 1, 1] + ... + 10*m[5, 1] + 4*m[6]
 
 :ref:`Discrete groups, Permutation groups <sage.groups.groups_catalog>`::

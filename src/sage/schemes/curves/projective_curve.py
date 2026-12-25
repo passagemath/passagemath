@@ -897,7 +897,7 @@ class ProjectivePlaneCurve(ProjectiveCurve):
 
         ::
 
-            sage: # needs sage.fings.function_field
+            sage: # needs sage.rings.function_field
             sage: P.<x,y,z> = ProjectiveSpace(CC, 2)
             sage: C = Curve([y^4 - x^3*z], P)
             sage: Q = P([0,0,1])

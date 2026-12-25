@@ -47,7 +47,7 @@ def wronskian(*args):
     If your functions are in a list, you can use `*' to turn them into
     arguments to :func:`wronskian`::
 
-        sage: wronskian(*[x^k for k in range(1, 5)])
+        sage: wronskian(*[x^k for k in range(1, 5)])                                    # needs sage.libs.maxima
         12*x^4
 
     If you want to use 'x' as one of the functions in the Wronskian,

@@ -182,6 +182,8 @@ class Function_exp(GinacFunction):
             exp
             sage: maxima(exp(x))._sage_()                                               # needs sage.symbolic sage.libs.maxima
             e^x
+            sage: mathilda(exp(x))._sage_(locals={'x': x})                              # needs sage.libs.mathilda sage.symbolic
+            e^x
         """
         GinacFunction.__init__(self, "exp", latex_name=r"\exp",
                                conversions=dict(maxima='exp', fricas='exp'))
@@ -262,6 +264,8 @@ class Function_log1(GinacFunction):
             sage: loads(dumps(ln))
             log
             sage: maxima(ln(x))._sage_()                                                # needs sage.symbolic sage.libs.maxima
+            log(x)
+            sage: mathilda(ln(x))._sage_(locals={'x': x})                               # needs sage.libs.mathilda sage.symbolic
             log(x)
         """
         GinacFunction.__init__(self, 'log', latex_name=r'\log',
@@ -390,6 +394,13 @@ class Function_polylog(GinacFunction):
             sage: t.subs(x=.5).n()                                                      # needs sage.symbolic sage.libs.maxima
             0.50840057924226...
 
+            sage: t = mathilda(polylog(5,x)).sage(locals={'x': x}); t                   # needs sage.libs.mathilda sage.symbolic
+            polylog(5, x)
+            sage: t.operator() == polylog                                               # needs sage.libs.mathilda sage.symbolic
+            True
+            sage: t.subs(x=.5).n()                                                      # needs sage.libs.mathilda sage.symbolic
+            0.508400579242268
+
         Check if :issue:`18386` is fixed::
 
             sage: polylog(2.0, 1)                                                       # needs sage.symbolic
@@ -437,6 +448,10 @@ class Function_polylog(GinacFunction):
             li[2](_SAGE_VAR_x)
             sage: polylog(4, x)._maxima_()                                              # needs sage.symbolic sage.libs.maxima
             polylog(4,_SAGE_VAR_x)
+            sage: polylog(2, x)._mathilda_()                                            # needs sage.libs.mathilda sage.symbolic
+            Dilog[x]
+            sage: polylog(4, x)._mathilda_()                                            # needs sage.libs.mathilda sage.symbolic
+            PolyLog[4, x]
         """
         args_maxima = []
         for a in args:
@@ -872,6 +887,10 @@ class Function_lambert_w(BuiltinFunction):
             lambert_w(_SAGE_VAR_x)
             sage: lambert_w(1, x)._maxima_()                                            # needs sage.symbolic sage.libs.maxima
             generalized_lambert_w(1,_SAGE_VAR_x)
+            sage: lambert_w(0, x)._mathilda_()                                          # needs sage.libs.mathilda sage.symbolic
+            ProductLog[0, x]
+            sage: lambert_w(1, x)._mathilda_()                                          # needs sage.libs.mathilda sage.symbolic
+            ProductLog[1, x]
 
         TESTS::
 

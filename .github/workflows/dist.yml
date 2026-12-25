@@ -512,6 +512,7 @@ jobs:
         passagemath_tdlib
         passagemath_bliss
         passagemath_mcqd
+        passagemath_primesieve_primecount
         passagemath_coxeter3: passagemath_combinat passagemath_graphs
         passagemath_lrslib
         passagemath_palp
@@ -623,6 +624,15 @@ jobs:
                 && '["ubuntu-latest"]'
                 || '["ubuntu-latest",
                      "ubuntu-24.04-arm",
-                     "macos-26-intel",
-                     "macos-26",
                     ]' }}
+
+  tox-macos:
+    needs: [sdists_for_pypi, noarch_wheels_for_pypi, build_wheels_side_a, build_wheels_side_b, build_wheels_side_c]
+    if: (success() || failure()) && github.event_name != 'pull_request'
+    uses: ./.github/workflows/ci-wheels.yml
+    with:
+      run-id: ${{ github.run_id }}
+      oss: >-
+          ${{ '["macos-26-intel",
+                "macos-26",
+               ]' }}

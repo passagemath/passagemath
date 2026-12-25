@@ -376,7 +376,7 @@ Check that the problem with Taylor expansions of the gamma function
 
     sage: taylor(gamma(1/3 + x), x, 0, 3)                                               # needs sage.libs.maxima
     -1/432*((72*euler_gamma^3 + 36*euler_gamma^2*(sqrt(3)*pi + 9*log(3)) + ...
-    sage: [f[0].n() for f in _.coefficients()]  # numerical coefficients to make comparison easier; Maple 12 gives same answer  # needs sage.libs.maxima
+    sage: [f[0].n() for f in _.coefficients()]  # numerical coefficients to make comparison easier; Maple 12 gives same answer                                  # needs sage.libs.maxima
     [2.6789385347..., -8.3905259853..., 26.662447494..., -80.683148377...]
 
 Ensure that :issue:`8582` is fixed::
@@ -698,23 +698,92 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
 
     Mathilda performs the one-sided version of it::
 
-        sage: symbolic_sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')     # needs sage.libs.mathilda
+        sage: symbolic_sum(1/(1+k^2), k, 1, oo, algorithm='mathilda')                   # needs sage.libs.mathilda
         1/2*pi*coth(pi) - 1/2
 
     Mathilda hands the summation variable and the parameters of the sum back
     as free symbols; they are bound when the answer is converted, so a result
     with a symbolic upper limit is usable::
 
-        sage: symbolic_sum(k, k, 1, n, algorithm='mathilda')              # needs sage.libs.mathilda
+        sage: symbolic_sum(k, k, 1, n, algorithm='mathilda')                            # needs sage.libs.mathilda
         1/2*(n + 1)*n
-        sage: symbolic_sum(x*k, k, 1, n, algorithm='mathilda')            # needs sage.libs.mathilda
+        sage: symbolic_sum(x*k, k, 1, n, algorithm='mathilda')                          # needs sage.libs.mathilda
         1/2*(n + 1)*n*x
+
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: k, n = var('k, n')
+        sage: from sage.calculus.calculus import symbolic_sum
+        sage: symbolic_sum(k, k, 1, n, algorithm='mathilda').factor()
+        1/2*(n + 1)*n
+        sage: symbolic_sum(1/k^4, k, 1, oo, algorithm='mathilda')
+        1/90*pi^4
+        sage: symbolic_sum(1/k^5, k, 1, oo, algorithm='mathilda')
+        zeta(5)
+        sage: symbolic_sum(binomial(n,k), k, 0, n, algorithm='mathilda')
+        2^n
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: m, n = var('m, n')
+        sage: from sage.calculus.calculus import symbolic_sum
+        sage: symbolic_sum(sin(m), m, 1, n, algorithm='mathilda')
+        sum(sin(m), m, 1, n)
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: assume(n > 1)
+        sage: symbolic_sum(binomial(n,k), k, 1, n, algorithm='mathilda')
+        2^n - 1
+        sage: symbolic_sum(binomial(n,k), k, 2, n, algorithm='mathilda')
+        2^n - n - 1
+        sage: symbolic_sum(binomial(n,k), k, 0, n-1, algorithm='mathilda')
+        2^n - 1
+        sage: symbolic_sum(binomial(n,k), k, 1, n-1, algorithm='mathilda')
+        2^n - 2
+        sage: forget()
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: k, n, x, y = var('k, n, x, y')
+        sage: symbolic_sum(binomial(n,k) * x^k * y^(n-k), k, 0, n, algorithm='mathilda')
+        (x + y)^n
+        sage: symbolic_sum(k * binomial(n, k), k, 1, n, algorithm='mathilda')
+        2^(n - 1)*n
+        sage: symbolic_sum(binomial(n, k) * factorial(k) / factorial(n+1+k), k, 0, n, algorithm='mathilda')
+        2^(2*n + 1)*factorial(n + 1)/factorial(2*n + 2)
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: a, q = var('a, q')
+        sage: symbolic_sum(a*q^k, k, 0, n, algorithm='mathilda')
+        a*q^(n + 1)/(q - 1) - a/(q - 1)
+        sage: assume(abs(q) < 1)
+        sage: symbolic_sum(a*q^k, k, 0, oo, algorithm='mathilda')
+        -a/(q - 1)
+        sage: forget()
+        sage: from sage.calculus.calculus import symbolic_sum
+        sage: symbolic_sum(2^(-k)/(k*(k+1)), k, 1, oo, algorithm='mathilda')
+        1/4*hypergeometric((1, 1), (3,), 1/2)
+
+    ::
+
+        sage: # needs sage.libs.mathilda
+        sage: sum(1/((2*n+1)^2-4)^2, n, 0, Infinity, algorithm='mathilda')
+        1/64*pi^2
+        sage: sum(n^3 * x^n, n, 0, infinity, algorithm='mathilda')
+        (x^2 + 4*x + 1)*x/(x - 1)^4
 
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: k = var('k')
         sage: from unittest import mock
-        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        sage: with mock.patch.multiple('sage.calculus.calculus',                        # needs sage.libs.mathilda
         ....:                          maxima_is_available=lambda: False,
         ....:                          mathilda_is_available=lambda: True):
         ....:     symbolic_sum(1/(1+k^2), k, 1, oo)
@@ -777,7 +846,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
         else:
             raise TypeError("need a summation variable")
 
-    if v in SR(a).variables() or v in SR(b).variables():
+    if any(str(w) == str(v) for w in SR(a).variables()) or any(str(w) == str(v) for w in SR(b).variables()):
         raise ValueError("summation limits must not depend on the summation variable")
 
     if hold:
@@ -1067,7 +1136,7 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
 
     A product computed by Mathilda::
 
-        sage: # needs sage.symbolic sage.libs.mathilda
+        sage: # needs sage.libs.mathilda sage.symbolic
         sage: from sage.calculus.calculus import symbolic_product
         sage: x = var('x')
         sage: symbolic_product(x, x, 1, 7, algorithm='mathilda')
@@ -1081,12 +1150,28 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
         sage: symbolic_product(k, k, 1, n, algorithm='mathilda')                        # needs sage.libs.mathilda
         factorial(n)
 
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x, i, k, n = var('x, i, k, n')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: symbolic_product(x + i*(i+1)/2, i, 1, 4, algorithm='mathilda')
+        (x + 10)*(x + 6)*(x + 3)*(x + 1)
+        sage: symbolic_product(i^2, i, 1, 7, algorithm='mathilda')
+        25401600
+        sage: symbolic_product(-x^2, x, 1, n, algorithm='mathilda')
+        (-1)^n*factorial(n)^2
+        sage: m, n = var('m, n')
+        sage: from sage.calculus.calculus import symbolic_product
+        sage: symbolic_product(sin(m), m, 1, n, algorithm='mathilda')
+        product(sin(m), m, 1, n)
+
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: x = var('x')
         sage: from sage.calculus.calculus import symbolic_product
         sage: from unittest import mock
-        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        sage: with mock.patch.multiple('sage.calculus.calculus',                        # needs sage.libs.mathilda
         ....:                          maxima_is_available=lambda: False,
         ....:                          mathilda_is_available=lambda: True):
         ....:     symbolic_product(x, x, 1, 7)
@@ -1105,7 +1190,7 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
         else:
             raise TypeError("need a multiplication variable")
 
-    if v in SR(a).variables() or v in SR(b).variables():
+    if any(str(w) == str(v) for w in SR(a).variables()) or any(str(w) == str(v) for w in SR(b).variables()):
         raise ValueError("product limits must not depend on the multiplication variable")
 
     if hold:
@@ -1243,7 +1328,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     EXAMPLES: First some simple examples::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: sqrt(2).minpoly()
         x^2 - 2
         sage: minpoly(2^(1/3))
@@ -1258,7 +1343,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: sin(pi/3).minpoly()
         x^2 - 3/4
         sage: sin(pi/7).minpoly()
@@ -1272,7 +1357,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: (sqrt(2) + sqrt(3) + sqrt(6)).minpoly()
         x^4 - 22*x^2 - 48*x - 23
         sage: K.<a,b> = NumberField([x^2-2, x^2-3])
@@ -1282,7 +1367,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
     The :func:`minpoly` function is used implicitly when creating
     number fields::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: x = var('x')
         sage: eqn =  x^3 + sqrt(2)*x + 5 == 0
         sage: a = solve(eqn, x)[0].rhs()
@@ -1295,7 +1380,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: f = x^3 - x + 1
         sage: a = f.solve(x)[0].rhs(); a
         -1/2*(1/18*sqrt(23)*sqrt(3) - 1/2)^(1/3)*(I*sqrt(3) + 1)
@@ -1308,7 +1393,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: a = sqrt(2) + sqrt(3) + sqrt(5)
         sage: f = a.minpoly(); f
         x^8 - 40*x^6 + 352*x^4 - 960*x^2 + 576
@@ -1321,7 +1406,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll
+        sage: # needs fpylll sage.libs.maxima
         sage: a = sin(pi/7)
         sage: f = a.minpoly(algorithm='numerical'); f
         x^6 - 7/4*x^4 + 7/8*x^2 - 7/64
@@ -1338,7 +1423,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
         Traceback (most recent call last):
         ...
         ValueError: Could not find minimal polynomial (100 bits, degree 3).
-        sage: a.minpoly(algorithm='numerical', bits=100, degree=10)
+        sage: a.minpoly(algorithm='numerical', bits=100, degree=10)                     # needs sage.libs.maxima
         x^4 - 10*x^2 + 1
 
     ::
@@ -1347,7 +1432,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
         sage: cos(pi/33).minpoly(algorithm='algebraic')
         x^10 + 1/2*x^9 - 5/2*x^8 - 5/4*x^7 + 17/8*x^6 + 17/16*x^5
          - 43/64*x^4 - 43/128*x^3 + 3/64*x^2 + 3/128*x + 1/1024
-        sage: cos(pi/33).minpoly(algorithm='numerical')
+        sage: cos(pi/33).minpoly(algorithm='numerical')                                 # needs sage.libs.maxima
         x^10 + 1/2*x^9 - 5/2*x^8 - 5/4*x^7 + 17/8*x^6 + 17/16*x^5
          - 43/64*x^4 - 43/128*x^3 + 3/64*x^2 + 3/128*x + 1/1024
 
@@ -1679,16 +1764,54 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     With the optional package Mathilda::
 
-        sage: limit((1 + 1/x)^x, x=oo, algorithm='mathilda')                    # needs sage.libs.mathilda
+        sage: limit((1 + 1/x)^x, x=oo, algorithm='mathilda')                            # needs sage.libs.mathilda
         e
-        sage: limit(e^(-1/x), x=0, dir='left', algorithm='mathilda')            # needs sage.libs.mathilda
+        sage: limit(e^(-1/x), x=0, dir='left', algorithm='mathilda')                    # needs sage.libs.mathilda
         +Infinity
+
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x = var('x')
+        sage: f = (1 + 1/x)^x
+        sage: limit(f, x=oo, algorithm='mathilda')
+        e
+        sage: limit(f, x, oo, algorithm='mathilda')
+        e
+        sage: f.limit(x=5, algorithm='mathilda')
+        7776/3125
+        sage: limit(1/x, x, 0, dir='+', algorithm='mathilda')
+        +Infinity
+        sage: limit(1/x, x=0, dir='-', algorithm='mathilda')
+        -Infinity
+        sage: limit(exp(-1/x), x, 0, dir='left', algorithm='mathilda')
+        +Infinity
+        sage: limit(x*log(x), x=0, dir='+', algorithm='mathilda')
+        0
+        sage: limit((x+1)^(1/x), x=0, algorithm='mathilda')
+        e
+        sage: limit(sqrt(x^2+1) - x, x=oo, algorithm='mathilda')
+        0
+        sage: limit(x^2/(sec(x)-1), x=0, algorithm='mathilda')
+        2
+        sage: limit(x*sin(1/x), x=0, algorithm='mathilda')
+        0
+        sage: limit(exp(-1/x), x=0, dir='right', algorithm='mathilda')
+        0
+        sage: limit(tanh(x), x=0, algorithm='mathilda')
+        0
+        sage: limit(1/x, x=0, algorithm='mathilda')
+        Infinity
+        sage: limit(1/x, x=0, dir='+', algorithm='mathilda')
+        +Infinity
+        sage: limit(1/x, x=0, dir='-', algorithm='mathilda')
+        -Infinity
 
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: x = var('x')
         sage: from unittest import mock
-        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        sage: with mock.patch.multiple('sage.calculus.calculus',                        # needs sage.libs.mathilda
         ....:                          maxima_is_available=lambda: False,
         ....:                          mathilda_is_available=lambda: True):
         ....:     limit(sin(x)/x, x=0)
@@ -2070,19 +2193,19 @@ def mathilda_limit(expression, v, a, dir=None):
     EXAMPLES::
 
         sage: from sage.calculus.calculus import mathilda_limit
-        sage: mathilda_limit(sin(x)/x, x, a=0)                                  # needs sage.libs.mathilda
+        sage: mathilda_limit(sin(x)/x, x, a=0)                                          # needs sage.libs.mathilda
         1
 
     Another simple limit::
 
-        sage: mathilda_limit(e^-x, x, a=oo)                                     # needs sage.libs.mathilda
+        sage: mathilda_limit(e^-x, x, a=oo)                                             # needs sage.libs.mathilda
         0
 
     Mathilda is told the direction explicitly::
 
-        sage: mathilda_limit(1/x, x, a=0, dir='+')                              # needs sage.libs.mathilda
+        sage: mathilda_limit(1/x, x, a=0, dir='+')                                      # needs sage.libs.mathilda
         +Infinity
-        sage: mathilda_limit(1/x, x, a=0, dir='-')                              # needs sage.libs.mathilda
+        sage: mathilda_limit(1/x, x, a=0, dir='-')                                      # needs sage.libs.mathilda
         -Infinity
 
     Two of Mathilda's answers have no counterpart among symbolic expressions
@@ -2090,9 +2213,9 @@ def mathilda_limit(expression, v, a, dir=None):
     ``ComplexInfinity`` becomes ``Infinity`` (complex infinity) and its
     ``Indeterminate`` becomes ``und``::
 
-        sage: mathilda_limit(1/x, x, a=0)                                       # needs sage.libs.mathilda
+        sage: mathilda_limit(1/x, x, a=0)                                               # needs sage.libs.mathilda
         Infinity
-        sage: mathilda_limit(sin(1/x), x, a=0)                                  # needs sage.libs.mathilda
+        sage: mathilda_limit(sin(1/x), x, a=0)                                          # needs sage.libs.mathilda
         und
     """
     from sage.interfaces.mathilda import mathilda
@@ -2316,13 +2439,22 @@ def laplace(ex, t, s, algorithm=None):
         sage: laplace(sin(t), t, s, algorithm='mathilda')                               # needs sage.libs.mathilda
         1/(s^2 + 1)
         sage: laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s, algorithm='mathilda')      # needs sage.libs.mathilda
-        laplace(5*cos(3*t - 2)*heaviside(t - 2), t, s)
+        5*(s*cos(6)*cos(2) + s*sin(6)*sin(2) - 3*cos(2)*sin(6) + 3*cos(6)*sin(2))/(s^2*e^(2*s) + 9*e^(2*s))
+
+        sage: # needs sage.libs.mathilda
+        sage: x, s, z, t = var('x, s, z, t')
+        sage: laplace(exp(x), x, s, algorithm='mathilda')
+        1/(s - 1)
+        sage: laplace(dirac_delta(t), t, s, algorithm='mathilda')
+        1
+        sage: laplace(heaviside(t-1), t, s, algorithm='mathilda')
+        e^(-s)/s
 
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: t, s = var('t, s')
         sage: from unittest import mock
-        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        sage: with mock.patch.multiple('sage.calculus.calculus',                        # needs sage.libs.mathilda
         ....:                          maxima_is_available=lambda: False,
         ....:                          mathilda_is_available=lambda: True):
         ....:     laplace(sin(t), t, s)
@@ -2334,7 +2466,7 @@ def laplace(ex, t, s, algorithm=None):
         sage: F, a, cond = laplace(t^n, t, s, algorithm='sympy')
         sage: a, cond
         (0, re(n) > -1)
-        sage: F.simplify()                                                              # needs saeg.libs.maxima
+        sage: F.simplify()                                                              # needs sage.libs.maxima
         s^(-n - 1)*gamma(n + 1)
 
 
@@ -2581,6 +2713,19 @@ def inverse_laplace(ex, s, t, algorithm=None):
 
         sage: inverse_laplace(cos(s), s, t, algorithm='mathilda')                       # needs sage.libs.mathilda
         ilt(cos(s), s, t)
+
+        sage: # needs sage.libs.mathilda
+        sage: inverse_laplace(1/(s^3+1), s, t, algorithm='mathilda')
+        1/3*sqrt(3)*e^(1/2*t)*sin(1/2*sqrt(3)*t) - 1/3*cos(1/2*sqrt(3)*t)*e^(1/2*t) + 1/3*e^(-t)
+        sage: inverse_laplace(1/(s - 1), s, x, algorithm='mathilda')
+        e^x
+        sage: inverse_laplace(1, s, t, algorithm='mathilda')
+        dirac_delta(t)
+        sage: inverse_laplace(exp(-s)/s, s, t, algorithm='mathilda')
+        heaviside(t - 1)
+        sage: n = var('n')
+        sage: inverse_laplace(1/s^n, s, t, algorithm='mathilda')
+        t^(n - 1)/gamma(n)
     """
     if not isinstance(ex, Expression):
         ex = SR(ex)
@@ -2904,8 +3049,8 @@ def _is_function(v):
         sage: register_symbol(foo, dict(mathematica='Foo'))  # optional - mathematica
         sage: mathematica('Foo[x]').sage()                   # optional - mathematica
         x^2 + 1
-        sage: register_symbol(foo, dict(mathilda='Foo'))     # needs sage.libs.mathilda
-        sage: mathilda('Foo[x]').sage()                      # needs sage.libs.mathilda
+        sage: register_symbol(foo, dict(mathilda='Foo'))                                # needs sage.libs.mathilda
+        sage: mathilda('Foo[x]').sage()                                                 # needs sage.libs.mathilda
         x^2 + 1
     """
     # note that Sage variables are callable, so we only check the type
@@ -3190,7 +3335,7 @@ def _find_var(name, interface=None):
         y
         sage: sage.calculus.calculus._find_var('I')
         I
-        sage: sage.calculus.calculus._find_var(repr(maxima(y)), interface='maxima')  # needs sage.libs.maxima
+        sage: sage.calculus.calculus._find_var(repr(maxima(y)), interface='maxima')     # needs sage.libs.maxima
         y
 
     ::

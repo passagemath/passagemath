@@ -4208,7 +4208,7 @@ def StaircaseGraph(n):
 
     Create several staircase graphs in a Sage graphics array::
 
-        sage: # needs sage.plots
+        sage: # needs sage.plot
         sage: g = []
         sage: j = []
         sage: for i in range(9):
@@ -4321,7 +4321,7 @@ def BiwheelGraph(n):
 
     Create several biwheel graphs in a Sage graphics array::
 
-        sage: # needs sage.plots
+        sage: # needs sage.plot
         sage: g = []
         sage: j = []
         sage: for i in range(9):
@@ -4424,7 +4424,7 @@ def TruncatedBiwheelGraph(n):
 
     Create several truncated biwheel graphs in a Sage graphics array::
 
-        sage: # needs sage.plots
+        sage: # needs sage.plot
         sage: g = []
         sage: j = []
         sage: for i in range(9):

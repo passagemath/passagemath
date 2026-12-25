@@ -664,7 +664,7 @@ cpdef polynomial_mandelbrot(f, parameter=None, double x_center=0,
         sage: from sage.dynamics.complex_dynamics.mandel_julia_helper import polynomial_mandelbrot
         sage: R.<z,c> = CC[]
         sage: f = z^5 + c
-        sage: polynomial_mandelbrot(f, pixel_count=100)
+        sage: polynomial_mandelbrot(f, pixel_count=100)                                 # needs sage.libs.maxima
         100x100px 24-bit RGB image
 
     ::
@@ -682,7 +682,7 @@ cpdef polynomial_mandelbrot(f, parameter=None, double x_center=0,
         sage: B.<c> = CC[]
         sage: R.<z> = B[]
         sage: f = z^2*(z-c) + c
-        sage: polynomial_mandelbrot(f, pixel_count=100)
+        sage: polynomial_mandelbrot(f, pixel_count=100)                                 # needs sage.calculus
         100x100px 24-bit RGB image
     """
 

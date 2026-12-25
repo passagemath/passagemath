@@ -5296,45 +5296,45 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
 
             sage: R.<x,y> = PolynomialRing(QQ, 2)
             sage: I = R.ideal([y^3 - x^2])
-            sage: I.plot()  # cusp, needs sage.plot
+            sage: I.plot()  # cusp                                                      # needs sage.plot
             Graphics object consisting of 1 graphics primitive
 
         ::
 
             sage: I = R.ideal([y^2 - x^2 - 1])
-            sage: I.plot((x,-3, 3), (y, -2, 2))  # hyperbola, needs sage.plot
+            sage: I.plot((x,-3, 3), (y, -2, 2))  # hyperbola                            # needs sage.plot
             Graphics object consisting of 1 graphics primitive
 
         ::
 
             sage: I = R.ideal([y^2 + x^2*(1/4) - 1])
-            sage: I.plot()   # ellipse, needs sage.plot
+            sage: I.plot()   # ellipse                                                  # needs sage.plot
             Graphics object consisting of 1 graphics primitive
 
         ::
 
             sage: I = R.ideal([y^2-(x^2-1)*(x-2)])
-            sage: I.plot()  # elliptic curve, needs sage.plot
+            sage: I.plot()  # elliptic curve                                            # needs sage.plot
             Graphics object consisting of 1 graphics primitive
 
         ::
 
             sage: f = ((x+3)^3 + 2*(x+3)^2 - y^2)*(x^3 - y^2)*((x-3)^3-2*(x-3)^2-y^2)
             sage: I = R.ideal(f)
-            sage: I.plot()  # the Singular logo, needs sage.plot
+            sage: I.plot()  # the Singular logo                                         # needs sage.plot
             Graphics object consisting of 1 graphics primitive
 
         ::
 
             sage: R.<x,y> = PolynomialRing(QQ, 2)
             sage: I = R.ideal([x - 1])
-            sage: I.plot((y, -2, 2))  # vertical line, needs sage.plot
+            sage: I.plot((y, -2, 2))  # vertical line                                   # needs sage.plot
             Graphics object consisting of 1 graphics primitive
 
         ::
 
             sage: I = R.ideal([-x^2*y + 1])
-            sage: I.plot()  # blow up, needs sage.plot
+            sage: I.plot()  # blow up                                                   # needs sage.plot
             Graphics object consisting of 1 graphics primitive
         """
         from sage.plot.contour_plot import implicit_plot

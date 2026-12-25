@@ -462,7 +462,7 @@ class LocalizationElement(IntegralDomainElement):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.pari sage.singular
+            sage: # needs sage.libs.pari sage.libs.singular
             sage: P.<x,y,z> = QQ[]
             sage: L = P.localization((x, y*z))
             sage: L(y*z).is_unit()
