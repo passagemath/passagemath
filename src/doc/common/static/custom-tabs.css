@@ -11,3 +11,18 @@
 p.with-sage-tab { 
     margin-bottom:0.25rem
 }
+
+.tab-content .try_examples_button {
+    color: white;
+    background-color: #0054a6;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 10px;
+    margin: 0.25rem 0;
+    box-shadow: 0 2px 5px rgba(108, 108, 108, 0.2);
+}
+
+.tab-content .try_examples_button:hover {
+    background-color: #0066cc;
+    cursor: pointer;
+}
