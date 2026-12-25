@@ -5,6 +5,7 @@ doc_sources = [
   'custom-tabs.css',
   'favicon.ico',
   'jupyter-sphinx-furo.js',
+  'jupyterlite-tabs.js',
   'logo_sagemath_black.svg',
   'logo_sagemath_white.svg',
   'pdf.png',
