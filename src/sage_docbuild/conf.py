@@ -64,19 +64,35 @@ if JupyterSphinx().is_present():
 # hook would build a complete JupyterLite deployment (about 70 MB) in the
 # output directory of each Sphinx document, and the Sage documentation is built
 # as many independent Sphinx documents.  The "JupyterLite" tabs added by
-# SagecodeTransform use the RepliteTab node of jupyterlite-sphinx with the
-# shared JupyterLite deployment of the WebAssembly builds of passagemath.
+# SagecodeTransform embed a REPLite console from the shared JupyterLite
+# deployment of the WebAssembly builds of passagemath.
 if JupyterLiteSphinx().is_present():
     try:
         from jupyterlite_sphinx.jupyterlite_sphinx import (
-            RepliteTab as _RepliteTab,
+            RepliteIframe as _RepliteIframe,
             skip as _jupyterlite_skip,
             visit_element_html as _jupyterlite_visit_element_html,
         )
     except ImportError:
-        _RepliteTab = None
+        _RepliteIframe = None
 else:
-    _RepliteTab = None
+    _RepliteIframe = None
+
+if _RepliteIframe is not None:
+    class _RepliteIframeLazy(_RepliteIframe):
+        r"""
+        A :class:`RepliteIframe` that is only loaded when its tab is shown.
+
+        Sphinx inline tabs keep inactive tab contents hidden with CSS; marking
+        the iframe ``loading="lazy"`` prevents every example on a page from
+        starting a browser kernel on page load.
+        """
+        def html(self):
+            return (super().html()
+                    .replace('<iframe ', '<iframe loading="lazy" ', 1)
+                    .replace('"width=', '" width='))
+else:
+    _RepliteIframeLazy = None
 
 jupyter_execute_default_kernel = 'sagemath'
 
@@ -1106,27 +1122,31 @@ class SagecodeTransform(SphinxTransform):
                         index += 1
                         if isinstance(prev_node, nodes.paragraph):
                             prev_node['classes'].append('with-sage-live-tab')
-                        if _RepliteTab is not None and JUPYTERLITE_URL:
+                        if _RepliteIframeLazy is not None and JUPYTERLITE_URL:
                             # Tab for serverless execution in the browser
                             from sage.repl.preparse import preparse
                             preparsed = preparse('\n'.join(lines))
-                            jupyterlite_tab = _RepliteTab(
+                            jupyterlite_iframe = _RepliteIframeLazy(
                                 prefix=JUPYTERLITE_URL,
+                                width="100%",
+                                height="600px",
                                 content=(JUPYTERLITE_PREAMBLE + preparsed).splitlines(),
                                 lite_options={
                                     'kernel': JUPYTERLITE_KERNEL,
                                     'execute': '1',
+                                    'clearCellsOnExecute': '0',
+                                    'clearCodeContentOnExecute': '0',
+                                    'hideCodeInput': '0',
                                     'showBanner': '0',
                                     'promptCellPosition': 'bottom',
                                 },
-                                button_text='Try it online',
                             )
                             container = TabContainer("", type="tab", new_set=False)
                             textnodes = [Text('JupyterLite')]
                             label = Label("", "", *textnodes)
                             container += label
                             content = Container("", is_div=True, classes=["tab-content"])
-                            content += jupyterlite_tab
+                            content += jupyterlite_iframe
                             container += content
                             parent.insert(index, container)
                             index += 1
@@ -1156,9 +1176,9 @@ def setup(app):
     app.add_transform(SagemathTransform)
     if SAGE_LIVE_DOC == 'yes' or SAGE_PREPARSED_DOC == 'yes':
         app.add_transform(SagecodeTransform)
-    if _RepliteTab is not None:
+    if _RepliteIframeLazy is not None:
         app.add_node(
-            _RepliteTab,
+            _RepliteIframeLazy,
             html=(_jupyterlite_visit_element_html, None),
             latex=(_jupyterlite_skip, None),
             textinfo=(_jupyterlite_skip, None),
