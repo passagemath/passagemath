@@ -579,7 +579,7 @@ class HyperbolicIsometry(Morphism):
         EXAMPLES::
 
             sage: A = HyperbolicPlane().PD().get_isometry(matrix([[0, 1], [1, 0]]))
-            sage: A.fixed_geodesic()
+            sage: A.fixed_geodesic()                                                    # needs sage.libs.maxima
             Geodesic in PD from -1 to 1
         """
         fps = self._cached_isometry.fixed_point_set()

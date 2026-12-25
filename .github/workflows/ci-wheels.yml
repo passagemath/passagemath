@@ -105,6 +105,7 @@ jobs:
                             "sagemath-plantri",
                             "sagemath-plot",
                             "sagemath-polyhedra",
+                            "sagemath-primesieve-primecount",
                             "sagemath-qepcad",
                             "sagemath-rankwidth",
                             "sagemath-repl",

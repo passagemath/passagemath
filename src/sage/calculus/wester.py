@@ -18,7 +18,7 @@ explicit calls to Maxima or other systems.
     sage: # (YES) factorial of 50, and factor it
     sage: factorial(50)
     30414093201713378043612608166064768844377641568960512000000000000
-    sage: factor(factorial(50))
+    sage: factor(factorial(50))                                                         # needs sage.libs.pari
     2^47 * 3^22 * 5^12 * 7^8 * 11^4 * 13^3 * 17^2 * 19^2 * 23^2 * 29 * 31 * 37 * 41 * 43 * 47
 
 ::
@@ -47,7 +47,7 @@ explicit calls to Maxima or other systems.
     sage: a = 1/7
     sage: a
     1/7
-    sage: a.period()
+    sage: a.period()                                                                    # needs sage.libs.pari
     6
 
 ::
@@ -66,7 +66,7 @@ explicit calls to Maxima or other systems.
     sage: a = sqrt(2*sqrt(3) + 4); b = 1 + sqrt(3)
     sage: float(a-b)
     0.0
-    sage: bool(a == b)
+    sage: bool(a == b)                                                                  # needs sage.libs.pari
     True
     sage: # We can, of course, do this in a quadratic field
     sage: k.<sqrt3> = QuadraticField(3)
@@ -82,7 +82,7 @@ explicit calls to Maxima or other systems.
     sage: b = 3+sqrt(2)
     sage: a, b
     (sqrt(3*sqrt(2*sqrt(-12*sqrt(-2*sqrt(2) + 3) + 5) + 3) + 14), sqrt(2) + 3)
-    sage: bool(a==b)
+    sage: bool(a==b)                                                                    # needs sage.libs.pari
     True
     sage: abs(float(a-b)) < 1e-10
     True
@@ -122,13 +122,13 @@ explicit calls to Maxima or other systems.
     (e^x - 1)/(e^(1/2*x) + 1)
     sage: g
     e^(1/2*x) - 1
-    sage: f.canonicalize_radical()
+    sage: f.canonicalize_radical()                                                      # needs sage.libs.maxima
     e^(1/2*x) - 1
     sage: g
     e^(1/2*x) - 1
     sage: f(x=10.0).n(53), g(x=10.0).n(53)
     (147.413159102577, 147.413159102577)
-    sage: bool(f == g)
+    sage: bool(f == g)                                                                  # needs sage.libs.maxima
     True
 
 ::
@@ -141,7 +141,7 @@ explicit calls to Maxima or other systems.
     sage: deriv = f.derivative()
     sage: deriv
     20*x^19 + 380*x^18 + 3420*x^17 + 19380*x^16 + 77520*x^15 + 232560*x^14 + 542640*x^13 + 1007760*x^12 + 1511640*x^11 + 1847560*x^10 + 1847560*x^9 + 1511640*x^8 + 1007760*x^7 + 542640*x^6 + 232560*x^5 + 77520*x^4 + 19380*x^3 + 3420*x^2 + 380*x + 20
-    sage: deriv.factor()
+    sage: deriv.factor()                                                                # needs sage.libs.pari
     (20) * (x + 1)^19
     sage: restore('x')
     sage: # next do it symbolically
@@ -163,7 +163,7 @@ explicit calls to Maxima or other systems.
     (x^40 - x^30 + x^20 - x^10 + 1)*(x^20 + x^15 + x^10 + x^5 + 1)*(x^20 - x^15 + x^10 - x^5 + 1)*(x^8 - x^6 + x^4 - x^2 + 1)*(x^4 + x^3 + x^2 + x + 1)*(x^4 - x^3 + x^2 - x + 1)*(x^2 + 1)*(x + 1)*(x - 1)
     sage: # Also, algebraically
     sage: x = polygen(QQ)
-    sage: factor(x^100 - 1)
+    sage: factor(x^100 - 1)                                                             # needs sage.libs.pari
     (x - 1) * (x + 1) * (x^2 + 1) * (x^4 - x^3 + x^2 - x + 1) * (x^4 + x^3 + x^2 + x + 1) * (x^8 - x^6 + x^4 - x^2 + 1) * (x^20 - x^15 + x^10 - x^5 + 1) * (x^20 + x^15 + x^10 + x^5 + 1) * (x^40 - x^30 + x^20 - x^10 + 1)
     sage: restore('x')
 
@@ -176,7 +176,7 @@ explicit calls to Maxima or other systems.
     sage: f = y^4 - 3*y^2 + 1
     sage: f
     y^4 - 3*y^2 + 1
-    sage: factor(f)
+    sage: factor(f)                                                                     # needs sage.libs.pari
     (y - a) * (y - a + 1) * (y + a - 1) * (y + a)
 
 ::
@@ -197,7 +197,7 @@ explicit calls to Maxima or other systems.
     sage: # (YES) Partial fraction decomposition of (x^2+2*x+3)/(x^3+4*x^2+5*x+2)
     sage: f = (x^2+2*x+3)/(x^3+4*x^2+5*x+2); f
     (x^2 + 2*x + 3)/(x^3 + 4*x^2 + 5*x + 2)
-    sage: f.partial_fraction()
+    sage: f.partial_fraction()                                                          # needs sage.libs.maxima
     3/(x + 2) - 2/(x + 1) + 2/(x + 1)^2
 
 ::
@@ -207,7 +207,7 @@ explicit calls to Maxima or other systems.
     sage: var('x,y,z')
     (x, y, z)
     sage: assume(x>=y, y>=z,z>=x)
-    sage: bool(x==z)
+    sage: bool(x==z)                                                                    # needs sage.libs.maxima
     True
 
 ::
@@ -217,7 +217,7 @@ explicit calls to Maxima or other systems.
     sage: assume(x>y, y>0)
     sage: sorted(assumptions())
     [x > y, y > 0]
-    sage: bool(2*x^2 > 2*y^2)
+    sage: bool(2*x^2 > 2*y^2)                                                           # needs sage.libs.maxima
     True
     sage: forget()
     sage: assumptions()
@@ -229,7 +229,7 @@ explicit calls to Maxima or other systems.
     sage: # Maxima doesn't solve inequalities
     sage: # (but some Maxima packages do):
     sage: eqn = abs(x-1) > 2
-    sage: eqn.solve(x)
+    sage: eqn.solve(x)                                                                  # needs sage.libs.maxima
     [[x < -1], [3 < x]]
 
 ::
@@ -237,7 +237,7 @@ explicit calls to Maxima or other systems.
     sage: # (NO) Solve the inequality (x-1)*...*(x-5)<0.
     sage: eqn = prod(x-i for i in range(1,5 +1)) < 0
     sage: # but don't know how to solve
-    sage: eqn.solve(x)
+    sage: eqn.solve(x)                                                                  # needs sage.libs.maxima
     [[x < 1], [x > 2, x < 3], [x > 4, x < 5]]
 
 ::
@@ -246,7 +246,7 @@ explicit calls to Maxima or other systems.
     sage: f = cos(3*x)/cos(x)
     sage: g = cos(x)^2 - 3*sin(x)^2
     sage: h = f-g
-    sage: h.trig_simplify()
+    sage: h.trig_simplify()                                                             # needs sage.calculus
                                            0
 
 ::
@@ -255,7 +255,7 @@ explicit calls to Maxima or other systems.
     sage: f = cos(3*x)/cos(x)
     sage: g = 2*cos(2*x) - 1
     sage: h = f-g
-    sage: h.trig_simplify()
+    sage: h.trig_simplify()                                                             # needs sage.calculus
                                            0
 
 ::
@@ -263,25 +263,25 @@ explicit calls to Maxima or other systems.
     sage: # (GOOD ENOUGH) Define rewrite rules to match  Cos(3*x)/Cos(x)=Cos(x)^2-3*Sin(x)^2.
     sage: # Sage has no notion of "rewrite rules", but
     sage: # it can simplify both to the same thing.
-    sage: (cos(3*x)/cos(x)).simplify_full()
+    sage: (cos(3*x)/cos(x)).simplify_full()                                             # needs sage.libs.maxima
     4*cos(x)^2 - 3
-    sage: (cos(x)^2-3*sin(x)^2).simplify_full()
+    sage: (cos(x)^2-3*sin(x)^2).simplify_full()                                         # needs sage.libs.maxima
     4*cos(x)^2 - 3
 
 ::
 
     sage: # (YES) Sqrt(997)-(997^3)^(1/6)=0
     sage: a = sqrt(997) - (997^3)^(1/6)
-    sage: a.simplify()
+    sage: a.simplify()                                                                  # needs sage.calculus
     0
-    sage: bool(a == 0)
+    sage: bool(a == 0)                                                                  # needs sage.libs.pari
     True
 
 ::
 
     sage: # (YES) Sqrt(99983)-99983^3^(1/6)=0
     sage: a = sqrt(99983) - (99983^3)^(1/6)
-    sage: bool(a==0)
+    sage: bool(a==0)                                                                    # needs sage.libs.pari
     True
     sage: float(a)
     1.1368683772...e-13
@@ -293,7 +293,7 @@ explicit calls to Maxima or other systems.
     sage: # (YES) (2^(1/3) + 4^(1/3))^3 - 6*(2^(1/3) + 4^(1/3))-6 = 0
     sage: a = (2^(1/3) + 4^(1/3))^3 - 6*(2^(1/3) + 4^(1/3)) - 6; a
     (4^(1/3) + 2^(1/3))^3 - 6*4^(1/3) - 6*2^(1/3) - 6
-    sage: bool(a==0)
+    sage: bool(a==0)                                                                    # needs sage.libs.pari
     True
     sage: abs(float(a)) < 1e-10
     True
@@ -333,7 +333,7 @@ Or we can do it using number fields. ::
     r
     sage: f = log( (2*sqrt(r) + 1) / sqrt(4*r  + 4*sqrt(r) +  1)); f
     log((2*sqrt(r) + 1)/sqrt(4*r + 4*sqrt(r) + 1))
-    sage: bool(f == 0)
+    sage: bool(f == 0)                                                                  # needs sage.libs.maxima
     False
     sage: [abs(float(f(r=i))) < 1e-10 for i in [0.1,0.3,0.5]]
     [True, True, True]
@@ -346,7 +346,7 @@ Or we can do it using number fields. ::
     sage: f = (4*r+4*sqrt(r)+1)^(sqrt(r)/(2*sqrt(r)+1))*(2*sqrt(r)+1)^(2*sqrt(r)+1)^(-1)-2*sqrt(r)-1
     sage: f
     (4*r + 4*sqrt(r) + 1)^(sqrt(r)/(2*sqrt(r) + 1))*(2*sqrt(r) + 1)^(1/(2*sqrt(r) + 1)) - 2*sqrt(r) - 1
-    sage: bool(f == 0)
+    sage: bool(f == 0)                                                                  # needs sage.libs.maxima
     False
     sage: [abs(float(f(r=i))) < 1e-10 for i in [0.1,0.3,0.5]]
     [True, True, True]
@@ -382,7 +382,7 @@ Or we can do it using number fields. ::
     sage: # and assume(imag(z) <= pi)
     sage: f = log(exp(z)); f
     log(e^z)
-    sage: f.simplify()
+    sage: f.simplify()                                                                  # needs sage.libs.maxima
     z
     sage: forget()
 
@@ -397,13 +397,13 @@ Or we can do it using number fields. ::
     sage: n = var('n')
     sage: f = x^(1/n)*y^(1/n)-(x*y)^(1/n)
     sage: assume(real(x) > 0, real(y) > 0)
-    sage: f.simplify()
+    sage: f.simplify()                                                                  # needs sage.calculus
     x^(1/n)*y^(1/n) - (x*y)^(1/n)
     sage: maxima = sage.calculus.calculus.maxima
-    sage: maxima.set('domain', 'real') # set domain to real
-    sage: f.simplify()
+    sage: maxima.set('domain', 'real')  # set domain to real                            # needs sage.libs.maxima
+    sage: f.simplify()                                                                  # needs sage.libs.maxima
     0
-    sage: maxima.set('domain', 'complex') # set domain back to its default value
+    sage: maxima.set('domain', 'complex')  # set domain back to its default value       # needs sage.libs.maxima
     sage: forget()
 
 ::
@@ -418,14 +418,14 @@ Or we can do it using number fields. ::
 
     sage: # (SOMEWHAT) Solve Exp(x)=1 and get all solutions.
     sage: # to_poly_solve in Maxima can do this.
-    sage: solve(exp(x) == 1, x)
+    sage: solve(exp(x) == 1, x)                                                         # needs sage.libs.maxima
     [x == 0]
 
 ::
 
     sage: # (SOMEWHAT) Solve Tan(x)=1 and get all solutions.
     sage: # to_poly_solve in Maxima can do this.
-    sage: solve(tan(x) == 1, x)
+    sage: solve(tan(x) == 1, x)                                                         # needs sage.libs.maxima
     [x == 1/4*pi]
 
 ::
@@ -433,7 +433,7 @@ Or we can do it using number fields. ::
     sage: # (YES) Solve a degenerate 3x3 linear system.
     sage: # x+y+z==6,2*x+y+2*z==10,x+3*y+z==10
     sage: # First symbolically:
-    sage: solve([x+y+z==6, 2*x+y+2*z==10, x+3*y+z==10], x,y,z)
+    sage: solve([x+y+z==6, 2*x+y+2*z==10, x+3*y+z==10], x,y,z)                          # needs sage.libs.maxima
     [[x == -r1 + 4, y == 2, z == r1]]
 
 ::
@@ -459,8 +459,8 @@ Or we can do it using number fields. ::
     [  1   b b^2 b^3]
     [  1   c c^2 c^3]
     [  1   d d^2 d^3]
-    sage: d = m.determinant()
-    sage: d.factor()
+    sage: d = m.determinant()                                                           # needs sage.libs.maxima
+    sage: d.factor()                                                                    # needs sage.libs.maxima
     (a - b)*(a - c)*(a - d)*(b - c)*(b - d)*(c - d)
 
 ::
@@ -484,7 +484,7 @@ Or we can do it using number fields. ::
 
     sage: # (YES) Find the eigenvalues of a 3x3 integer matrix.
     sage: m = matrix(QQ, 3, [5,-3,-7, -2,1,2, 2,-3,-4])
-    sage: m.eigenspaces_left()
+    sage: m.eigenspaces_left()                                                          # needs sage.libs.pari
     [(3,
       Vector space of degree 3 and dimension 1 over Rational Field
       User basis matrix:
@@ -503,9 +503,9 @@ Or we can do it using number fields. ::
     sage: # (YES) Verify some standard limits found by L'Hopital's rule:
     sage: #   Verify(Limit(x,Infinity) (1+1/x)^x, Exp(1));
     sage: #   Verify(Limit(x,0) (1-Cos(x))/x^2, 1/2);
-    sage: limit( (1+1/x)^x, x = oo)
+    sage: limit( (1+1/x)^x, x = oo)                                                     # needs sage.calculus
     e
-    sage: limit( (1-cos(x))/(x^2), x = 1/2)
+    sage: limit( (1-cos(x))/(x^2), x = 1/2)                                             # needs sage.calculus
     -4*cos(1/2) + 4
 
 ::
@@ -514,7 +514,7 @@ Or we can do it using number fields. ::
     sage: #    Verify(D(x) Abs(x), Sign(x));
     sage: diff(abs(x))
     1/2*(x + conjugate(x))/abs(x)
-    sage: _.simplify_full()
+    sage: _.simplify_full()                                                             # needs sage.libs.maxima
     x/abs(x)
     sage: _ = var('x', domain='real')
     sage: diff(abs(x))
@@ -524,7 +524,7 @@ Or we can do it using number fields. ::
 ::
 
     sage: # (YES) (Integrate(x)Abs(x))=Abs(x)*x/2
-    sage: integral(abs(x), x)
+    sage: integral(abs(x), x)                                                           # needs sage.libs.maxima
     1/2*x*abs(x)
 
 ::
@@ -538,7 +538,7 @@ Or we can do it using number fields. ::
     sage: #        if(x<0) (-x) else x),
     sage: #        Simplify(if(x<0) (-x^2/2) else x^2/2));
     sage: f = piecewise([ ((-10,0), -x), ((0,10), x)])
-    sage: f.integral(definite=True)
+    sage: f.integral(definite=True)                                                     # needs sage.calculus
     100
 
 ::
@@ -546,7 +546,7 @@ Or we can do it using number fields. ::
     sage: # (YES) Taylor series of 1/Sqrt(1-v^2/c^2) at v=0.
     sage: var('v,c')
     (v, c)
-    sage: taylor(1/sqrt(1-v^2/c^2), v, 0, 7)
+    sage: taylor(1/sqrt(1-v^2/c^2), v, 0, 7)                                            # needs sage.libs.maxima
     1/2*v^2/c^2 + 3/8*v^4/c^4 + 5/16*v^6/c^6 + 1
 
 ::
@@ -554,26 +554,26 @@ Or we can do it using number fields. ::
     sage: # (OK-ish) (Taylor expansion of Sin(x))/(Taylor expansion of Cos(x)) = (Taylor expansion of Tan(x)).
     sage: #      TestYacas(Taylor(x,0,5)(Taylor(x,0,5)Sin(x))/
     sage: #        (Taylor(x,0,5)Cos(x)), Taylor(x,0,5)Tan(x));
-    sage: f = taylor(sin(x), x, 0, 8)
-    sage: g = taylor(cos(x), x, 0, 8)
-    sage: h = taylor(tan(x), x, 0, 8)
-    sage: f = f.power_series(QQ)
-    sage: g = g.power_series(QQ)
-    sage: h = h.power_series(QQ)
-    sage: f - g*h
+    sage: f = taylor(sin(x), x, 0, 8)                                                   # needs sage.libs.maxima
+    sage: g = taylor(cos(x), x, 0, 8)                                                   # needs sage.libs.maxima
+    sage: h = taylor(tan(x), x, 0, 8)                                                   # needs sage.libs.maxima
+    sage: f = f.power_series(QQ)                                                        # needs sage.libs.maxima
+    sage: g = g.power_series(QQ)                                                        # needs sage.libs.maxima
+    sage: h = h.power_series(QQ)                                                        # needs sage.libs.maxima
+    sage: f - g*h                                                                       # needs sage.libs.maxima
     O(x^8)
 
 ::
 
     sage: # (YES) Taylor expansion of Ln(x)^a*Exp(-b*x) at x=1.
     sage: a,b = var('a,b')
-    sage: taylor(log(x)^a*exp(-b*x), x, 1, 3)
+    sage: taylor(log(x)^a*exp(-b*x), x, 1, 3)                                           # needs sage.libs.maxima
     -1/48*(a^3*(x - 1)^a + a^2*(6*b + 5)*(x - 1)^a + 8*b^3*(x - 1)^a + 2*(6*b^2 + 5*b + 3)*a*(x - 1)^a)*(x - 1)^3*e^(-b) + 1/24*(3*a^2*(x - 1)^a + a*(12*b + 5)*(x - 1)^a + 12*b^2*(x - 1)^a)*(x - 1)^2*e^(-b) - 1/2*(a*(x - 1)^a + 2*b*(x - 1)^a)*(x - 1)*e^(-b) + (x - 1)^a*e^(-b)
 
 ::
 
     sage: # (YES) Taylor expansion of Ln(Sin(x)/x) at x=0.
-    sage: taylor(log(sin(x)/x), x, 0, 10)
+    sage: taylor(log(sin(x)/x), x, 0, 10)                                               # needs sage.libs.maxima
     -1/467775*x^10 - 1/37800*x^8 - 1/2835*x^6 - 1/180*x^4 - 1/6*x^2
 
 ::
@@ -591,10 +591,10 @@ Or we can do it using number fields. ::
     sage: #       Note that InverseTaylor does not give the series in terms of x but in terms of y which is semantically
     sage: # wrong. But other CAS do the same.
     sage: f = sin(y) + cos(y)
-    sage: g = f.taylor(y, 0, 10)
-    sage: h = g.power_series(QQ)
-    sage: k = (h - 1).reverse()
-    sage: k
+    sage: g = f.taylor(y, 0, 10)                                                        # needs sage.libs.maxima
+    sage: h = g.power_series(QQ)                                                        # needs sage.libs.maxima
+    sage: k = (h - 1).reverse()                                                         # needs sage.libs.maxima
+    sage: k                                                                             # needs sage.libs.maxima
     y + 1/2*y^2 + 2/3*y^3 + y^4 + 17/10*y^5 + 37/12*y^6 + 41/7*y^7 + 23/2*y^8 + 1667/72*y^9 + 3803/80*y^10 + O(y^11)
 
 ::
@@ -604,7 +604,7 @@ Or we can do it using number fields. ::
     sage: #        Deriv(x,n) (x^2-1)^n );
     sage: #      TestYacas(P(4,x), (35*x^4)/8+(-15*x^2)/4+3/8);
     sage: P = lambda n, x: simplify(diff((x^2-1)^n,x,n) / (2^n * factorial(n)))
-    sage: P(4,x).expand()
+    sage: P(4,x).expand()                                                               # needs sage.calculus
     35/8*x^4 - 15/4*x^2 + 3/8
 
 ::

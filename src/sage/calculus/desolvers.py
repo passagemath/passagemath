@@ -145,12 +145,12 @@ def _mathilda_dsolve(de, dvar, ics, ivar):
         sage: from sage.calculus.desolvers import _mathilda_dsolve
         sage: x = var('x')
         sage: y = function('y')(x)
-        sage: _mathilda_dsolve(diff(y, x) == y, y, None, x)                     # needs sage.libs.mathilda
+        sage: _mathilda_dsolve(diff(y, x) == y, y, None, x)                             # needs sage.libs.mathilda
         _C*e^x
-        sage: _mathilda_dsolve(diff(y, x) == y, y, [0, 3], x)                   # needs sage.libs.mathilda
+        sage: _mathilda_dsolve(diff(y, x) == y, y, [0, 3], x)                           # needs sage.libs.mathilda
         3*e^x
-        sage: _mathilda_dsolve(diff(y, x, 2) + y == 0, y, None, x)              # needs sage.libs.mathilda
-        _K1*cos(x) - _K2*sin(x)
+        sage: _mathilda_dsolve(diff(y, x, 2) + y == 0, y, None, x)                      # needs sage.libs.mathilda
+        _K1*cos(x) + _K2*sin(x)
     """
     from sage.interfaces.mathilda import mathilda
     from sage.structure.element import Expression
@@ -242,38 +242,38 @@ def mathilda_desolve(de, dvar, ics, ivar):
 
         sage: x = var('x')
         sage: y = function('y')(x)
-        sage: desolve(diff(y, x) + y - 1, y, algorithm='mathilda')              # needs sage.libs.mathilda
+        sage: desolve(diff(y, x) + y - 1, y, algorithm='mathilda')                      # needs sage.libs.mathilda
         (_C + e^x)*e^(-x)
-        sage: desolve(diff(y, x) + y - 1, y, algorithm='mathilda').expand()     # needs sage.libs.mathilda
+        sage: desolve(diff(y, x) + y - 1, y, algorithm='mathilda').expand()             # needs sage.libs.mathilda
         _C*e^(-x) + 1
 
-        sage: desolve(diff(y, x) == y^2, y, algorithm='mathilda')               # needs sage.libs.mathilda
+        sage: desolve(diff(y, x) == y^2, y, algorithm='mathilda')                       # needs sage.libs.mathilda
         1/(_C - x)
 
     Initial conditions, including a derivative one::
 
-        sage: desolve(diff(y, x) == y, y, ics=[0, 3], algorithm='mathilda')     # needs sage.libs.mathilda
+        sage: desolve(diff(y, x) == y, y, ics=[0, 3], algorithm='mathilda')             # needs sage.libs.mathilda
         3*e^x
-        sage: desolve(diff(y, x, 2) + y == 0, y, ics=[0, 1, 0],                 # needs sage.libs.mathilda
+        sage: desolve(diff(y, x, 2) + y == 0, y, ics=[0, 1, 0],                         # needs sage.libs.mathilda
         ....:         algorithm='mathilda')
         cos(x)
 
     A boundary value problem::
 
-        sage: desolve(diff(y, x, 2) + y == 0, y, ics=[0, 1, 1, 2],              # needs sage.libs.mathilda
+        sage: desolve(diff(y, x, 2) + y == 0, y, ics=[0, 1, 1, 2],                      # needs sage.libs.mathilda
         ....:         algorithm='mathilda')
         -(cot(1) - 2*csc(1))*sin(x) + cos(x)
 
     An equation Mathilda does not solve::
 
-        sage: desolve(diff(y, x) == sin(y)*log(y), y, algorithm='mathilda')     # needs sage.libs.mathilda
+        sage: desolve(diff(y, x) == sin(y)*log(y), y, algorithm='mathilda')             # needs sage.libs.mathilda
         Traceback (most recent call last):
         ...
         NotImplementedError: Mathilda reports an implicit solution, which cannot be converted to Sage
 
         The other options of :func:`desolve` are Maxima's::
 
-        sage: desolve(diff(y, x) == y, y, algorithm='mathilda', show_method=True)  # needs sage.libs.mathilda
+        sage: desolve(diff(y, x) == y, y, algorithm='mathilda', show_method=True)       # needs sage.libs.mathilda
         Traceback (most recent call last):
         ...
         ValueError: algorithm='mathilda' does not report the method it used
@@ -292,19 +292,19 @@ def mathilda_desolve_system(des, dvars, ics, ivar):
         sage: y = function('y')(t)
         sage: de1 = diff(x, t) + y - 1 == 0
         sage: de2 = diff(y, t) - x + 1 == 0
-        sage: desolve_system([de1, de2], [x, y], algorithm='mathilda')          # needs sage.libs.mathilda
+        sage: desolve_system([de1, de2], [x, y], algorithm='mathilda')                  # needs sage.libs.mathilda
         [x(t) == _K1*cos(t) - _K2*sin(t) + 1, y(t) == _K2*cos(t) + _K1*sin(t) + 1]
 
     With initial conditions::
 
-        sage: desolve_system([de1, de2], [x, y], ics=[0, 1, 2],                # needs sage.libs.mathilda
+        sage: desolve_system([de1, de2], [x, y], ics=[0, 1, 2],                         # needs sage.libs.mathilda
         ....:                algorithm='mathilda')
         [x(t) == -sin(t) + 1, y(t) == cos(t) + 1]
 
     TESTS::
 
         sage: from sage.calculus.desolvers import mathilda_desolve_system
-        sage: mathilda_desolve_system([diff(x, t) + 1 == 0], [x], None, t)     # needs sage.libs.mathilda
+        sage: mathilda_desolve_system([diff(x, t) + 1 == 0], [x], None, t)              # needs sage.libs.mathilda
         [x(t) == _C - t]
     """
     from sage.interfaces.mathilda import mathilda
@@ -598,14 +598,14 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
 
     Example of difficult ODE producing an error::
 
-        sage: desolve(sqrt(y)*diff(y,x) + e^(y) + cos(x) - sin(x+y)==0, y)  # not tested, needs sage.libs.maxima
+        sage: desolve(sqrt(y)*diff(y,x) + e^(y) + cos(x) - sin(x+y)==0, y)      # not tested, needs sage.libs.maxima
         Traceback (click to the left for traceback)
         ...
         NotImplementedError, "Maxima was unable to solve this ODE. Consider to set option contrib_ode to True."
 
     Another difficult ODE with error - moreover, it takes a long time::
 
-        sage: desolve(sqrt(y)*diff(y,x) + e^(y) + cos(x) - sin(x+y) == 0, y,  # not tested, needs sage.libs.maxima
+        sage: desolve(sqrt(y)*diff(y,x) + e^(y) + cos(x) - sin(x+y) == 0, y,    # not tested, needs sage.libs.maxima
         ....:         contrib_ode=True)
 
     Some more types of ODEs::
@@ -625,14 +625,14 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
     solve equations from initial conditions). Maxima 5.18
     returns false answer in this case! ::
 
-        sage: desolve(diff(y,x,2) + y*(diff(y,x,1))^3 == 0, y, [0,1,2]).expand()  # not tested, needs sage.libs.maxima
+        sage: desolve(diff(y,x,2) + y*(diff(y,x,1))^3 == 0, y, [0,1,2]).expand()    # not tested, needs sage.libs.maxima
         Traceback (click to the left for traceback)
         ...
         NotImplementedError, "Maxima was unable to solve this ODE. Consider to set option contrib_ode to True."
 
     ::
 
-        sage: desolve(diff(y,x,2) + y*(diff(y,x,1))^3 == 0, y, [0,1,2],  # not tested, needs sage.libs.maxima
+        sage: desolve(diff(y,x,2) + y*(diff(y,x,1))^3 == 0, y, [0,1,2],         # not tested, needs sage.libs.maxima
         ....:         show_method=True)
         Traceback (click to the left for traceback)
         ...
@@ -728,11 +728,31 @@ def desolve(de, dvar, ics=None, ivar=None, show_method=False, contrib_ode=False,
     Without an algorithm, Mathilda is used when Maxima is not available::
 
         sage: from unittest import mock
-        sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+        sage: with mock.patch.multiple('sage.calculus.calculus',                        # needs sage.libs.mathilda
         ....:                          maxima_is_available=lambda: False,
         ....:                          mathilda_is_available=lambda: True):
         ....:     desolve(diff(y, x) == y, y, ics=[0, 3])
         3*e^x
+
+    More examples with Mathilda::
+
+        sage: # needs sage.libs.mathilda
+        sage: x = var('x')
+        sage: y = function('y')(x)
+        sage: desolve(diff(y,x,2) - y == x, y, algorithm='mathilda')
+        _K1*e^(-x) + _K2*e^x - x
+        sage: desolve(diff(y,x,2) + y == 0, y, algorithm='mathilda')
+        _K1*cos(x) + _K2*sin(x)
+        sage: desolve(y*diff(y,x)+sin(x)==0, y, algorithm='mathilda')
+        sqrt(_C + 2*cos(x))
+        sage: desolve(diff(y,x)*sin(y) == cos(x), y, algorithm='mathilda')
+        -arccos(-_C - sin(x))
+        sage: desolve(diff(y,x) == exp(x-y), y, algorithm='mathilda')
+        log(_C + e^(x - 2)) + 2
+        sage: desolve(diff(y,x,2) + 2*diff(y,x) + y == cos(x), y, algorithm='mathilda')
+        _K2*x*e^(-x) + _K1*e^(-x) + 1/2*sin(x)
+        sage: desolve(diff(y,x,2) + 2*diff(y,x) + y == 0, y, algorithm='mathilda')
+        _K2*x*e^(-x) + _K1*e^(-x)
 
     TESTS:
 

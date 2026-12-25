@@ -1019,9 +1019,9 @@ cdef class RealDoubleElement(FieldElement):
             3.1415926535897931*x
             sage: from sage.misc.sage_input import SageInputBuilder
             sage: sib = SageInputBuilder()
-            sage: RDF(22/7)._sage_input_(sib, True)                                     # needs sage.sage.rings.real_mpfr
+            sage: RDF(22/7)._sage_input_(sib, True)                                     # needs sage.rings.real_mpfr
             {atomic:3.1428571428571428}
-            sage: RDF(22/7)._sage_input_(sib, False)                                    # needs sage.sage.rings.real_mpfr
+            sage: RDF(22/7)._sage_input_(sib, False)                                    # needs sage.rings.real_mpfr
             {call: {atomic:RDF}({atomic:3.1428571428571428})}
         """
         cdef bint isinf = libc.math.isinf(self._value)

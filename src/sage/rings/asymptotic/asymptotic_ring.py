@@ -1004,7 +1004,7 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
         EXAMPLES::
 
             sage: A.<x> = AsymptoticRing('QQ^x * x^QQ * log(x)^QQ', SR.subring(no_variables=True))
-            sage: (pi/2 * 5^x * x^(42/17) - sqrt(euler_gamma) * log(x)^(-7/8)).show()
+            sage: (pi/2 * 5^x * x^(42/17) - sqrt(euler_gamma) * log(x)^(-7/8)).show()   # needs sage.libs.maxima
             1/2*pi*5^x*x^(42/17) - sqrt(euler_gamma)*log(x)^(-7/8)
 
         TESTS::
@@ -1582,14 +1582,14 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
         Check that :issue:`19946` is fixed::
 
             sage: assume(SR.an_element() > 0)
-            sage: A.<n> = AsymptoticRing('QQ^n * n^QQ', SR)
+            sage: A.<n> = AsymptoticRing('QQ^n * n^QQ', SR)                             # needs sage.libs.maxima
             sage: e = 2^n; e
             2^n
-            sage: e.parent()
+            sage: e.parent()                                                            # needs sage.libs.maxima
             Asymptotic Ring <SR^n * n^QQ * Signs^n> over Symbolic Ring
             sage: e = A(e); e
             2^n
-            sage: e.parent()
+            sage: e.parent()                                                            # needs sage.libs.maxima
             Asymptotic Ring <QQ^n * n^QQ * Signs^n> over Symbolic Ring
             sage: forget()
 
@@ -2116,7 +2116,7 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
             > *previous* TypeError: unsupported operand parent(s) for *:
               'Growth Group x^ZZ' and 'Growth Group SR^x * Arg_SR^x'
             sage: assume(y > 0)
-            sage: x.rpow(y)
+            sage: x.rpow(y)                                                             # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             ArithmeticError: Cannot construct y^x in Growth Group x^ZZ
@@ -2703,24 +2703,24 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
         EXAMPLES::
 
             sage: assume(SR.an_element() > 0)
-            sage: A.<n> = AsymptoticRing('QQ^n * n^ZZ', SR)
+            sage: A.<n> = AsymptoticRing('QQ^n * n^ZZ', SR)                             # needs sage.libs.maxima
             sage: catalan = binomial(2*x, x)/(x+1)
-            sage: expansion = 4^n*(1/sqrt(pi)*n^(-3/2)
+            sage: expansion = 4^n*(1/sqrt(pi)*n^(-3/2)                                  # needs sage.libs.maxima
             ....:     - 9/8/sqrt(pi)*n^(-5/2)
             ....:     + 145/128/sqrt(pi)*n^(-7/2) + O(n^(-9/2)))
-            sage: expansion.compare_with_values(n, catalan, srange(5, 10))
+            sage: expansion.compare_with_values(n, catalan, srange(5, 10))              # needs sage.libs.maxima
             [(5, 0.5303924444775?),
              (6, 0.5455279498787?),
              (7, 0.556880411050?),
              (8, 0.565710587724?),
              (9, 0.572775029098?)]
-            sage: expansion.exact_part().compare_with_values(n, catalan, [5, 10, 20])
+            sage: expansion.exact_part().compare_with_values(n, catalan, [5, 10, 20])   # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             NotImplementedError: exactly one error term required
-            sage: expansion.exact_part().compare_with_values(n, catalan, [5, 10, 20], rescaled=False)
+            sage: expansion.exact_part().compare_with_values(n, catalan, [5, 10, 20], rescaled=False)                   # needs sage.libs.maxima
             [(5, 0.3886263699387?), (10, 19.1842458318?), (20, 931314.63637?)]
-            sage: expansion.compare_with_values(n, catalan, [5, 10, 20], rescaled=False, ring=SR)
+            sage: expansion.compare_with_values(n, catalan, [5, 10, 20], rescaled=False, ring=SR)   # needs sage.libs.maxima
             [(5, 168/5*sqrt(5)/sqrt(pi) - 42),
              (10, 1178112/125*sqrt(10)/sqrt(pi) - 16796),
              (20, 650486218752/125*sqrt(5)/sqrt(pi) - 6564120420)]
@@ -2728,12 +2728,12 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
         Instead of a symbolic expression, a callable function can
         be specified as well::
 
-            sage: A.<n> = AsymptoticRing('n^ZZ * log(n)^ZZ', SR)
+            sage: A.<n> = AsymptoticRing('n^ZZ * log(n)^ZZ', SR)                        # needs sage.libs.maxima
             sage: def H(n):
             ....:     return sum(1/k for k in srange(1, n+1))
-            sage: H_expansion = (log(n) + euler_gamma + 1/(2*n)
+            sage: H_expansion = (log(n) + euler_gamma + 1/(2*n)                         # needs sage.libs.maxima
             ....:                - 1/(12*n^2) + O(n^-4))
-            sage: H_expansion.compare_with_values(n, H, srange(25, 30)) # rel tol 1e-6
+            sage: H_expansion.compare_with_values(n, H, srange(25, 30))  # rel tol 1e-6             # needs sage.libs.maxima
             [(25, -0.008326995?),
              (26, -0.008327472?),
              (27, -0.008327898?),
@@ -4301,7 +4301,7 @@ class AsymptoticRing(Parent, UniqueRepresentation, WithLocals):
 
             sage: def logarithmic(z):
             ....:     return -log(1-z)
-            sage: B.coefficients_of_generating_function(logarithmic, (1,), precision=5)
+            sage: B.coefficients_of_generating_function(logarithmic, (1,), precision=5)             # needs sage.calculus
             n^(-1) + O(n^(-3))
 
         Harmonic numbers::
@@ -4309,10 +4309,10 @@ class AsymptoticRing(Parent, UniqueRepresentation, WithLocals):
             sage: def harmonic(z):
             ....:     return -log(1-z)/(1-z)
             sage: B.<n> = AsymptoticRing('QQ^n * n^QQ * log(n)^QQ', QQ)
-            sage: ex = B.coefficients_of_generating_function(harmonic, (1,), precision=13); ex
+            sage: ex = B.coefficients_of_generating_function(harmonic, (1,), precision=13); ex      # needs sage.calculus
             log(n) + euler_gamma + 1/2*n^(-1) - 1/12*n^(-2) + 1/120*n^(-4)
             + O(n^(-6))
-            sage: ex.has_same_summands(asymptotic_expansions.HarmonicNumber(
+            sage: ex.has_same_summands(asymptotic_expansions.HarmonicNumber(            # needs sage.calculus
             ....:    'n', precision=5))
             True
 

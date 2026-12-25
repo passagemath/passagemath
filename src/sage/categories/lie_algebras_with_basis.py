@@ -143,8 +143,8 @@ class LieAlgebrasWithBasis(CategoryWithAxiom_over_base_ring):
 
             ::
 
-                sage: L = LieAlgebra(QQ, 'x,y', {('x','y'): {'x':1}})                   # needs sage.combinat sage.modules
-                sage: L.dimension()                                                     # needs sage.combinat sage.modules
+                sage: L = LieAlgebra(QQ, 'x,y', {('x','y'): {'x':1}})                   # needs sage.modules
+                sage: L.dimension()                                                     # needs sage.modules
                 2
             """
             return self.basis().cardinality()

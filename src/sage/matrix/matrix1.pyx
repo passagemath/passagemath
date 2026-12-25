@@ -85,8 +85,7 @@ cdef class Matrix(Matrix0):
             [1.0 2.0]
             [3.0 1.0]
             sage: b = pari(a); b                                                        # needs sage.libs.pari
-            [1.000000000, 2.000000000; 3.000000000, 1.000000000] # 32-bit
-            [1.00000000000000, 2.00000000000000; 3.00000000000000, 1.00000000000000] # 64-bit
+            [1.0000000000000000000, 2.000000000000000000; 3.000000000000000000, 1.0000000000000000000]
         """
         from sage.libs.pari import pari
         return pari.matrix(self._nrows, self._ncols, self._list())
@@ -254,6 +253,8 @@ cdef class Matrix(Matrix0):
             matrix([0,1,2],[3,4,5],[6,7,8])
             sage: a.charpoly('x').expand()                                              # needs sage.symbolic sage.libs.maxima
             ...-x^3...+12*x^2+18*x
+            sage: mathilda(m)                                                           # needs sage.libs.mathilda sage.symbolic
+            {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}}
             sage: m.charpoly()
             x^3 - 12*x^2 - 18*x
         """
@@ -725,7 +726,7 @@ cdef class Matrix(Matrix0):
         typecodes::
 
             sage: import numpy                            # needs numpy
-            sage: numpy.typecodes.items()                 # needs numpy # random
+            sage: numpy.typecodes.items()                 # random                      # needs numpy
             [('All', '?bhilqpBHILQPefdgFDGSUVOMm'), ('AllFloat', 'efdgFDG'),
             ...
 

@@ -658,7 +658,7 @@ Sageにおける異種オブジェクト間の比較演算では，まず対象�
 
 ::
 
-    sage: magma('GF(5)!1 eq Rationals()!1')  # optional - magma オプションでmagmaが必要
+    sage: magma('GF(5)!1 eq Rationals()!1')  # optional - magma
     true
 
 

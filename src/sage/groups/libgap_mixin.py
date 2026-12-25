@@ -739,12 +739,12 @@ class GroupMixinLibGAP:
 
         EXAMPLES::
 
-            sage: ct = MatrixGroup(SymmetricGroup(2)).character_table(); ct             # random, needs sage.rings.number_field
+            sage: ct = MatrixGroup(SymmetricGroup(2)).character_table(); ct             # random    # needs sage.rings.number_field
             [ 1 -1]
             [ 1  1]
             sage: sorted(ct, key=str)                                                   # needs sage.rings.number_field
             [(1, -1), (1, 1)]
-            sage: ct = MatrixGroup(SymmetricGroup(3)).character_table(); ct             # random, needs sage.rings.number_field
+            sage: ct = MatrixGroup(SymmetricGroup(3)).character_table(); ct             # random    # needs sage.rings.number_field
             [ 1  1 -1]
             [ 2 -1  0]
             [ 1  1  1]

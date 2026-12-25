@@ -2325,7 +2325,7 @@ cdef class Polynomial_rational_flint(Polynomial):
 
         EXAMPLES::
 
-            sage: # needs sage.rings.padic
+            sage: # needs sage.rings.padics
             sage: R.<x> = QQ[]
             sage: f = x^3 - 2
             sage: f.factor_padic(2)
@@ -2346,7 +2346,7 @@ cdef class Polynomial_rational_flint(Polynomial):
         the same as first coercing to `\QQ_p` and then factoring
         (see also :issue:`15422`)::
 
-            sage: # needs sage.rings.padic
+            sage: # needs sage.rings.padics
             sage: f = x^2 - 3^6
             sage: f.factor_padic(3, 5)
             ((1 + O(3^5))*x + 3^3 + O(3^5)) * ((1 + O(3^5))*x + 2*3^3 + 2*3^4 + O(3^5))
@@ -2360,13 +2360,13 @@ cdef class Polynomial_rational_flint(Polynomial):
 
             sage: R.<x> = QQ[]
             sage: f = 100 * (5*x + 1)^2 * (x + 5)^2
-            sage: f.factor_padic(5, 10)                                                 # needs sage.rings.padic
+            sage: f.factor_padic(5, 10)                                                 # needs sage.rings.padics
             (4*5^4 + O(5^14)) * ((1 + O(5^9))*x + 5^-1 + O(5^9))^2
             * ((1 + O(5^10))*x + 5 + O(5^10))^2
 
         Try some bogus inputs::
 
-            sage: # needs sage.rings.padic
+            sage: # needs sage.rings.padics
             sage: f.factor_padic(3, -1)
             Traceback (most recent call last):
             ...

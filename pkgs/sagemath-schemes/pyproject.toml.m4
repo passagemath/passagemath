@@ -56,7 +56,7 @@ mpmath  = []  # No extra needed
 ntl     = [SPKG_INSTALL_REQUIRES_sagemath_ntl]
 numpy   = [SPKG_INSTALL_REQUIRES_numpy]
 pari    = [SPKG_INSTALL_REQUIRES_sagemath_pari]
-primecountpy = [SPKG_INSTALL_REQUIRES_primecountpy]
+primecountpy = [SPKG_INSTALL_REQUIRES_sagemath_primesieve_primecount]
 
 # extras by packages (specific to sagemath-schemes)
 

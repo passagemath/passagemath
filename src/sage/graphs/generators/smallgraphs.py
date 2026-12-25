@@ -2621,7 +2621,7 @@ def FolkmanGraph():
         2
         sage: g.is_eulerian()
         True
-        sage: g.is_hamiltonian()                                                        # needs sage.numerical_mip
+        sage: g.is_hamiltonian()                                                        # needs sage.numerical.mip
         True
         sage: g.is_vertex_transitive()
         False
@@ -2654,7 +2654,7 @@ def FosterGraph():
         10
         sage: g.automorphism_group().cardinality()
         4320
-        sage: g.is_hamiltonian()                                                        # needs sage.numerical_mip
+        sage: g.is_hamiltonian()                                                        # needs sage.numerical.mip
         True
     """
     from sage.graphs.generators.families import LCFGraph
@@ -2686,7 +2686,7 @@ def FranklinGraph():
     The Franklin graph is a Hamiltonian, bipartite graph with radius 3, diameter
     3, and girth 4::
 
-        sage: G.is_hamiltonian()                                                        # needs sage.numerical_mip
+        sage: G.is_hamiltonian()                                                        # needs sage.numerical.mip
         True
         sage: G.is_bipartite()
         True

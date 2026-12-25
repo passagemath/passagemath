@@ -143,6 +143,11 @@ Conversion to Maxima::
     sage: m._maxima_()                                                                  # needs sage.libs.maxima
     matrix([sqrt(2),3],[%pi,%e])
 
+Conversion to Mathilda::
+
+    sage: m._mathilda_()                                                                # needs sage.libs.mathilda
+    {{Sqrt[2], 3}, {Pi, E}}
+
 TESTS:
 
 Check that :issue:`12778` is fixed::
@@ -285,18 +290,18 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
             sage: qqbar_evalue
             0.618033988749895?
             sage: am = G.adjacency_matrix(sparse=True).change_ring(SR)
-            sage: spectrum = am.eigenvectors_left()
+            sage: spectrum = am.eigenvectors_left()                                     # needs sage.libs.maxima
             sage: symbolic_evalue = spectrum[2][0]
-            sage: type(symbolic_evalue)
+            sage: type(symbolic_evalue)                                                 # needs sage.libs.maxima
             <class 'sage.symbolic.expression.Expression'>
-            sage: symbolic_evalue
+            sage: symbolic_evalue                                                       # needs sage.libs.maxima
             1/2*sqrt(5) - 1/2
             sage: bool(qqbar_evalue == symbolic_evalue)
             True
 
         A slightly larger matrix with a "nice" spectrum. ::
 
-            sage: # needs sage.graphs
+            sage: # needs sage.graphs sage.libs.maxima
             sage: G = graphs.CycleGraph(6)
             sage: am = G.adjacency_matrix(sparse=True).change_ring(SR)
             sage: am.eigenvectors_left()
@@ -423,7 +428,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
             []
             sage: m = matrix(SR,1,[2], sparse=True); m
             [2]
-            sage: m.exp()  # not tested, requires patched maxima                        # needs sage.libs.maxima
+            sage: m.exp()                       # not tested (requires patched maxima), needs sage.libs.maxima
             [e^2]
 
         Commuting matrices `m, n` have the property that
@@ -451,7 +456,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
         In this example we take the symbolic answer and make it
         numerical at the end::
 
-            sage: exp(matrix(SR, [[1.2, 5.6], [3,4]], sparse=True)).change_ring(RDF)  # rel tol 1e-15   # needs sage.libs.maxima
+            sage: exp(matrix(SR, [[1.2, 5.6], [3,4]], sparse=True)).change_ring(RDF)  # rel tol 1e-15                   # needs sage.libs.maxima
             [ 346.5574872980695  661.7345909344504]
             [354.50067371488416  677.4247827652946]
 
@@ -536,7 +541,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
         Test that :issue:`26427` is fixed::
 
             sage: M = matrix(SR, 7, 7, SR.var('a', 49), sparse=True)
-            sage: M.charpoly().degree()  # long time                                    # needs sage.libs.maxima
+            sage: M.charpoly().degree()         # long time                             # needs sage.libs.maxima
             7
         """
         cache_key = 'charpoly'

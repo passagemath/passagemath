@@ -130,9 +130,9 @@ def zeta__exact(n):
 
         sage: zeta__exact(4)                                                            # needs sage.symbolic
         1/90*pi^4
-        sage: zeta__exact(-3)                                                           # needs sage.sage.libs.flint
+        sage: zeta__exact(-3)                                                           # needs sage.libs.flint
         1/120
-        sage: zeta__exact(0)                                                            # needs sage.sage.libs.flint
+        sage: zeta__exact(0)                                                            # needs sage.libs.flint
         -1/2
         sage: zeta__exact(5)
         Traceback (most recent call last):

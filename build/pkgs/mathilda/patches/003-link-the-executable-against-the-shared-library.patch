@@ -1,6 +1,6 @@
 --- a/makefile
 +++ b/makefile
-@@ -315,16 +315,29 @@
+@@ -312,16 +312,29 @@
  #   -fPIC               a Cython/Python extension is a shared object, and on
  #                       Linux x86-64 non-PIC (or PIE) objects from libmathilda.a
  #                       cannot be linked into one ("recompile with -fPIC").
@@ -39,7 +39,7 @@
  endif
  # dladdr (src/loadmodule.c: library-relative module lookup) lives in libdl on
  # glibc < 2.34; on newer glibc libdl is an empty stub, so linking it is harmless.
-@@ -779,9 +792,6 @@
+@@ -776,9 +789,6 @@
  ld_uniq_last  = $(call ld_reverse,$(call ld_uniq_first,$(call ld_reverse,$(1))))
  LDFLAGS_DEDUP  = $(filter-out -l%,$(LDFLAGS)) $(call ld_uniq_last,$(filter -l%,$(LDFLAGS)))
  
@@ -49,8 +49,8 @@
  # ---------------------------------------------------------------------------
  # Static library for embedding the kernel in-process (mobile hosts, FFI tests).
  #
-@@ -810,16 +820,18 @@
- 	$(AR) rcs $@ $(LIB_OBJ)
+@@ -836,16 +846,18 @@
+ 	       echo "  find $(SRC_DIR) -name '*.o' -size 0 -delete; rm -f libmathilda.a && make libmathilda.a" >&2; exit 1; }
  
  # ---------------------------------------------------------------------------
 -# Shared library (issue #88): the same LIB_OBJ, linked as a shared object whose
@@ -77,7 +77,7 @@
  #
  # The library is linked against the same autodetected dependencies as the
  # executable, so a consumer needs only -lmathilda; a static consumer gets the
-@@ -837,7 +849,7 @@
+@@ -863,7 +875,7 @@
  else ifeq ($(BUILD_PLATFORM),Windows)
    SHLIB          = libmathilda.dll
    SHLIB_IMPLIB   = libmathilda.dll.a
@@ -86,7 +86,7 @@
  else
    SHLIB          = libmathilda.so.$(SHLIB_ABI)
    SHLIB_DEVLINK  = libmathilda.so
-@@ -854,6 +866,33 @@
+@@ -888,6 +900,33 @@
  
  lib: libmathilda.a $(SHLIB)
  

@@ -463,7 +463,7 @@ class EllipticCurveHom_frobenius(EllipticCurveHom):
             True
             sage: f * f.dual() == EllipticCurveHom_scalar(f.codomain(), p**n)           # needs sage.symbolic
             True
-            sage: f.dual().dual() == f  # known bug -- broken in characteristic 2,3     # needs sage.symbolic
+            sage: f.dual().dual() == f  # broken in characteristic 2,3  # known bug, needs sage.symbolic
             True
             sage: p in (2,3) or f.dual().dual() == f                                    # needs sage.symbolic
             True

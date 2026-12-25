@@ -7,7 +7,7 @@ EXAMPLES: We illustrate each of the calculus functional functions.
 
 ::
 
-    sage: simplify(x - x)
+    sage: simplify(x - x)                                                               # needs sage.calculus
     0
     sage: a = var('a')
     sage: derivative(x^a + sin(x), x)
@@ -16,13 +16,13 @@ EXAMPLES: We illustrate each of the calculus functional functions.
     a*x^(a - 1) + cos(x)
     sage: derivative(x^a + sin(x), x)
     a*x^(a - 1) + cos(x)
-    sage: integral(a*x*sin(x), x)
+    sage: integral(a*x*sin(x), x)                                                       # needs sage.calculus
     -(x*cos(x) - sin(x))*a
-    sage: integrate(a*x*sin(x), x)
+    sage: integrate(a*x*sin(x), x)                                                      # needs sage.calculus
     -(x*cos(x) - sin(x))*a
-    sage: limit(a*sin(x)/x, x=0)
+    sage: limit(a*sin(x)/x, x=0)                                                        # needs sage.libs.maxima
     a
-    sage: taylor(a*sin(x)/x, x, 0, 4)
+    sage: taylor(a*sin(x)/x, x, 0, 4)                                                   # needs sage.libs.maxima
     1/120*a*x^4 - 1/6*a*x^2 + a
     sage: expand((x - a)^3)
     -a^3 + 3*a^2*x - 3*a*x^2 + x^3
@@ -42,7 +42,7 @@ def simplify(f, algorithm=None, **kwds):
 
     We simplify the expression `i + x - x`::
 
-        sage: f = I + x - x; simplify(f)
+        sage: f = I + x - x; simplify(f)                                                # needs sage.calculus
         I
 
     In fact, printing `f` yields the same thing - i.e., the
@@ -52,7 +52,7 @@ def simplify(f, algorithm=None, **kwds):
 
         sage: x, t = var("x, t")
         sage: ex = 1/2*I*x + 1/2*I*sqrt(x^2 - 1) + 1/2/(I*x + I*sqrt(x^2 - 1))
-        sage: simplify(ex)
+        sage: simplify(ex)                                                              # needs sage.libs.maxima
         1/2*I*x + 1/2*I*sqrt(x^2 - 1) + 1/(2*I*x + 2*I*sqrt(x^2 - 1))
         sage: simplify(ex, algorithm='giac')  # needs giac
         I*sqrt(x^2 - 1)
@@ -146,18 +146,18 @@ def derivative(f, *args, **kwds):
         sage: M = Manifold(2, 'M')
         sage: X.<x,y> = M.chart()
         sage: f = M.scalar_field(x^2*y, name='f')
-        sage: derivative(f)
+        sage: derivative(f)                                                             # needs sage.libs.maxima
         1-form df on the 2-dimensional differentiable manifold M
-        sage: derivative(f).display()
+        sage: derivative(f).display()                                                   # needs sage.libs.maxima
         df = 2*x*y dx + x^2 dy
 
     We differentiate a differentiable form, getting its exterior derivative::
 
-        sage: a = M.one_form(-y, x, name='a'); a.display()
+        sage: a = M.one_form(-y, x, name='a'); a.display()                              # needs sage.libs.maxima
         a = -y dx + x dy
-        sage: derivative(a)
+        sage: derivative(a)                                                             # needs sage.libs.maxima
         2-form da on the 2-dimensional differentiable manifold M
-        sage: derivative(a).display()
+        sage: derivative(a).display()                                                   # needs sage.libs.maxima
         da = 2 dx∧dy
     """
     try:
@@ -179,17 +179,17 @@ def integral(f, *args, **kwds):
 
     EXAMPLES::
 
-        sage: integral(sin(x), x)
+        sage: integral(sin(x), x)                                                       # needs sage.calculus
         -cos(x)
-        sage: integral(sin(x)^2, x, pi, 123*pi/2)
+        sage: integral(sin(x)^2, x, pi, 123*pi/2)                                       # needs sage.calculus
         121/4*pi
-        sage: integral( sin(x), x, 0, pi)
+        sage: integral( sin(x), x, 0, pi)                                               # needs sage.calculus
         2
 
     We integrate a symbolic function::
 
         sage: f(x,y,z) = x*y/z + sin(z)
-        sage: integral(f, z)
+        sage: integral(f, z)                                                            # needs sage.calculus
         (x, y, z) |--> x*y*log(z) - cos(z)
 
     ::
@@ -197,18 +197,18 @@ def integral(f, *args, **kwds):
         sage: var('a,b')
         (a, b)
         sage: assume(b-a>0)
-        sage: integral( sin(x), x, a, b)
+        sage: integral( sin(x), x, a, b)                                                # needs sage.calculus
         cos(a) - cos(b)
         sage: forget()
 
     ::
 
-        sage: integral(x/(x^3-1), x)
+        sage: integral(x/(x^3-1), x)                                                    # needs sage.calculus
         1/3*sqrt(3)*arctan(1/3*sqrt(3)*(2*x + 1)) - 1/6*log(x^2 + x + 1) + 1/3*log(x - 1)
 
     ::
 
-        sage: integral( exp(-x^2), x )
+        sage: integral( exp(-x^2), x )                                                  # needs sage.calculus
         1/2*sqrt(pi)*erf(x)
 
     We define the Gaussian, plot and integrate it numerically and
@@ -219,7 +219,7 @@ def integral(f, *args, **kwds):
         sage: P.show(ymin=0, ymax=0.4)                                                  # needs sage.plot
         sage: numerical_integral(f, -4, 4)                    # random output
         (0.99993665751633376, 1.1101527003413533e-14)
-        sage: integrate(f, x)
+        sage: integrate(f, x)                                                           # needs sage.calculus
         x |--> 1/2*erf(1/2*sqrt(2)*x)
 
     You can have Sage calculate multiple integrals. For example,
@@ -227,9 +227,9 @@ def integral(f, *args, **kwds):
     lines `x=y`, `x=1`, and `y=0`. We find the
     value of the integral on this region using the command::
 
-        sage: area = integral(integral(exp(y^2),x,0,y),y,0,1); area
+        sage: area = integral(integral(exp(y^2),x,0,y),y,0,1); area                     # needs sage.calculus
         1/2*e - 1/2
-        sage: float(area)
+        sage: float(area)                                                               # needs sage.calculus
         0.859140914229522...
 
     We compute the line integral of `\sin(x)` along the arc of
@@ -239,7 +239,7 @@ def integral(f, *args, **kwds):
         sage: t = var('t')
         sage: x, y = t^4, t
         sage: dx, dy = diff(x,t), diff(y,t)
-        sage: integral(sin(x)*dx, t,-1, 1)
+        sage: integral(sin(x)*dx, t,-1, 1)                                              # needs sage.calculus
         0
         sage: restore('x,y')   # restore the symbolic variables x and y
 
@@ -250,33 +250,33 @@ def integral(f, *args, **kwds):
 
     and its value::
 
-        sage: integral( exp(-x^2)*ln(x), x, 0, oo)
+        sage: integral( exp(-x^2)*ln(x), x, 0, oo)                                      # needs sage.libs.maxima
         -1/4*sqrt(pi)*(euler_gamma + 2*log(2))
 
     This definite integral is easy::
 
-        sage: integral( ln(x)/x, x, 1, 2)
+        sage: integral( ln(x)/x, x, 1, 2)                                               # needs sage.calculus
         1/2*log(2)^2
 
     Sage cannot do this elliptic integral (yet)::
 
-        sage: integral(1/sqrt(2*t^4 - 3*t^2 - 2), t, 2, 3)
+        sage: integral(1/sqrt(2*t^4 - 3*t^2 - 2), t, 2, 3)                              # needs sage.libs.maxima
         integrate(1/(sqrt(2*t^2 + 1)*sqrt(t^2 - 2)), t, 2, 3)
 
     A double integral::
 
         sage: y = var('y')
-        sage: integral(integral(x*y^2, x, 0, y), y, -2, 2)
+        sage: integral(integral(x*y^2, x, 0, y), y, -2, 2)                              # needs sage.calculus
         32/5
 
     This illustrates using assumptions::
 
-        sage: integral(abs(x), x, 0, 5)
+        sage: integral(abs(x), x, 0, 5)                                                 # needs sage.calculus
         25/2
         sage: a = var("a")
-        sage: integral(abs(x), x, 0, a)
+        sage: integral(abs(x), x, 0, a)                                                 # needs sage.libs.maxima
         1/2*a*abs(a)
-        sage: integral(abs(x)*x, x, 0, a)
+        sage: integral(abs(x)*x, x, 0, a)                                               # needs sage.libs.maxima
         Traceback (most recent call last):
         ...
         ValueError: Computation failed since Maxima requested additional
@@ -285,28 +285,28 @@ def integral(f, *args, **kwds):
         see `assume?` for more details)
         Is a positive, negative or zero?
         sage: assume(a>0)
-        sage: integral(abs(x)*x, x, 0, a)
+        sage: integral(abs(x)*x, x, 0, a)                                               # needs sage.libs.maxima
         1/3*a^3
         sage: forget()      # forget the assumptions.
 
     We integrate and differentiate a huge mess::
 
         sage: f = (x^2-1+3*(1+x^2)^(1/3))/(1+x^2)^(2/3)*x/(x^2+2)^2
-        sage: g = integral(f, x)
-        sage: h = f - diff(g, x)
+        sage: g = integral(f, x)                                                        # needs sage.calculus
+        sage: h = f - diff(g, x)                                                        # needs sage.calculus
 
     ::
 
-        sage: [float(h(x=i)) for i in range(5)] #random
+        sage: [float(h(x=i)) for i in range(5)]  #random                                # needs sage.calculus
 
         [0.0,
          -1.1102230246251565e-16,
          -5.5511151231257827e-17,
          -5.5511151231257827e-17,
          -6.9388939039072284e-17]
-        sage: h.factor()
+        sage: h.factor()                                                                # needs sage.calculus sage.libs.maxima
         0
-        sage: bool(h == 0)
+        sage: bool(h == 0)                                                              # needs sage.calculus sage.libs.maxima
         True
     """
     try:
@@ -351,6 +351,7 @@ def limit(f, dir=None, taylor=False, **argv):
 
     EXAMPLES::
 
+        sage: # needs sage.calculus
         sage: limit(sin(x)/x, x=0)
         1
         sage: limit(exp(x), x=oo)
@@ -366,7 +367,7 @@ def limit(f, dir=None, taylor=False, **argv):
 
     Sage does not know how to do this limit, so it returns it unevaluated::
 
-        sage: lim(zeta(x)-1/(x-1), x, 1)
+        sage: lim(zeta(x)-1/(x-1), x, 1)                                                # needs sage.libs.maxima
         limit(-1/(x - 1) + zeta(x), x, 1)
     """
     if not isinstance(f, Expression):
@@ -398,22 +399,22 @@ def taylor(f, *args):
 
         sage: var('x,k,n')
         (x, k, n)
-        sage: taylor (sqrt (1 - k^2*sin(x)^2), x, 0, 6)
+        sage: taylor (sqrt (1 - k^2*sin(x)^2), x, 0, 6)                                 # needs sage.libs.maxima
         -1/720*(45*k^6 - 60*k^4 + 16*k^2)*x^6 - 1/24*(3*k^4 - 4*k^2)*x^4 - 1/2*k^2*x^2 + 1
 
     ::
 
-        sage: taylor ((x + 1)^n, x, 0, 4)
+        sage: taylor ((x + 1)^n, x, 0, 4)                                               # needs sage.libs.maxima
         1/24*(n^4 - 6*n^3 + 11*n^2 - 6*n)*x^4 + 1/6*(n^3 - 3*n^2 + 2*n)*x^3 + 1/2*(n^2 - n)*x^2 + n*x + 1
 
     ::
 
-        sage: taylor ((x + 1)^n, x, 0, 4)
+        sage: taylor ((x + 1)^n, x, 0, 4)                                               # needs sage.libs.maxima
         1/24*(n^4 - 6*n^3 + 11*n^2 - 6*n)*x^4 + 1/6*(n^3 - 3*n^2 + 2*n)*x^3 + 1/2*(n^2 - n)*x^2 + n*x + 1
 
     Taylor polynomial in two variables::
 
-        sage: x,y=var('x y'); taylor(x*y^3,(x,1),(y,-1),4)
+        sage: x,y=var('x y'); taylor(x*y^3,(x,1),(y,-1),4)                              # needs sage.libs.maxima
         (x - 1)*(y + 1)^3 - 3*(x - 1)*(y + 1)^2 + (y + 1)^3 + 3*(x - 1)*(y + 1) - 3*(y + 1)^2 - x + 3*y + 3
     """
     if not isinstance(f, Expression):

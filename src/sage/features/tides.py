@@ -15,10 +15,11 @@ Feature for testing the presence of the TIDES runtime library.
 import os
 from pathlib import Path
 
-from . import Feature, FeatureTestResult
+from . import Feature, FeatureTestResult, PythonModule
+from .join_feature import JoinFeature
 
 
-class Tides(Feature):
+class TidesRuntime(Feature):
     r"""
     A :class:`~sage.features.Feature` describing the presence of the
     :ref:`TIDES <spkg_tides>` headers and static library.
@@ -39,7 +40,7 @@ class Tides(Feature):
         """
         Feature.__init__(
             self,
-            "tides",
+            "tides_runtime",
             spkg="tides",
             url="https://github.com/joang/tides",
         )
@@ -88,4 +89,8 @@ class Tides(Feature):
 
 
 def all_features():
-    return [Tides()]
+    return [JoinFeature("tides",
+                        (TidesRuntime(),
+                         PythonModule('sage.calculus.tides'),
+                         PythonModule('sage.interfaces.tides')),
+                        spkg='sagemath_tides', type='optional')]

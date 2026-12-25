@@ -39,7 +39,7 @@ test = [
      SPKG_INSTALL_REQUIRES_sagemath_modules
 ]
 primecountpy = [
-    SPKG_INSTALL_REQUIRES_primecountpy
+    SPKG_INSTALL_REQUIRES_sagemath_primesieve_primecount
 ]
 
 [tool.setuptools]

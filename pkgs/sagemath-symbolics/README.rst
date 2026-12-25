@@ -147,7 +147,7 @@ Available as extras, from other distributions
 
 ``pip install "passagemath-symbolics[primecount]"``
  `Prime counting function <https://passagemath.org/docs/latest/html/en/reference/functions/sage/functions/prime_pi.html>`_
- implementation `primecount <https://passagemath.org/docs/latest/html/en/reference/spkg/primecount.html>`_, via `primecountpy <https://passagemath.org/docs/latest/html/en/reference/spkg/primecountpy.html>`_
+ implementation `primecount <https://passagemath.org/docs/latest/html/en/reference/spkg/primecount.html>`_, via `passagemath-primesieve-primecount <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_primesieve_primecount.html>`_
 
 ``pip install "passagemath-symbolics[singular]"``
  Computer algebra system `Singular <https://passagemath.org/docs/latest/html/en/reference/spkg/singular.html>`_ via `passagemath-singular <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_singular.html>`_
@@ -158,8 +158,11 @@ Available as extras, from other distributions
 ``pip install "passagemath-symbolics[tides]"``
  High-precision integration of ODEs with `TIDES <https://passagemath.org/docs/latest/html/en/reference/spkg/tides.html>`_ via `passagemath-tides <https://passagemath.org/docs/latest/html/en/reference/spkg/sagemath_tides.html>`_
 
-``pip install "passagemath-symbolics[standard]"``
- All libraries for symbolics that are included in a standard installation of Sage: Maxima, primecount, Singular
+``pip install "passagemath-symbolics[calculus]"``
+ Calculus, provided either by Maxima or Mathilda, depending on the platform.
 
 ``pip install "passagemath-symbolics[plot]"``
  Plotting facilities
+
+``pip install "passagemath-symbolics[standard]"``
+ All libraries for symbolics that are included in a standard installation of Sage: Maxima, primecount, Singular

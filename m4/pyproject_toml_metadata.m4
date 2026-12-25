@@ -141,6 +141,7 @@ passagemath-plantri = { workspace = true }
 passagemath-plot = { workspace = true }
 passagemath-polyhedra = { workspace = true }
 passagemath-polymake = { workspace = true }
+passagemath-primesieve-primecount = { workspace = true }
 passagemath-qepcad = { workspace = true }
 passagemath-rankwidth = { workspace = true }
 passagemath-repl = { workspace = true }

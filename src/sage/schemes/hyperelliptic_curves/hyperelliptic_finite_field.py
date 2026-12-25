@@ -393,7 +393,7 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
             x^8 + 281*x^7 + 55939*x^6 + 14144175*x^5 + 3156455369*x^4 + 707194605825*x^3
             + 139841906155939*x^2 + 35122892542149719*x + 6249500014999800001
             sage: H = HyperellipticCurve(t^15 + t^5 + 1)
-            sage: H.frobenius_polynomial(algorithm='matrix')  # long time, 8s on a Corei7   # needs sage.libs.ntl sage.libs.linbox
+            sage: H.frobenius_polynomial(algorithm='matrix')    # long time (8s on a Corei7), needs sage.libs.linbox sage.libs.ntl
             x^14 - 76*x^13 + 220846*x^12 - 12984372*x^11 + 24374326657*x^10 - 1203243210304*x^9
             + 1770558798515792*x^8 - 74401511415210496*x^7 + 88526169366991084208*x^6
             - 3007987702642212810304*x^5 + 3046608028331197124223343*x^4
@@ -1189,9 +1189,9 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
             sage: K = GF(2**31-1)
             sage: R.<t> = PolynomialRing(K)
             sage: H = HyperellipticCurve(t^5 + 3*t + 5)
-            sage: H.count_points() # long time, 2.4 sec on a Corei7                     # needs sage.libs.ntl sage.libs.linbox
+            sage: H.count_points()              # long time (2.4 sec on a Corei7), needs sage.libs.linbox sage.libs.ntl
             [2147464821]
-            sage: H.count_points(n=2) # long time, 30s on a Corei7                      # needs sage.libs.ntl sage.libs.linbox
+            sage: H.count_points(n=2)           # long time (30s on a Corei7)           # needs sage.libs.linbox sage.libs.ntl
             [2147464821, 4611686018988310237]
 
             sage: K = GF(2**7-1)

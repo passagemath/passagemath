@@ -332,6 +332,7 @@ class ode_solver():
     After executing the above block of code you can do the
     following::
 
+        sage: # needs sage.misc.cython
         sage: T = ode_solver()
         sage: T.algorithm = "bsimp"
         sage: vander = van_der_pol()

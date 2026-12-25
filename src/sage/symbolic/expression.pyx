@@ -151,7 +151,7 @@ Test if :issue:`24883` is fixed::
 
 Test that :issue:`20784` is fixed (equations should stay unevaluated)::
 
-    sage: limit(1/x, x=0) == unsigned_infinity
+    sage: limit(1/x, x=0) == unsigned_infinity                                          # needs sage.calculus
     Infinity == Infinity
     sage: SR(unsigned_infinity) == unsigned_infinity
     Infinity == Infinity
@@ -1013,9 +1013,9 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: i = var('i')
-            sage: f = integral(exp(x + x^2)/(x+1), x)
+            sage: f = integral(exp(x + x^2)/(x+1), x)                                   # needs sage.calculus
             ...
-            sage: f._sympy_character_art(False)                                         # needs sympy
+            sage: f._sympy_character_art(False)                                         # needs sympy sage.calculus
             '  /          \n |           \n |   2       \n |  x  + x   \n | e...'
         """
         from sympy import pretty, sympify
@@ -1037,13 +1037,13 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: i = var('i')
-            sage: ascii_art(sum(i^2/pi*x^i, i, 0, oo))                                  # needs sympy
+            sage: ascii_art(sum(i^2/pi*x^i, i, 0, oo))                                  # needs sympy sage.libs.maxima
                           2
                          x  + x
             -------------------------------
                   3         2
             - pi*x  + 3*pi*x  - 3*pi*x + pi
-            sage: ascii_art(integral(exp(x + x^2)/(x+1), x))                            # needs sympy
+            sage: ascii_art(integral(exp(x + x^2)/(x+1), x))                            # needs sympy sage.calculus
               /
              |
              |   2
@@ -1066,13 +1066,13 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: i = var('i')
-            sage: unicode_art(sum(i^2/pi*x^i, i, 0, oo))                                # needs sympy
+            sage: unicode_art(sum(i^2/pi*x^i, i, 0, oo))                                # needs sympy sage.libs.maxima
                         2
                        x  + x
             ───────────────────────────
                  3        2
             - π⋅x  + 3⋅π⋅x  - 3⋅π⋅x + π
-            sage: unicode_art(integral(exp(x + x^2)/(x+1), x))                          # needs sympy
+            sage: unicode_art(integral(exp(x + x^2)/(x+1), x))                          # needs sympy sage.calculus
             ⌠
             ⎮   2
             ⎮  x  + x
@@ -1131,8 +1131,10 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f = sin(e + 2)
-            sage: f._interface_(sage.calculus.calculus.maxima)
+            sage: f._interface_(sage.calculus.calculus.maxima)                          # needs sage.libs.maxima
             sin(%e+2)
+            sage: f._interface_(mathilda)                                               # needs sage.libs.mathilda
+            Sin[2 + E]
         """
         if is_a_constant(self._gobj):
             return self.pyobject()._interface_(I)
@@ -1143,9 +1145,13 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f = sin(e + 2)
-            sage: f._maxima_()
+            sage: f._maxima_()                                                          # needs sage.libs.maxima
             sin(%e+2)
-            sage: _.parent() is sage.calculus.calculus.maxima
+            sage: _.parent() is sage.calculus.calculus.maxima                           # needs sage.libs.maxima
+            True
+            sage: f._mathilda_()                                                        # needs sage.libs.mathilda
+            Sin[2 + E]
+            sage: _.parent() is sage.interfaces.mathilda.mathilda                       # needs sage.libs.mathilda
             True
 
         TESTS:
@@ -1153,8 +1159,10 @@ cdef class Expression(Expression_abc):
         We test that unicode characters are handled correctly
         :issue:`30122`::
 
-            sage: var('ξ')._maxima_()
+            sage: var('ξ')._maxima_()                                                   # needs sage.libs.maxima
             _SAGE_VAR_ξ
+            sage: var('ξ')._mathilda_()                                                 # needs sage.libs.mathilda
+            ξ
         """
         if session is None:
             # This chooses the Maxima interface used by calculus
@@ -1169,8 +1177,10 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: a = (pi + 2).sin()
-            sage: a._maxima_init_()
+            sage: a._maxima_init_()                                                     # needs sage.libs.maxima
             'sin((%pi)+(2))'
+            sage: a._mathilda_init_()                                                   # needs sage.libs.mathilda
+            'Sin[(Pi)+(2)]'
 
             sage: a = (pi + 2).sin()
             sage: a._maple_init_()
@@ -1189,12 +1199,18 @@ cdef class Expression(Expression_abc):
         Check if complex numbers are converted to Maxima correctly
         :issue:`7557`::
 
-            sage: SR(1.5*I)._maxima_init_()
+            sage: SR(1.5*I)._maxima_init_()                                             # needs sage.libs.maxima
             '1.5000000000000000*%i'
-            sage: SR(CC.0)._maxima_init_()
+            sage: SR(CC.0)._maxima_init_()                                              # needs sage.libs.maxima
             '1.0000000000000000*%i'
-            sage: SR(CDF.0)._maxima_init_()
+            sage: SR(CDF.0)._maxima_init_()                                             # needs sage.libs.maxima
             '1.0000000000000000*%i'
+            sage: SR(1.5*I)._mathilda_init_()                                           # needs sage.libs.mathilda
+            '1.5000000000000000*I'
+            sage: SR(CC.0)._mathilda_init_()                                            # needs sage.libs.mathilda
+            '1.0000000000000000*I'
+            sage: SR(CDF.0)._mathilda_init_()                                           # needs sage.libs.mathilda
+            '1.0000000000000000*I'
         """
         from sage.symbolic.expression_conversions import InterfaceInit
         return InterfaceInit(I)(self)
@@ -1210,7 +1226,7 @@ cdef class Expression(Expression_abc):
 
         EXAMPLES::
 
-            sage: (pi + 2*sin(x))._mathilda_init_()                                     # needs sage.symbolic
+            sage: (pi + 2*sin(x))._mathilda_init_()
             '(Pi)+((Sin[x])*(2))'
         """
         return self._mathematica_init_()
@@ -1475,7 +1491,7 @@ cdef class Expression(Expression_abc):
             True
             sage: int(SR(10^100)) == 10^100
             True
-            sage: int(SR(10^100-10^-100)) == 10^100 - 1
+            sage: int(SR(10^100-10^-100)) == 10^100 - 1                                 # needs sage.libs.maxima
             True
             sage: int(sqrt(-3))
             Traceback (most recent call last):
@@ -2290,14 +2306,14 @@ cdef class Expression(Expression_abc):
 
         ::
 
-            sage: bool(x > 0)
+            sage: bool(x > 0)                                                           # needs sage.libs.maxima
             True
-            sage: bool(x < 0)
+            sage: bool(x < 0)                                                           # needs sage.libs.maxima
             False
 
         This may or may not be True, so ``bool`` returns False::
 
-            sage: bool(x > 3)
+            sage: bool(x > 3)                                                           # needs sage.libs.maxima
             False
 
         If you make inconsistent or meaningless assumptions,
@@ -2305,11 +2321,11 @@ cdef class Expression(Expression_abc):
 
             sage: forget()
             sage: assume(x<0)
-            sage: assume(x>0)
+            sage: assume(x>0)                                                           # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: Assumption is inconsistent
-            sage: assumptions()
+            sage: assumptions()                                                         # needs sage.libs.maxima
             [x < 0]
             sage: forget()
 
@@ -2317,7 +2333,7 @@ cdef class Expression(Expression_abc):
 
             sage: v,c = var('v,c')
             sage: assume(c != 0)
-            sage: integral((1+v^2/c^2)^3/(1-v^2/c^2)^(3/2),v)
+            sage: integral((1+v^2/c^2)^3/(1-v^2/c^2)^(3/2),v)                           # needs sage.libs.maxima
             -75/8*sqrt(c^2)*arcsin(sqrt(c^2)*v/c^2) + 83/8*v/sqrt(-v^2/c^2 + 1) - 17/8*v^3/(c^2*sqrt(-v^2/c^2 + 1)) - 1/4*v^5/(c^4*sqrt(-v^2/c^2 + 1))
             sage: forget()
         """
@@ -2362,17 +2378,17 @@ cdef class Expression(Expression_abc):
             sage: forget()
             sage: n = var('n')
             sage: foo = sin((-1)*n*pi)
-            sage: foo.simplify()
+            sage: foo.simplify()                                                        # needs sage.calculus
             -sin(pi*n)
             sage: assume(n, 'odd')
             sage: assumptions()
             [n is odd]
-            sage: foo.simplify()
+            sage: foo.simplify()                                                        # needs sage.calculus
             0
             sage: forget(n, 'odd')
-            sage: assumptions()
+            sage: assumptions()                                                         # needs sage.libs.maxima
             []
-            sage: foo.simplify()
+            sage: foo.simplify()                                                        # needs sage.libs.maxima
             -sin(pi*n)
         """
         from sage.symbolic.assumptions import _assumptions
@@ -2399,7 +2415,7 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f = x+2 > sqrt(3)
-            sage: f._maxima_init_assume_()
+            sage: f._maxima_init_assume_()                                              # needs sage.libs.maxima
             '((_SAGE_VAR_x)+(2))>((3)^(1/2))'
         """
         from sage.calculus.calculus import maxima
@@ -2420,12 +2436,12 @@ cdef class Expression(Expression_abc):
         TESTS::
 
             sage: x = var('x')
-            sage: x._assume_str()
+            sage: x._assume_str()                                                       # needs sage.libs.maxima
             '_SAGE_VAR_x'
             sage: y = function('y')(x)
             sage: y._assume_str()
             'y'
-            sage: abs(x)._assume_str()
+            sage: abs(x)._assume_str()                                                  # needs sage.libs.maxima
             'abs(_SAGE_VAR_x)'
         """
         # if this is a function with a single argument which is a symbol, i.e.
@@ -2938,7 +2954,7 @@ cdef class Expression(Expression_abc):
         Check if we can handle derivatives. :issue:`6523`::
 
             sage: f(x) = function('f')(x)
-            sage: f(x).diff(x).is_zero()
+            sage: f(x).diff(x).is_zero()                                                # needs sage.libs.maxima
             False
 
         Check if :issue:`11352` is fixed::
@@ -3248,15 +3264,15 @@ cdef class Expression(Expression_abc):
             sage: t = pi + (pi - 1)*pi - pi^2
             sage: t.is_trivial_zero()
             False
-            sage: t.is_zero()
+            sage: t.is_zero()                                                           # needs sage.libs.maxima
             True
             sage: t = pi + x*pi + (pi - 1 - x)*pi - pi^2
-            sage: t.is_zero()
+            sage: t.is_zero()                                                           # needs sage.libs.maxima
             True
             sage: u = sin(x)^2 + cos(x)^2 - 1
             sage: u.is_trivial_zero()
             False
-            sage: u.is_zero()
+            sage: u.is_zero()                                                           # needs sage.libs.maxima
             True
         """
         return self._gobj.is_zero()
@@ -3282,11 +3298,11 @@ cdef class Expression(Expression_abc):
 
             sage: k = var('k')
             sage: pol = 1/(k-1) - 1/k - 1/k/(k-1)
-            sage: pol.is_zero()
+            sage: pol.is_zero()                                                         # needs sage.libs.maxima
             True
 
             sage: f = sin(x)^2 + cos(x)^2 - 1
-            sage: f.is_zero()
+            sage: f.is_zero()                                                           # needs sage.libs.maxima
             True
 
         TESTS:
@@ -3295,7 +3311,7 @@ cdef class Expression(Expression_abc):
         for symbolic relations::
 
             sage: x = var('x')
-            sage: assert((x-1)^2 == x^2 - 2*x + 1)
+            sage: assert((x-1)^2 == x^2 - 2*x + 1)                                      # needs sage.libs.maxima
             sage: assert(((x-1)^2 == x^2 - 2*x + 1).expand())
             sage: assert(not ((x-1)^2 == x^2 - 2*x + 3).expand())
             sage: assert(2 + x < 3 + x)
@@ -3315,19 +3331,19 @@ cdef class Expression(Expression_abc):
 
             sage: x, y, z = var('x, y, z')
             sage: assume(x >= y, y >= z, z >= x)
-            sage: assert(x == z)
-            sage: assert(not z < x)
-            sage: assert(not z > y)
-            sage: assert(y == z)
-            sage: assert(y <= z)
+            sage: assert(x == z)                                                        # needs sage.libs.maxima
+            sage: assert(not z < x)                                                     # needs sage.libs.maxima
+            sage: assert(not z > y)                                                     # needs sage.libs.maxima
+            sage: assert(y == z)                                                        # needs sage.libs.maxima
+            sage: assert(y <= z)                                                        # needs sage.libs.maxima
             sage: forget()
             sage: assume(x >= 1, x <= 1)
-            sage: assert(x == 1)
-            sage: assert(not x != 1)
-            sage: assert(not x > 1)
+            sage: assert(x == 1)                                                        # needs sage.libs.maxima
+            sage: assert(not x != 1)                                                    # needs sage.libs.maxima
+            sage: assert(not x > 1)                                                     # needs sage.libs.maxima
             sage: forget()
             sage: assume(x > 0)
-            sage: assert(not x == 0)
+            sage: assert(not x == 0)                                                    # needs sage.libs.maxima
             sage: assert(x != 0)
 
         We cannot return undecidable or throw an exception
@@ -3336,11 +3352,11 @@ cdef class Expression(Expression_abc):
 
         ::
 
-            sage: assert(not x == 1)
+            sage: assert(not x == 1)                                                    # needs sage.libs.maxima
             sage: forget()
             sage: assume(x>y)
-            sage: assert(not x==y)
-            sage: assert(x != y) # The same comment as above applies here as well
+            sage: assert(not x==y)                                                      # needs sage.libs.maxima
+            sage: assert(x != y)  # The same comment as above applies here as well      # needs sage.libs.maxima
             sage: forget()
 
         Comparisons of infinities::
@@ -3360,12 +3376,12 @@ cdef class Expression(Expression_abc):
             sage: assume(a, 'integer')
             sage: assume(x, 'integer')
             sage: expr = a^(4*x) - (a^4)^x
-            sage: expr.is_zero()
+            sage: expr.is_zero()                                                        # needs sage.libs.maxima
             True
             sage: forget()
             sage: assume(a, 'complex')
             sage: assume(x, 'complex')
-            sage: expr.is_zero()
+            sage: expr.is_zero()                                                        # needs sage.libs.maxima
             False
             sage: forget()
 
@@ -3404,7 +3420,7 @@ cdef class Expression(Expression_abc):
         Check that :issue:`22857` is fixed::
 
             sage: a, b = var('a b', domain='positive')
-            sage: bool((a-b)*b == 0)
+            sage: bool((a-b)*b == 0)                                                    # needs sage.libs.maxima
             False
 
         Check that :issue:`24658` is fixed::
@@ -3415,7 +3431,7 @@ cdef class Expression(Expression_abc):
 
         Check that :issue:`34341` is fixed::
 
-            sage: bool(x^2 + 2*x + 1 != (x + 1)^2)
+            sage: bool(x^2 + 2*x + 1 != (x + 1)^2)                                      # needs sage.libs.maxima
             False
 
         Check that :issue:`16031` is fixed::
@@ -3430,13 +3446,13 @@ cdef class Expression(Expression_abc):
             sage: bool(y != 0)
             True
             sage: y = SR.var("y", domain="real")
-            sage: bool(y != 0)
+            sage: bool(y != 0)                                                          # needs sage.libs.maxima
             True
             sage: z = SR.var("z", domain="complex")
-            sage: bool(z != 0)
+            sage: bool(z != 0)                                                          # needs sage.libs.maxima
             True
             sage: z = SR.var("z", domain="integer")
-            sage: bool(z != 0)
+            sage: bool(z != 0)                                                          # needs sage.libs.maxima
             True
         """
         if self.is_relational():
@@ -3731,7 +3747,7 @@ cdef class Expression(Expression_abc):
             sage: (x<=3).contradicts(x==3)
             False
             sage: y = var('y')
-            sage: (x<y).contradicts(x==30)
+            sage: (x<y).contradicts(x==30)                                              # needs sage.libs.maxima
             False
             sage: (x<y).contradicts({x: 30, y: 20})
             True
@@ -4426,7 +4442,7 @@ cdef class Expression(Expression_abc):
 
         Check that :issue:`23921` is resolved::
 
-            sage: # needs sage.graphs
+            sage: # needs sage.graphs sage.libs.maxima
             sage: assume(SR.an_element() > 0)
             sage: A.<n> = AsymptoticRing('(SR_+)^n * n^SR', SR)
             sage: elem = SR(2)^n
@@ -4457,9 +4473,9 @@ cdef class Expression(Expression_abc):
             sage: d = 2*(pi*(beta^2 + 1)*L*R^2*q + pi*L*R*beta*gamma*q + pi*L*beta)*G*f^2
             sage: e = (-2*I*pi*L*R^2*beta*gamma*q - 2*I*pi*(beta^2*q + beta)*L*R)*G*f
             sage: expr = a / ((b + c + d + e)*n)
-            sage: R = ((sqrt(expr.real()^2 + expr.imag()^2).factor())^2).factor()
+            sage: R = ((sqrt(expr.real()^2 + expr.imag()^2).factor())^2).factor()       # needs sage.libs.maxima
             sage: Rs = R.subs(f = 2*beta)
-            sage: len(str(Rs))
+            sage: len(str(Rs))                                                          # needs sage.libs.maxima
             520
         """
         cdef Expression nexp = <Expression>other
@@ -4573,7 +4589,7 @@ cdef class Expression(Expression_abc):
             sage: f = ((x^2+1)/(x^2-1))^(1/4)
             sage: g = derivative(f, x); g # this is a complex expression
             -1/2*((x^2 + 1)*x/(x^2 - 1)^2 - x/(x^2 - 1))/((x^2 + 1)/(x^2 - 1))^(3/4)
-            sage: g.factor()
+            sage: g.factor()                                                            # needs sage.libs.maxima
             -x/((x + 1)^2*(x - 1)^2*((x^2 + 1)/(x^2 - 1))^(3/4))
 
         ::
@@ -4872,11 +4888,13 @@ cdef class Expression(Expression_abc):
 
         Try different algorithms::
 
-            sage: ((1 - x)^-x).series(x, 8, algorithm="maxima")
+            sage: ((1 - x)^-x).series(x, 8, algorithm="maxima")                         # needs sage.libs.maxima
+            1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
+            sage: ((1 - x)^-x).series(x, 8, algorithm='mathilda')                       # needs sage.libs.mathilda
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
             sage: ((1 - x)^-x).series(x, 8, algorithm="ginac")
             1 + 1*x^2 + 1/2*x^3 + 5/6*x^4 + 3/4*x^5 + 33/40*x^6 + 5/6*x^7 + Order(x^8)
-            sage: sin(x).series(x, 6, algorithm="mathilda")                              # needs sage.libs.mathilda
+            sage: sin(x).series(x, 6, algorithm="mathilda")                             # needs sage.libs.mathilda
             1*x + (-1/6)*x^3 + 1/120*x^5 + Order(x^6)
 
         ``algorithm="maxima"`` requires Maxima; it is not replaced by Mathilda,
@@ -4971,7 +4989,7 @@ cdef class Expression(Expression_abc):
             1
             sage: var('q, n, z')
             (q, n, z)
-            sage: (-z^(-n-1)/(1-z/q)^2).residue(z == q).simplify_full()
+            sage: (-z^(-n-1)/(1-z/q)^2).residue(z == q).simplify_full()                 # needs sage.libs.maxima
             (n + 1)/q^n
             sage: var('s')
             s
@@ -5035,37 +5053,37 @@ cdef class Expression(Expression_abc):
 
             sage: var('a, x, z')
             (a, x, z)
-            sage: taylor(a*log(z), z, 2, 3)
+            sage: taylor(a*log(z), z, 2, 3)                                             # needs sage.libs.maxima
             1/24*a*(z - 2)^3 - 1/8*a*(z - 2)^2 + 1/2*a*(z - 2) + a*log(2)
 
         ::
 
-            sage: taylor(sqrt(sin(x) + a*x + 1), x, 0, 3)
+            sage: taylor(sqrt(sin(x) + a*x + 1), x, 0, 3)                               # needs sage.libs.maxima
             1/48*(3*a^3 + 9*a^2 + 9*a - 1)*x^3 - 1/8*(a^2 + 2*a + 1)*x^2 + 1/2*(a + 1)*x + 1
 
         ::
 
-            sage: taylor(sqrt(x + 1), x, 0, 5)
+            sage: taylor(sqrt(x + 1), x, 0, 5)                                          # needs sage.libs.maxima
             7/256*x^5 - 5/128*x^4 + 1/16*x^3 - 1/8*x^2 + 1/2*x + 1
 
         ::
 
-            sage: taylor(1/log(x + 1), x, 0, 3)
+            sage: taylor(1/log(x + 1), x, 0, 3)                                         # needs sage.libs.maxima
             -19/720*x^3 + 1/24*x^2 - 1/12*x + 1/x + 1/2
 
         ::
 
-            sage: taylor(cos(x) - sec(x), x, 0, 5)
+            sage: taylor(cos(x) - sec(x), x, 0, 5)                                      # needs sage.libs.maxima
             -1/6*x^4 - x^2
 
         ::
 
-            sage: taylor((cos(x) - sec(x))^3, x, 0, 9)
+            sage: taylor((cos(x) - sec(x))^3, x, 0, 9)                                  # needs sage.libs.maxima
             -1/2*x^8 - x^6
 
         ::
 
-            sage: taylor(1/(cos(x) - sec(x))^3, x, 0, 5)
+            sage: taylor(1/(cos(x) - sec(x))^3, x, 0, 5)                                # needs sage.libs.maxima
             -15377/7983360*x^4 - 6767/604800*x^2 + 11/120/x^2 + 1/2/x^4 - 1/x^6 - 347/15120
 
         TESTS:
@@ -5073,9 +5091,9 @@ cdef class Expression(Expression_abc):
         Check that issue :issue:`7472` is fixed (Taylor polynomial in
         more variables)::
 
-            sage: x,y = var('x y'); taylor(x*y^3,(x,1),(y,1),4)
+            sage: x,y = var('x y'); taylor(x*y^3,(x,1),(y,1),4)                         # needs sage.libs.maxima
             (x - 1)*(y - 1)^3 + 3*(x - 1)*(y - 1)^2 + (y - 1)^3 + 3*(x - 1)*(y - 1) + 3*(y - 1)^2 + x + 3*y - 3
-            sage: expand(_)
+            sage: expand(_)                                                             # needs sage.libs.maxima
             x*y^3
         """
         from sage.rings.integer import Integer
@@ -5234,8 +5252,8 @@ cdef class Expression(Expression_abc):
 
             sage: q, j = var("q, j")
             sage: A = q^(2/3) + q^(2/5)
-            sage: B = product(1 - q^j, j, 1, 31) * q^(1/24)
-            sage: bool((A * B).expand() == (A * B.expand()).expand())
+            sage: B = product(1 - q^j, j, 1, 31) * q^(1/24)                             # needs sage.calculus
+            sage: bool((A * B).expand() == (A * B.expand()).expand())                   # needs sage.calculus
             True
         """
         if side is not None:
@@ -5294,38 +5312,53 @@ cdef class Expression(Expression_abc):
 
         EXAMPLES::
 
-            sage: sin(5*x).expand_trig()
+            sage: sin(5*x).expand_trig()                                                # needs sage.libs.maxima
             5*cos(x)^4*sin(x) - 10*cos(x)^2*sin(x)^3 + sin(x)^5
-            sage: cos(2*x + var('y')).expand_trig()
+            sage: cos(2*x + var('y')).expand_trig()                                     # needs sage.libs.maxima
             cos(2*x)*cos(y) - sin(2*x)*sin(y)
+            sage: cos(2*x + var('y')).expand_trig(algorithm='mathilda')                 # needs sage.libs.mathilda
+            cos(x)^2*cos(y) - cos(y)*sin(x)^2 - 2*cos(x)*sin(x)*sin(y)
 
         We illustrate various options to this function::
 
             sage: f = sin(sin(3*cos(2*x))*x)
-            sage: f.expand_trig()
+            sage: f.expand_trig()                                                       # needs sage.libs.maxima
             sin((3*cos(cos(2*x))^2*sin(cos(2*x)) - sin(cos(2*x))^3)*x)
-            sage: f.expand_trig(full=True)
+            sage: f.expand_trig(full=True)                                              # needs sage.libs.maxima
             sin((3*(cos(cos(x)^2)*cos(sin(x)^2)
                   + sin(cos(x)^2)*sin(sin(x)^2))^2*(cos(sin(x)^2)*sin(cos(x)^2)
                                                      - cos(cos(x)^2)*sin(sin(x)^2))
                   - (cos(sin(x)^2)*sin(cos(x)^2) - cos(cos(x)^2)*sin(sin(x)^2))^3)*x)
-            sage: sin(2*x).expand_trig(times=False)
+
+            sage: # needs sage.libs.mathilda
+            sage: f = sin(sin(3*cos(2*x))*x)
+            sage: f.expand_trig(algorithm='mathilda')
+            sin((3*(cos(cos(x)^2)*cos(sin(x)^2) + sin(cos(x)^2)*sin(sin(x)^2))^2*(cos(sin(x)^2)*sin(cos(x)^2) - cos(cos(x)^2)*sin(sin(x)^2)) - (cos(sin(x)^2)*sin(cos(x)^2) - cos(cos(x)^2)*sin(sin(x)^2))^3)*x)
+            sage: sin(2*x).expand_trig(times=False)                                     # needs sage.libs.maxima
             sin(2*x)
-            sage: sin(2*x).expand_trig(times=True)
+            sage: sin(2*x).expand_trig(times=True)                                      # needs sage.libs.maxima
             2*cos(x)*sin(x)
-            sage: sin(2 + x).expand_trig(plus=False)
+            sage: sin(2 + x).expand_trig(plus=False)                                    # needs sage.libs.maxima
             sin(x + 2)
-            sage: sin(2 + x).expand_trig(plus=True)
+            sage: sin(2 + x).expand_trig(plus=True)                                     # needs sage.libs.maxima
             cos(x)*sin(2) + cos(2)*sin(x)
-            sage: sin(x/2).expand_trig(half_angles=False)
+            sage: sin(x/2).expand_trig(half_angles=False)                               # needs sage.libs.maxima
             sin(1/2*x)
-            sage: sin(x/2).expand_trig(half_angles=True)
+            sage: sin(2*x).expand_trig(times=True, algorithm='mathilda')                # needs sage.libs.mathilda
+            2*cos(x)*sin(x)
+            sage: sin(2 + x).expand_trig(plus=True, algorithm='mathilda')               # needs sage.libs.mathilda
+            cos(x)*sin(2) + cos(2)*sin(x)
+            sage: sin(x/2).expand_trig(half_angles=False, algorithm='mathilda')         # needs sage.libs.mathilda
+            sin(1/2*x)
+            sage: sin(x/2).expand_trig(half_angles=True)                                # needs sage.libs.maxima
             (-1)^floor(1/2*x/pi)*sqrt(-1/2*cos(x) + 1/2)
 
         If the expression contains terms which are factored, we expand first::
 
             sage: (x, k1, k2) = var('x, k1, k2')
-            sage: cos((k1-k2)*x).expand().expand_trig()
+            sage: cos((k1-k2)*x).expand().expand_trig()                                 # needs sage.libs.maxima
+            cos(k1*x)*cos(k2*x) + sin(k1*x)*sin(k2*x)
+            sage: cos((k1-k2)*x).expand().expand_trig(algorithm='mathilda')             # needs sage.libs.mathilda
             cos(k1*x)*cos(k2*x) + sin(k1*x)*sin(k2*x)
 
         Mathilda's ``TrigExpand`` always expands completely, so it gives the
@@ -5333,14 +5366,15 @@ cdef class Expression(Expression_abc):
         the default stops after one level; the flags that would hold a step
         back are refused::
 
-            sage: sin(5*x).expand_trig(algorithm='mathilda')                        # needs sage.libs.mathilda
+            sage: sin(5*x).expand_trig(algorithm='mathilda')                            # needs sage.libs.mathilda
             5*cos(x)^4*sin(x) - 10*cos(x)^2*sin(x)^3 + sin(x)^5
-            sage: cos(2*x + y).expand_trig(algorithm='mathilda')                    # needs sage.libs.mathilda
+            sage: y = var('y')
+            sage: cos(2*x + y).expand_trig(algorithm='mathilda')                        # needs sage.libs.mathilda
             cos(x)^2*cos(y) - cos(y)*sin(x)^2 - 2*cos(x)*sin(x)*sin(y)
-            sage: cos(2*x + y).expand_trig(full=True)
+            sage: cos(2*x + y).expand_trig(full=True)                                   # needs sage.libs.maxima
             -2*cos(x)*sin(x)*sin(y) + (cos(x)^2 - sin(x)^2)*cos(y)
 
-            sage: sin(2*x).expand_trig(times=False, algorithm='mathilda')           # needs sage.libs.mathilda
+            sage: sin(2*x).expand_trig(times=False, algorithm='mathilda')               # needs sage.libs.mathilda
             Traceback (most recent call last):
             ...
             NotImplementedError: Mathilda's TrigExpand always expands sums and multiple angles and has no half-angle step
@@ -5371,7 +5405,7 @@ cdef class Expression(Expression_abc):
 
     trig_expand = expand_trig
 
-    def reduce_trig(self, var=None):
+    def reduce_trig(self, var=None, algorithm=None):
         r"""
         Combine products and powers of trigonometric and hyperbolic
         sin's and cos's of x into those of multiples of x. It also
@@ -5386,22 +5420,40 @@ cdef class Expression(Expression_abc):
           these transformations. If not specified, all variables are
           used.
 
+        - ``algorithm`` -- (default: ``None``) ``'maxima'`` or ``'mathilda'``;
+          ``None`` selects Maxima.  Mathilda's ``TrigReduce`` takes no
+          variable, so ``var`` must be ``None`` for it.
+
         OUTPUT: a symbolic expression
 
         EXAMPLES::
 
             sage: y = var('y')
             sage: f = sin(x)*cos(x)^3+sin(y)^2
-            sage: f.reduce_trig()
+            sage: f.reduce_trig()                                                       # needs sage.libs.maxima
             -1/2*cos(2*y) + 1/8*sin(4*x) + 1/4*sin(2*x) + 1/2
 
         To reduce only the expressions involving x we use optional parameter::
 
-            sage: f.reduce_trig(x)
+            sage: f.reduce_trig(x)                                                      # needs sage.libs.maxima
             sin(y)^2 + 1/8*sin(4*x) + 1/4*sin(2*x)
+
+        With Mathilda, whose ``TrigReduce`` takes no variable argument::
+
+            sage: f.reduce_trig(algorithm='mathilda')                                   # needs sage.libs.mathilda
+            -1/2*cos(2*y) + 1/8*sin(4*x) + 1/4*sin(2*x) + 1/2
 
         ALIAS: :meth:`trig_reduce` and :meth:`reduce_trig` are the same
         """
+        if algorithm == 'mathilda':
+            if var is not None:
+                raise NotImplementedError("Mathilda's TrigReduce takes no variable argument")
+            from sage.interfaces.mathilda import mathilda
+            result = mathilda("Quiet[TrigReduce[%s]]" % self._mathilda_init_())
+            return self.parent()(result.sage(
+                locals={str(v): v for v in self.variables()}))
+        if algorithm is not None:
+            raise ValueError(f"algorithm {algorithm} unknown to reduce_trig")
         M = self._maxima_()
         P = M.parent()
         if var is None:
@@ -5668,11 +5720,11 @@ cdef class Expression(Expression_abc):
 
             sage: eqn1 = (a*x + b*y == 0)
             sage: eqn2 = (1 + y == 0)
-            sage: soln = solve([eqn1, eqn2], [x, y])
-            sage: soln
+            sage: soln = solve([eqn1, eqn2], [x, y])                                    # needs sage.calculus
+            sage: soln                                                                  # needs sage.calculus
             [[x == b/a, y == -1]]
             sage: f = x + y
-            sage: f.subs(soln)
+            sage: f.subs(soln)                                                          # needs sage.calculus
             b/a - 1
 
         Duplicate assignments will throw an error::
@@ -5711,7 +5763,7 @@ cdef class Expression(Expression_abc):
             sage: subs = [('x','y'), ('x^2','y'), ('x^2+x','y'), ('x^4+x^2+x','y')]
 
             sage: cmd = '{}, {}={}'
-            sage: for s1,s2 in subs:
+            sage: for s1,s2 in subs:                                                    # needs sage.libs.maxima
             ....:     maxima.eval(cmd.format(E, s1, s2))
             'y^4+y^2+y'
             'y+x^4+x'
@@ -5752,8 +5804,8 @@ cdef class Expression(Expression_abc):
 
         The same with Mathilda, whose kernel runs in this process::
 
-            sage: cmd = '{} /. {} -> {}'                    # needs sage.libs.mathilda
-            sage: for s1,s2 in subs:                        # needs sage.libs.mathilda
+            sage: cmd = '{} /. {} -> {}'                                                # needs sage.libs.mathilda
+            sage: for s1,s2 in subs:                                                    # needs sage.libs.mathilda
             ....:     mathilda(cmd.format(E,s1,s2))
             y + y^2 + y^4
             x + x^4 + y
@@ -5888,7 +5940,7 @@ cdef class Expression(Expression_abc):
             x
             sage: a = var("a")
             sage: f = function("f")
-            sage: integrate(f(x), x, 0, a).subs(a=cos(a))
+            sage: integrate(f(x), x, 0, a).subs(a=cos(a))                               # needs sage.calculus
             integrate(f(x), x, 0, cos(a))
 
         Check that :issue:`31554` is fixed::
@@ -6127,7 +6179,7 @@ cdef class Expression(Expression_abc):
         is identity::
 
             sage: x = SR.var("x")
-            sage: all([bool(u(x).exponentialize().demoivre(force=True) == u(x))
+            sage: all([bool(u(x).exponentialize().demoivre(force=True) == u(x))         # needs sage.libs.maxima
             ....:      for u in (sin, cos, tan, csc, sec, cot,
             ....:                sinh, cosh, tanh, csch, sech, coth)])
             True
@@ -6135,7 +6187,7 @@ cdef class Expression(Expression_abc):
         Check that differentiation and exponentialization commute::
 
             sage: x = SR.var("x")
-            sage: all([bool(u(x).diff(x).exponentialize() ==
+            sage: all([bool(u(x).diff(x).exponentialize() ==                            # needs sage.libs.maxima
             ....:           u(x).exponentialize().diff(x))
             ....:      for u in (sin, cos, tan, csc, sec, cot,
             ....:                sinh, cosh, tanh, csch, sech, coth)])
@@ -6169,7 +6221,7 @@ cdef class Expression(Expression_abc):
 
             sage: x = SR.var("x")
             sage: f = function("f")
-            sage: bool(f(exp(I*x)).diff(x).demoivre() ==
+            sage: bool(f(exp(I*x)).diff(x).demoivre() ==                                # needs sage.libs.maxima
             ....:      f(exp(I*x)).demoivre().diff(x))
             True
         """
@@ -6198,15 +6250,15 @@ cdef class Expression(Expression_abc):
 
             sage: x, t = var("x, t")
             sage: a = (cos(3*x)/(4-cos(x)))
-            sage: b = a.trig_expand()
-            sage: a.half_angle().subs(tan(x/2) == t).simplify_full()
+            sage: b = a.trig_expand()                                                   # needs sage.libs.maxima
+            sage: a.half_angle().subs(tan(x/2) == t).simplify_full()                    # needs sage.libs.maxima
             (2*(t^2 + 1)*cos(3/2*x)^2 - t^2 - 1)/(5*t^2 + 3)
-            sage: b.half_angle().subs(tan(x/2) == t).simplify_full()
+            sage: b.half_angle().subs(tan(x/2) == t).simplify_full()                    # needs sage.libs.maxima
             -(t^6 - 15*t^4 + 15*t^2 - 1)/(5*t^6 + 13*t^4 + 11*t^2 + 3)
 
         TESTS::
 
-            sage: all((u(x) == u(x).half_angle()).subs(x == 2*x).trig_simplify()
+            sage: all((u(x) == u(x).half_angle()).subs(x == 2*x).trig_simplify()        # needs sage.calculus
             ....:     for u in (sin, cos, tan, csc, sec, cot,
             ....:               sinh, cosh, tanh, csch, sech, coth))
             True
@@ -6317,9 +6369,9 @@ cdef class Expression(Expression_abc):
             sage: sin(x+y^z).free_variables()
             (x, y, z)
             sage: _ = function('f')
-            sage: e = limit( f(x,y), x=0 ); e
+            sage: e = limit( f(x,y), x=0 ); e                                           # needs sage.libs.maxima
             limit(f(x, y), x, 0)
-            sage: e.free_variables()
+            sage: e.free_variables()                                                    # needs sage.libs.maxima
             (y,)
         """
         from sage.symbolic.ring import SR
@@ -6719,12 +6771,12 @@ cdef class Expression(Expression_abc):
         Symbolic sums with definite endpoints are expanded (:issue:`9424`)::
 
             sage: k, n = var('k,n')
-            sage: f(n) = sum(abs(-k*k+n),k,1,n)
-            sage: ex = f(n=8); ex
+            sage: f(n) = sum(abs(-k*k+n),k,1,n)                                         # needs sage.libs.maxima
+            sage: ex = f(n=8); ex                                                       # needs sage.libs.maxima
             sum(abs(-k^2 + 8), k, 1, 8)
-            sage: ex.n()
+            sage: ex.n()                                                                # needs sage.libs.maxima
             162.000000000000
-            sage: (ex+1).n()
+            sage: (ex+1).n()                                                            # needs sage.libs.maxima
             163.000000000000
 
         Check if :issue:`24418` is fixed::
@@ -7531,7 +7583,7 @@ cdef class Expression(Expression_abc):
             -2*sqrt(2)*a*x + 2*a^2 + x^2 + x + 1
             sage: p.poly(a)
             -2*sqrt(2)*a*x + 2*a^2 + x^2 + x + 1
-            sage: bool(p.poly(a) == (x-a*sqrt(2))^2 + x + 1)
+            sage: bool(p.poly(a) == (x-a*sqrt(2))^2 + x + 1)                            # needs sage.libs.maxima
             True
             sage: p.poly(x)
             2*a^2 - (2*sqrt(2)*a - 1)*x + x^2 + 1
@@ -8081,11 +8133,11 @@ cdef class Expression(Expression_abc):
 
             sage: _ = var('k n')
             sage: F(n,k) = binomial(n,k) / 2^n
-            sage: c = F(n,k).WZ_certificate(n,k); c
+            sage: c = F(n,k).WZ_certificate(n,k); c                                     # needs sage.libs.maxima
             1/2*k/(k - n - 1)
-            sage: G(n,k) = c * F(n,k); G
+            sage: G(n,k) = c * F(n,k); G                                                # needs sage.libs.maxima
             (n, k) |--> 1/2*k*binomial(n, k)/(2^n*(k - n - 1))
-            sage: (F(n+1,k) - F(n,k) - G(n,k+1) + G(n,k)).simplify_full()
+            sage: (F(n+1,k) - F(n,k) - G(n,k+1) + G(n,k)).simplify_full()               # needs sage.libs.maxima
             0
         """
         cdef Expression s, f
@@ -8143,7 +8195,7 @@ cdef class Expression(Expression_abc):
 
             sage: ex = lcm(sin(x)^2 - 1, sin(x)^2 + sin(x)); ex
             (sin(x)^2 + sin(x))*(sin(x)^2 - 1)/(sin(x) + 1)
-            sage: ex.simplify_full()
+            sage: ex.simplify_full()                                                    # needs sage.libs.maxima
             sin(x)^3 - sin(x)
 
         TESTS:
@@ -8301,11 +8353,11 @@ cdef class Expression(Expression_abc):
             sage: (x^5 + y*cos(x) + z^3 + (x + y)^2 + y^x).horner(x)
             z^3 + ((x^3 + 1)*x + 2*y)*x + y^2 + y*cos(x) + y^x
 
-            sage: expr = sin(5*x).expand_trig(); expr
+            sage: expr = sin(5*x).expand_trig(); expr                                   # needs sage.libs.maxima
             5*cos(x)^4*sin(x) - 10*cos(x)^2*sin(x)^3 + sin(x)^5
-            sage: expr.horner(sin(x))
+            sage: expr.horner(sin(x))                                                   # needs sage.libs.maxima
             (5*cos(x)^4 - (10*cos(x)^2 - sin(x)^2)*sin(x)^2)*sin(x)
-            sage: expr.horner(cos(x))
+            sage: expr.horner(cos(x))                                                   # needs sage.libs.maxima
             sin(x)^5 + 5*(cos(x)^2*sin(x) - 2*sin(x)^3)*cos(x)^2
 
         TESTS::
@@ -8468,7 +8520,7 @@ cdef class Expression(Expression_abc):
 
             sage: var('y', domain='real')
             y
-            sage: abs(exp(1.1*y*I)).simplify()
+            sage: abs(exp(1.1*y*I)).simplify()                                          # needs sage.calculus
             1
             sage: var('y', domain='complex') # reset the domain for other tests
             y
@@ -8729,7 +8781,7 @@ cdef class Expression(Expression_abc):
             sage: f = log(exp(z))
             sage: f
             log(e^z)
-            sage: f.simplify()
+            sage: f.simplify()                                                          # needs sage.libs.maxima
             z
             sage: forget()
 
@@ -9176,7 +9228,7 @@ cdef class Expression(Expression_abc):
             arctan2(x, y)
             sage: SR(1/2).arctan2(1/2)
             1/4*pi
-            sage: maxima.eval('atan2(1/2,1/2)')
+            sage: maxima.eval('atan2(1/2,1/2)')                                         # needs sage.libs.maxima
             '%pi/4'
 
             sage: SR(-0.7).arctan2(SR(-0.6))
@@ -9206,27 +9258,27 @@ cdef class Expression(Expression_abc):
 
             sage: float(SR(0.7).arctan2(0.6))
             0.8621700546672264
-            sage: maxima('atan2(0.7,0.6)')
+            sage: maxima('atan2(0.7,0.6)')                                              # needs sage.libs.maxima
             0.862170054667226...
             sage: float(SR(0.7).arctan2(-0.6))
             2.279422598922567
-            sage: maxima('atan2(0.7,-0.6)')
+            sage: maxima('atan2(0.7,-0.6)')                                             # needs sage.libs.maxima
             2.279422598922567
             sage: float(SR(-0.7).arctan2(0.6))
             -0.8621700546672264
-            sage: maxima('atan2(-0.7,0.6)')
+            sage: maxima('atan2(-0.7,0.6)')                                             # needs sage.libs.maxima
             -0.862170054667226...
             sage: float(SR(-0.7).arctan2(-0.6))
             -2.279422598922567
-            sage: maxima('atan2(-0.7,-0.6)')
+            sage: maxima('atan2(-0.7,-0.6)')                                            # needs sage.libs.maxima
             -2.279422598922567
             sage: float(SR(0).arctan2(-0.6))
             3.141592653589793
-            sage: maxima('atan2(0,-0.6)')
+            sage: maxima('atan2(0,-0.6)')                                               # needs sage.libs.maxima
             3.141592653589793
             sage: float(SR(0).arctan2(0.6))
             0.0
-            sage: maxima('atan2(0,0.6)')
+            sage: maxima('atan2(0,0.6)')                                                # needs sage.libs.maxima
             0.0
             sage: SR(0).arctan2(0) # see github issue #21614
             NaN
@@ -9284,7 +9336,7 @@ cdef class Expression(Expression_abc):
             0
             sage: SR(1.0).sinh()
             1.17520119364380
-            sage: maxima('sinh(1.0)')
+            sage: maxima('sinh(1.0)')                                                   # needs sage.libs.maxima
             1.17520119364380...
 
             sinh(1.0000000000000000000000000)
@@ -9309,7 +9361,7 @@ cdef class Expression(Expression_abc):
 
         To then evaluate again, we use :meth:`unhold`::
 
-            sage: a = arccosh(x).sinh(hold=True); a.simplify()
+            sage: a = arccosh(x).sinh(hold=True); a.simplify()                          # needs sage.calculus
             sqrt(x + 1)*sqrt(x - 1)
 
         TESTS::
@@ -9342,7 +9394,7 @@ cdef class Expression(Expression_abc):
             1
             sage: SR(1.0).cosh()
             1.54308063481524
-            sage: maxima('cosh(1.0)')
+            sage: maxima('cosh(1.0)')                                                   # needs sage.libs.maxima
             1.54308063481524...
             sage: SR(1.00000000000000000000000000).cosh()
             1.5430806348152437784779056
@@ -9398,7 +9450,7 @@ cdef class Expression(Expression_abc):
             0
             sage: SR(1.0).tanh()
             0.761594155955765
-            sage: maxima('tanh(1.0)')
+            sage: maxima('tanh(1.0)')                                                   # needs sage.libs.maxima
             0.7615941559557649
             sage: plot(lambda x: SR(x).tanh(), -1, 1)                                   # needs sage.plot
             Graphics object consisting of 1 graphics primitive
@@ -9450,7 +9502,7 @@ cdef class Expression(Expression_abc):
             arcsinh(1)
             sage: SR(1.0).arcsinh()
             0.881373587019543
-            sage: maxima('asinh(2.0)')
+            sage: maxima('asinh(2.0)')                                                  # needs sage.libs.maxima
             1.4436354751788...
 
         Sage automatically applies certain identities::
@@ -9503,8 +9555,8 @@ cdef class Expression(Expression_abc):
             arccosh(1/2)
             sage: SR(CDF(1/2)).arccosh() #  rel tol 1e-15
             1.0471975511965976*I
-            sage: z = maxima('acosh(0.5)')
-            sage: z.real(), z.imag()  # abs tol 1e-15
+            sage: z = maxima('acosh(0.5)')                                              # needs sage.libs.maxima
+            sage: z.real(), z.imag()  # abs tol 1e-15                                   # needs sage.libs.maxima
             (0.0, 1.047197551196598)
 
         To prevent automatic evaluation use the ``hold`` argument::
@@ -9554,7 +9606,7 @@ cdef class Expression(Expression_abc):
             0.549306144334055
             sage: SR(0.5).arctanh().tanh()
             0.500000000000000
-            sage: maxima('atanh(0.5)')  # abs tol 2e-16
+            sage: maxima('atanh(0.5)')  # abs tol 2e-16                                 # needs sage.libs.maxima
             0.5493061443340548
 
         To prevent automatic evaluation use the ``hold`` argument::
@@ -10413,7 +10465,9 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f = x^2/(x+1)^3
-            sage: f.partial_fraction()
+            sage: f.partial_fraction()                                                  # needs sage.libs.maxima
+            1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
+            sage: f.partial_fraction(algorithm='mathilda')                              # needs sage.libs.mathilda
             1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
 
         Notice that the first variable in the expression is used by
@@ -10421,23 +10475,29 @@ cdef class Expression(Expression_abc):
 
             sage: y = var('y')
             sage: f = y^2/(y+1)^3
-            sage: f.partial_fraction()
+            sage: f.partial_fraction()                                                  # needs sage.libs.maxima
+            1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
+            sage: f.partial_fraction(algorithm='mathilda')                              # needs sage.libs.mathilda
             1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
 
             sage: f = y^2/(y+1)^3 + x/(x-1)^3
-            sage: f.partial_fraction()
+            sage: f.partial_fraction()                                                  # needs sage.libs.maxima
             y^2/(y^3 + 3*y^2 + 3*y + 1) + 1/(x - 1)^2 + 1/(x - 1)^3
+            sage: f.partial_fraction(algorithm='mathilda')                              # needs sage.libs.mathilda
+            y^2/(y + 1)^3 + 1/(x - 1)^2 + 1/(x - 1)^3
 
         You can explicitly specify which variable is used::
 
-            sage: f.partial_fraction(y)
+            sage: f.partial_fraction(y)                                                 # needs sage.libs.maxima
             x/(x^3 - 3*x^2 + 3*x - 1) + 1/(y + 1) - 2/(y + 1)^2 + 1/(y + 1)^3
+            sage: f.partial_fraction(y, algorithm='mathilda')                           # needs sage.libs.mathilda
+            1/(y + 1) + x/(x - 1)^3 - 2/(y + 1)^2 + 1/(y + 1)^3
 
         Mathilda's ``Apart`` gives the same expansion::
 
-            sage: (x^2/(x+1)^3).partial_fraction(algorithm='mathilda')                # needs sage.libs.mathilda
+            sage: (x^2/(x+1)^3).partial_fraction(algorithm='mathilda')                  # needs sage.libs.mathilda
             1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
-            sage: f.partial_fraction(y, algorithm='mathilda')                        # needs sage.libs.mathilda
+            sage: f.partial_fraction(y, algorithm='mathilda')                           # needs sage.libs.mathilda
             1/(y + 1) + x/(x - 1)^3 - 2/(y + 1)^2 + 1/(y + 1)^3
         """
         if var is None:
@@ -10473,32 +10533,42 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f = x^2/(x+1)^3
-            sage: f.partial_fraction_decomposition()
+            sage: f.partial_fraction_decomposition()                                    # needs sage.libs.maxima
             [1/(x + 1), -2/(x + 1)^2, (x + 1)^(-3)]
-            sage: (4+f).partial_fraction_decomposition()
+            sage: (4+f).partial_fraction_decomposition()                                # needs sage.libs.maxima
             [1/(x + 1), -2/(x + 1)^2, (x + 1)^(-3), 4]
+            sage: f.partial_fraction_decomposition(algorithm='mathilda')                # needs sage.libs.mathilda
+            [(x + 1)^(-3), -2/(x + 1)^2, 1/(x + 1)]
+            sage: (4+f).partial_fraction_decomposition(algorithm='mathilda')            # needs sage.libs.mathilda
+            [4, (x + 1)^(-3), -2/(x + 1)^2, 1/(x + 1)]
 
         Notice that the first variable in the expression is used by
         default::
 
             sage: y = var('y')
             sage: f = y^2/(y+1)^3
-            sage: f.partial_fraction_decomposition()
+            sage: f.partial_fraction_decomposition()                                    # needs sage.libs.maxima
             [1/(y + 1), -2/(y + 1)^2, (y + 1)^(-3)]
+            sage: f.partial_fraction_decomposition(algorithm='mathilda')                # needs sage.libs.mathilda
+            [(y + 1)^(-3), -2/(y + 1)^2, 1/(y + 1)]
 
             sage: f = y^2/(y+1)^3 + x/(x-1)^3
-            sage: f.partial_fraction_decomposition()
+            sage: f.partial_fraction_decomposition()                                    # needs sage.libs.maxima
             [y^2/(y^3 + 3*y^2 + 3*y + 1), (x - 1)^(-2), (x - 1)^(-3)]
+            sage: f.partial_fraction_decomposition(algorithm='mathilda')                # needs sage.libs.mathilda
+            [(x - 1)^(-3), (x - 1)^(-2), y^2/(y + 1)^3]
 
         You can explicitly specify which variable is used::
 
-            sage: f.partial_fraction_decomposition(y)
+            sage: f.partial_fraction_decomposition(y)                                   # needs sage.libs.maxima
             [1/(y + 1), -2/(y + 1)^2, (y + 1)^(-3), x/(x^3 - 3*x^2 + 3*x - 1)]
+            sage: f.partial_fraction_decomposition(y, algorithm='mathilda')             # needs sage.libs.mathilda
+            [x/(x - 1)^3, (y + 1)^(-3), -2/(y + 1)^2, 1/(y + 1)]
 
         With Mathilda, whose ``Apart`` groups the terms of the expansion in
         its own order::
 
-            sage: (x^2/(x+1)^3).partial_fraction_decomposition(algorithm='mathilda')  # needs sage.libs.mathilda
+            sage: (x^2/(x+1)^3).partial_fraction_decomposition(algorithm='mathilda')    # needs sage.libs.mathilda
             [(x + 1)^(-3), -2/(x + 1)^2, 1/(x + 1)]
         """
         if var is None:
@@ -10525,9 +10595,9 @@ cdef class Expression(Expression_abc):
 
             sage: t = log(sqrt(2) - 1) + log(sqrt(2) + 1); t
             log(sqrt(2) + 1) + log(sqrt(2) - 1)
-            sage: res = t.maxima_methods().logcontract(); res
+            sage: res = t.maxima_methods().logcontract(); res                           # needs sage.libs.maxima
             log((sqrt(2) + 1)*(sqrt(2) - 1))
-            sage: type(res)
+            sage: type(res)                                                             # needs sage.libs.maxima
             <class 'sage.symbolic.expression.Expression'>
         """
         from sage.symbolic.maxima_wrapper import MaximaWrapper
@@ -10562,13 +10632,13 @@ cdef class Expression(Expression_abc):
         The exponential form of `\sin(x)`::
 
             sage: f = (e^(I*x) - e^(-I*x)) / (2*I)
-            sage: f.rectform()
+            sage: f.rectform()                                                          # needs sage.libs.maxima
             sin(x)
 
         And `\cos(x)`::
 
             sage: f = (e^(I*x) + e^(-I*x)) / 2
-            sage: f.rectform()
+            sage: f.rectform()                                                          # needs sage.libs.maxima
             cos(x)
 
         In some cases, this will simplify the given expression. For
@@ -10578,14 +10648,14 @@ cdef class Expression(Expression_abc):
             sage: k = var('k')
             sage: assume(k, 'integer')
             sage: f = e^(I*pi*k)
-            sage: f.rectform()
+            sage: f.rectform()                                                          # needs sage.libs.maxima
             (-1)^k
 
         However, in general, the resulting expression may be more
         complicated than the original::
 
             sage: f = e^(I*x)
-            sage: f.rectform()
+            sage: f.rectform()                                                          # needs sage.libs.maxima
             cos(x) + I*sin(x)
 
         TESTS:
@@ -10596,7 +10666,7 @@ cdef class Expression(Expression_abc):
             sage: a,b = var('a,b')
             sage: assume((a, 'real'), (b, 'real'))
             sage: f = a + b*I
-            sage: f.rectform()
+            sage: f.rectform()                                                          # needs sage.libs.maxima
             a + I*b
             sage: forget()
 
@@ -10605,7 +10675,7 @@ cdef class Expression(Expression_abc):
             sage: a = RR.random_element()
             sage: b = RR.random_element()
             sage: f = SR(a + b*I)
-            sage: abs(f.rectform() - (a + b*I))  # abs tol 1e-16
+            sage: abs(f.rectform() - (a + b*I))  # abs tol 1e-16                        # needs sage.libs.maxima
             0.0
 
         If we decompose a complex number into its real and imaginary
@@ -10615,7 +10685,7 @@ cdef class Expression(Expression_abc):
             sage: z = CC.random_element()
             sage: a = z.real_part()
             sage: b = z.imag_part()
-            sage: abs(SR(z).rectform() - (a + b*I))  # abs tol 1e-16
+            sage: abs(SR(z).rectform() - (a + b*I))  # abs tol 1e-16                    # needs sage.libs.maxima
             0.0
         """
         return self._maxima_().rectform()._sage_()
@@ -10715,19 +10785,19 @@ cdef class Expression(Expression_abc):
 
             sage: a = var('a'); f = x*sin(2)/(x^a); f
             x*sin(2)/x^a
-            sage: f.simplify()
+            sage: f.simplify()                                                          # needs sage.calculus
             x^(-a + 1)*sin(2)
 
         Some simplifications are quite algorithm-specific::
 
             sage: x, t = var("x, t")
             sage: ex = cos(t).exponentialize()
-            sage: ex = ex.subs((sin(t).exponentialize()==x).solve(t)[0])
-            sage: ex
+            sage: ex = ex.subs((sin(t).exponentialize()==x).solve(t)[0])                # needs sage.libs.maxima
+            sage: ex                                                                    # needs sage.libs.maxima
             1/2*I*x + 1/2*I*sqrt(x^2 - 1) + 1/2/(I*x + I*sqrt(x^2 - 1))
-            sage: ex.simplify()
+            sage: ex.simplify()                                                         # needs sage.libs.maxima
             1/2*I*x + 1/2*I*sqrt(x^2 - 1) + 1/(2*I*x + 2*I*sqrt(x^2 - 1))
-            sage: ex.simplify(algorithm='sympy')
+            sage: ex.simplify(algorithm='sympy')                                        # needs sage.libs.maxima
             I*(x^2 + sqrt(x^2 - 1)*x - 1)/(x + sqrt(x^2 - 1))
             sage: ex.simplify(algorithm='giac')  # needs giac
             I*sqrt(x^2 - 1)
@@ -10739,7 +10809,7 @@ cdef class Expression(Expression_abc):
         Check that :issue:`14637` is fixed::
 
             sage: assume(x > 0, x < pi/2)
-            sage: acos(cos(x)).simplify()
+            sage: acos(cos(x)).simplify()                                               # needs sage.calculus
             x
             sage: forget()
 
@@ -10760,7 +10830,7 @@ cdef class Expression(Expression_abc):
 
             sage: x = var('x')
             sage: from unittest import mock
-            sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+            sage: with mock.patch.multiple('sage.calculus.calculus',                    # needs sage.libs.mathilda
             ....:                          maxima_is_available=lambda: False,
             ....:                          mathilda_is_available=lambda: True):
             ....:     ((x^2 - 1)/(x - 1)).simplify()
@@ -10818,24 +10888,36 @@ cdef class Expression(Expression_abc):
                 locals={str(v): v for v in variables}))
         raise ValueError(f"algorithm {algorithm} unknown to simplify")
 
-    def simplify_full(self):
+    def simplify_full(self, algorithm=None):
         """
         Apply :meth:`simplify_factorial`, :meth:`simplify_rectform`,
         :meth:`simplify_trig`, :meth:`simplify_rational`, and
         then :meth:`expand_sum` to ``self`` (in that order).
+
+        INPUT:
+
+        - ``algorithm`` -- (default: ``None``) the backend to use.  With
+          ``'mathilda'``, send the expression to Mathilda's ``FullSimplify``
+          (under Sage's assumptions on the variables) and convert the result
+          back to Sage.  ``None`` applies the sequence of Sage
+          simplifications above.
 
         ALIAS: ``simplify_full`` and ``full_simplify`` are the same.
 
         EXAMPLES::
 
             sage: f = sin(x)^2 + cos(x)^2
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
+            1
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
             1
 
         ::
 
             sage: f = sin(x/(x^2 + x))
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
+            sin(1/(x + 1))
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
             sin(1/(x + 1))
 
         ::
@@ -10843,7 +10925,9 @@ cdef class Expression(Expression_abc):
             sage: var('n,k')
             (n, k)
             sage: f = binomial(n,k)*factorial(k)*factorial(n-k)
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
+            factorial(n)
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
             factorial(n)
 
         TESTS:
@@ -10852,15 +10936,26 @@ cdef class Expression(Expression_abc):
         not be simplified to `x + 1`, see :issue:`12737`::
 
             sage: f = sqrt((x + 1)^2)
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
             sqrt(x^2 + 2*x + 1)
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            sqrt((x + 1)^2)
 
         The imaginary part of an expression should not change under
         simplification; :issue:`11934`::
 
             sage: f = sqrt(-8*(4*sqrt(2) - 7)*x^4 + 16*(3*sqrt(2) - 5)*x^3)
             sage: original = f.imag_part()
-            sage: simplified = f.full_simplify().imag_part()
+            sage: simplified = f.full_simplify().imag_part()                            # needs sage.libs.maxima
+            sage: original - simplified                                                 # needs sage.libs.maxima
+            0
+
+        The same with Mathilda::
+
+            sage: # needs sage.libs.mathilda
+            sage: f = sqrt(-8*(4*sqrt(2) - 7)*x^4 + 16*(3*sqrt(2) - 5)*x^3)
+            sage: original = f.imag_part()
+            sage: simplified = f.simplify_full(algorithm='mathilda').imag_part()
             sage: original - simplified
             0
 
@@ -10872,8 +10967,16 @@ cdef class Expression(Expression_abc):
             sage: assumptions()
             [t is complex]
             sage: f = (1/2)*log(2*t) + (1/2)*log(1/t)
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
             1/2*log(2*t) - 1/2*log(t)
+            sage: forget()
+
+            sage: # needs sage.libs.mathilda
+            sage: t = var('t')
+            sage: assume(t, 'complex')
+            sage: f = (1/2)*log(2*t) + (1/2)*log(1/t)
+            sage: f.simplify_full(algorithm='mathilda')
+            1/2*log(2) + 1/2*log(t) + 1/2*log(1/t)
             sage: forget()
 
         Complex logs are not contracted, :issue:`17556`::
@@ -10881,7 +10984,15 @@ cdef class Expression(Expression_abc):
             sage: x,y = SR.var('x,y')
             sage: assume(y, 'complex')
             sage: f = log(x*y) - (log(x) + log(y))
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
+            log(x*y) - log(x) - log(y)
+            sage: forget()
+
+            sage: # needs sage.libs.mathilda
+            sage: x, y = SR.var('x,y')
+            sage: assume(y, 'complex')
+            sage: f = log(x*y) - (log(x) + log(y))
+            sage: f.simplify_full(algorithm='mathilda')
             log(x*y) - log(x) - log(y)
             sage: forget()
 
@@ -10889,14 +11000,30 @@ cdef class Expression(Expression_abc):
         performed, :issue:`17556`::
 
             sage: f = ( e^(I*x) - e^(-I*x) ) / ( I*e^(I*x) + I*e^(-I*x) )
-            sage: f.simplify_full()
+            sage: f.simplify_full()                                                     # needs sage.libs.maxima
             sin(x)/cos(x)
+            sage: f.simplify_full(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            tan(x)
 
         Check that :issue:`20846` is fixed::
 
-            sage: ((1/6*pi^2).series(x)).simplify_full()
+            sage: ((1/6*pi^2).series(x)).simplify_full()                                # needs sage.libs.maxima
+            1/6*pi^2
+            sage: ((1/6*pi^2).series(x)).simplify_full(algorithm='mathilda')            # needs sage.libs.mathilda
             1/6*pi^2
         """
+        if algorithm == 'mathilda':
+            from sage.interfaces.mathilda import mathilda, mathilda_assumptions
+            assumptions, assumption_variables = mathilda_assumptions(self)
+            if assumptions:
+                assumptions = ", " + assumptions
+            result = mathilda("Quiet[FullSimplify[%s%s]]"
+                              % (self._mathilda_init_(), assumptions))
+            variables = self.variables() + assumption_variables
+            return self._parent(result.sage(
+                locals={str(v): v for v in variables}))
+        if algorithm is not None:
+            raise ValueError(f"algorithm {algorithm} unknown to simplify_full")
         x = self
         x = x.simplify_factorial()
         x = x.simplify_rectform()
@@ -10924,11 +11051,11 @@ cdef class Expression(Expression_abc):
 
         EXAMPLES::
 
-            sage: hypergeometric((5, 4), (4, 1, 2, 3),
+            sage: hypergeometric((5, 4), (4, 1, 2, 3),                                  # needs sage.libs.maxima
             ....:                x).simplify_hypergeometric()
             1/144*x^2*hypergeometric((), (3, 4), x) +...
             1/3*x*hypergeometric((), (2, 3), x) + hypergeometric((), (1, 2), x)
-            sage: (2*hypergeometric((), (), x)).simplify_hypergeometric()
+            sage: (2*hypergeometric((), (), x)).simplify_hypergeometric()               # needs sage.libs.maxima
             2*e^x
             sage: (nest(lambda y: hypergeometric([y], [1], x), 3, 1)  # not tested, unstable
             ....:  .simplify_hypergeometric())
@@ -10936,9 +11063,9 @@ cdef class Expression(Expression_abc):
             sage: (nest(lambda y: hypergeometric([y], [1], x), 3, 1)  # not tested, unstable
             ....:  .simplify_hypergeometric(algorithm='sage'))
             hypergeometric((hypergeometric((e^x,), (1,), x),), (1,), x)
-            sage: hypergeometric_M(1, 3, x).simplify_hypergeometric()
+            sage: hypergeometric_M(1, 3, x).simplify_hypergeometric()                   # needs sage.libs.maxima
             -2*((x + 1)*e^(-x) - 1)*e^x/x^2
-            sage: (2 * hypergeometric_U(1, 3, x)).simplify_hypergeometric()
+            sage: (2 * hypergeometric_U(1, 3, x)).simplify_hypergeometric()             # needs sage.libs.maxima
             2*(x + 1)/x^2
         """
         from sage.functions.hypergeometric import (hypergeometric,
@@ -11017,7 +11144,7 @@ cdef class Expression(Expression_abc):
         The exponential form of `\tan(x)`::
 
             sage: f = ( e^(I*x) - e^(-I*x) ) / ( I*e^(I*x) + I*e^(-I*x) )
-            sage: f.simplify_rectform()
+            sage: f.simplify_rectform()                                                 # needs sage.libs.maxima
             sin(x)/cos(x)
 
         This should not be expanded with Euler's formula since the
@@ -11026,14 +11153,14 @@ cdef class Expression(Expression_abc):
         determine which expression is simpler::
 
             sage: f = e^(I*x)
-            sage: f.simplify_rectform()
+            sage: f.simplify_rectform()                                                 # needs sage.libs.maxima
             e^(I*x)
 
         However, if we pass ``None`` as our complexity measure, it
         is::
 
             sage: f = e^(I*x)
-            sage: f.simplify_rectform(complexity_measure = None)
+            sage: f.simplify_rectform(complexity_measure = None)                        # needs sage.libs.maxima
             cos(x) + I*sin(x)
 
         TESTS:
@@ -11043,8 +11170,8 @@ cdef class Expression(Expression_abc):
 
             sage: polynomials = QQ['x']
             sage: f = SR(polynomials.random_element())
-            sage: g = f.simplify_rectform(complexity_measure = None)
-            sage: bool(g == f.rectform())
+            sage: g = f.simplify_rectform(complexity_measure = None)                    # needs sage.libs.maxima
+            sage: bool(g == f.rectform())                                               # needs sage.libs.maxima
             True
         """
         simplified_expr = self.rectform()
@@ -11075,14 +11202,14 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f = sqrt(x^2)
-            sage: f.simplify_real()
+            sage: f.simplify_real()                                                     # needs sage.libs.maxima
             abs(x)
 
         ::
 
             sage: y = SR.var('y')
             sage: f = log(x) + 2*log(y)
-            sage: f.simplify_real()
+            sage: f.simplify_real()                                                     # needs sage.libs.maxima
             log(x*y^2)
 
         TESTS:
@@ -11093,13 +11220,13 @@ cdef class Expression(Expression_abc):
         was 'complex'::
 
             sage: from sage.calculus.calculus import maxima
-            sage: maxima('domain: real;')
+            sage: maxima('domain: real;')                                               # needs sage.libs.maxima
             real
-            sage: x.simplify_real()
+            sage: x.simplify_real()                                                     # needs sage.libs.maxima
             x
-            sage: maxima('domain;')
+            sage: maxima('domain;')                                                     # needs sage.libs.maxima
             real
-            sage: maxima('domain: complex;')
+            sage: maxima('domain: complex;')                                            # needs sage.libs.maxima
             complex
 
         We forget the assumptions that our variables are real after
@@ -11107,7 +11234,7 @@ cdef class Expression(Expression_abc):
         existed before we were called::
 
             sage: assume(x, 'real')
-            sage: x.simplify_real()
+            sage: x.simplify_real()                                                     # needs sage.libs.maxima
             x
             sage: assumptions()
             [x is real]
@@ -11119,7 +11246,7 @@ cdef class Expression(Expression_abc):
             sage: x,y,z = SR.var('x,y,z')
             sage: assume(y, 'integer')
             sage: assume(z, 'antisymmetric')
-            sage: x.simplify_real()
+            sage: x.simplify_real()                                                     # needs sage.libs.maxima
             x
             sage: assumptions()
             [y is integer, z is antisymmetric]
@@ -11129,7 +11256,7 @@ cdef class Expression(Expression_abc):
 
             sage: assumptions()
             []
-            sage: x.simplify_real()
+            sage: x.simplify_real()                                                     # needs sage.libs.maxima
             x
             sage: assumptions()
             []
@@ -11203,24 +11330,32 @@ cdef class Expression(Expression_abc):
 
             sage: f = sin(x)^2 + cos(x)^2; f
             cos(x)^2 + sin(x)^2
-            sage: f.simplify()
+            sage: f.simplify()                                                          # needs sage.libs.maxima
             cos(x)^2 + sin(x)^2
-            sage: f.simplify_trig()
+            sage: f.simplify(algorithm='mathilda')                                      # needs sage.libs.mathilda
+            1
+            sage: f.simplify_trig()                                                     # needs sage.calculus
             1
             sage: h = sin(x)*csc(x)
-            sage: h.simplify_trig()
+            sage: h.simplify_trig()                                                     # needs sage.calculus
             1
             sage: k = tanh(x)*cosh(2*x)
-            sage: k.simplify_trig()
+            sage: k.simplify_trig()                                                     # needs sage.libs.maxima
             (2*sinh(x)^3 + sinh(x))/cosh(x)
+            sage: k.simplify_trig(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            sinh(2*x) - tanh(x)
 
         In some cases we do not want to expand::
 
             sage: f = tan(3*x)
-            sage: f.simplify_trig()
+            sage: f.simplify_trig()                                                     # needs sage.libs.maxima
             -(4*cos(x)^2 - 1)*sin(x)/(4*cos(x)*sin(x)^2 - cos(x))
-            sage: f.simplify_trig(False)
+            sage: f.simplify_trig(False)                                                # needs sage.libs.maxima
             sin(3*x)/cos(3*x)
+            sage: f.simplify_trig(algorithm='mathilda')                                 # needs sage.libs.mathilda
+            tan(3*x)
+            sage: f.simplify_trig(False, algorithm='mathilda')                          # needs sage.libs.mathilda
+            tan(3*x)
 
         Mathilda reduces products and powers to multiples of the argument as
         well, which gives the same value in another form, and it leaves tan
@@ -11239,7 +11374,7 @@ cdef class Expression(Expression_abc):
         Without an algorithm, Mathilda is used when Maxima is not available::
 
             sage: from unittest import mock
-            sage: with mock.patch.multiple('sage.calculus.calculus',   # needs sage.libs.mathilda
+            sage: with mock.patch.multiple('sage.calculus.calculus',                    # needs sage.libs.mathilda
             ....:                          maxima_is_available=lambda: False,
             ....:                          mathilda_is_available=lambda: True):
             ....:     (sin(x)*cos(x)).simplify_trig()
@@ -11305,14 +11440,14 @@ cdef class Expression(Expression_abc):
             sage: f = sin(x/(x^2 + x))
             sage: f
             sin(x/(x^2 + x))
-            sage: f.simplify_rational()
+            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
             sin(1/(x + 1))
 
         ::
 
             sage: f = ((x - 1)^(3/2) - (x + 1)*sqrt(x - 1))/sqrt((x - 1)*(x + 1)); f
             -((x + 1)*sqrt(x - 1) - (x - 1)^(3/2))/sqrt((x + 1)*(x - 1))
-            sage: f.simplify_rational()
+            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
             -2*sqrt(x - 1)/sqrt(x^2 - 1)
 
         With ``map=True`` each term in a sum is simplified separately
@@ -11323,9 +11458,9 @@ cdef class Expression(Expression_abc):
         fraction::
 
             sage: f = (x^2-1)/(x+1)-ln(x)/(x+2)
-            sage: f.simplify_rational()
+            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
             (x^2 + x - log(x) - 2)/(x + 2)
-            sage: f.simplify_rational(map=True)
+            sage: f.simplify_rational(map=True)                                         # needs sage.libs.maxima
             x - log(x)/(x + 2) - 1
 
         Here is an example from the Maxima documentation of where
@@ -11334,18 +11469,18 @@ cdef class Expression(Expression_abc):
 
             sage: y = var('y')
             sage: g = (x^(y/2) + 1)^2*(x^(y/2) - 1)^2/(x^y - 1)
-            sage: g.simplify_rational(algorithm='simple')
+            sage: g.simplify_rational(algorithm='simple')                               # needs sage.libs.maxima
             (x^(2*y) - 2*x^y + 1)/(x^y - 1)
-            sage: g.simplify_rational()
+            sage: g.simplify_rational()                                                 # needs sage.libs.maxima
             x^y - 1
 
         With option ``algorithm='noexpand'`` we only convert to common
         denominators and add. No expansion of products is performed::
 
             sage: f = 1/(x+1)+x/(x+2)^2
-            sage: f.simplify_rational()
+            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
             (2*x^2 + 5*x + 4)/(x^3 + 5*x^2 + 8*x + 4)
-            sage: f.simplify_rational(algorithm='noexpand')
+            sage: f.simplify_rational(algorithm='noexpand')                             # needs sage.libs.maxima
             ((x + 2)^2 + (x + 1)*x)/((x + 2)^2*(x + 1))
         """
         self_m = self._maxima_()
@@ -11383,32 +11518,32 @@ cdef class Expression(Expression_abc):
             (n, k)
             sage: f = factorial(n+1)/factorial(n); f
             factorial(n + 1)/factorial(n)
-            sage: f.simplify_factorial()
+            sage: f.simplify_factorial()                                                # needs sage.libs.maxima
             n + 1
 
         ::
 
             sage: f = factorial(n)*(n+1); f
             (n + 1)*factorial(n)
-            sage: simplify(f)
+            sage: simplify(f)                                                           # needs sage.libs.maxima
             (n + 1)*factorial(n)
-            sage: f.simplify_factorial()
+            sage: f.simplify_factorial()                                                # needs sage.libs.maxima
             factorial(n + 1)
 
         ::
 
             sage: f = binomial(n, k)*factorial(k)*factorial(n-k); f
             binomial(n, k)*factorial(k)*factorial(-k + n)
-            sage: f.simplify_factorial()
+            sage: f.simplify_factorial()                                                # needs sage.libs.maxima
             factorial(n)
 
         A more complicated example, which needs further processing::
 
             sage: f = factorial(x)/factorial(x-2)/2 + factorial(x+1)/factorial(x)/2; f
             1/2*factorial(x + 1)/factorial(x) + 1/2*factorial(x)/factorial(x - 2)
-            sage: g = f.simplify_factorial(); g
+            sage: g = f.simplify_factorial(); g                                         # needs sage.libs.maxima
             1/2*(x - 1)*x + 1/2*x + 1/2
-            sage: g.simplify_rational()
+            sage: g.simplify_rational()                                                 # needs sage.libs.maxima
             1/2*x^2 + 1/2
 
 
@@ -11419,11 +11554,11 @@ cdef class Expression(Expression_abc):
 
             sage: gamma(1/3)
             gamma(1/3)
-            sage: gamma(1/3).full_simplify()
+            sage: gamma(1/3).full_simplify()                                            # needs sage.libs.maxima
             gamma(1/3)
             sage: gamma(4/3)
             gamma(4/3)
-            sage: gamma(4/3).full_simplify()
+            sage: gamma(4/3).full_simplify()                                            # needs sage.libs.maxima
             1/3*gamma(1/3)
         """
         return self.parent()(self._maxima_().makefact().factcomb().minfactorial())
@@ -11502,31 +11637,31 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: k, n = var('k,n')
-            sage: ex = sum(abs(-k*k+n),k,1,n)(n=8); ex
+            sage: ex = sum(abs(-k*k+n),k,1,n)(n=8); ex                                  # needs sage.libs.maxima
             sum(abs(-k^2 + 8), k, 1, 8)
-            sage: ex.expand_sum()
+            sage: ex.expand_sum()                                                       # needs sage.libs.maxima
             162
-            sage: f(x,k) = sum((2/n)*(sin(n*x)*(-1)^(n+1)), n, 1, k)
-            sage: f(x,2)
+            sage: f(x,k) = sum((2/n)*(sin(n*x)*(-1)^(n+1)), n, 1, k)                    # needs sage.libs.maxima
+            sage: f(x,2)                                                                # needs sage.libs.maxima
             -2*sum((-1)^n*sin(n*x)/n, n, 1, 2)
-            sage: f(x,2).expand_sum()
+            sage: f(x,2).expand_sum()                                                   # needs sage.libs.maxima
             -sin(2*x) + 2*sin(x)
 
         We can use this to do floating-point approximation as well::
 
             sage: k, n = var('k,n')
-            sage: f(n) = sum(sqrt(abs(-k*k+n)),k,1,n)
-            sage: f(n=8)
+            sage: f(n) = sum(sqrt(abs(-k*k+n)),k,1,n)                                   # needs sage.libs.maxima
+            sage: f(n=8)                                                                # needs sage.libs.maxima
             sum(sqrt(abs(-k^2 + 8)), k, 1, 8)
-            sage: f(8).expand_sum()
+            sage: f(8).expand_sum()                                                     # needs sage.libs.maxima
             sqrt(41) + sqrt(17) + 2*sqrt(14) + 3*sqrt(7) + 2*sqrt(2) + 3
-            sage: f(8).expand_sum().n()
+            sage: f(8).expand_sum().n()                                                 # needs sage.libs.maxima
             31.7752256945384
 
         See :issue:`9424` for making the following no longer raise
         an error::
 
-            sage: f(8).n()
+            sage: f(8).n()                                                              # needs sage.libs.maxima
             31.7752256945384
         """
         return self.parent()(self._maxima_().simplify_sum())
@@ -11587,35 +11722,35 @@ cdef class Expression(Expression_abc):
 
             sage: y = SR.symbol('y')
             sage: f = log(x*y)
-            sage: f.log_expand()
+            sage: f.log_expand()                                                        # needs sage.libs.maxima
             log(x) + log(y)
-            sage: f.canonicalize_radical()
+            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
             log(x) + log(y)
 
         And also handles some exponential functions::
 
             sage: f = (e^x-1)/(1+e^(x/2))
-            sage: f.canonicalize_radical()
+            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
             e^(1/2*x) - 1
 
         It can also be used to change the base of a logarithm when the
         arguments to ``log()`` are positive real numbers::
 
             sage: f = log(8)/log(2)
-            sage: f.canonicalize_radical()
+            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
             3
 
         ::
 
             sage: a = SR.symbol('a')
             sage: f = (log(x+x^2)-log(x))^a/log(1+x)^(a/2)
-            sage: f.canonicalize_radical()
+            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
             log(x + 1)^(1/2*a)
 
         The simplest example of counter-intuitive behavior is what
         happens when we take the square root of a square::
 
-            sage: sqrt(x^2).canonicalize_radical()
+            sage: sqrt(x^2).canonicalize_radical()                                      # needs sage.libs.maxima
             x
 
         If you don't want this kind of "simplification," don't use
@@ -11624,7 +11759,7 @@ cdef class Expression(Expression_abc):
         This behavior can also be triggered when the expression under
         the radical is not given explicitly as a square::
 
-            sage: sqrt(x^2 - 2*x + 1).canonicalize_radical()
+            sage: sqrt(x^2 - 2*x + 1).canonicalize_radical()                            # needs sage.libs.maxima
             x - 1
 
         Another place where this can become confusing is with
@@ -11641,7 +11776,7 @@ cdef class Expression(Expression_abc):
         results are subtracted, we're left with no imaginary part::
 
             sage: f = (1/2)*log(2*x) + (1/2)*log(1/x)
-            sage: f.canonicalize_radical()
+            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
             1/2*log(2)
 
         Naturally the result is wrong for some choices of ``x``::
@@ -11656,11 +11791,11 @@ cdef class Expression(Expression_abc):
 
             sage: e1 = 1/(sqrt(5)+sqrt(2))
             sage: e2 = (sqrt(5)-sqrt(2))/3
-            sage: e1.canonicalize_radical()
+            sage: e1.canonicalize_radical()                                             # needs sage.libs.maxima
             1/(sqrt(5) + sqrt(2))
-            sage: e2.canonicalize_radical()
+            sage: e2.canonicalize_radical()                                             # needs sage.libs.maxima
             1/3*sqrt(5) - 1/3*sqrt(2)
-            sage: (e1-e2).canonicalize_radical()
+            sage: (e1-e2).canonicalize_radical()                                        # needs sage.libs.maxima
             0
 
         The issue reported in :issue:`3520` is a case where
@@ -11668,10 +11803,10 @@ cdef class Expression(Expression_abc):
         calculated incorrectly::
 
             sage: f1 = sqrt(25 - x) * sqrt( 1 + 1/(4*(25-x)) )
-            sage: f2 = f1.canonicalize_radical()
+            sage: f2 = f1.canonicalize_radical()                                        # needs sage.libs.maxima
             sage: numerical_integral(f1.real(), 0, 1)[0] # abs tol 1e-10
             4.974852579915647
-            sage: numerical_integral(f2.real(), 0, 1)[0] # abs tol 1e-10
+            sage: numerical_integral(f2.real(), 0, 1)[0]  # abs tol 1e-10               # needs sage.libs.maxima
             -4.974852579915647
 
         TESTS:
@@ -11684,7 +11819,7 @@ cdef class Expression(Expression_abc):
             0
             sage: A.canonicalize_radical() # not implemented
             a^2 + b^2
-            sage: imag(A.canonicalize_radical())
+            sage: imag(A.canonicalize_radical())                                        # needs sage.libs.maxima
             0
         """
         from sage.calculus.calculus import maxima
@@ -11712,7 +11847,7 @@ cdef class Expression(Expression_abc):
                 sage: f = log(x*y) - (log(x) + log(y))
                 sage: f(x=-1, y=i)
                 -2*I*pi
-                sage: f.simplify_log()
+                sage: f.simplify_log()                                                  # needs sage.libs.maxima
                 0
 
         INPUT:
@@ -11749,13 +11884,13 @@ cdef class Expression(Expression_abc):
         the logarithm with coefficient `\frac{1}{2}` is not contracted::
 
             sage: f = log(x)+2*log(y)+1/2*log(t)
-            sage: f.simplify_log()
+            sage: f.simplify_log()                                                      # needs sage.libs.maxima
             log(x*y^2) + 1/2*log(t)
 
         To contract all terms in the previous example, we use the
         ``'ratios'`` ``algorithm``::
 
-            sage: f.simplify_log(algorithm='ratios')
+            sage: f.simplify_log(algorithm='ratios')                                    # needs sage.libs.maxima
             log(sqrt(t)*x*y^2)
 
         To contract terms with no coefficient (more precisely, with
@@ -11763,16 +11898,16 @@ cdef class Expression(Expression_abc):
         ``algorithm``::
 
             sage: f = log(x)+2*log(y)-log(t)
-            sage: f.simplify_log('one')
+            sage: f.simplify_log('one')                                                 # needs sage.libs.maxima
             2*log(y) + log(x/t)
 
         ::
 
             sage: f = log(x)+log(y)-1/3*log((x+1))
-            sage: f.simplify_log()
+            sage: f.simplify_log()                                                      # needs sage.libs.maxima
             log(x*y) - 1/3*log(x + 1)
 
-            sage: f.simplify_log('ratios')
+            sage: f.simplify_log('ratios')                                              # needs sage.libs.maxima
             log(x*y/(x + 1)^(1/3))
 
         `\pi` is an irrational number; to contract logarithms in the
@@ -11780,14 +11915,14 @@ cdef class Expression(Expression_abc):
         or ``'all'``::
 
             sage: f = log(x)+log(y)-pi*log((x+1))
-            sage: f.simplify_log('constants')
+            sage: f.simplify_log('constants')                                           # needs sage.libs.maxima
             log(x*y/(x + 1)^pi)
 
         ``x*log(9)`` is contracted only if ``algorithm`` is ``'all'``::
 
-            sage: (x*log(9)).simplify_log()
+            sage: (x*log(9)).simplify_log()                                             # needs sage.libs.maxima
             2*x*log(3)
-            sage: (x*log(9)).simplify_log('all')
+            sage: (x*log(9)).simplify_log('all')                                        # needs sage.libs.maxima
             log(3^(2*x))
 
         TESTS:
@@ -11797,36 +11932,36 @@ cdef class Expression(Expression_abc):
         to ensure that its value has been restored)::
 
             sage: f = log(x)+2*log(y)+1/2*log(t)
-            sage: f.simplify_log('one')
+            sage: f.simplify_log('one')                                                 # needs sage.libs.maxima
             1/2*log(t) + log(x) + 2*log(y)
 
-            sage: f.simplify_log('ratios')
+            sage: f.simplify_log('ratios')                                              # needs sage.libs.maxima
             log(sqrt(t)*x*y^2)
 
-            sage: f.simplify_log()
+            sage: f.simplify_log()                                                      # needs sage.libs.maxima
             log(x*y^2) + 1/2*log(t)
 
         This shows that the issue at :issue:`7334` is fixed. Maxima
         intentionally keeps the expression inside the log factored::
 
             sage: log_expr = (log(sqrt(2)-1)+log(sqrt(2)+1))
-            sage: log_expr.simplify_log('all')
+            sage: log_expr.simplify_log('all')                                          # needs sage.libs.maxima
             log((sqrt(2) + 1)*(sqrt(2) - 1))
-            sage: _.simplify_rational()
+            sage: _.simplify_rational()                                                 # needs sage.libs.maxima
             0
 
         We should use the current simplification domain rather than
         set it to 'real' explicitly (:issue:`12780`)::
 
             sage: f = sqrt(x^2)
-            sage: f.simplify_log()
+            sage: f.simplify_log()                                                      # needs sage.libs.maxima
             sqrt(x^2)
             sage: from sage.calculus.calculus import maxima
-            sage: maxima('domain: real;')
+            sage: maxima('domain: real;')                                               # needs sage.libs.maxima
             real
-            sage: f.simplify_log()
+            sage: f.simplify_log()                                                      # needs sage.libs.maxima
             abs(x)
-            sage: maxima('domain: complex;')
+            sage: maxima('domain: complex;')                                            # needs sage.libs.maxima
             complex
 
         AUTHORS:
@@ -11897,24 +12032,24 @@ cdef class Expression(Expression_abc):
         By default powers and products (and quotients) are expanded,
         but not quotients of integers::
 
-            sage: (log(3/4*x^pi)).log_expand()
+            sage: (log(3/4*x^pi)).log_expand()                                          # needs sage.libs.maxima
             pi*log(x) + log(3/4)
 
         To expand also log(3/4) use ``algorithm='all'``::
 
-            sage: (log(3/4*x^pi)).log_expand('all')
+            sage: (log(3/4*x^pi)).log_expand('all')                                     # needs sage.libs.maxima
             pi*log(x) + log(3) - 2*log(2)
 
         To expand only the power use ``algorithm='powers'``.::
 
-            sage: (log(x^6)).log_expand('powers')
+            sage: (log(x^6)).log_expand('powers')                                       # needs sage.libs.maxima
             6*log(x)
 
         The expression ``log((3*x)^6)`` is not expanded with
         ``algorithm='powers'``, since it is converted into product
         first::
 
-            sage: (log((3*x)^6)).log_expand('powers')
+            sage: (log((3*x)^6)).log_expand('powers')                                   # needs sage.libs.maxima
             log(729*x^6)
 
         This shows that the option ``algorithm`` from the previous call
@@ -11922,13 +12057,13 @@ cdef class Expression(Expression_abc):
         Maxima flag, and have to ensure that this flag has been
         restored)::
 
-            sage: (log(3/4*x^pi)).log_expand()
+            sage: (log(3/4*x^pi)).log_expand()                                          # needs sage.libs.maxima
             pi*log(x) + log(3/4)
 
-            sage: (log(3/4*x^pi)).log_expand('all')
+            sage: (log(3/4*x^pi)).log_expand('all')                                     # needs sage.libs.maxima
             pi*log(x) + log(3) - 2*log(2)
 
-            sage: (log(3/4*x^pi)).log_expand()
+            sage: (log(3/4*x^pi)).log_expand()                                          # needs sage.libs.maxima
             pi*log(x) + log(3/4)
 
         TESTS:
@@ -11940,13 +12075,13 @@ cdef class Expression(Expression_abc):
         assuming that it was 'complex'. See :issue:`12780`::
 
             sage: from sage.calculus.calculus import maxima
-            sage: maxima('domain: real;')
+            sage: maxima('domain: real;')                                               # needs sage.libs.maxima
             real
-            sage: x.expand_log()
+            sage: x.expand_log()                                                        # needs sage.libs.maxima
             x
-            sage: maxima('domain;')
+            sage: maxima('domain;')                                                     # needs sage.libs.maxima
             real
-            sage: maxima('domain: complex;')
+            sage: maxima('domain: complex;')                                            # needs sage.libs.maxima
             complex
 
         AUTHORS:
@@ -12000,31 +12135,31 @@ cdef class Expression(Expression_abc):
             sage: X,Y,Z,f,g = function("X,Y,Z,f,g")
             sage: var("x,a,b")
             (x, a, b)
-            sage: sum(X(j)+Y(j),j,1,p)
+            sage: sum(X(j)+Y(j),j,1,p)                                                  # needs sage.libs.maxima
             sum(X(j) + Y(j), j, 1, p)
-            sage: sum(X(j)+Y(j),j,1,p).distribute()
+            sage: sum(X(j)+Y(j),j,1,p).distribute()                                     # needs sage.libs.maxima
             sum(X(j), j, 1, p) + sum(Y(j), j, 1, p)
-            sage: integrate(f(x)+g(x),x)
+            sage: integrate(f(x)+g(x),x)                                                # needs sage.calculus
             integrate(f(x) + g(x), x)
-            sage: integrate(f(x)+g(x),x).distribute()
+            sage: integrate(f(x)+g(x),x).distribute()                                   # needs sage.calculus
             integrate(f(x), x) + integrate(g(x), x)
-            sage: result = integrate(f(x)+g(x),x,a,b)
+            sage: result = integrate(f(x)+g(x),x,a,b)                                   # needs sage.calculus
             ...
-            sage: result
+            sage: result                                                                # needs sage.calculus
             integrate(f(x) + g(x), x, a, b)
-            sage: result = integrate(f(x)+g(x),x,a,b).distribute()
+            sage: result = integrate(f(x)+g(x),x,a,b).distribute()                      # needs sage.calculus
             ...
-            sage: result
+            sage: result                                                                # needs sage.calculus
             integrate(f(x), x, a, b) + integrate(g(x), x, a, b)
-            sage: sum(X(j)+sum(Y(k)+Z(k),k,1,q),j,1,p)
+            sage: sum(X(j)+sum(Y(k)+Z(k),k,1,q),j,1,p)                                  # needs sage.libs.maxima
             sum(X(j) + sum(Y(k) + Z(k), k, 1, q), j, 1, p)
-            sage: sum(X(j)+sum(Y(k)+Z(k),k,1,q),j,1,p).distribute()
+            sage: sum(X(j)+sum(Y(k)+Z(k),k,1,q),j,1,p).distribute()                     # needs sage.libs.maxima
             sum(sum(Y(k), k, 1, q) + sum(Z(k), k, 1, q), j, 1, p) + sum(X(j), j, 1, p)
-            sage: sum(X(j)+sum(Y(k)+Z(k),k,1,q),j,1,p).distribute(recursive=False)
+            sage: sum(X(j)+sum(Y(k)+Z(k),k,1,q),j,1,p).distribute(recursive=False)      # needs sage.libs.maxima
             sum(X(j), j, 1, p) + sum(sum(Y(k) + Z(k), k, 1, q), j, 1, p)
-            sage: maxima("product(X(j)*Y(j),j,1,p)").sage()
+            sage: maxima("product(X(j)*Y(j),j,1,p)").sage()                             # needs sage.libs.maxima
             product(X(j)*Y(j), j, 1, p)
-            sage: maxima("product(X(j)*Y(j),j,1,p)").sage().distribute()
+            sage: maxima("product(X(j)*Y(j),j,1,p)").sage().distribute()                # needs sage.libs.maxima
             product(X(j), j, 1, p)*product(Y(j), j, 1, p)
 
 
@@ -12102,7 +12237,7 @@ cdef class Expression(Expression_abc):
             sage: factor(-8*y - 4*x + z^2*(2*y + x))
             (x + 2*y)*(z + 2)*(z - 2)
             sage: f = -1 - 2*x - x^2 + y^2 + 2*x*y^2 + x^2*y^2
-            sage: F = factor(f/(36*(1 + 2*y + y^2)), dontfactor=[x]); F
+            sage: F = factor(f/(36*(1 + 2*y + y^2)), dontfactor=[x]); F                 # needs sage.libs.maxima
             1/36*(x^2 + 2*x + 1)*(y - 1)/(y + 1)
 
         If you are factoring a polynomial with rational coefficients (and
@@ -12127,11 +12262,12 @@ cdef class Expression(Expression_abc):
         Check that :issue:`21529` is fixed::
 
             sage: f(x) = function('f')(x)
-            sage: (f(x).diff(x)^2-1).factor()
+            sage: (f(x).diff(x)^2-1).factor()                                           # needs sage.libs.maxima
             (diff(f(x), x) + 1)*(diff(f(x), x) - 1)
 
         Check that :issue:`27304` is fixed::
 
+            sage: # needs sage.libs.maxima
             sage: factor(2*exp(x) + exp(-x))
             (2*e^(2*x) + 1)*e^(-x)
             sage: factor(x*exp(-x) + exp(-x))
@@ -12207,9 +12343,9 @@ cdef class Expression(Expression_abc):
             sage: var('x, u, v')
             (x, u, v)
             sage: f = expand((2*u*v^2-v^2-4*u^3)^2 * (-u)^3 * (x-sin(x))^3)
-            sage: f.factor()
+            sage: f.factor()                                                            # needs sage.libs.maxima
             -(4*u^3 - 2*u*v^2 + v^2)^2*u^3*(x - sin(x))^3
-            sage: g = f.factor_list(); g
+            sage: g = f.factor_list(); g                                                # needs sage.libs.maxima
             [(4*u^3 - 2*u*v^2 + v^2, 2), (u, 3), (x - sin(x), 3), (-1, 1)]
 
         This function also works for quotients::
@@ -12217,9 +12353,9 @@ cdef class Expression(Expression_abc):
             sage: f = -1 - 2*x - x^2 + y^2 + 2*x*y^2 + x^2*y^2
             sage: g = f/(36*(1 + 2*y + y^2)); g
             1/36*(x^2*y^2 + 2*x*y^2 - x^2 + y^2 - 2*x - 1)/(y^2 + 2*y + 1)
-            sage: g.factor(dontfactor=[x])
+            sage: g.factor(dontfactor=[x])                                              # needs sage.libs.maxima
             1/36*(x^2 + 2*x + 1)*(y - 1)/(y + 1)
-            sage: g.factor_list(dontfactor=[x])
+            sage: g.factor_list(dontfactor=[x])                                         # needs sage.libs.maxima
             [(x^2 + 2*x + 1, 1), (y + 1, -1), (y - 1, 1), (1/36, 1)]
 
         This example also illustrates that the exponents do not have to be
@@ -12227,7 +12363,7 @@ cdef class Expression(Expression_abc):
 
             sage: f = x^(2*sin(x)) * (x-1)^(sqrt(2)*x); f
             (x - 1)^(sqrt(2)*x)*x^(2*sin(x))
-            sage: f.factor_list()
+            sage: f.factor_list()                                                       # needs sage.libs.maxima
             [(x - 1, sqrt(2)*x), (x, 2*sin(x))]
         """
         return self.factor(dontfactor=dontfactor)._factor_list()
@@ -12380,9 +12516,9 @@ cdef class Expression(Expression_abc):
 
         A simple example::
 
-            sage: ((x^2-1)^2).roots()
+            sage: ((x^2-1)^2).roots()                                                   # needs sage.libs.maxima
             [(-1, 2), (1, 2)]
-            sage: ((x^2-1)^2).roots(multiplicities=False)
+            sage: ((x^2-1)^2).roots(multiplicities=False)                               # needs sage.libs.maxima
             [-1, 1]
 
         A complicated example::
@@ -12393,7 +12529,7 @@ cdef class Expression(Expression_abc):
         The default variable is `a`, since it is the first in
         alphabetical order::
 
-            sage: f.roots()
+            sage: f.roots()                                                             # needs sage.libs.maxima
             [(x, 1)]
 
         As a polynomial in `a`, `x` is indeed a root::
@@ -12405,13 +12541,13 @@ cdef class Expression(Expression_abc):
 
         The roots in terms of `x` are what we expect::
 
-            sage: f.roots(x)
+            sage: f.roots(x)                                                            # needs sage.libs.maxima
             [(a, 1), (-I, 1), (I, 1), (1, 3), (-1, 3)]
 
         Only one root of `\sin(x) = 0` is given::
 
             sage: f = sin(x)
-            sage: f.roots(x)
+            sage: f.roots(x)                                                            # needs sage.libs.maxima
             [(0, 1)]
 
         .. NOTE::
@@ -12426,7 +12562,7 @@ cdef class Expression(Expression_abc):
 
             sage: var('a,b,c,x')
             (a, b, c, x)
-            sage: (a*x^2 + b*x + c).roots(x)
+            sage: (a*x^2 + b*x + c).roots(x)                                            # needs sage.libs.maxima
             [(-1/2*(b + sqrt(b^2 - 4*a*c))/a, 1), (-1/2*(b - sqrt(b^2 - 4*a*c))/a, 1)]
 
         By default, all the roots are required to be explicit rather than
@@ -12436,24 +12572,24 @@ cdef class Expression(Expression_abc):
             sage: var('x')
             x
             sage: f = x^(1/9) + (2^(8/9) - 2^(1/9))*(x - 1) - x^(8/9)
-            sage: f.roots()
+            sage: f.roots()                                                             # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             RuntimeError: no explicit roots found
-            sage: f.roots(explicit_solutions=False)
+            sage: f.roots(explicit_solutions=False)                                     # needs sage.libs.maxima
             [((2^(8/9) + x^(8/9) - 2^(1/9) - x^(1/9))/(2^(8/9) - 2^(1/9)), 1)]
 
         Another example, but involving a degree 5 poly whose roots do not
         get computed explicitly::
 
             sage: f = x^5 + x^3 + 17*x + 1
-            sage: f.roots()
+            sage: f.roots()                                                             # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             RuntimeError: no explicit roots found
-            sage: f.roots(explicit_solutions=False)
+            sage: f.roots(explicit_solutions=False)                                     # needs sage.libs.maxima
             [(x^5 + x^3 + 17*x + 1, 1)]
-            sage: f.roots(explicit_solutions=False, multiplicities=False)
+            sage: f.roots(explicit_solutions=False, multiplicities=False)               # needs sage.libs.maxima
             [x^5 + x^3 + 17*x + 1]
 
         Now let us find some roots over different rings::
@@ -12499,10 +12635,10 @@ cdef class Expression(Expression_abc):
             sage: var('f6,f5,f4,x')
             (f6, f5, f4, x)
             sage: e = 15*f6*x^2 + 5*f5*x + f4
-            sage: res = e.roots(x); res
+            sage: res = e.roots(x); res                                                 # needs sage.libs.maxima
             [(-1/30*(5*f5 + sqrt(25*f5^2 - 60*f4*f6))/f6, 1),
              (-1/30*(5*f5 - sqrt(25*f5^2 - 60*f4*f6))/f6, 1)]
-            sage: e.subs(x=res[0][0]).is_zero()
+            sage: e.subs(x=res[0][0]).is_zero()                                         # needs sage.libs.maxima
             True
         """
         if x is None:
@@ -12559,14 +12695,14 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: z = var('z')
-            sage: (z^5 - 1).solve(z)
+            sage: (z^5 - 1).solve(z)                                                    # needs sage.libs.maxima
             [z == 1/4*sqrt(5) + 1/4*I*sqrt(2*sqrt(5) + 10) - 1/4,
              z == -1/4*sqrt(5) + 1/4*I*sqrt(-2*sqrt(5) + 10) - 1/4,
              z == -1/4*sqrt(5) - 1/4*I*sqrt(-2*sqrt(5) + 10) - 1/4,
              z == 1/4*sqrt(5) - 1/4*I*sqrt(2*sqrt(5) + 10) - 1/4,
              z == 1]
 
-            sage: solve((z^3-1)^3, z, multiplicities=True)
+            sage: solve((z^3-1)^3, z, multiplicities=True)                              # needs sage.libs.maxima
             ([z == 1/2*I*sqrt(3) - 1/2, z == -1/2*I*sqrt(3) - 1/2, z == 1], [3, 3, 3])
 
         TESTS:
@@ -12574,7 +12710,7 @@ cdef class Expression(Expression_abc):
         Check that :issue:`20755` is indeed fixed::
 
             sage: w = x^4 - (1+3*i)*x^3 - (2-4*i)*x^2 + (6-2*i)*x - 4 - 4*i
-            sage: w.solve(x,multiplicities=True)
+            sage: w.solve(x,multiplicities=True)                                        # needs sage.libs.maxima
             ([x == -1/2*sqrt(2*I) + 3/2*I - 1/2,
               x == 1/2*sqrt(2*I) + 3/2*I - 1/2,
               x == (-I + 1), x == (I + 1)],
@@ -12614,7 +12750,7 @@ cdef class Expression(Expression_abc):
 
             sage: assume(x, 'integer')
             sage: assume(y, 'integer')
-            sage: sorted(solve(x*y == 1, (x,y)))                                        # needs sympy
+            sage: sorted(solve(x*y == 1, (x,y)))                                        # needs sympy sage.libs.maxima
             [(-1, -1), (1, 1)]
 
         You can also pick specific variables, and get the solution as
@@ -12623,7 +12759,7 @@ cdef class Expression(Expression_abc):
             sage: # needs sympy
             sage: solve_diophantine(x*y == 10, x)
             [-10, -5, -2, -1, 1, 2, 5, 10]
-            sage: sorted(solve_diophantine(x*y - y == 10, (x,y)))
+            sage: sorted(solve_diophantine(x*y - y == 10, (x,y)))                       # needs sage.libs.maxima
             [(-9, -1), (-4, -2), (-1, -5), (0, -10), (2, 10), (3, 5), (6, 2), (11, 1)]
             sage: res = solve_diophantine(x*y - y == 10, solution_dict=True)
             sage: sol = [{y: -5, x: -1}, {y: -10, x: 0}, {y: -1, x: -9}, {y: -2, x: -4},
@@ -12653,7 +12789,7 @@ cdef class Expression(Expression_abc):
             sage: sol = sorted(solve_diophantine(x^2 - 2*y^2 == 1), key=str); sol       # needs sympy
             [(-sqrt(2)*(2*sqrt(2) + 3)^t + sqrt(2)*(-2*sqrt(2) + 3)^t
                - 3/2*(2*sqrt(2) + 3)^t - 3/2*(-2*sqrt(2) + 3)^t,...
-            sage: [(sol[1][0].subs(t=t).simplify_full(),                                # needs sympy
+            sage: [(sol[1][0].subs(t=t).simplify_full(),                                # needs sympy sage.libs.maxima
             ....:   sol[1][1].subs(t=t).simplify_full()) for t in range(-1,5)]
             [(1, 0), (3, -2), (17, -12), (99, -70), (577, -408), (3363, -2378)]
 
@@ -12809,13 +12945,13 @@ cdef class Expression(Expression_abc):
         Using solve takes more effort, and even then gives
         only a solution with free (integer) variables::
 
-            sage: a.solve(t)
+            sage: a.solve(t)                                                            # needs sage.libs.maxima
             []
-            sage: b = a.canonicalize_radical(); b
+            sage: b = a.canonicalize_radical(); b                                       # needs sage.libs.maxima
             (46080.0*e^(1800*t) - 576000.0*e^(900*t) + 737280.0)*e^(-2400*t)
-            sage: b.solve(t)
+            sage: b.solve(t)                                                            # needs sage.libs.maxima
             []
-            sage: b.solve(t, to_poly_solve=True)
+            sage: b.solve(t, to_poly_solve=True)                                        # needs sage.libs.maxima
             [t == 1/450*I*pi*z... + 1/900*log(-3/4*sqrt(41) + 25/4),
              t == 1/450*I*pi*z... + 1/900*log(3/4*sqrt(41) + 25/4)]
             sage: n(1/900*log(-3/4*sqrt(41) + 25/4))
@@ -13208,27 +13344,28 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: k, n = var('k,n')
-            sage: k.sum(k, 1, n).factor()
+            sage: k.sum(k, 1, n).factor()                                               # needs sage.libs.maxima
             1/2*(n + 1)*n
 
         ::
 
-            sage: (1/k^4).sum(k, 1, oo)
+            sage: (1/k^4).sum(k, 1, oo)                                                 # needs sage.calculus
             1/90*pi^4
 
         ::
 
-            sage: (1/k^5).sum(k, 1, oo)
+            sage: (1/k^5).sum(k, 1, oo)                                                 # needs sage.calculus
             zeta(5)
 
         A well known binomial identity::
 
             sage: assume(n>=0)
-            sage: binomial(n,k).sum(k, 0, n)
+            sage: binomial(n,k).sum(k, 0, n)                                            # needs sage.libs.maxima
             2^n
 
         And some truncations thereof::
 
+            sage: # needs sage.libs.maxima
             sage: binomial(n,k).sum(k,1,n)
             2^n - 1
             sage: binomial(n,k).sum(k,2,n)
@@ -13241,44 +13378,44 @@ cdef class Expression(Expression_abc):
         The binomial theorem::
 
             sage: x, y = var('x, y')
-            sage: (binomial(n,k) * x^k * y^(n-k)).sum(k, 0, n)
+            sage: (binomial(n,k) * x^k * y^(n-k)).sum(k, 0, n)                          # needs sage.libs.maxima
             (x + y)^n
 
         ::
 
-            sage: (k * binomial(n, k)).sum(k, 1, n)
+            sage: (k * binomial(n, k)).sum(k, 1, n)                                     # needs sage.libs.maxima
             2^(n - 1)*n
 
         ::
 
-            sage: ((-1)^k*binomial(n,k)).sum(k, 0, n)
+            sage: ((-1)^k*binomial(n,k)).sum(k, 0, n)                                   # needs sage.libs.maxima
             0
 
         ::
 
-            sage: (2^(-k)/(k*(k+1))).sum(k, 1, oo)
+            sage: (2^(-k)/(k*(k+1))).sum(k, 1, oo)                                      # needs sage.libs.maxima
             -log(2) + 1
 
         Summing a hypergeometric term::
 
-            sage: (binomial(n, k) * factorial(k) / factorial(n+1+k)).sum(k, 0, n)
+            sage: (binomial(n, k) * factorial(k) / factorial(n+1+k)).sum(k, 0, n)       # needs sage.libs.maxima
             1/2*sqrt(pi)/factorial(n + 1/2)
 
         We check a well known identity::
 
-            sage: bool((k^3).sum(k, 1, n) == k.sum(k, 1, n)^2)
+            sage: bool((k^3).sum(k, 1, n) == k.sum(k, 1, n)^2)                          # needs sage.libs.maxima
             True
 
         A geometric sum::
 
             sage: a, q = var('a, q')
-            sage: (a*q^k).sum(k, 0, n)
+            sage: (a*q^k).sum(k, 0, n)                                                  # needs sage.libs.maxima
             (a*q^(n + 1) - a)/(q - 1)
 
         The geometric series::
 
             sage: assume(abs(q) < 1)
-            sage: (a*q^k).sum(k, 0, oo)
+            sage: (a*q^k).sum(k, 0, oo)                                                 # needs sage.libs.maxima
             -a/(q - 1)
 
         A divergent geometric series.  Do not forget
@@ -13286,7 +13423,7 @@ cdef class Expression(Expression_abc):
 
             sage: forget()
             sage: assume(q > 1)
-            sage: (a*q^k).sum(k, 0, oo)
+            sage: (a*q^k).sum(k, 0, oo)                                                 # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: Sum is divergent.
@@ -13298,7 +13435,7 @@ cdef class Expression(Expression_abc):
 
         The same summation, one-sided, using Mathilda::
 
-            sage: (1/(1+k^2)).sum(k, 1, oo, algorithm = 'mathilda')          # needs sage.libs.mathilda
+            sage: (1/(1+k^2)).sum(k, 1, oo, algorithm = 'mathilda')                     # needs sage.libs.mathilda
             1/2*pi*coth(pi) - 1/2
 
         Use Giac to perform this summation::
@@ -13322,47 +13459,47 @@ cdef class Expression(Expression_abc):
 
         Check that the sum in :issue:`10682` is done right::
 
-            sage: sum(binomial(n,k)*k^2, k, 2, n)
+            sage: sum(binomial(n,k)*k^2, k, 2, n)                                       # needs sage.libs.maxima
             1/4*2^n*n^2 + 1/4*(2^n - 4)*n
 
         This sum used to give a wrong result (:issue:`9635`) but
         now gives correct results with all relevant assumptions::
 
             sage: (n,k,j)=var('n,k,j')
-            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)
+            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)              # needs sage.libs.maxima
             -sum((-1)^(-j + k)*binomial(k - 1, j)*binomial(n, k), k, j + 1, n)
             sage: assume(j>-1)
-            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)
+            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)              # needs sage.libs.maxima
             1
             sage: forget()
             sage: assume(n>=j)
-            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)
+            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)              # needs sage.libs.maxima
             -sum((-1)^(-j + k)*binomial(k - 1, j)*binomial(n, k), k, j + 1, n)
             sage: forget()
             sage: assume(j==-1)
-            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)
+            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)              # needs sage.libs.maxima
             1
             sage: forget()
             sage: assume(j<-1)
-            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)
+            sage: sum(binomial(n,k)*binomial(k-1,j)*(-1)**(k-1-j),k,j+1,n)              # needs sage.libs.maxima
             -sum((-1)^(-j + k)*binomial(k - 1, j)*binomial(n, k), k, j + 1, n)
             sage: forget()
 
         Check that :issue:`16176` is fixed::
 
             sage: n = var('n')
-            sage: sum(log(1-1/n^2),n,2,oo)
+            sage: sum(log(1-1/n^2),n,2,oo)                                              # needs sage.calculus
             -log(2)
 
         Check that :issue:`21801` is fixed::
 
             sage: n = SR.var('n')
-            sage: sum(1/((n+1)*(2*n-1)), n, 0, oo)
+            sage: sum(1/((n+1)*(2*n-1)), n, 0, oo)                                      # needs sage.calculus
             2/3*log(2) - 2/3
-            sage: _.n()
+            sage: _.n()                                                                 # needs sage.calculus
             -0.204568546293370
             sage: f(n) = (-1)^(n+1)/(3*n+6*(-1)^n)
-            sage: sum(f(2*n)+f(2*n+1), n, 0, oo)
+            sage: sum(f(2*n)+f(2*n+1), n, 0, oo)                                        # needs sage.calculus
             1/3*log(2) - 1/3
         """
         from sage.calculus.calculus import symbolic_sum
@@ -13395,21 +13532,21 @@ cdef class Expression(Expression_abc):
         TESTS:
 
             sage: i, k, n = var('i,k,n')
-            sage: k.prod(k, 1, n)
+            sage: k.prod(k, 1, n)                                                       # needs sage.calculus
             factorial(n)
-            sage: (x + i*(i+1)/2).prod(i,1,4)
+            sage: (x + i*(i+1)/2).prod(i,1,4)                                           # needs sage.libs.maxima
             x^4 + 20*x^3 + 127*x^2 + 288*x + 180
-            sage: (i^2).prod(i,1,7)
+            sage: (i^2).prod(i,1,7)                                                     # needs sage.calculus
             25401600
             sage: f = function('f')
-            sage: f(i).prod(i,1,7)
+            sage: f(i).prod(i,1,7)                                                      # needs sage.libs.maxima
             f(7)*f(6)*f(5)*f(4)*f(3)*f(2)*f(1)
-            sage: f(i).prod(i,1,n)
+            sage: f(i).prod(i,1,n)                                                      # needs sage.libs.maxima
             product(f(i), i, 1, n)
             sage: assume(k>0)
-            sage: (x^k).integrate(x,0,1).prod(k,1,n)
+            sage: (x^k).integrate(x,0,1).prod(k,1,n)                                    # needs sage.libs.maxima
             1/factorial(n + 1)
-            sage: f(i).prod(i,1,n).log().log_expand()
+            sage: f(i).prod(i,1,n).log().log_expand()                                   # needs sage.libs.maxima
             sum(log(f(i)), i, 1, n)
         """
         from sage.calculus.calculus import symbolic_product
@@ -13423,9 +13560,9 @@ cdef class Expression(Expression_abc):
 
         EXAMPLES::
 
-            sage: sin(x).integral(x,0,3)
+            sage: sin(x).integral(x,0,3)                                                # needs sage.calculus
             -cos(3) + 1
-            sage: sin(x).integral(x)
+            sage: sin(x).integral(x)                                                    # needs sage.calculus
             -cos(x)
 
         TESTS:
@@ -13434,25 +13571,25 @@ cdef class Expression(Expression_abc):
 
             sage: f(x) = x; f
             x |--> x
-            sage: integral(f, x)
+            sage: integral(f, x)                                                        # needs sage.calculus
             x |--> 1/2*x^2
-            sage: integral(f, x, 0, 1)
+            sage: integral(f, x, 0, 1)                                                  # needs sage.calculus
             1/2
 
             sage: f(x, y) = x + y
             sage: f
             (x, y) |--> x + y
-            sage: integral(f, y, 0, 1)
+            sage: integral(f, y, 0, 1)                                                  # needs sage.calculus
             x |--> x + 1/2
-            sage: integral(f, x, 0, 1)
+            sage: integral(f, x, 0, 1)                                                  # needs sage.calculus
             y |--> y + 1/2
-            sage: _(3)
+            sage: _(3)                                                                  # needs sage.calculus
             7/2
             sage: var("z")
             z
-            sage: integral(f, z, 0, 2)
+            sage: integral(f, z, 0, 2)                                                  # needs sage.calculus
             (x, y) |--> 2*x + 2*y
-            sage: integral(f, z)
+            sage: integral(f, z)                                                        # needs sage.calculus
             (x, y) |--> (x + y)*z
 
         We check that :issue:`13097` is resolved (sage doesn't
@@ -13497,7 +13634,7 @@ cdef class Expression(Expression_abc):
 
         EXAMPLES::
 
-            sage: sin(x).nintegral(x,0,3)
+            sage: sin(x).nintegral(x,0,3)                                               # needs sage.libs.maxima
             (1.989992496600..., 2.209335488557...e-14, 21, 0)
         """
         from sage.calculus.calculus import nintegral
@@ -13532,7 +13669,7 @@ cdef class Expression(Expression_abc):
 
         EXAMPLES::
 
-            sage: (sin(x)/x).limit(x=0)
+            sage: (sin(x)/x).limit(x=0)                                                 # needs sage.calculus
             1
         """
         from sage.calculus.calculus import limit
@@ -13555,7 +13692,9 @@ cdef class Expression(Expression_abc):
 
             sage: var('x,s,z')
             (x, s, z)
-            sage: (z + exp(x)).laplace(x, s)
+            sage: (z + exp(x)).laplace(x, s)                                            # needs sage.libs.maxima
+            z/s + 1/(s - 1)
+            sage: (z + exp(x)).laplace(x, s, algorithm='mathilda')                      # needs sage.libs.mathilda
             z/s + 1/(s - 1)
             sage: (x^2).laplace(x, s, algorithm='mathilda')                             # needs sage.libs.mathilda
             2/s^3
@@ -13580,7 +13719,9 @@ cdef class Expression(Expression_abc):
 
             sage: var('w, m')
             (w, m)
-            sage: f = (1/(w^2+10)).inverse_laplace(w, m); f
+            sage: f = (1/(w^2+10)).inverse_laplace(w, m); f                             # needs sage.libs.maxima
+            1/10*sqrt(10)*sin(sqrt(10)*m)
+            sage: f = (1/(w^2+10)).inverse_laplace(w, m, algorithm='mathilda'); f       # needs sage.libs.mathilda
             1/10*sqrt(10)*sin(sqrt(10)*m)
         """
         from sage.calculus.calculus import inverse_laplace
@@ -13712,21 +13853,21 @@ cdef class Expression(Expression_abc):
         EXAMPLES::
 
             sage: f(x) = x+1
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.libs.maxima
             x |--> x - 1
             sage: var("y")
             y
             sage: f(x) = x+y
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.libs.maxima
             x |--> x - y
             sage: f(x) = x^2
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.calculus
             x |--> -sqrt(x)
 
         When ``allow_multivalued_inverse=False``, there is some additional checking::
 
             sage: f(x) = x^2
-            sage: f.compositional_inverse(allow_multivalued_inverse=False)
+            sage: f.compositional_inverse(allow_multivalued_inverse=False)              # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: inverse is multivalued, pass allow_multivalued_inverse=True to bypass
@@ -13734,14 +13875,14 @@ cdef class Expression(Expression_abc):
         Nonetheless, the checking is not always foolproof (``x |--> log(x) + 2*pi*I`` is another possibility)::
 
             sage: f(x) = exp(x)
-            sage: f.compositional_inverse(allow_multivalued_inverse=False)
+            sage: f.compositional_inverse(allow_multivalued_inverse=False)              # needs sage.libs.maxima
             x |--> log(x)
 
         Sometimes passing ``kwargs`` is useful, for example ``algorithm`` can be used
         when the default solver fails::
 
             sage: f(x) = (2/3)^x
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             KeyError: x
@@ -13751,17 +13892,17 @@ cdef class Expression(Expression_abc):
         TESTS::
 
             sage: f(x) = x+exp(x)
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.libs.maxima
             Traceback (most recent call last):
             ...
             ValueError: cannot find an inverse
             sage: f(x) = 0
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.calculus
             Traceback (most recent call last):
             ...
             ValueError: cannot find an inverse
             sage: f(x, y) = (x, x)
-            sage: f.compositional_inverse()
+            sage: f.compositional_inverse()                                             # needs sage.calculus
             Traceback (most recent call last):
             ...
             ValueError: cannot find an inverse
