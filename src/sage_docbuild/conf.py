@@ -191,26 +191,25 @@ for _name in sorted(m.name for m in pkgutil.iter_modules() if m.name.startswith(
         pass
 """
 
-_jupyterlite_preamble_cache = {}
+_passagemath_top_level_cache = {}
 
 
-def _jupyterlite_preamble_for_docname(docname):
+def _passagemath_top_level_for_docname(docname):
     r"""
-    Return the Python import preamble for the JupyterLite tabs of ``docname``.
+    Return the top-level ``passagemath_*`` package for the documented module.
 
     In the reference manual, the generated reST file of a module has the
     docname of the module (for example ``sage/geometry/polyhedron/base``).
     The source file of the module is annotated with
     ``# sage_setup: distribution = sagemath-...``.  If the corresponding
-    ``passagemath_*`` distribution is installed, import its top level (for
-    example ``from passagemath_polyhedra import *``) instead of importing all
-    installed ``passagemath_*`` distributions.
+    ``passagemath_*`` distribution is installed, return its top-level package
+    name (for example ``passagemath_polyhedra``); otherwise return ``None``.
     """
     try:
-        return _jupyterlite_preamble_cache[docname]
+        return _passagemath_top_level_cache[docname]
     except KeyError:
         pass
-    preamble = JUPYTERLITE_PREAMBLE
+    top_level = None
     module = docname.replace('/', '.')
     if module.startswith('reference.'):
         module = module[len('reference.'):]
@@ -234,12 +233,27 @@ def _jupyterlite_preamble_for_docname(docname):
                 distribution = match.group(1)
                 break
         if distribution is not None and distribution.startswith('sagemath-'):
-            top_level = ('passagemath_'
+            candidate = ('passagemath_'
                          + distribution[len('sagemath-'):].replace('-', '_'))
-            if importlib.util.find_spec(top_level) is not None:
-                preamble = f"from {top_level} import *\n"
-    _jupyterlite_preamble_cache[docname] = preamble
-    return preamble
+            if importlib.util.find_spec(candidate) is not None:
+                top_level = candidate
+    _passagemath_top_level_cache[docname] = top_level
+    return top_level
+
+
+def _jupyterlite_preamble_for_docname(docname):
+    r"""
+    Return the Python import preamble for the JupyterLite tabs of ``docname``.
+
+    If the documented module can be associated with a ``passagemath_*``
+    distribution, import its top level (for example
+    ``from passagemath_polyhedra import *``) instead of importing all
+    installed ``passagemath_*`` distributions.
+    """
+    top_level = _passagemath_top_level_for_docname(docname)
+    if top_level is not None:
+        return f"from {top_level} import *\n"
+    return JUPYTERLITE_PREAMBLE
 
 
 # This code is executed before each ".. PLOT::" directive in the Sphinx
@@ -1095,6 +1109,8 @@ class SagecodeTransform(SphinxTransform):
         if self.app.builder.tags.has('html') or self.app.builder.tags.has('inventory'):
             jupyterlite_enabled = (_JupyterLiteSharedIframe is not None
                                    and JUPYTERLITE_URL)
+            passagemath_top_level = _passagemath_top_level_for_docname(
+                self.env.docname)
             jupyterlite_preamble = (
                 _jupyterlite_preamble_for_docname(self.env.docname)
                 if jupyterlite_enabled else JUPYTERLITE_PREAMBLE)
@@ -1168,7 +1184,10 @@ class SagecodeTransform(SphinxTransform):
                         container += label
                         content = Container("", is_div=True, classes=["tab-content"])
                         example_lines = []
-                        preparsed_lines = ['>>> from sage.all import *']
+                        preparsed_lines = [
+                            f'>>> from {passagemath_top_level} import *'
+                            if passagemath_top_level is not None
+                            else '>>> from sage.all import *']
                         for line in node.rawsource.splitlines() + ['']:  # one extra to process last example
                             newline = line.lstrip()
                             if newline.startswith('....: '):
