@@ -16,6 +16,7 @@ behavior.
 # ****************************************************************************
 
 import importlib
+import importlib.util
 import os
 import re
 import sys
@@ -28,7 +29,7 @@ from sphinx.transforms import SphinxTransform
 from sphinx.util.docutils import SphinxDirective
 
 import sage.version
-from sage.env import MATHJAX_DIR, PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC
+from sage.env import MATHJAX_DIR, PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC, SAGE_SRC
 from sage.features.sphinx import JupyterLiteSphinx, JupyterSphinx
 from sage.misc.latex_macros import sage_mathjax_macros
 from sage.misc.sagedoc import extlinks as extlinks  # noqa: PLC0414
@@ -189,6 +190,56 @@ for _name in sorted(m.name for m in pkgutil.iter_modules() if m.name.startswith(
     except Exception:
         pass
 """
+
+_jupyterlite_preamble_cache = {}
+
+
+def _jupyterlite_preamble_for_docname(docname):
+    r"""
+    Return the Python import preamble for the JupyterLite tabs of ``docname``.
+
+    In the reference manual, the generated reST file of a module has the
+    docname of the module (for example ``sage/geometry/polyhedron/base``).
+    The source file of the module is annotated with
+    ``# sage_setup: distribution = sagemath-...``.  If the corresponding
+    ``passagemath_*`` distribution is installed, import its top level (for
+    example ``from passagemath_polyhedra import *``) instead of importing all
+    installed ``passagemath_*`` distributions.
+    """
+    try:
+        return _jupyterlite_preamble_cache[docname]
+    except KeyError:
+        pass
+    preamble = JUPYTERLITE_PREAMBLE
+    module = docname.replace('/', '.')
+    if module.startswith('reference.'):
+        module = module[len('reference.'):]
+    if module.startswith('sage.'):
+        base = os.path.join(SAGE_SRC, *module.split('.'))
+        distribution = None
+        for filename in (base + '.py',
+                         base + '.pyx',
+                         base + '.pxd',
+                         os.path.join(base, '__init__.py'),
+                         os.path.join(base, '__init__.pyx')):
+            try:
+                with open(filename, encoding='utf-8', errors='replace') as f:
+                    head = f.read(4096)
+            except OSError:
+                continue
+            match = re.search(
+                r'^#\s*sage_setup:\s*distribution\s*=\s*([A-Za-z0-9_-]+)',
+                head, re.MULTILINE)
+            if match:
+                distribution = match.group(1)
+                break
+        if distribution is not None and distribution.startswith('sagemath-'):
+            top_level = ('passagemath_'
+                         + distribution[len('sagemath-'):].replace('-', '_'))
+            if importlib.util.find_spec(top_level) is not None:
+                preamble = f"from {top_level} import *\n"
+    _jupyterlite_preamble_cache[docname] = preamble
+    return preamble
 
 
 # This code is executed before each ".. PLOT::" directive in the Sphinx
@@ -1044,6 +1095,9 @@ class SagecodeTransform(SphinxTransform):
         if self.app.builder.tags.has('html') or self.app.builder.tags.has('inventory'):
             jupyterlite_enabled = (_JupyterLiteSharedIframe is not None
                                    and JUPYTERLITE_URL)
+            jupyterlite_preamble = (
+                _jupyterlite_preamble_for_docname(self.env.docname)
+                if jupyterlite_enabled else JUPYTERLITE_PREAMBLE)
             jupyterlite_groups = {}
             jupyterlite_node_groups = {}
             if jupyterlite_enabled:
@@ -1187,7 +1241,7 @@ class SagecodeTransform(SphinxTransform):
                                     prefix=JUPYTERLITE_URL,
                                     width="100%",
                                     height="100%",
-                                    content=(JUPYTERLITE_PREAMBLE
+                                    content=(jupyterlite_preamble
                                              + blocks[0]).splitlines(),
                                     lite_options={
                                         'kernel': JUPYTERLITE_KERNEL,
