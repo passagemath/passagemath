@@ -1084,7 +1084,9 @@ class SagecodeTransform(SphinxTransform):
                     parent = node.parent
                     index = parent.index(node)
                     prev_node = node.previous_sibling()
-                    if isinstance(prev_node, TabContainer):
+                    if isinstance(prev_node, TabContainer) or (
+                            _JupyterLiteSharedIframe is not None
+                            and isinstance(prev_node, _JupyterLiteSharedIframe)):
                         # Make sure not to merge inline tabs for adjacent literal blocks
                         parent.insert(index, nodes.paragraph())
                         prev_node = parent[index]
@@ -1177,7 +1179,8 @@ class SagecodeTransform(SphinxTransform):
                             group = jupyterlite_node_groups[id(node)]
                             group_id = group['id']
                             shared_iframe = jupyterlite_iframes.get(group_id)
-                            if shared_iframe is None:
+                            new_shared_iframe = shared_iframe is None
+                            if new_shared_iframe:
                                 from urllib.parse import quote
                                 blocks = group['blocks']
                                 shared_iframe = _JupyterLiteSharedIframe(
@@ -1201,7 +1204,6 @@ class SagecodeTransform(SphinxTransform):
                                     shared_iframe["iframe_src"] += (
                                         "&code=" + quote(block))
                                 jupyterlite_iframes[group_id] = shared_iframe
-                                parent.append(shared_iframe)
                             container = TabContainer("", type="tab", new_set=False)
                             textnodes = [Text('JupyterLite')]
                             label = Label("", "", *textnodes)
@@ -1215,6 +1217,14 @@ class SagecodeTransform(SphinxTransform):
                             container += content
                             parent.insert(index, container)
                             index += 1
+                            if new_shared_iframe:
+                                # Insert right after the tab set, not at the end
+                                # of the parent: a trailing explicit target in
+                                # the docstring (e.g. `.. _Label:` before the
+                                # next section) would otherwise be propagated to
+                                # this node by docutils' PropagateTargets.
+                                parent.insert(index, shared_iframe)
+                                index += 1
                             if isinstance(prev_node, nodes.paragraph):
                                 prev_node['classes'].append('with-jupyterlite-tab')
 
