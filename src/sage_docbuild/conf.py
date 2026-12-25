@@ -81,7 +81,7 @@ else:
 if _RepliteIframe is not None:
     class _RepliteIframeLazy(_RepliteIframe):
         r"""
-        A :class:`RepliteIframe` that is only loaded when its tab is shown.
+        A :class:`RepliteIframe` that is only loaded when it is shown.
 
         Sphinx inline tabs keep inactive tab contents hidden with CSS; marking
         the iframe ``loading="lazy"`` prevents every example on a page from
@@ -91,8 +91,25 @@ if _RepliteIframe is not None:
             return (super().html()
                     .replace('<iframe ', '<iframe loading="lazy" ', 1)
                     .replace('"width=', '" width='))
+
+    class _JupyterLiteSharedIframe(_RepliteIframeLazy):
+        r"""
+        A :class:`RepliteIframe` shared by the example blocks of a documented
+        object.
+
+        All example blocks of a function, method, class or module are passed as
+        separate ``code`` query parameters to one REPLite console, so they run
+        as separate cells in the same kernel and share state.  The iframe is
+        positioned over the placeholder in the currently shown tab by
+        ``jupyterlite-tabs.js``.
+        """
+        def html(self):
+            return (f'<div class="jupyterlite-shared-iframe-container"'
+                    f' data-jupyterlite-group="{self["group"]}">'
+                    + super().html() + '</div>')
 else:
     _RepliteIframeLazy = None
+    _JupyterLiteSharedIframe = None
 
 jupyter_execute_default_kernel = 'sagemath'
 
@@ -555,6 +572,7 @@ html_css_files = [
 
 html_js_files = [
     'jupyter-sphinx-furo.js',
+    'jupyterlite-tabs.js',
 ]
 
 # A list of paths that contain extra templates (or templates that overwrite
@@ -1024,7 +1042,38 @@ class SagecodeTransform(SphinxTransform):
 
     def apply(self):
         if self.app.builder.tags.has('html') or self.app.builder.tags.has('inventory'):
-            jupyterlite_preparsed_by_function = {}
+            jupyterlite_enabled = (_JupyterLiteSharedIframe is not None
+                                   and JUPYTERLITE_URL)
+            jupyterlite_groups = {}
+            jupyterlite_node_groups = {}
+            if jupyterlite_enabled:
+                from sage.repl.preparse import preparse
+                from sphinx import addnodes
+                next_group_id = 0
+                for node in self.document.findall(nodes.literal_block):
+                    if node.get('language') is None and node.astext().startswith('sage:'):
+                        lines = []
+                        for line in node.rawsource.splitlines():
+                            newline = line.lstrip()
+                            if newline.startswith('sage: ') or newline.startswith('....: '):
+                                lines.append(newline[6:])
+                        preparsed = preparse('\n'.join(lines))
+                        enclosing = node.parent
+                        while (enclosing is not None
+                               and not isinstance(enclosing, addnodes.desc)):
+                            enclosing = enclosing.parent
+                        if enclosing is not None:
+                            key = ('desc', id(enclosing))
+                        else:
+                            key = ('block', id(node))
+                        group = jupyterlite_groups.get(key)
+                        if group is None:
+                            group = {'id': next_group_id, 'blocks': []}
+                            next_group_id += 1
+                            jupyterlite_groups[key] = group
+                        group['blocks'].append(preparsed)
+                        jupyterlite_node_groups[id(node)] = group
+            jupyterlite_iframes = {}
             for node in list(self.document.findall(nodes.literal_block)):
                 if node.get('language') is None and node.astext().startswith('sage:'):
                     from docutils.nodes import Text
@@ -1123,47 +1172,46 @@ class SagecodeTransform(SphinxTransform):
                         index += 1
                         if isinstance(prev_node, nodes.paragraph):
                             prev_node['classes'].append('with-sage-live-tab')
-                        if _RepliteIframeLazy is not None and JUPYTERLITE_URL:
+                        if jupyterlite_enabled:
                             # Tab for serverless execution in the browser
-                            from sage.repl.preparse import preparse
-                            block_preparsed = preparse('\n'.join(lines))
-                            # Example blocks of the same documented object share
-                            # a namespace in the documentation, as they do in
-                            # doctests.  Include the preceding blocks so that
-                            # each embedded REPL is self-contained.
-                            from sphinx import addnodes
-                            enclosing = parent
-                            while (enclosing is not None
-                                   and not isinstance(enclosing, addnodes.desc)):
-                                enclosing = enclosing.parent
-                            if enclosing is not None:
-                                preparsed_blocks = jupyterlite_preparsed_by_function.setdefault(
-                                    id(enclosing), [])
-                                preparsed_blocks.append(block_preparsed)
-                                preparsed = '\n'.join(preparsed_blocks)
-                            else:
-                                preparsed = block_preparsed
-                            jupyterlite_iframe = _RepliteIframeLazy(
-                                prefix=JUPYTERLITE_URL,
-                                width="100%",
-                                height="600px",
-                                content=(JUPYTERLITE_PREAMBLE + preparsed).splitlines(),
-                                lite_options={
-                                    'kernel': JUPYTERLITE_KERNEL,
-                                    'execute': '1',
-                                    'clearCellsOnExecute': '0',
-                                    'clearCodeContentOnExecute': '0',
-                                    'hideCodeInput': '0',
-                                    'showBanner': '0',
-                                    'promptCellPosition': 'bottom',
-                                },
-                            )
+                            group = jupyterlite_node_groups[id(node)]
+                            group_id = group['id']
+                            shared_iframe = jupyterlite_iframes.get(group_id)
+                            if shared_iframe is None:
+                                from urllib.parse import quote
+                                blocks = group['blocks']
+                                shared_iframe = _JupyterLiteSharedIframe(
+                                    prefix=JUPYTERLITE_URL,
+                                    width="100%",
+                                    height="100%",
+                                    content=(JUPYTERLITE_PREAMBLE
+                                             + blocks[0]).splitlines(),
+                                    lite_options={
+                                        'kernel': JUPYTERLITE_KERNEL,
+                                        'execute': '1',
+                                        'clearCellsOnExecute': '0',
+                                        'clearCodeContentOnExecute': '0',
+                                        'hideCodeInput': '0',
+                                        'showBanner': '0',
+                                        'promptCellPosition': 'bottom',
+                                    },
+                                )
+                                shared_iframe["group"] = str(group_id)
+                                for block in blocks[1:]:
+                                    shared_iframe["iframe_src"] += (
+                                        "&code=" + quote(block))
+                                jupyterlite_iframes[group_id] = shared_iframe
+                                parent.append(shared_iframe)
                             container = TabContainer("", type="tab", new_set=False)
                             textnodes = [Text('JupyterLite')]
                             label = Label("", "", *textnodes)
                             container += label
                             content = Container("", is_div=True, classes=["tab-content"])
-                            content += jupyterlite_iframe
+                            content += nodes.raw(
+                                "",
+                                f'<div class="jupyterlite-iframe-placeholder"'
+                                f' data-jupyterlite-group="{group_id}"></div>',
+                                format="html")
                             container += content
                             parent.insert(index, container)
                             index += 1
@@ -1193,9 +1241,9 @@ def setup(app):
     app.add_transform(SagemathTransform)
     if SAGE_LIVE_DOC == 'yes' or SAGE_PREPARSED_DOC == 'yes':
         app.add_transform(SagecodeTransform)
-    if _RepliteIframeLazy is not None:
+    if _JupyterLiteSharedIframe is not None:
         app.add_node(
-            _RepliteIframeLazy,
+            _JupyterLiteSharedIframe,
             html=(_jupyterlite_visit_element_html, None),
             latex=(_jupyterlite_skip, None),
             textinfo=(_jupyterlite_skip, None),
