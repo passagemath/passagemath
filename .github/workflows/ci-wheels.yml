@@ -199,9 +199,12 @@ jobs:
                done) | tee constraints.txt
               export PIP_CONSTRAINT=${GITHUB_WORKSPACE}/constraints.txt
               export PIP_BUILD_CONSTRAINT=${GITHUB_WORKSPACE}/constraints.txt
-          else
-              mkdir -p $WHEELHOUSE
+          elif [ -z "$WHEEL_RUN_ID" ]; then
+              mkdir -p "$WHEELHOUSE"
               pip download -v --only-binary :all: --no-deps -d $WHEELHOUSE pas$pkg
+          else
+              echo "No wheel artifacts were downloaded for run-id $WHEEL_RUN_ID; verify the run ID and uploaded artifacts. Refusing PyPI fallback." >&2
+              exit 1
           fi
           # Use passagemath-conf wheelhouse for missing wheels of third-party projects
           ## case "${{ matrix.os }}--${{ matrix.python-version }}" in
@@ -244,9 +247,15 @@ jobs:
               exit $status
             fi
           done
-          echo "Wheel missing" >&2
+          if [ -n "$WHEEL_RUN_ID" ]; then
+              echo "No matching wheel for $pkg found in artifacts from run-id $WHEEL_RUN_ID (OS=${{ matrix.os }}, Python=$python_version)." >&2
+              echo "Check the run ID, uploaded artifact names, and wheel platform/Python tags." >&2
+          else
+              echo "Wheel missing for $pkg on OS=${{ matrix.os }}, Python=$python_version." >&2
+          fi
           exit 1
         shell: bash
         env:
           SAGE_DOCTEST_OPTIONS: ${{ inputs.sage-doctest-options}}
           PYTHONUTF8: 1
+          WHEEL_RUN_ID: ${{ github.event.inputs.run-id || inputs.run-id }}
