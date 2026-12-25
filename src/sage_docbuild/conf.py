@@ -1116,6 +1116,10 @@ class SagecodeTransform(SphinxTransform):
                 if jupyterlite_enabled else JUPYTERLITE_PREAMBLE)
             jupyterlite_groups = {}
             jupyterlite_node_groups = {}
+            module = self.env.docname.replace('/', '.')
+            if module.startswith('reference.'):
+                module = module[len('reference.'):]
+            is_module_page = module.startswith('sage.')
             if jupyterlite_enabled:
                 from sage.repl.preparse import preparse
                 from sphinx import addnodes
@@ -1134,6 +1138,10 @@ class SagecodeTransform(SphinxTransform):
                             enclosing = enclosing.parent
                         if enclosing is not None:
                             key = ('desc', id(enclosing))
+                        elif is_module_page:
+                            # Example blocks in a module docstring share a
+                            # namespace, as they do in doctests.
+                            key = ('module', self.env.docname)
                         else:
                             key = ('block', id(node))
                         group = jupyterlite_groups.get(key)
