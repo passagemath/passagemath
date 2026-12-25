@@ -66,6 +66,34 @@ class JupyterSphinx(PythonModule):
                               spkg='jupyter_sphinx', type='standard')
 
 
+class JupyterLiteSphinx(PythonModule):
+    r"""
+    A :class:`sage.features.Feature` describing the presence of
+    :ref:`jupyterlite_sphinx <spkg_jupyterlite_sphinx>`.
+
+    It is provided by a standard package in the Sage distribution,
+    but it can be disabled by ``configure --disable-doc`` and
+    ``configure --disable-notebook``.
+
+    EXAMPLES::
+
+        sage: from sage.features.sphinx import JupyterLiteSphinx
+        sage: JupyterLiteSphinx().is_present()                      # optional - jupyterlite_sphinx
+        FeatureTestResult('jupyterlite_sphinx', True)
+    """
+    def __init__(self):
+        r"""
+        TESTS::
+
+            sage: from sage.features.sphinx import JupyterLiteSphinx
+            sage: isinstance(JupyterLiteSphinx(), JupyterLiteSphinx)
+            True
+        """
+        PythonModule.__init__(self, 'jupyterlite_sphinx',
+                              spkg='jupyterlite_sphinx', type='standard')
+
+
 def all_features():
     return [Sphinx(),
-            JupyterSphinx()]
+            JupyterSphinx(),
+            JupyterLiteSphinx()]
