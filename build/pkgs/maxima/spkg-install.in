@@ -40,6 +40,8 @@ sdh_configure --enable-ecl git_found=false
 sdh_make
 if [ -n "$CIBUILDWHEEL" ]; then
     sdh_make share-binaries
+else
+    sdh_make SHARE_BINARY_PACKAGES=linearalgebra share-binaries
 fi
 sdh_make_install
 
