@@ -548,13 +548,14 @@ class InterfaceInit(Converter):
 
         The same with Mathilda::
 
+            sage: # needs sage.libs.mathilda
             sage: from sage.interfaces.mathilda import mathilda
-            sage: mi = InterfaceInit(mathilda)                                          # needs sage.libs.mathilda
-            sage: print(mi.derivative(a, a.operator()))                                 # needs sage.libs.mathilda
+            sage: mi = InterfaceInit(mathilda)
+            sage: print(mi.derivative(a, a.operator()))
             Derivative[1][F][x]
-            sage: print(mi.derivative(b, b.operator()))                                 # needs sage.libs.mathilda
+            sage: print(mi.derivative(b, b.operator()))
             Derivative[2][F][x]
-            sage: print(mi.derivative(c, c.operator()))                                 # needs sage.libs.mathilda
+            sage: print(mi.derivative(c, c.operator()))
             Derivative[1][F][1]
 
         We can also convert expressions where the argument is not just a
