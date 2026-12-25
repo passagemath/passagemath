@@ -2,6 +2,7 @@
 
 .tab-set {
     margin-top: 0px;
+    justify-content: flex-end;
 }
 
 .tab-set > label {
