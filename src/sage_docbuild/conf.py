@@ -16,6 +16,7 @@ behavior.
 # ****************************************************************************
 
 import importlib
+import importlib.util
 import os
 import re
 import sys
@@ -28,8 +29,8 @@ from sphinx.transforms import SphinxTransform
 from sphinx.util.docutils import SphinxDirective
 
 import sage.version
-from sage.env import MATHJAX_DIR, PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC
-from sage.features.sphinx import JupyterSphinx
+from sage.env import MATHJAX_DIR, PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC, SAGE_SRC
+from sage.features.sphinx import JupyterLiteSphinx, JupyterSphinx
 from sage.misc.latex_macros import sage_mathjax_macros
 from sage.misc.sagedoc import extlinks as extlinks  # noqa: PLC0414
 from sage.misc.sagedoc_conf import *  # Load configuration shared with sage.misc.sphinxify
@@ -59,6 +60,57 @@ extensions = [
 
 if JupyterSphinx().is_present():
     extensions.append('jupyter_sphinx')
+
+# We do not load the jupyterlite_sphinx Sphinx extension: its build-finished
+# hook would build a complete JupyterLite deployment (about 70 MB) in the
+# output directory of each Sphinx document, and the Sage documentation is built
+# as many independent Sphinx documents.  The "JupyterLite" tabs added by
+# SagecodeTransform embed a REPLite console from the shared JupyterLite
+# deployment of the WebAssembly builds of passagemath.
+if JupyterLiteSphinx().is_present():
+    try:
+        from jupyterlite_sphinx.jupyterlite_sphinx import (
+            RepliteIframe as _RepliteIframe,
+            skip as _jupyterlite_skip,
+            visit_element_html as _jupyterlite_visit_element_html,
+        )
+    except ImportError:
+        _RepliteIframe = None
+else:
+    _RepliteIframe = None
+
+if _RepliteIframe is not None:
+    class _RepliteIframeLazy(_RepliteIframe):
+        r"""
+        A :class:`RepliteIframe` that is only loaded when it is shown.
+
+        Sphinx inline tabs keep inactive tab contents hidden with CSS; marking
+        the iframe ``loading="lazy"`` prevents every example on a page from
+        starting a browser kernel on page load.
+        """
+        def html(self):
+            return (super().html()
+                    .replace('<iframe ', '<iframe loading="lazy" ', 1)
+                    .replace('"width=', '" width='))
+
+    class _JupyterLiteSharedIframe(_RepliteIframeLazy):
+        r"""
+        A :class:`RepliteIframe` shared by the example blocks of a documented
+        object.
+
+        All example blocks of a function, method, class or module are passed as
+        separate ``code`` query parameters to one REPLite console, so they run
+        as separate cells in the same kernel and share state.  The iframe is
+        positioned over the placeholder in the currently shown tab by
+        ``jupyterlite-tabs.js``.
+        """
+        def html(self):
+            return (f'<div class="jupyterlite-shared-iframe-container"'
+                    f' data-jupyterlite-group="{self["group"]}">'
+                    + super().html() + '</div>')
+else:
+    _RepliteIframeLazy = None
+    _JupyterLiteSharedIframe = None
 
 jupyter_execute_default_kernel = 'sagemath'
 
@@ -113,6 +165,96 @@ if SAGE_LIVE_DOC == 'yes':
             'lineNumbers': True,
         }
     })
+
+
+# -- Options for JupyterLite tabs ----------------------------------------------
+#
+# The "JupyterLite" tabs for the code examples open a REPLite console in the
+# JupyterLite deployment at JUPYTERLITE_URL, which runs the WebAssembly builds
+# of passagemath from the emscripten-forge channels in the browser.
+# Set SAGE_JUPYTERLITE_URL to an empty string to disable the tabs, or to the
+# URL of another JupyterLite deployment.
+
+JUPYTERLITE_URL = os.environ.get(
+    'SAGE_JUPYTERLITE_URL',
+    'https://passagemath.org/passagemath-jupyterlite-demo').rstrip('/')
+JUPYTERLITE_KERNEL = os.environ.get('SAGE_JUPYTERLITE_KERNEL', 'xpython')
+
+# The WebAssembly environment does not provide sage.all; instead, the symbols
+# exported by all installed passagemath distributions are imported.
+JUPYTERLITE_PREAMBLE = """\
+import importlib, pkgutil
+for _name in sorted(m.name for m in pkgutil.iter_modules() if m.name.startswith('passagemath_')):
+    try:
+        globals().update({k: v for k, v in vars(importlib.import_module(_name)).items() if not k.startswith('_')})
+    except Exception:
+        pass
+"""
+
+_passagemath_top_level_cache = {}
+
+
+def _passagemath_top_level_for_docname(docname):
+    r"""
+    Return the top-level ``passagemath_*`` package for the documented module.
+
+    In the reference manual, the generated reST file of a module has the
+    docname of the module (for example ``sage/geometry/polyhedron/base``).
+    The source file of the module is annotated with
+    ``# sage_setup: distribution = sagemath-...``.  If the corresponding
+    ``passagemath_*`` distribution is installed, return its top-level package
+    name (for example ``passagemath_polyhedra``); otherwise return ``None``.
+    """
+    try:
+        return _passagemath_top_level_cache[docname]
+    except KeyError:
+        pass
+    top_level = None
+    module = docname.replace('/', '.')
+    if module.startswith('reference.'):
+        module = module[len('reference.'):]
+    if module.startswith('sage.'):
+        base = os.path.join(SAGE_SRC, *module.split('.'))
+        distribution = None
+        for filename in (base + '.py',
+                         base + '.pyx',
+                         base + '.pxd',
+                         os.path.join(base, '__init__.py'),
+                         os.path.join(base, '__init__.pyx')):
+            try:
+                with open(filename, encoding='utf-8', errors='replace') as f:
+                    head = f.read(4096)
+            except OSError:
+                continue
+            match = re.search(
+                r'^#\s*sage_setup:\s*distribution\s*=\s*([A-Za-z0-9_-]+)',
+                head, re.MULTILINE)
+            if match:
+                distribution = match.group(1)
+                break
+        if distribution is not None and distribution.startswith('sagemath-'):
+            candidate = ('passagemath_'
+                         + distribution[len('sagemath-'):].replace('-', '_'))
+            if importlib.util.find_spec(candidate) is not None:
+                top_level = candidate
+    _passagemath_top_level_cache[docname] = top_level
+    return top_level
+
+
+def _jupyterlite_preamble_for_docname(docname):
+    r"""
+    Return the Python import preamble for the JupyterLite tabs of ``docname``.
+
+    If the documented module can be associated with a ``passagemath_*``
+    distribution, import its top level (for example
+    ``from passagemath_polyhedra import *``) instead of importing all
+    installed ``passagemath_*`` distributions.
+    """
+    top_level = _passagemath_top_level_for_docname(docname)
+    if top_level is not None:
+        return f"from {top_level} import *\n"
+    return JUPYTERLITE_PREAMBLE
+
 
 # This code is executed before each ".. PLOT::" directive in the Sphinx
 # documentation. It defines a 'sphinx_plot' function that displays a Sage object
@@ -495,6 +637,7 @@ html_css_files = [
 
 html_js_files = [
     'jupyter-sphinx-furo.js',
+    'jupyterlite-tabs.js',
 ]
 
 # A list of paths that contain extra templates (or templates that overwrite
@@ -964,6 +1107,51 @@ class SagecodeTransform(SphinxTransform):
 
     def apply(self):
         if self.app.builder.tags.has('html') or self.app.builder.tags.has('inventory'):
+            jupyterlite_enabled = (_JupyterLiteSharedIframe is not None
+                                   and JUPYTERLITE_URL)
+            passagemath_top_level = _passagemath_top_level_for_docname(
+                self.env.docname)
+            jupyterlite_preamble = (
+                _jupyterlite_preamble_for_docname(self.env.docname)
+                if jupyterlite_enabled else JUPYTERLITE_PREAMBLE)
+            jupyterlite_groups = {}
+            jupyterlite_node_groups = {}
+            module = self.env.docname.replace('/', '.')
+            if module.startswith('reference.'):
+                module = module[len('reference.'):]
+            is_module_page = module.startswith('sage.')
+            if jupyterlite_enabled:
+                from sage.repl.preparse import preparse
+                from sphinx import addnodes
+                next_group_id = 0
+                for node in self.document.findall(nodes.literal_block):
+                    if node.get('language') is None and node.astext().startswith('sage:'):
+                        lines = []
+                        for line in node.rawsource.splitlines():
+                            newline = line.lstrip()
+                            if newline.startswith('sage: ') or newline.startswith('....: '):
+                                lines.append(newline[6:])
+                        preparsed = preparse('\n'.join(lines))
+                        enclosing = node.parent
+                        while (enclosing is not None
+                               and not isinstance(enclosing, addnodes.desc)):
+                            enclosing = enclosing.parent
+                        if enclosing is not None:
+                            key = ('desc', id(enclosing))
+                        elif is_module_page:
+                            # Example blocks in a module docstring share a
+                            # namespace, as they do in doctests.
+                            key = ('module', self.env.docname)
+                        else:
+                            key = ('block', id(node))
+                        group = jupyterlite_groups.get(key)
+                        if group is None:
+                            group = {'id': next_group_id, 'blocks': []}
+                            next_group_id += 1
+                            jupyterlite_groups[key] = group
+                        group['blocks'].append(preparsed)
+                        jupyterlite_node_groups[id(node)] = group
+            jupyterlite_iframes = {}
             for node in list(self.document.findall(nodes.literal_block)):
                 if node.get('language') is None and node.astext().startswith('sage:'):
                     from docutils.nodes import Text
@@ -974,7 +1162,9 @@ class SagecodeTransform(SphinxTransform):
                     parent = node.parent
                     index = parent.index(node)
                     prev_node = node.previous_sibling()
-                    if isinstance(prev_node, TabContainer):
+                    if isinstance(prev_node, TabContainer) or (
+                            _JupyterLiteSharedIframe is not None
+                            and isinstance(prev_node, _JupyterLiteSharedIframe)):
                         # Make sure not to merge inline tabs for adjacent literal blocks
                         parent.insert(index, nodes.paragraph())
                         prev_node = parent[index]
@@ -1002,7 +1192,10 @@ class SagecodeTransform(SphinxTransform):
                         container += label
                         content = Container("", is_div=True, classes=["tab-content"])
                         example_lines = []
-                        preparsed_lines = ['>>> from sage.all import *']
+                        preparsed_lines = [
+                            f'>>> from {passagemath_top_level} import *'
+                            if passagemath_top_level is not None
+                            else '>>> from sage.all import *']
                         for line in node.rawsource.splitlines() + ['']:  # one extra to process last example
                             newline = line.lstrip()
                             if newline.startswith('....: '):
@@ -1062,6 +1255,59 @@ class SagecodeTransform(SphinxTransform):
                         index += 1
                         if isinstance(prev_node, nodes.paragraph):
                             prev_node['classes'].append('with-sage-live-tab')
+                        if jupyterlite_enabled:
+                            # Tab for serverless execution in the browser
+                            group = jupyterlite_node_groups[id(node)]
+                            group_id = group['id']
+                            shared_iframe = jupyterlite_iframes.get(group_id)
+                            new_shared_iframe = shared_iframe is None
+                            if new_shared_iframe:
+                                from urllib.parse import quote
+                                blocks = group['blocks']
+                                shared_iframe = _JupyterLiteSharedIframe(
+                                    prefix=JUPYTERLITE_URL,
+                                    width="100%",
+                                    height="100%",
+                                    content=(jupyterlite_preamble
+                                             + blocks[0]).splitlines(),
+                                    lite_options={
+                                        'kernel': JUPYTERLITE_KERNEL,
+                                        'execute': '1',
+                                        'clearCellsOnExecute': '0',
+                                        'clearCodeContentOnExecute': '0',
+                                        'hideCodeInput': '0',
+                                        'showBanner': '0',
+                                        'promptCellPosition': 'bottom',
+                                    },
+                                )
+                                shared_iframe["group"] = str(group_id)
+                                for block in blocks[1:]:
+                                    shared_iframe["iframe_src"] += (
+                                        "&code=" + quote(block))
+                                jupyterlite_iframes[group_id] = shared_iframe
+                            container = TabContainer("", type="tab", new_set=False)
+                            textnodes = [Text('JupyterLite')]
+                            label = Label("", "", *textnodes)
+                            container += label
+                            content = Container("", is_div=True, classes=["tab-content"])
+                            content += nodes.raw(
+                                "",
+                                f'<div class="jupyterlite-iframe-placeholder"'
+                                f' data-jupyterlite-group="{group_id}"></div>',
+                                format="html")
+                            container += content
+                            parent.insert(index, container)
+                            index += 1
+                            if new_shared_iframe:
+                                # Insert right after the tab set, not at the end
+                                # of the parent: a trailing explicit target in
+                                # the docstring (e.g. `.. _Label:` before the
+                                # next section) would otherwise be propagated to
+                                # this node by docutils' PropagateTargets.
+                                parent.insert(index, shared_iframe)
+                                index += 1
+                            if isinstance(prev_node, nodes.paragraph):
+                                prev_node['classes'].append('with-jupyterlite-tab')
 
 
 class Ignore(SphinxDirective):
@@ -1086,6 +1332,15 @@ def setup(app):
     app.add_transform(SagemathTransform)
     if SAGE_LIVE_DOC == 'yes' or SAGE_PREPARSED_DOC == 'yes':
         app.add_transform(SagecodeTransform)
+    if _JupyterLiteSharedIframe is not None:
+        app.add_node(
+            _JupyterLiteSharedIframe,
+            html=(_jupyterlite_visit_element_html, None),
+            latex=(_jupyterlite_skip, None),
+            textinfo=(_jupyterlite_skip, None),
+            text=(_jupyterlite_skip, None),
+            man=(_jupyterlite_skip, None),
+        )
     if not JupyterSphinx().is_present():
         app.add_directive("jupyter-execute", Ignore)
         app.add_directive("jupyter-kernel", Ignore)
@@ -1119,6 +1374,7 @@ def all_features():
     Yield features used in `.. ONLY:: feature_...` directives
     """
     yield JupyterSphinx()
+    yield JupyterLiteSphinx()
 
     from sage.features import graphviz, sagemath, sphinx
     yield graphviz.Graphviz()

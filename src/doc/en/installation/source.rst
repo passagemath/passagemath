@@ -996,6 +996,21 @@ Environment variables controlling the documentation build
   local Jupyter server. The environment variable :envvar:`SAGE_JUPYTER_SERVER`
   is used for this purpose.
 
+.. envvar:: SAGE_JUPYTERLITE_URL
+
+  The URL of the JupyterLite deployment used by the embedded "JupyterLite"
+  REPL tabs of the live documentation, which run the code examples in the
+  browser using WebAssembly builds of passagemath.  The example blocks of a
+  documented function (or other documented object) share one JupyterLite
+  kernel.  The default is the `passagemath JupyterLite demo
+  <https://passagemath.org/passagemath-jupyterlite-demo/>`_.  Set this to the
+  empty string to disable the JupyterLite tabs.
+
+.. envvar:: SAGE_JUPYTERLITE_KERNEL
+
+  The name of the kernel in the :envvar:`SAGE_JUPYTERLITE_URL` deployment.
+  The default is ``xpython``.
+
 .. envvar:: SAGE_JUPYTER_SERVER
 
   Set this to either ``binder``, ``binder:repo`` with ``repo``
