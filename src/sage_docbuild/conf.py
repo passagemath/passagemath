@@ -1024,6 +1024,7 @@ class SagecodeTransform(SphinxTransform):
 
     def apply(self):
         if self.app.builder.tags.has('html') or self.app.builder.tags.has('inventory'):
+            jupyterlite_preparsed_by_function = {}
             for node in list(self.document.findall(nodes.literal_block)):
                 if node.get('language') is None and node.astext().startswith('sage:'):
                     from docutils.nodes import Text
@@ -1125,7 +1126,23 @@ class SagecodeTransform(SphinxTransform):
                         if _RepliteIframeLazy is not None and JUPYTERLITE_URL:
                             # Tab for serverless execution in the browser
                             from sage.repl.preparse import preparse
-                            preparsed = preparse('\n'.join(lines))
+                            block_preparsed = preparse('\n'.join(lines))
+                            # Example blocks of the same documented object share
+                            # a namespace in the documentation, as they do in
+                            # doctests.  Include the preceding blocks so that
+                            # each embedded REPL is self-contained.
+                            from sphinx import addnodes
+                            enclosing = parent
+                            while (enclosing is not None
+                                   and not isinstance(enclosing, addnodes.desc)):
+                                enclosing = enclosing.parent
+                            if enclosing is not None:
+                                preparsed_blocks = jupyterlite_preparsed_by_function.setdefault(
+                                    id(enclosing), [])
+                                preparsed_blocks.append(block_preparsed)
+                                preparsed = '\n'.join(preparsed_blocks)
+                            else:
+                                preparsed = block_preparsed
                             jupyterlite_iframe = _RepliteIframeLazy(
                                 prefix=JUPYTERLITE_URL,
                                 width="100%",
