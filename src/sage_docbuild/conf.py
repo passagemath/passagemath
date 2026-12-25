@@ -29,7 +29,7 @@ from sphinx.util.docutils import SphinxDirective
 
 import sage.version
 from sage.env import MATHJAX_DIR, PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC
-from sage.features.sphinx import JupyterSphinx
+from sage.features.sphinx import JupyterLiteSphinx, JupyterSphinx
 from sage.misc.latex_macros import sage_mathjax_macros
 from sage.misc.sagedoc import extlinks as extlinks  # noqa: PLC0414
 from sage.misc.sagedoc_conf import *  # Load configuration shared with sage.misc.sphinxify
@@ -60,7 +60,23 @@ extensions = [
 if JupyterSphinx().is_present():
     extensions.append('jupyter_sphinx')
 
-extensions.append('jupyterlite_sphinx')
+# We do not load the jupyterlite_sphinx Sphinx extension: its build-finished
+# hook would build a complete JupyterLite deployment (about 70 MB) in the
+# output directory of each Sphinx document, and the Sage documentation is built
+# as many independent Sphinx documents.  The "JupyterLite" tabs added by
+# SagecodeTransform use the RepliteTab node of jupyterlite-sphinx with the
+# shared JupyterLite deployment of the WebAssembly builds of passagemath.
+if JupyterLiteSphinx().is_present():
+    try:
+        from jupyterlite_sphinx.jupyterlite_sphinx import (
+            RepliteTab as _RepliteTab,
+            skip as _jupyterlite_skip,
+            visit_element_html as _jupyterlite_visit_element_html,
+        )
+    except ImportError:
+        _RepliteTab = None
+else:
+    _RepliteTab = None
 
 jupyter_execute_default_kernel = 'sagemath'
 
@@ -117,37 +133,29 @@ if SAGE_LIVE_DOC == 'yes':
     })
 
 
-# -- Options for jupyterlite-sphinx ------------------------------------------
-# from https://github.com/jupyterlite/sphinx-demo/blob/main/xeus-kernel-example/docs/source/conf.py
+# -- Options for JupyterLite tabs ----------------------------------------------
+#
+# The "JupyterLite" tabs for the code examples open a REPLite console in the
+# JupyterLite deployment at JUPYTERLITE_URL, which runs the WebAssembly builds
+# of passagemath from the emscripten-forge channels in the browser.
+# Set SAGE_JUPYTERLITE_URL to an empty string to disable the tabs, or to the
+# URL of another JupyterLite deployment.
 
-# A list of glob patterns relative to the source directory that match file
-#  and directories to include as a part of the embedded JupyterLite site.
-jupyterlite_contents = ["custom_contents/*"]
+JUPYTERLITE_URL = os.environ.get(
+    'SAGE_JUPYTERLITE_URL',
+    'https://passagemath.org/passagemath-jupyterlite-demo').rstrip('/')
+JUPYTERLITE_KERNEL = os.environ.get('SAGE_JUPYTERLITE_KERNEL', 'xpython')
 
-# Set this to False to unsilence the verbose output of the JupyterLite build
-# process. This is useful for debugging.
-jupyterlite_silence = False
-
-# Strip out the JupyterLite contents from the output HTML files
-strip_tagged_cells = True
-
-# The global_enable_try_examples configuration option inserts the directives
-# to all "Examples" processed by numpydoc or sphinx.ext.napoleon.
-global_enable_try_examples = True
-
-# The global_button_text configuration option sets the button text for all
-# buttons, and can be overridden in individual TryExamples buttons as well.
-try_examples_global_button_text = "Try it online"
-
-# Considering the experimental nature of the TryExamples feature, this option
-# allows setting a warning message to be displayed as a cell at the top of
-# all interactive examples. This message can be written in Markdown.
-try_examples_global_warning_text = (
-    "This interactive example is experimental. Please report any issues "
-    "you may find to the JupyterLite team via "
-    "[the issue tracker](https://github.com/jupyterlite/sphinx-demo/issues/new). "
-    "Thank you!"
-)
+# The WebAssembly environment does not provide sage.all; instead, the symbols
+# exported by all installed passagemath distributions are imported.
+JUPYTERLITE_PREAMBLE = """\
+import importlib, pkgutil
+for _name in sorted(m.name for m in pkgutil.iter_modules() if m.name.startswith('passagemath_')):
+    try:
+        globals().update({k: v for k, v in vars(importlib.import_module(_name)).items() if not k.startswith('_')})
+    except Exception:
+        pass
+"""
 
 
 # This code is executed before each ".. PLOT::" directive in the Sphinx
@@ -1098,6 +1106,32 @@ class SagecodeTransform(SphinxTransform):
                         index += 1
                         if isinstance(prev_node, nodes.paragraph):
                             prev_node['classes'].append('with-sage-live-tab')
+                        if _RepliteTab is not None and JUPYTERLITE_URL:
+                            # Tab for serverless execution in the browser
+                            from sage.repl.preparse import preparse
+                            preparsed = preparse('\n'.join(lines))
+                            jupyterlite_tab = _RepliteTab(
+                                prefix=JUPYTERLITE_URL,
+                                content=(JUPYTERLITE_PREAMBLE + preparsed).splitlines(),
+                                lite_options={
+                                    'kernel': JUPYTERLITE_KERNEL,
+                                    'execute': '1',
+                                    'showBanner': '0',
+                                    'promptCellPosition': 'bottom',
+                                },
+                                button_text='Try it online',
+                            )
+                            container = TabContainer("", type="tab", new_set=False)
+                            textnodes = [Text('JupyterLite')]
+                            label = Label("", "", *textnodes)
+                            container += label
+                            content = Container("", is_div=True, classes=["tab-content"])
+                            content += jupyterlite_tab
+                            container += content
+                            parent.insert(index, container)
+                            index += 1
+                            if isinstance(prev_node, nodes.paragraph):
+                                prev_node['classes'].append('with-jupyterlite-tab')
 
 
 class Ignore(SphinxDirective):
@@ -1122,6 +1156,15 @@ def setup(app):
     app.add_transform(SagemathTransform)
     if SAGE_LIVE_DOC == 'yes' or SAGE_PREPARSED_DOC == 'yes':
         app.add_transform(SagecodeTransform)
+    if _RepliteTab is not None:
+        app.add_node(
+            _RepliteTab,
+            html=(_jupyterlite_visit_element_html, None),
+            latex=(_jupyterlite_skip, None),
+            textinfo=(_jupyterlite_skip, None),
+            text=(_jupyterlite_skip, None),
+            man=(_jupyterlite_skip, None),
+        )
     if not JupyterSphinx().is_present():
         app.add_directive("jupyter-execute", Ignore)
         app.add_directive("jupyter-kernel", Ignore)
@@ -1155,6 +1198,7 @@ def all_features():
     Yield features used in `.. ONLY:: feature_...` directives
     """
     yield JupyterSphinx()
+    yield JupyterLiteSphinx()
 
     from sage.features import graphviz, sagemath, sphinx
     yield graphviz.Graphviz()
