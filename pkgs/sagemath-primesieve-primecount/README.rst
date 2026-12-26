@@ -87,7 +87,7 @@ What is included
 
 * the `primecount.primecount <https://pypi.org/project/primecountpy/>`__ module
 
-* the ``sage.libs.primesieve`` module
+* the `sage.libs.primesieve <https://passagemath.org/docs/latest/html/en/reference/libs/sage/libs/primesieve.html>`__ module
 
 * see https://github.com/passagemath/passagemath/blob/main/pkgs/sagemath-primesieve-primecount/MANIFEST.in
 
