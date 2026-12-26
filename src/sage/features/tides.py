@@ -26,16 +26,16 @@ class TidesRuntime(Feature):
 
     EXAMPLES::
 
-        sage: from sage.features.tides import Tides
-        sage: isinstance(Tides(), Tides)
+        sage: from sage.features.tides import TidesRuntime
+        sage: isinstance(TidesRuntime(), TidesRuntime)
         True
     """
     def __init__(self):
         r"""
         TESTS::
 
-            sage: from sage.features.tides import Tides
-            sage: isinstance(Tides(), Tides)
+            sage: from sage.features.tides import TidesRuntime
+            sage: isinstance(TidesRuntime(), TidesRuntime)
             True
         """
         Feature.__init__(
