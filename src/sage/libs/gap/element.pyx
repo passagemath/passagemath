@@ -546,12 +546,15 @@ cdef GapElement make_GapElement(parent, Obj obj):
     return r
 
 
-cpdef _from_sage(elem):
+cpdef _from_sage(elem, bint is_string=False):
     """
     Currently just used for unpickling; equivalent to calling ``libgap(elem)``
     to convert a Sage object to a `GapElement` where possible.
+
+    If ``elem`` is a string, it is evaluated as GAP code, unless ``is_string``
+    is true; then it is converted to a GAP string.
     """
-    if isinstance(elem, str):
+    if isinstance(elem, str) and not is_string:
         return get_libgap().eval(elem)
 
     return get_libgap()(elem)
@@ -750,7 +753,7 @@ cdef class GapElement(RingElement):
         return self.deepcopy(0)
 
     def __reduce__(self):
-        """
+        r"""
         Attempt to pickle GAP elements from libgap.
 
         This is inspired in part by
@@ -773,10 +776,22 @@ cdef class GapElement(RingElement):
             (1,2)(3,4)^G
             sage: loads(dumps(CC))
             (1,2)(3,4)^G
-        """
 
+        GAP strings are restored as strings, not evaluated as GAP code::
+
+            sage: loads(dumps(libgap('abc')))
+            "abc"
+            sage: s = loads(dumps(libgap('1+1'))); s
+            "1+1"
+            sage: s.is_string()
+            True
+            sage: all(loads(dumps(libgap(t))) == libgap(t)
+            ....:     for t in ['', 'Group', 'a "b" \\ c', 'two\nlines'])
+            True
+        """
         if self.is_string():
-            elem = repr(self.sage())
+            return (_from_sage, (self.sage(), True))
+
         try:
             elem = self.sage()
         except NotImplementedError:
