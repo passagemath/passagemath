@@ -75,20 +75,24 @@ About this pip-installable distribution package
 -----------------------------------------------
 
 This pip-installable package ``passagemath-primesieve-primecount`` provides a
-Cython interface to the `primecount <https://github.com/kimwalisch/primecount>`_
-C++ library.  It is a compatible fork of
-`primecountpy <https://pypi.org/project/primecountpy/>`_.
+Cython interface to the `primesieve <https://github.com/kimwalisch/primesieve>`__
+and `primecount <https://github.com/kimwalisch/primecount>`__ C++ libraries.
 
-The binary wheels on PyPI ship prebuilt copies of the ``primecount`` and
-``primesieve`` libraries.
+It vendors a copy of
+`primecountpy <https://pypi.org/project/primecountpy/>`_.
 
 
 What is included
 ----------------
 
-* the ``primecountpy`` Python package
+* the `primecount.primecount <https://pypi.org/project/primecountpy/>`__ module
+
+* the `sage.libs.primesieve <https://passagemath.org/docs/latest/html/en/reference/libs/sage/libs/primesieve.html>`__ module
 
 * see https://github.com/passagemath/passagemath/blob/main/pkgs/sagemath-primesieve-primecount/MANIFEST.in
+
+* the binary wheels on PyPI ship prebuilt copies of the ``primesieve`` and
+  ``primecount`` libraries.
 
 
 Examples
@@ -104,3 +108,13 @@ Using the ``primecountpy`` Python interface::
     997
     >>> phi(1000, 3)
     266
+
+Using the ``sage.libs.primesieve`` interface::
+
+    $ pipx run --spec "passagemath-primesieve-primecount[test]" sage
+    ...
+    sage: from sage.libs.primesieve import prime_range
+    sage: prime_range(20)
+    [2, 3, 5, 7, 11, 13, 17, 19]
+    sage: prime_range(10, 30)
+    [11, 13, 17, 19, 23, 29]

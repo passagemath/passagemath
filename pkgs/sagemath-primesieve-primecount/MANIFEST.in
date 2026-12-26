@@ -5,6 +5,8 @@ prune sage
 
 include VERSION.txt
 
+include sage/libs/primesieve.p*
+
 global-exclude *.c
 global-exclude *.cpp
 
