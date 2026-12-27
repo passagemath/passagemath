@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Coordinate Charts
 
@@ -1361,10 +1361,11 @@ class Chart(UniqueRepresentation, SageObject):
             sage: g._express
             {'sympy': x**2 + x*cos(y)}
 
-        On the contrary, for ``f``, only the ``SR`` part has been initialized::
+        On the contrary, for ``f``, only one internal representation has been
+        initialized::
 
-            sage: f._express
-            {'SR': sin(x*y)}
+            sage: list(f._express.values())
+            [sin(x*y)]
 
         See :class:`~sage.manifolds.chart_func.ChartFunction` for more examples.
         """
@@ -1511,8 +1512,9 @@ class Chart(UniqueRepresentation, SageObject):
             sage: X.<x,y> = M.chart()
             sage: X.calculus_method()
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
 
         Accordingly the method
         :meth:`~sage.manifolds.chart_func.ChartFunction.expr` of a function
@@ -3669,8 +3671,11 @@ class CoordChange(SageObject):
         xp2 = [SR.temp_var(domain=coord_domain[i]) for i in range(n2)]
         xx2 = self._transf.expr()
         equations = [xp2[i] == xx2[i] for i in range(n2)]
+        solve_kwds = {'solution_dict': True}
+        if base_field == 'real':
+            solve_kwds['domain'] = 'real'
         try:
-            solutions = solve(equations, *x1, solution_dict=True)
+            solutions = solve(equations, *x1, **solve_kwds)
         except RuntimeError:
             raise RuntimeError(
                 "the system could not be solved; use "
@@ -3763,7 +3768,7 @@ class CoordChange(SageObject):
             sage: spher_to_cart.set_inverse(sqrt(x^2+y^2), atan2(y,x))
             Check of the inverse coordinate transformation:
               r == r  *passed*
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              ph == ...  **failed**
               x == x  *passed*
               y == y  *passed*
             NB: a failed report can reflect a mere lack of simplification.
@@ -3800,8 +3805,8 @@ class CoordChange(SageObject):
 
             sage: spher_to_cart.set_inverse(sqrt(x^3+y^2), atan2(y,x))
             Check of the inverse coordinate transformation:
-              r == r*sqrt(abs(r*cos(ph)^3 + sin(ph)^2))  **failed**
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              r == ...  **failed**
+              ph == ...  **failed**
               x == sqrt(x^3 + y^2)*x/sqrt(x^2 + y^2)  **failed**
               y == sqrt(x^3 + y^2)*y/sqrt(x^2 + y^2)  **failed**
             NB: a failed report can reflect a mere lack of simplification.

@@ -3495,9 +3495,15 @@ cdef class Expression(Expression_abc):
                 res = self.test_relation()
                 if res in (True, False):
                     return res
-                res = self.operator()((self.lhs()-self.rhs()).simplify_full(), 0).test_relation()
-                if res in (True, False):
-                    return res
+                try:
+                    res = self.operator()((self.lhs()-self.rhs()).simplify_full(), 0).test_relation()
+                except (ImportError, RuntimeError):
+                    # No Maxima (or another backend used by simplify_full);
+                    # fall through to the generic relation check below.
+                    pass
+                else:
+                    if res in (True, False):
+                        return res
 
             # we really have to do some work here...
             # I really don't like calling Maxima to test equality.  It
@@ -10875,17 +10881,8 @@ cdef class Expression(Expression_abc):
         if algorithm == "fricas":
             return self._fricas_().simplify()._sage_()
         if algorithm == "mathilda":
-            from sage.interfaces.mathilda import mathilda, mathilda_assumptions
-            assumptions, assumption_variables = mathilda_assumptions(self)
-            if assumptions:
-                assumptions = ", " + assumptions
-            result = mathilda("Quiet[Simplify[%s%s]]"
-                              % (self._mathilda_init_(), assumptions))
-            # The simplified form is still a function of the variables of self,
-            # and of the ones the assumptions mention when Mathilda uses them.
-            variables = self.variables() + assumption_variables
-            return self._parent(result.sage(
-                locals={str(v): v for v in variables}))
+            from sage.interfaces.mathilda import mathilda_simplify
+            return mathilda_simplify(self)
         raise ValueError(f"algorithm {algorithm} unknown to simplify")
 
     def simplify_full(self, algorithm=None):
@@ -11012,16 +11009,15 @@ cdef class Expression(Expression_abc):
             sage: ((1/6*pi^2).series(x)).simplify_full(algorithm='mathilda')            # needs sage.libs.mathilda
             1/6*pi^2
         """
+        if algorithm is None:
+            from sage.calculus.calculus import automatic_algorithm
+            if automatic_algorithm() == 'mathilda':
+                from sage.interfaces.mathilda import mathilda_simplify
+                return mathilda_simplify(self, command='FullSimplify',
+                                         rewrite_tan=True)
         if algorithm == 'mathilda':
-            from sage.interfaces.mathilda import mathilda, mathilda_assumptions
-            assumptions, assumption_variables = mathilda_assumptions(self)
-            if assumptions:
-                assumptions = ", " + assumptions
-            result = mathilda("Quiet[FullSimplify[%s%s]]"
-                              % (self._mathilda_init_(), assumptions))
-            variables = self.variables() + assumption_variables
-            return self._parent(result.sage(
-                locals={str(v): v for v in variables}))
+            from sage.interfaces.mathilda import mathilda_simplify
+            return mathilda_simplify(self, command='FullSimplify')
         if algorithm is not None:
             raise ValueError(f"algorithm {algorithm} unknown to simplify_full")
         x = self
@@ -11422,6 +11418,14 @@ cdef class Expression(Expression_abc):
 
           - ``'noexpand'`` (convert to common denominator and add)
 
+          A backend can be prefixed to the strategy: ``'maxima:full'``,
+          ``'maxima:simple'``, ``'maxima:noexpand'`` use Maxima,
+          ``'mathilda:full'``, ``'mathilda:simple'``, ``'mathilda:noexpand'``
+          use the Mathilda implementation.  ``'maxima'`` and ``'mathilda'``
+          alone are shorthand for the respective ``'...:full'``.  Without a
+          prefix, Maxima is used if available and Mathilda otherwise (see
+          :func:`~sage.calculus.calculus.automatic_algorithm`).
+
         - ``map`` -- boolean (default: ``False``); if ``True``, the result is
           an expression whose leading operator is the same as that of the
           expression ``self`` but whose subparts are the results of
@@ -11431,23 +11435,26 @@ cdef class Expression(Expression_abc):
         ALIAS: :meth:`rational_simplify` and :meth:`simplify_rational`
         are the same
 
-        DETAILS: We call Maxima functions ratsimp, fullratsimp and
-        xthru. If each part of the expression has to be simplified
-        separately, we use Maxima function map.
+        DETAILS: With the Maxima backend, we call Maxima functions
+        ratsimp, fullratsimp and xthru.  With the Mathilda backend,
+        the Mathilda implementation in
+        :mod:`sage.interfaces.mathilda` is used.  If each part of the
+        expression has to be simplified separately, we use the ``map``
+        option.
 
         EXAMPLES::
 
             sage: f = sin(x/(x^2 + x))
             sage: f
             sin(x/(x^2 + x))
-            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
+            sage: f.simplify_rational()                                                 # needs sage.calculus
             sin(1/(x + 1))
 
         ::
 
             sage: f = ((x - 1)^(3/2) - (x + 1)*sqrt(x - 1))/sqrt((x - 1)*(x + 1)); f
             -((x + 1)*sqrt(x - 1) - (x - 1)^(3/2))/sqrt((x + 1)*(x - 1))
-            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
+            sage: f.simplify_rational()                                                 # needs sage.calculus
             -2*sqrt(x - 1)/sqrt(x^2 - 1)
 
         With ``map=True`` each term in a sum is simplified separately
@@ -11458,9 +11465,9 @@ cdef class Expression(Expression_abc):
         fraction::
 
             sage: f = (x^2-1)/(x+1)-ln(x)/(x+2)
-            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
+            sage: f.simplify_rational()                                                 # needs sage.calculus
             (x^2 + x - log(x) - 2)/(x + 2)
-            sage: f.simplify_rational(map=True)                                         # needs sage.libs.maxima
+            sage: f.simplify_rational(map=True)                                         # needs sage.calculus
             x - log(x)/(x + 2) - 1
 
         Here is an example from the Maxima documentation of where
@@ -11471,27 +11478,62 @@ cdef class Expression(Expression_abc):
             sage: g = (x^(y/2) + 1)^2*(x^(y/2) - 1)^2/(x^y - 1)
             sage: g.simplify_rational(algorithm='simple')                               # needs sage.libs.maxima
             (x^(2*y) - 2*x^y + 1)/(x^y - 1)
-            sage: g.simplify_rational()                                                 # needs sage.libs.maxima
+            sage: g.simplify_rational()                                                 # needs sage.calculus
             x^y - 1
+            sage: g.simplify_rational(algorithm='mathilda:simple')                      # needs sage.libs.mathilda
+            x^y - 1
+
+        With the Mathilda backend, ``algorithm='simple'`` cancels this
+        quotient too, because Mathilda combines the powers of ``x``.
 
         With option ``algorithm='noexpand'`` we only convert to common
         denominators and add. No expansion of products is performed::
 
             sage: f = 1/(x+1)+x/(x+2)^2
-            sage: f.simplify_rational()                                                 # needs sage.libs.maxima
+            sage: f.simplify_rational()                                                 # needs sage.calculus
             (2*x^2 + 5*x + 4)/(x^3 + 5*x^2 + 8*x + 4)
-            sage: f.simplify_rational(algorithm='noexpand')                             # needs sage.libs.maxima
+            sage: f.simplify_rational(algorithm='noexpand')                             # needs sage.calculus
             ((x + 2)^2 + (x + 1)*x)/((x + 2)^2*(x + 1))
+
+        The Mathilda backend implements the three strategies as well::
+
+            sage: f = 1/(x+1)+x/(x+2)^2
+            sage: f.simplify_rational(algorithm='mathilda')                             # needs sage.libs.mathilda
+            (2*x^2 + 5*x + 4)/(x^3 + 5*x^2 + 8*x + 4)
+            sage: f.simplify_rational(algorithm='mathilda:noexpand')                    # needs sage.libs.mathilda
+            ((x + 2)^2 + (x + 1)*x)/((x + 2)^2*(x + 1))
+            sage: f.simplify_rational(map=True, algorithm='mathilda')                   # needs sage.libs.mathilda
+            x/(x^2 + 4*x + 4) + 1/(x + 1)
+            sage: sin(x/(x^2 + x)).simplify_rational(algorithm='mathilda')              # needs sage.libs.mathilda
+            sin(1/(x + 1))
         """
-        self_m = self._maxima_()
-        if algorithm == 'full':
+        backend = None
+        strategy = algorithm
+        if ':' in algorithm:
+            backend, strategy = algorithm.split(':', 1)
+            if not strategy:
+                strategy = 'full'
+        elif algorithm in ('maxima', 'mathilda'):
+            backend = algorithm
+            strategy = 'full'
+        if strategy == 'full':
             maxima_method = 'fullratsimp'
-        elif algorithm == 'simple':
+        elif strategy == 'simple':
             maxima_method = 'ratsimp'
-        elif algorithm == 'noexpand':
+        elif strategy == 'noexpand':
             maxima_method = 'xthru'
         else:
             raise NotImplementedError("unknown algorithm, see the help for available algorithms")
+        if backend is None:
+            from sage.calculus.calculus import automatic_algorithm
+            backend = automatic_algorithm()
+        if backend == 'mathilda':
+            from sage.interfaces.mathilda import mathilda_simplify_rational
+            return mathilda_simplify_rational(self, algorithm=strategy,
+                                              map=map)
+        if backend != 'maxima':
+            raise NotImplementedError("unknown algorithm, see the help for available algorithms")
+        self_m = self._maxima_()
         P = self_m.parent()
         self_str = self_m.str()
         if map:
@@ -11666,7 +11708,7 @@ cdef class Expression(Expression_abc):
         """
         return self.parent()(self._maxima_().simplify_sum())
 
-    def canonicalize_radical(self):
+    def canonicalize_radical(self, algorithm=None):
         r"""
         Choose a canonical branch of the given expression.
 
@@ -11693,10 +11735,21 @@ cdef class Expression(Expression_abc):
             transformation. This may result in a branch choice
             inconsistent with your assumptions.
 
+        INPUT:
+
+        - ``algorithm`` -- (default: ``None``) string selecting the backend;
+
+          - ``'maxima'``: Maxima's ``radcan()``
+          - ``'mathilda'``: Mathilda-based implementation
+          - ``None``: Maxima if available, otherwise Mathilda (see
+            :func:`~sage.calculus.calculus.automatic_algorithm`)
+
         ALGORITHM:
 
-        This uses the Maxima ``radcan()`` command. From the Maxima
-        documentation:
+        With ``algorithm='maxima'`` this uses the Maxima ``radcan()``
+        command; with ``algorithm='mathilda'`` it uses a Mathilda-based
+        implementation; the default ``algorithm=None`` selects Maxima if it
+        is available and Mathilda otherwise.  From the Maxima documentation:
 
         .. pull-quote::
 
@@ -11724,33 +11777,52 @@ cdef class Expression(Expression_abc):
             sage: f = log(x*y)
             sage: f.log_expand()                                                        # needs sage.libs.maxima
             log(x) + log(y)
-            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
+            sage: f.canonicalize_radical()                                              # needs sage.calculus
             log(x) + log(y)
+
+        The canonical form also simplifies square roots of squares and
+        combines rational powers::
+
+            sage: sqrt(x^4 + 2*x^2*y^2 + y^4).canonicalize_radical()                    # needs sage.calculus
+            x^2 + y^2
+            sage: (x^(1/2)*x^(1/3)).canonicalize_radical()                              # needs sage.calculus
+            x^(5/6)
+
+        An explicit backend can be selected::
+
+            sage: log(x*y).canonicalize_radical(algorithm='mathilda')                   # needs sage.libs.mathilda
+            log(x) + log(y)
+            sage: sqrt(x^2).canonicalize_radical(algorithm='maxima')                    # needs sage.libs.maxima
+            x
+            sage: sqrt(x^2).canonicalize_radical(algorithm='sympy')
+            Traceback (most recent call last):
+            ...
+            ValueError: algorithm sympy unknown to canonicalize_radical
 
         And also handles some exponential functions::
 
             sage: f = (e^x-1)/(1+e^(x/2))
-            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
+            sage: f.canonicalize_radical()                                              # needs sage.calculus
             e^(1/2*x) - 1
 
         It can also be used to change the base of a logarithm when the
         arguments to ``log()`` are positive real numbers::
 
             sage: f = log(8)/log(2)
-            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
+            sage: f.canonicalize_radical()                                              # needs sage.calculus
             3
 
         ::
 
             sage: a = SR.symbol('a')
             sage: f = (log(x+x^2)-log(x))^a/log(1+x)^(a/2)
-            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
+            sage: f.canonicalize_radical()                                              # needs sage.calculus
             log(x + 1)^(1/2*a)
 
         The simplest example of counter-intuitive behavior is what
         happens when we take the square root of a square::
 
-            sage: sqrt(x^2).canonicalize_radical()                                      # needs sage.libs.maxima
+            sage: sqrt(x^2).canonicalize_radical()                                      # needs sage.calculus
             x
 
         If you don't want this kind of "simplification," don't use
@@ -11759,7 +11831,7 @@ cdef class Expression(Expression_abc):
         This behavior can also be triggered when the expression under
         the radical is not given explicitly as a square::
 
-            sage: sqrt(x^2 - 2*x + 1).canonicalize_radical()                            # needs sage.libs.maxima
+            sage: sqrt(x^2 - 2*x + 1).canonicalize_radical()                            # needs sage.calculus
             x - 1
 
         Another place where this can become confusing is with
@@ -11776,7 +11848,7 @@ cdef class Expression(Expression_abc):
         results are subtracted, we're left with no imaginary part::
 
             sage: f = (1/2)*log(2*x) + (1/2)*log(1/x)
-            sage: f.canonicalize_radical()                                              # needs sage.libs.maxima
+            sage: f.canonicalize_radical()                                              # needs sage.calculus
             1/2*log(2)
 
         Naturally the result is wrong for some choices of ``x``::
@@ -11791,11 +11863,11 @@ cdef class Expression(Expression_abc):
 
             sage: e1 = 1/(sqrt(5)+sqrt(2))
             sage: e2 = (sqrt(5)-sqrt(2))/3
-            sage: e1.canonicalize_radical()                                             # needs sage.libs.maxima
+            sage: e1.canonicalize_radical()                                             # needs sage.calculus
             1/(sqrt(5) + sqrt(2))
-            sage: e2.canonicalize_radical()                                             # needs sage.libs.maxima
+            sage: e2.canonicalize_radical()                                             # needs sage.calculus
             1/3*sqrt(5) - 1/3*sqrt(2)
-            sage: (e1-e2).canonicalize_radical()                                        # needs sage.libs.maxima
+            sage: (e1-e2).canonicalize_radical()                                        # needs sage.calculus
             0
 
         The issue reported in :issue:`3520` is a case where
@@ -11819,11 +11891,18 @@ cdef class Expression(Expression_abc):
             0
             sage: A.canonicalize_radical() # not implemented
             a^2 + b^2
-            sage: imag(A.canonicalize_radical())                                        # needs sage.libs.maxima
+            sage: imag(A.canonicalize_radical())                                        # needs sage.calculus
             0
         """
-        from sage.calculus.calculus import maxima
-        return self.parent()(self._maxima_().radcan())
+        if algorithm is None:
+            from sage.calculus.calculus import automatic_algorithm
+            algorithm = automatic_algorithm()
+        if algorithm == 'maxima':
+            return self.parent()(self._maxima_().radcan())
+        if algorithm == 'mathilda':
+            from sage.interfaces.mathilda import mathilda_radcan
+            return mathilda_radcan(self)
+        raise ValueError(f"algorithm {algorithm} unknown to canonicalize_radical")
 
     def simplify_log(self, algorithm=None):
         r"""

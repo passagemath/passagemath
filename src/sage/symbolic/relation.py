@@ -533,6 +533,11 @@ def check_relation_maxima(relation):
     if isinstance(relation, bool):
         return relation
 
+    from sage.calculus.calculus import automatic_algorithm
+    if automatic_algorithm() == 'mathilda':
+        from sage.interfaces.mathilda import check_relation_mathilda
+        return check_relation_mathilda(relation)
+
     from sage.interfaces.maxima_lib import test_max_equal, test_max_notequal, test_max_relation
 
     if relation.operator() == operator.eq:  # operator is equality
@@ -603,6 +608,10 @@ def check_relation_maxima_neq_as_not_eq(relation):
     # For inequality (!=), check equality and return the opposite.
     # This ensures bool(x != y) == not bool(x == y) for semantic consistency.
     if relation.operator() == operator.ne:
+        from sage.calculus.calculus import automatic_algorithm
+        if automatic_algorithm() == 'mathilda':
+            from sage.interfaces.mathilda import check_relation_mathilda
+            return not check_relation_mathilda(relation.lhs() == relation.rhs())
         from sage.interfaces.maxima_lib import test_max_equal
         return test_max_equal(relation.lhs(), relation.rhs()) is not True
 
@@ -1379,7 +1388,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         return _giac_solver(f, x, solution_dict)
 
     if algorithm == 'mathilda':
-        return _mathilda_solver(f, x, solution_dict)
+        return _mathilda_solver(f, x, solution_dict, domain=domain)
 
     from sage.calculus.calculus import maxima
     m = maxima(f)
@@ -1802,9 +1811,14 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
     solved = str(mathilda("Quiet[Solve[%s, %s%s]]"
                           % (equations_str, variables_str, domain_str))).strip()
     if 'ConditionalExpression' in solved:
-        raise NotImplementedError("Mathilda describes these solutions as "
-                                  "conditional expressions, which cannot be "
-                                  "converted to Sage")
+        if 'C[' in solved or 'Integers' in solved:
+            raise NotImplementedError("Mathilda describes these solutions as "
+                                      "conditional expressions, which cannot be "
+                                      "converted to Sage")
+        stripped = str(mathilda("Quiet[ReplaceAll[%s, "
+                                "ConditionalExpression[v_, c_] :> v]]" % solved)).strip()
+        if 'ConditionalExpression' not in stripped:
+            solved = stripped
     if 'Solve' in solved or solved == '{}':
         # Mathilda could not solve it; the other backends report no solutions
         return []

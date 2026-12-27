@@ -23,6 +23,7 @@ AUTHORS:
 from sage.manifolds.utilities import (
     simplify_chain_generic,
     simplify_chain_generic_sympy,
+    simplify_chain_mathilda,
     simplify_chain_real,
     simplify_chain_real_sympy,
 )
@@ -116,11 +117,19 @@ class CalculusMethod(SageObject):
     This class stores the possible calculus methods and permits to switch
     between them, as well as to change the simplifying functions associated
     with them.
-    For the moment, only two calculus backends are implemented:
+    For the moment, three calculus backends are implemented:
 
     - Sage's symbolic engine (Pynac + Maxima), implemented via the
       Symbolic Ring ``SR``
     - SymPy engine, denoted ``sympy`` hereafter
+    - Sage's Symbolic Ring simplified with Mathilda, denoted ``SR:mathilda``
+      hereafter
+
+    The ``SR:mathilda`` method represents expressions by elements of ``SR`` just
+    like ``SR``, but simplifies them with
+    :func:`~sage.calculus.functional.simplify` using Mathilda instead of the
+    Maxima-based simplification chain.  It is selected automatically when
+    Maxima is not available but Mathilda is.
 
     INPUT:
 
@@ -130,7 +139,8 @@ class CalculusMethod(SageObject):
 
       - ``'SR'``: Sage's default symbolic engine (Symbolic Ring)
       - ``'sympy'``: SymPy
-      - ``None``: the default calculus method (``'SR'``)
+      - ``'SR:mathilda'``: Symbolic Ring with Mathilda simplification
+      - ``None``: the default calculus method (cf. :meth:`default_method`)
 
     - ``base_field_type`` -- (default: ``'real'``) base field type of the
       manifold (cf.
@@ -145,33 +155,60 @@ class CalculusMethod(SageObject):
 
         sage: cm
         Available calculus methods (* = current):
-         - SR (default) (*)
-         - sympy
+         - SR...
+         - sympy...
+         - SR:mathilda...
 
     It can be changed with :meth:`set`::
 
         sage: cm.set('sympy')
         sage: cm
         Available calculus methods (* = current):
-         - SR (default)
-         - sympy (*)
+         - SR...
+         - sympy...
+         - SR:mathilda...
 
     while :meth:`reset` brings back to the default::
 
         sage: cm.reset()
         sage: cm
         Available calculus methods (* = current):
-         - SR (default) (*)
-         - sympy
+         - SR...
+         - sympy...
+         - SR:mathilda...
 
     See :meth:`simplify_function` for the default simplification algorithms
     associated with each calculus method and :meth:`set_simplify_function` for
     introducing a new simplification algorithm.
     """
 
-    _default = 'SR'  # default calculus method
-    _methods = ('SR', 'sympy')  # implemented methods
-    _tranf = {'SR': _Sympy_to_SR, 'sympy': _SR_to_Sympy}  # translators
+    _methods = ('SR', 'sympy', 'SR:mathilda')  # implemented methods
+    _tranf = {
+        'SR': _Sympy_to_SR,
+        'sympy': _SR_to_Sympy,
+        'SR:mathilda': _Sympy_to_SR,
+    }  # translators
+
+    @classmethod
+    def default_method(cls):
+        r"""
+        Return the default calculus method.
+
+        The default is ``'SR'``, or ``'SR:mathilda'`` when Maxima is not
+        available but Mathilda is.
+
+        EXAMPLES::
+
+            sage: from sage.calculus.calculus import automatic_algorithm
+            sage: from sage.manifolds.calculus_method import CalculusMethod
+            sage: CalculusMethod.default_method() == (
+            ....:     'SR:mathilda' if automatic_algorithm() == 'mathilda' else 'SR')
+            True
+        """
+        from sage.calculus.calculus import automatic_algorithm
+        if automatic_algorithm() == 'mathilda':
+            return 'SR:mathilda'
+        return 'SR'
 
     def __init__(self, current=None, base_field_type='real'):
         r"""
@@ -183,9 +220,11 @@ class CalculusMethod(SageObject):
             sage: cm = CalculusMethod(base_field_type='complex')
             sage: cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
         """
+        self._default = self.default_method()
         self._current = self._default if current is None else current
         # Initialization of the dictionary of simplifying functions:
         self._simplify_dict = {}
@@ -195,10 +234,12 @@ class CalculusMethod(SageObject):
         else:
             self._simplify_dict['sympy'] = simplify_chain_generic_sympy
             self._simplify_dict['SR'] = simplify_chain_generic
+        self._simplify_dict['SR:mathilda'] = simplify_chain_mathilda
         # The default simplifying functions are saved:
         self._simplify_dict_default = self._simplify_dict.copy()
         from sympy import latex as sympy_latex
-        self._latex_dict = {'sympy': sympy_latex, 'SR': latex}
+        self._latex_dict = {'sympy': sympy_latex, 'SR': latex,
+                            'SR:mathilda': latex}
 
     def simplify(self, expression, method=None):
         r"""
@@ -266,7 +307,12 @@ class CalculusMethod(SageObject):
         """
         if method is None:
             method = self._current
-        return self._simplify_dict[method](expression)
+        simplifying_function = self._simplify_dict[method]
+        if (method == 'SR' and self._default == 'SR:mathilda'
+                and simplifying_function is self._simplify_dict_default['SR']):
+            # The Maxima-based SR chain cannot run without Maxima.
+            simplifying_function = simplify_chain_mathilda
+        return simplifying_function(expression)
 
     def is_trivial_zero(self, expression, method=None):
         r"""
@@ -302,7 +348,7 @@ class CalculusMethod(SageObject):
         """
         if method is None:
             method = self._current
-        if method == 'SR':
+        if method in ('SR', 'SR:mathilda'):
             return expression.is_trivial_zero()
         elif method == 'sympy':
             # we have to test SymPy's is_zero because it could be 'NoneType'
@@ -320,13 +366,15 @@ class CalculusMethod(SageObject):
             sage: cm = CalculusMethod(base_field_type='complex')
             sage: cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.set('sympy')
             sage: cm
             Available calculus methods (* = current):
-             - SR (default)
-             - sympy (*)
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.set('lala')
             Traceback (most recent call last):
             ...
@@ -350,10 +398,11 @@ class CalculusMethod(SageObject):
         EXAMPLES::
 
             sage: from sage.manifolds.calculus_method import CalculusMethod
-            sage: cm = CalculusMethod(); cm
+            sage: cm = CalculusMethod(current='SR'); cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.current()
             'SR'
             sage: cm.set('sympy')
@@ -392,10 +441,11 @@ class CalculusMethod(SageObject):
         calculus method is ``SR``::
 
             sage: from sage.manifolds.calculus_method import CalculusMethod
-            sage: cm = CalculusMethod(base_field_type='real'); cm
+            sage: cm = CalculusMethod(base_field_type='real', current='SR'); cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.simplify_function() is \
             ....: sage.manifolds.utilities.simplify_chain_real
             True
@@ -453,11 +503,12 @@ class CalculusMethod(SageObject):
         EXAMPLES::
 
             sage: from sage.manifolds.calculus_method import CalculusMethod
-            sage: cm = CalculusMethod()
+            sage: cm = CalculusMethod(current='SR')
             sage: cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.simplify_function()  # random (memory address)
             <function simplify_chain_real at 0x7f958d5b6758>
 
@@ -468,7 +519,7 @@ class CalculusMethod(SageObject):
             ....: sage.manifolds.utilities.simplify_chain_real
             True
 
-        Since ``SR`` is the default calculus method, we have::
+        Since ``SR`` is the current calculus method, we have::
 
             sage: cm.simplify_function() is cm.simplify_function(method='SR')
             True
@@ -512,18 +563,21 @@ class CalculusMethod(SageObject):
             sage: cm = CalculusMethod(base_field_type='complex')
             sage: cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.set('sympy')
             sage: cm
             Available calculus methods (* = current):
-             - SR (default)
-             - sympy (*)
+             - SR...
+             - sympy...
+             - SR:mathilda...
             sage: cm.reset()
             sage: cm
             Available calculus methods (* = current):
-             - SR (default) (*)
-             - sympy
+             - SR...
+             - sympy...
+             - SR:mathilda...
         """
         self._current = self._default
 
@@ -535,8 +589,9 @@ class CalculusMethod(SageObject):
 
             sage: from sage.manifolds.calculus_method import CalculusMethod
             sage: cm = CalculusMethod(base_field_type='complex')
+            sage: cm._default = cm._current = 'SR'
             sage: cm._repr_()
-            'Available calculus methods (* = current):\n - SR (default) (*)\n - sympy'
+            'Available calculus methods (* = current):\n - SR (default) (*)\n - sympy\n - SR:mathilda'
         """
         resu = 'Available calculus methods (* = current):\n'
         for method in self._methods:

@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Chart Functions
 
@@ -406,7 +406,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             2*x
         """
         res = self._calc_method.simplify(expr)
-        if self._expansion_symbol is not None and self._calc_method._current == 'SR':
+        if self._expansion_symbol is not None and self._calc_method._current in ('SR', 'SR:mathilda'):
             res = res.series(self._expansion_symbol, self._order + 1).truncate()
         return res
 
@@ -522,11 +522,10 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
         Internally, the expressions corresponding to various calculus methods
         are stored in the dictionary ``_express``::
 
-            sage: for method in sorted(f._express):
-            ....:     print("'{}': {}".format(method, f._express[method]))
-            ....:
-            'SR': x^2 + y
-            'sympy': x**2 + y
+            sage: f.expr('SR')
+            x^2 + y
+            sage: f.expr('sympy')
+            x**2 + y
 
         The method :meth:`expr` is useful for accessing to all the
         symbolic expression functionalities in Sage; for instance::
@@ -621,7 +620,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             x*y + 1
         """
         curr = self._calc_method._current
-        if curr == 'SR' and self._chart.manifold().options.textbook_output:
+        if curr in ('SR', 'SR:mathilda') and self._chart.manifold().options.textbook_output:
             return str(ExpressionNice(self.expr(curr)))
         else:
             return str(self.expr(curr))
@@ -641,7 +640,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             \cos\left(\frac{1}{2} \, x y\right)
         """
         curr = self._calc_method._current
-        if curr == 'SR' and self._chart.manifold().options.textbook_output:
+        if curr in ('SR', 'SR:mathilda') and self._chart.manifold().options.textbook_output:
             out_expr = ExpressionNice(self._express[curr])
         else:
             out_expr = self._express[curr]
@@ -682,7 +681,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
 
         curr = self._calc_method._current
         expr = self.expr(curr)
-        if curr == 'SR' and self._chart.manifold().options.textbook_output:
+        if curr in ('SR', 'SR:mathilda') and self._chart.manifold().options.textbook_output:
             expr = ExpressionNice(expr)
         latex_func = self._calc_method._latex_dict[curr]
         resu_txt = str(self._chart[:]) + ' ' + unicode_mapsto + ' ' + str(expr)
@@ -749,7 +748,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             raise ValueError("bad number of coordinates")
         calc = self._calc_method
         curr = calc._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             xx = self._chart._xx
             co = [calc._tranf['SR'](c) for c in coords]
         elif curr == 'sympy':
@@ -800,7 +799,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             True
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr(curr).is_zero()
         elif curr == 'sympy':
             val = self.expr(curr).is_zero
@@ -1035,7 +1034,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
         if self._der is None:
             # the list of partial derivatives has to be updated
             curr = self._calc_method._current
-            if curr == 'SR':
+            if curr in ('SR', 'SR:mathilda'):
                 self._der = [
                     type(self)(
                         self.parent(),
@@ -1088,9 +1087,8 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             True
             sage: f = X.function(x+y^2)
             sage: g = X.function(x+y**2,'sympy')
-            sage: f._express; g._express
-            {'SR': y^2 + x}
-            {'sympy': x + y**2}
+            sage: f.expr('SR'), g.expr('sympy')
+            (y^2 + x, x + y**2)
             sage: f == g
             True
             sage: f == 1
@@ -1222,7 +1220,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             True
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             return type(self)(
                 self.parent(),
                 calc_method='SR',
@@ -1301,7 +1299,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             res = other._simplify(self.expr() + other.expr())
         else:
             res = self._simplify(self.expr() + other.expr())
-        if curr == 'SR' and res.is_trivial_zero():
+        if curr in ('SR', 'SR:mathilda') and res.is_trivial_zero():
             # NB: "if res == 0" would be too expensive (cf. #22859)
             return self.parent().zero()
         if other._expansion_symbol is not None:
@@ -1372,7 +1370,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             res = other._simplify(self.expr() - other.expr())
         else:
             res = self._simplify(self.expr() - other.expr())
-        if curr == 'SR' and res.is_trivial_zero():
+        if curr in ('SR', 'SR:mathilda') and res.is_trivial_zero():
             # NB: "if res == 0" would be too expensive (cf. #22859)
             return self.parent().zero()
         if other._expansion_symbol is not None:
@@ -1439,7 +1437,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             res = other._simplify(self.expr() * other.expr())
         else:
             res = self._simplify(self.expr() * other.expr())
-        if curr == 'SR' and res.is_trivial_zero():
+        if curr in ('SR', 'SR:mathilda') and res.is_trivial_zero():
             # NB: "if res == 0" would be too expensive (cf. #22859)
             return self.parent().zero()
         if other._expansion_symbol is not None:
@@ -1587,7 +1585,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             raise ZeroDivisionError("division of a chart function by zero")
         curr = self._calc_method._current
         res = self._simplify(self.expr() / other.expr())
-        if curr == 'SR' and res.is_trivial_zero():
+        if curr in ('SR', 'SR:mathilda') and res.is_trivial_zero():
             # NB: "if res == 0" would be too expensive (cf. #22859)
             return self.parent().zero()
         return type(self)(
@@ -1634,7 +1632,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             1
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().exp()
         elif curr == 'sympy':
             val = sympy.exp(self.expr())
@@ -1691,7 +1689,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             log(x + y)/log(2)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().log(base)
         elif curr == 'sympy':
             val = (
@@ -1753,7 +1751,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             (x, y) ↦ 0
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = pow(self.expr(), exponent)
         elif curr == 'sympy':
             val = self.expr() ** exponent
@@ -1788,7 +1786,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             (x, y) ↦ 0
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().sqrt()
         elif curr == 'sympy':
             val = sympy.sqrt(self.expr())
@@ -1831,7 +1829,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             cos(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().cos()
         elif curr == 'sympy':
             val = sympy.cos(self.expr())
@@ -1879,7 +1877,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             sin(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().sin()
         elif curr == 'sympy':
             val = sympy.sin(self.expr())
@@ -1925,7 +1923,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             (x, y) ↦ tan(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().tan()
         elif curr == 'sympy':
             val = sympy.tan(self.expr())
@@ -1975,7 +1973,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             (x, y) ↦ acos(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().arccos()
         elif curr == 'sympy':
             val = sympy.acos(self.expr())
@@ -2022,7 +2020,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             asin(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().arcsin()
         elif curr == 'sympy':
             val = sympy.asin(self.expr())
@@ -2069,7 +2067,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             atan(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().arctan()
         elif curr == 'sympy':
             val = sympy.atan(self.expr())
@@ -2112,7 +2110,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             cosh(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().cosh()
         elif curr == 'sympy':
             val = sympy.cosh(self.expr())
@@ -2155,7 +2153,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             sinh(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().sinh()
         elif curr == 'sympy':
             val = sympy.sinh(self.expr())
@@ -2198,7 +2196,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             tanh(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().tanh()
         elif curr == 'sympy':
             val = sympy.tanh(self.expr())
@@ -2245,7 +2243,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             acosh(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().arccosh()
         elif curr == 'sympy':
             val = sympy.acosh(self.expr())
@@ -2292,7 +2290,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             asinh(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().arcsinh()
         elif curr == 'sympy':
             val = sympy.asinh(self.expr())
@@ -2339,7 +2337,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             atanh(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().arctanh()
         elif curr == 'sympy':
             val = sympy.atanh(self.expr())
@@ -2382,7 +2380,7 @@ class ChartFunction(AlgebraElement, ModuleElementWithMutability):
             Abs(x*y)
         """
         curr = self._calc_method._current
-        if curr == 'SR':
+        if curr in ('SR', 'SR:mathilda'):
             val = self.expr().abs()
         elif curr == 'sympy':
             val = abs(self.expr())
