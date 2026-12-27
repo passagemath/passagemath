@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Differentiable Scalar Fields
 
@@ -1228,10 +1228,7 @@ class DiffScalarField(ScalarField):
             Scalar field Delta_h(f) on the Euclidean plane E^2
             sage: s.display()
             Delta_h(f): E^2 → ℝ
-               (x, y) ↦ (y^4*d^2(F)/dy^2 + y^3*d(F)/dy
-               + (2*(x^2 + 1)*d^2(F)/dy^2 - d^2(F)/dx^2)*y^2
-               + (x^2 + 1)*y*d(F)/dy + x*d(F)/dx - (x^2 + 1)*d^2(F)/dx^2
-               + (x^4 + 2*x^2 + 1)*d^2(F)/dy^2)/(x^2 + y^2 + 1)
+               (x, y) ↦ .../(x^2 + y^2 + 1)
 
         The Laplacian of `f` is equal to the divergence of the gradient of `f`:
 

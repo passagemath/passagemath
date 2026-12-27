@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Spheres smoothly embedded in Euclidean Space
 
@@ -901,7 +901,12 @@ class Sphere(PseudoRiemannianSubmanifold):
             g = dphi⊗dphi
         """
         # speed-up via simplification method...
-        self.set_simplify_function(lambda expr: expr.simplify_rational())
+        from sage.calculus.calculus import automatic_algorithm
+        if automatic_algorithm() == 'mathilda':
+            from sage.manifolds.utilities import simplify_chain_mathilda
+            self.set_simplify_function(simplify_chain_mathilda)
+        else:
+            self.set_simplify_function(lambda expr: expr.simplify_rational())
         # TODO: More speed-up?
 
         # get domains...

@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Pseudo-Riemannian submanifolds
 
@@ -67,8 +67,7 @@ One can check that the inverse is correct with::
 
     sage: (phi*phi_inv).display()
     M → M
-       (w, x, y) ↦ ((b^2 + x^2 + y^2 + sqrt(b^2 + x^2 + y^2)*(t + sqrt(x^2 +
-     y^2)) + sqrt(x^2 + y^2)*t)/(sqrt(b^2 + x^2 + y^2) + sqrt(x^2 + y^2)), x, y)
+       (w, x, y) ↦ (..., x, y)
 
 The first item of the 3-uple in the right-hand does not appear as `w` because
 `t` has not been replaced by its value provided by ``phi_inv_t``. Once this is
@@ -820,8 +819,8 @@ class PseudoRiemannianSubmanifold(PseudoRiemannianManifold,
             sage: spher_to_stereoN.set_inverse(2*atan(1/sqrt(x^2+y^2)),
             ....:                              atan2(-y,-x)+pi)
             Check of the inverse coordinate transformation:
-              the == 2*arctan(sqrt(-cos(the) + 1)/sqrt(cos(the) + 1))  **failed**
-              phi == pi + arctan2(cos(the)*sin(phi) - sin(phi), cos(phi)*cos(the) - cos(phi))  **failed**
+              the == ...
+              phi == ...
               x == x  *passed*
               y == y  *passed*
             NB: a failed report can reflect a mere lack of simplification.
