@@ -511,7 +511,8 @@ def simplify_chain_mathilda(expr):
     calculus method of coordinate charts on manifolds.  It calls
     :func:`~sage.calculus.functional.simplify` with
     ``algorithm='mathilda'``, which passes Sage's assumptions on the
-    variables of ``expr`` to Mathilda's ``Simplify``, expands products
+    variables of ``expr`` to
+    :mathilda:`Simplify <simplification/Simplify>`, expands products
     of trigonometric functions and rewrites the result in the layout
     that Maxima's ``ratsimp`` produces, so that coordinate expressions
     display the same way with either simplification backend.

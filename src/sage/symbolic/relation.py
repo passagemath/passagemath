@@ -788,9 +788,10 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
       solvers set this to 'sympy'. Note that SymPy is always used
       for diophantine equations. Another choice, if it is installed,
       is 'giac' or 'mathilda'. Mathilda solves inequalities with its
-      ``Reduce``; it does not support ``multiplicities`` or
-      ``to_poly_solve``.  ``None`` selects Maxima, or Mathilda when Maxima
-      is not available; an explicitly given algorithm is used as given.
+      :mathilda:`Reduce <solutions-of-equations/Reduce>`; it does not support
+      ``multiplicities`` or ``to_poly_solve``.  ``None`` selects Maxima, or
+      Mathilda when Maxima is not available; an explicitly given algorithm is
+      used as given.
 
     - ``domain`` -- string (default: ``'complex'``); setting this to 'real'
       changes the way SymPy solves single equations; inequalities
@@ -1758,8 +1759,9 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
     - ``domain`` -- string (default: ``None``); ``'real'`` asks Mathilda for
       real solutions only
 
-    Mathilda's ``Solve`` answers with a list of replacement rules, so the
-    solution values are read off by applying the rules to the variables.
+    :mathilda:`Solve <solutions-of-equations/Solve>` answers with a list of
+    replacement rules, so the solution values are read off by applying the
+    rules to the variables.
 
     EXAMPLES::
 
@@ -1840,7 +1842,8 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
 
 def _mathilda_inequality_solver(f, x, solution_dict=False):
     r"""
-    Solve an inequality over the reals using Mathilda's ``Reduce``.
+    Solve an inequality over the reals using
+    :mathilda:`Reduce <solutions-of-equations/Reduce>`.
 
     INPUT:
 
@@ -1850,8 +1853,9 @@ def _mathilda_inequality_solver(f, x, solution_dict=False):
       report
 
     Mathilda answers with a logical combination of comparisons. The answer is
-    read as alternatives (Mathilda's ``Or``) of conditions (Mathilda's
-    ``And``), which is the form :func:`solve` reports for inequalities, and a
+    read as alternatives (:mathilda:`Or <control-flow/Or>`) of conditions
+    (:mathilda:`And <control-flow/And>`), which is the
+    form :func:`solve` reports for inequalities, and a
     chained comparison such as ``-1 < x < 1`` is split into its two
     comparisons.
 
@@ -1873,8 +1877,9 @@ def _mathilda_inequality_solver(f, x, solution_dict=False):
         sage: _mathilda_inequality_solver(x^2 + 1 < 0, x)                          # needs sage.libs.mathilda
         []
 
-    Mathilda's ``Reduce`` deals with polynomial, rational, logarithmic and
-    exponential inequalities, but not with trigonometric ones::
+    :mathilda:`Reduce <solutions-of-equations/Reduce>` deals with polynomial,
+    rational, logarithmic and exponential inequalities, but not with
+    trigonometric ones::
 
         sage: _mathilda_inequality_solver(sin(x) > 0, x)                           # needs sage.libs.mathilda
         Traceback (most recent call last):

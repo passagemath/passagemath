@@ -125,8 +125,8 @@ def _mathilda_safe_identifiers(names):
     Return a mapping from names to Mathilda-safe identifiers.
 
     Mathilda reads an underscore as a pattern blank, so symbols such as
-    ``x1_0`` cannot be passed to ``DSolve`` as they are; they are replaced by
-    names without underscores.
+    ``x1_0`` cannot be passed to :mathilda:`DSolve <calculus/DSolve>` as they
+    are; they are replaced by names without underscores.
 
     EXAMPLES::
 
@@ -165,7 +165,7 @@ def _mathilda_replace_names(text, aliases):
 
 def _mathilda_dsolve(de, dvar, ics, ivar):
     r"""
-    Solve an ODE, IVP or BVP using Mathilda's ``DSolve``.
+    Solve an ODE, IVP or BVP using :mathilda:`DSolve <calculus/DSolve>`.
 
     INPUT:
 

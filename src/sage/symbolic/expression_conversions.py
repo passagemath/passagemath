@@ -529,8 +529,8 @@ class InterfaceInit(Converter):
             diff('f(_SAGE_VAR_x), _SAGE_VAR_x, 2)
 
         Mathematica, and Mathilda, which reads its input syntax, write a
-        derivative as a ``Derivative`` expression, which can also stand for a
-        derivative evaluated at a point::
+        derivative as a :mathilda:`Derivative <calculus/Derivative>`
+        expression, which can also stand for a derivative evaluated at a point::
 
             sage: from sage.interfaces.mathematica import mathematica
             sage: mm = InterfaceInit(mathematica)

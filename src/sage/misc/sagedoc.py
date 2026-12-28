@@ -524,6 +524,7 @@ extlinks = {
     'gap_package': ('https://docs.gap-system.org/pkg/%s', 'GAP package %s'),
     'giac_cascmd': ('https://www-fourier.ujf-grenoble.fr/~parisse/giac/doc/en/cascmd_en/%s.html', 'Giac: %s'),
     'giac_us': ('https://www-fourier.ujf-grenoble.fr/~parisse/giac_us.html#%s', 'Giac API: %s'),
+    'mathilda': ('https://stblake.github.io/mathilda/documentation/%s', 'Mathilda: %s'),
     'maxima': ('https://maxima.sourceforge.io/docs/manual/maxima_singlepage.html#%s', 'Maxima: %s'),
     'meson': ('https://mesonbuild.com/%s', 'Meson: %s'),
     'polymake': ('https://polymake.org/doku.php/documentation/latest/%s', 'polymake: %s'),
