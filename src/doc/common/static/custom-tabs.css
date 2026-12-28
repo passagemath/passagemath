@@ -9,6 +9,41 @@
     padding: 0.1em var(--tabs--pading-x);
 }
 
+/* Show the Sage / Python / Sage Live / JupyterLite tab labels of an example
+   only while the pointer is over the example, so that they do not repeat
+   above every example block of the documentation.
+   The labels keep their space while they are faded out, so that showing them
+   does not move the code block (and the JupyterLite iframe positioned over
+   the placeholder of the active JupyterLite tab).
+   Tab sets written directly in the documentation (such as the platform
+   choices in the installation guide) keep their labels visible: for a
+   generated example, SagecodeTransform tags the paragraph before the example
+   with with-sage-tab.
+   Keyboard focus inside the example shows the labels as well, and so does the
+   embedded JupyterLite REPL while it is displayed over the example, because
+   the pointer is then over the iframe and not over the example
+   (jupyterlite-tabs.js marks the tab set with jupyterlite-displayed). */
+@media (hover: hover) {
+    p.with-sage-tab + .tab-set > label {
+        opacity: 0;
+    }
+
+    p.with-sage-tab + .tab-set:hover > label,
+    p.with-sage-tab + .tab-set.jupyterlite-displayed > label {
+        opacity: 1;
+    }
+}
+
+/* Keyboard focus inside the example shows the labels as well.  Clicking a tab
+   label focuses its radio button, which should not keep the labels shown;
+   :focus-visible distinguishes the two.  This rule is separate because a
+   browser that does not know :has() drops only this rule, not the one above. */
+@media (hover: hover) {
+    p.with-sage-tab + .tab-set:has(> input:focus-visible) > label {
+        opacity: 1;
+    }
+}
+
 p.with-sage-tab { 
     margin-bottom:0.25rem
 }

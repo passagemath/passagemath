@@ -10,6 +10,7 @@
  */
 (function () {
   function update() {
+    const displayed = [];
     document.querySelectorAll(".jupyterlite-shared-iframe-container").forEach(
       function (container) {
         const group = container.dataset.jupyterliteGroup;
@@ -17,16 +18,26 @@
           '.jupyterlite-iframe-placeholder[data-jupyterlite-group="' + group + '"]'
         );
         let rect = null;
+        let shown = null;
         for (const placeholder of placeholders) {
           const r = placeholder.getBoundingClientRect();
           if (r.width > 0 && r.height > 0) {
             rect = r;
+            shown = placeholder;
             break;
           }
         }
         if (!rect) {
           container.style.display = "none";
           return;
+        }
+        // The iframe is not inside the tab set, so while the pointer is over
+        // the REPL the tab set is not hovered; mark the tab set whose
+        // placeholder the iframe covers so that its tab labels stay visible
+        // (custom-tabs.css).
+        const tabSet = shown.closest(".tab-set");
+        if (tabSet) {
+          displayed.push(tabSet);
         }
         container.style.display = "block";
         container.style.position = "fixed";
@@ -37,6 +48,16 @@
         container.style.zIndex = "10";
       }
     );
+    document.querySelectorAll(".jupyterlite-displayed").forEach(
+      function (tabSet) {
+        if (!displayed.includes(tabSet)) {
+          tabSet.classList.remove("jupyterlite-displayed");
+        }
+      }
+    );
+    displayed.forEach(function (tabSet) {
+      tabSet.classList.add("jupyterlite-displayed");
+    });
   }
 
   function scheduleUpdate() {
