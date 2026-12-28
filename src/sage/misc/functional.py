@@ -517,7 +517,7 @@ def symbolic_sum(expression, *args, **kwds):
 
     ::
 
-        sage: sum(2^(-k)/(k*(k+1)), k, 1, oo)                                           # needs sage.symbolic sage.libs.maxima
+        sage: sum(2^(-k)/(k*(k+1)), k, 1, oo)                                           # needs sage.symbolic sage.calculus
         -log(2) + 1
 
     Another binomial identity (:issue:`7952`)::
@@ -525,7 +525,7 @@ def symbolic_sum(expression, *args, **kwds):
         sage: t, k, i = var('t,k,i')                                                    # needs sage.symbolic
         sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # random - depends on maxima version                                    # needs sage.symbolic
         binomial(k + t + 1, k)
-        sage: bool(s == binomial(k + t + 1, k))                                         # needs sage.symbolic sage.libs.maxima
+        sage: bool(s == binomial(k + t + 1, k))                                         # needs sage.symbolic sage.calculus
         True
 
     Summing a hypergeometric term::
@@ -946,7 +946,7 @@ def krull_dimension(x):
         0
         sage: ZZ.krull_dimension()
         1
-        sage: ZZ[sqrt(5)].krull_dimension()                                             # needs fpylll sage.rings.number_field sage.symbolic sage.libs.maxima
+        sage: ZZ[sqrt(5)].krull_dimension()                                             # needs fpylll sage.rings.number_field sage.symbolic sage.calculus
         1
         sage: U.<x,y,z> = PolynomialRing(ZZ, 3); U
         Multivariate Polynomial Ring in x, y, z over Integer Ring

@@ -1867,7 +1867,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
             sage: v == w
             False
             sage: assume(x > 0)
-            sage: v == w                                                                # needs sage.libs.maxima
+            sage: v == w                                                                # needs sage.calculus
             False
             sage: forget()
         """

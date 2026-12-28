@@ -1031,9 +1031,9 @@ def _rpow_(self, base):
         sage: SCR = SR.subring(no_variables=True)
         sage: G = GrowthGroup('QQ^x * x^ZZ')
         sage: x = G('x')
-        sage: x.rpow(SCR(5))                                                            # needs sage.libs.maxima
+        sage: x.rpow(SCR(5))                                                            # needs sage.calculus
         5^x
-        sage: _.parent()                                                                # needs sage.libs.maxima
+        sage: _.parent()                                                                # needs sage.calculus
         Growth Group (Symbolic Constants Subring)^x * x^ZZ * Signs^x
 
     ::
@@ -4205,9 +4205,9 @@ class ExponentialGrowthGroup(GenericGrowthGroup):
         TESTS::
 
             sage: from sage.rings.asymptotic.growth_group import ExponentialGrowthGroup
-            sage: ExponentialGrowthGroup(SR.subring(no_variables=True), 't')  # indirect doctest    # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR.subring(no_variables=True), 't')  # indirect doctest    # needs sage.calculus
             Growth Group (Symbolic Constants Subring)^t
-            sage: ExponentialGrowthGroup(SR, 't')  # indirect doctest                   # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR, 't')  # indirect doctest                   # needs sage.calculus
             doctest:warning
             ...
             RuntimeWarning: When using the Exponential Growth Group SR^t,
@@ -4442,7 +4442,7 @@ class ExponentialGrowthGroup(GenericGrowthGroup):
             (x, None)
             sage: forget()
             sage: assume(x < 0)
-            sage: G._split_raw_element_(x)                                              # needs sage.libs.maxima
+            sage: G._split_raw_element_(x)                                              # needs sage.calculus
             (-x, -1)
             sage: forget()
         """
@@ -4485,16 +4485,16 @@ class ExponentialGrowthGroup(GenericGrowthGroup):
         EXAMPLES::
 
             sage: from sage.rings.asymptotic.growth_group import ExponentialGrowthGroup
-            sage: ExponentialGrowthGroup(SR, 'n').an_element()  # indirect doctest      # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR, 'n').an_element()  # indirect doctest      # needs sage.calculus
             Traceback (most recent call last):
             ...
             PartialConversionValueError: base abs(some_variable) (Symbolic Ring) must be positive
 
             sage: assume(SR.an_element() > 0)
-            sage: ExponentialGrowthGroup(SR, 'n').an_element()  # indirect doctest      # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR, 'n').an_element()  # indirect doctest      # needs sage.calculus
             some_variable^n
             sage: forget()
-            sage: ExponentialGrowthGroup(SR.subring(no_variables=True), 'n').an_element()  # indirect doctest           # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR.subring(no_variables=True), 'n').an_element()  # indirect doctest           # needs sage.calculus
             (pi*e)^n
         """
         return self.element_class(self, self._an_element_base_())
@@ -4506,9 +4506,9 @@ class ExponentialGrowthGroup(GenericGrowthGroup):
         EXAMPLES::
 
             sage: from sage.rings.asymptotic.growth_group import ExponentialGrowthGroup
-            sage: ExponentialGrowthGroup(SR, 'n')._an_element_base_()                   # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR, 'n')._an_element_base_()                   # needs sage.calculus
             abs(some_variable)
-            sage: ExponentialGrowthGroup(SR.subring(no_variables=True), 'n')._an_element_base_()    # needs sage.libs.maxima
+            sage: ExponentialGrowthGroup(SR.subring(no_variables=True), 'n')._an_element_base_()    # needs sage.calculus
             pi*e
         """
         e = self.base().an_element()

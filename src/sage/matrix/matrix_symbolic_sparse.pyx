@@ -424,7 +424,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
 
             sage: m = matrix(SR,0,[], sparse=True); m
             []
-            sage: m.exp()                                                               # needs sage.libs.maxima
+            sage: m.exp()                                                               # needs sage.calculus
             []
             sage: m = matrix(SR,1,[2], sparse=True); m
             [2]
@@ -762,7 +762,7 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
             sage: m = matrix([[z, (x+y)/(x+y)], [x^2, y^2+2]], sparse=True); m
             [      z       1]
             [    x^2 y^2 + 2]
-            sage: m.simplify()                                                          # needs sage.libs.maxima
+            sage: m.simplify()                                                          # needs sage.calculus
             [      z       1]
             [    x^2 y^2 + 2]
         """
@@ -835,8 +835,8 @@ cdef class Matrix_symbolic_sparse(Matrix_generic_sparse):
             sage: f2 = sin(x/(x^2 + x))
             sage: f3 = binomial(n,k)*factorial(k)*factorial(n-k)
             sage: f4 = x*sin(2)/(x^a)
-            sage: A = matrix(SR, [[f1,f2],[f3,f4]], sparse=True)                        # needs sage.libs.maxima
-            sage: A.simplify_full()                                                     # needs sage.libs.maxima
+            sage: A = matrix(SR, [[f1,f2],[f3,f4]], sparse=True)                        # needs sage.calculus
+            sage: A.simplify_full()                                                     # needs sage.calculus
             [                1    sin(1/(x + 1))]
             [     factorial(n) x^(-a + 1)*sin(2)]
         """

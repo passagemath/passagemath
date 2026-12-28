@@ -62,7 +62,7 @@ scenes through Maxima::
     sage: f = sin(x)/cos(2*y)
     sage: f.derivative(y)
     2*sin(x)*sin(2*y)/cos(2*y)^2
-    sage: g = f.integral(x); g                                                          # needs sage.libs.maxima
+    sage: g = f.integral(x); g                                                          # needs sage.calculus
     -cos(x)/cos(2*y)
 
 Note that these methods usually require an explicit variable name. If none
@@ -121,9 +121,9 @@ Simplifying symbolic sums is also possible, using the
 :func:`sum` command, which also uses Maxima in the background::
 
     sage: k, m = var('k, m')
-    sage: sum(1/k^4, k, 1, oo)                                                          # needs sage.libs.maxima
+    sage: sum(1/k^4, k, 1, oo)                                                          # needs sage.calculus
     1/90*pi^4
-    sage: sum(binomial(m,k), k, 0, m)                                                   # needs sage.libs.maxima
+    sage: sum(binomial(m,k), k, 0, m)                                                   # needs sage.calculus
     2^m
 
 Symbolic matrices can be used as well in various ways,
@@ -225,7 +225,7 @@ Some further examples::
 
 Another example::
 
-    sage: # needs sage.libs.maxima
+    sage: # needs sage.calculus
     sage: f = integrate(1/sqrt(9+x^2), x); f
     arcsinh(1/3*x)
     sage: f(x=3)
@@ -235,7 +235,7 @@ Another example::
 
 We compute the length of the parabola from 0 to 2::
 
-    sage: # needs sage.libs.maxima
+    sage: # needs sage.calculus
     sage: x = var('x')
     sage: y = x^2
     sage: dy = derivative(y,x)
@@ -347,7 +347,7 @@ Simplifications like these are now done using Pynac::
 
 But this still uses Maxima::
 
-    sage: (x + x + pi).simplify()                                                       # needs sage.libs.maxima
+    sage: (x + x + pi).simplify()                                                       # needs sage.calculus
     pi + 2*x
 
 Note that ``x`` is still ``x``, since the
@@ -368,7 +368,7 @@ in :issue:`3779` is actually fixed::
 Doubly ensure that :issue:`7479` is working::
 
     sage: f(x) = x
-    sage: integrate(f, x, 0, 1)                                                         # needs sage.libs.maxima
+    sage: integrate(f, x, 0, 1)                                                         # needs sage.calculus
     1/2
 
 Check that the problem with Taylor expansions of the gamma function
@@ -387,9 +387,9 @@ Ensure that :issue:`8582` is fixed::
 
 Ensure that :issue:`8624` is fixed::
 
-    sage: integrate(abs(cos(x)) * sin(x), x, pi/2, pi)                                  # needs sage.libs.maxima
+    sage: integrate(abs(cos(x)) * sin(x), x, pi/2, pi)                                  # needs sage.calculus
     1/2
-    sage: integrate(sqrt(cos(x)^2 + sin(x)^2), x, 0, 2*pi)                              # needs sage.libs.maxima
+    sage: integrate(sqrt(cos(x)^2 + sin(x)^2), x, 0, 2*pi)                              # needs sage.calculus
     2*pi
 
 Ensure that :issue:`25626` is fixed. As the form of the answer is dependent of
@@ -424,7 +424,7 @@ To check that :issue:`14821` is fixed::
 To check that :issue:`27092` is fixed::
 
     sage: n = var('n')
-    sage: sum(binomial(1, n), n, 0, oo)                                                 # needs sage.libs.maxima
+    sage: sum(binomial(1, n), n, 0, oo)                                                 # needs sage.calculus
     2
 """
 
@@ -598,27 +598,27 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
 
         sage: k, n = var('k,n')
         sage: from sage.calculus.calculus import symbolic_sum
-        sage: symbolic_sum(k, k, 1, n).factor()                                         # needs sage.libs.maxima
+        sage: symbolic_sum(k, k, 1, n).factor()                                         # needs sage.calculus
         1/2*(n + 1)*n
 
     ::
 
-        sage: symbolic_sum(1/k^4, k, 1, oo)                                             # needs sage.libs.maxima
+        sage: symbolic_sum(1/k^4, k, 1, oo)                                             # needs sage.calculus
         1/90*pi^4
 
     ::
 
-        sage: symbolic_sum(1/k^5, k, 1, oo)                                             # needs sage.libs.maxima
+        sage: symbolic_sum(1/k^5, k, 1, oo)                                             # needs sage.calculus
         zeta(5)
 
     A well known binomial identity::
 
-        sage: symbolic_sum(binomial(n,k), k, 0, n)                                      # needs sage.libs.maxima
+        sage: symbolic_sum(binomial(n,k), k, 0, n)                                      # needs sage.calculus
         2^n
 
     And some truncations thereof::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: assume(n>1)
         sage: symbolic_sum(binomial(n,k), k, 1, n)
         2^n - 1
@@ -632,12 +632,12 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
     The binomial theorem::
 
         sage: x, y = var('x, y')
-        sage: symbolic_sum(binomial(n,k) * x^k * y^(n-k), k, 0, n)                      # needs sage.libs.maxima
+        sage: symbolic_sum(binomial(n,k) * x^k * y^(n-k), k, 0, n)                      # needs sage.calculus
         (x + y)^n
 
     ::
 
-        sage: symbolic_sum(k * binomial(n, k), k, 1, n)                                 # needs sage.libs.maxima
+        sage: symbolic_sum(k * binomial(n, k), k, 1, n)                                 # needs sage.calculus
         2^(n - 1)*n
 
     ::
@@ -647,7 +647,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
 
     ::
 
-        sage: symbolic_sum(2^(-k)/(k*(k+1)), k, 1, oo)                                  # needs sage.libs.maxima
+        sage: symbolic_sum(2^(-k)/(k*(k+1)), k, 1, oo)                                  # needs sage.calculus
         -log(2) + 1
 
     Summing a hypergeometric term::
@@ -657,7 +657,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
 
     We check a well known identity::
 
-        sage: bool(symbolic_sum(k^3, k, 1, n) == symbolic_sum(k, k, 1, n)^2)            # needs sage.libs.maxima
+        sage: bool(symbolic_sum(k^3, k, 1, n) == symbolic_sum(k, k, 1, n)^2)            # needs sage.calculus
         True
 
     A geometric sum::
@@ -670,7 +670,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
     the right values for the sum to converge::
 
         sage: assume(abs(q) < 1)
-        sage: symbolic_sum(a*q^k, k, 0, oo)                                             # needs sage.libs.maxima
+        sage: symbolic_sum(a*q^k, k, 0, oo)                                             # needs sage.calculus
         -a/(q - 1)
 
     A divergent geometric series.  Don't forget
@@ -769,7 +769,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
         sage: forget()
         sage: from sage.calculus.calculus import symbolic_sum
         sage: symbolic_sum(2^(-k)/(k*(k+1)), k, 1, oo, algorithm='mathilda')
-        1/4*hypergeometric((1, 1), (3,), 1/2)
+        -log(2) + 1
 
     ::
 
@@ -805,7 +805,7 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
 
         sage: sum(1/((2*n+1)^2-4)^2, n, 0, Infinity, algorithm='sympy')
         1/64*pi^2
-        sage: sum(1/((2*n+1)^2-4)^2, n, 0, Infinity)                                    # needs sage.libs.maxima
+        sage: sum(1/((2*n+1)^2-4)^2, n, 0, Infinity)                                    # needs sage.calculus
         1/64*pi^2
 
     Use Maple as a backend for summation::
@@ -821,9 +821,9 @@ def symbolic_sum(expression, v, a, b, algorithm=None, hold=False):
         1/2*k^2 + 1/2*k
         sage: s.subs(k == 10)
         sum(n, n, 1, 10)
-        sage: s.subs(k == 10).unhold()                                                  # needs sage.libs.maxima
+        sage: s.subs(k == 10).unhold()                                                  # needs sage.calculus
         55
-        sage: s.subs(k == 10).n()                                                       # needs sage.libs.maxima
+        sage: s.subs(k == 10).n()                                                       # needs sage.calculus
         55.0000000000000
 
     TESTS:
@@ -1181,7 +1181,7 @@ def symbolic_product(expression, v, a, b, algorithm=None, hold=False):
 
     Verify that :issue:`30520` is fixed::
 
-        sage: symbolic_product(-x^2, x, 1, n)                                           # needs sage.libs.maxima
+        sage: symbolic_product(-x^2, x, 1, n)                                           # needs sage.calculus
         (-1)^n*factorial(n)^2
     """
     if not (isinstance(v, Expression) and v.is_symbol()):
@@ -1328,7 +1328,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     EXAMPLES: First some simple examples::
 
-        sage: # needs fpylll sage.libs.maxima
+        sage: # needs fpylll sage.calculus
         sage: sqrt(2).minpoly()
         x^2 - 2
         sage: minpoly(2^(1/3))
@@ -1343,7 +1343,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll sage.libs.maxima
+        sage: # needs fpylll sage.calculus
         sage: sin(pi/3).minpoly()
         x^2 - 3/4
         sage: sin(pi/7).minpoly()
@@ -1357,7 +1357,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll sage.libs.maxima
+        sage: # needs fpylll sage.calculus
         sage: (sqrt(2) + sqrt(3) + sqrt(6)).minpoly()
         x^4 - 22*x^2 - 48*x - 23
         sage: K.<a,b> = NumberField([x^2-2, x^2-3])
@@ -1393,7 +1393,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll sage.libs.maxima
+        sage: # needs fpylll sage.calculus
         sage: a = sqrt(2) + sqrt(3) + sqrt(5)
         sage: f = a.minpoly(); f
         x^8 - 40*x^6 + 352*x^4 - 960*x^2 + 576
@@ -1406,7 +1406,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
 
     ::
 
-        sage: # needs fpylll sage.libs.maxima
+        sage: # needs fpylll sage.calculus
         sage: a = sin(pi/7)
         sage: f = a.minpoly(algorithm='numerical'); f
         x^6 - 7/4*x^4 + 7/8*x^2 - 7/64
@@ -1423,7 +1423,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
         Traceback (most recent call last):
         ...
         ValueError: Could not find minimal polynomial (100 bits, degree 3).
-        sage: a.minpoly(algorithm='numerical', bits=100, degree=10)                     # needs sage.libs.maxima
+        sage: a.minpoly(algorithm='numerical', bits=100, degree=10)                     # needs sage.calculus
         x^4 - 10*x^2 + 1
 
     ::
@@ -1432,7 +1432,7 @@ def minpoly(ex, var='x', algorithm=None, bits=None, degree=None, epsilon=0):
         sage: cos(pi/33).minpoly(algorithm='algebraic')
         x^10 + 1/2*x^9 - 5/2*x^8 - 5/4*x^7 + 17/8*x^6 + 17/16*x^5
          - 43/64*x^4 - 43/128*x^3 + 3/64*x^2 + 3/128*x + 1/1024
-        sage: cos(pi/33).minpoly(algorithm='numerical')                                 # needs sage.libs.maxima
+        sage: cos(pi/33).minpoly(algorithm='numerical')                                 # needs sage.calculus
         x^10 + 1/2*x^9 - 5/2*x^8 - 5/4*x^7 + 17/8*x^6 + 17/16*x^5
          - 43/64*x^4 - 43/128*x^3 + 3/64*x^2 + 3/128*x + 1/1024
 
@@ -1552,7 +1552,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: x = var('x')
         sage: f = (1 + 1/x)^x
         sage: limit(f, x=oo)
@@ -1582,7 +1582,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Directional limits work with both syntaxes::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: limit(1/x, x, 0, dir='+')
         +Infinity
         sage: limit(1/x, x=0, dir='-')
@@ -1602,7 +1602,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Using Taylor series (can sometimes handle more complex limits)::
 
-        sage: limit((cos(x)-1)/x^2, x, 0, taylor=True)                                  # needs sage.libs.maxima
+        sage: limit((cos(x)-1)/x^2, x, 0, taylor=True)                                  # needs sage.calculus
         -1/2
 
     Error handling for incorrect syntax::
@@ -1641,7 +1641,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Otherwise, it works ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: f.limit(x=I, taylor=True)
         (-I + 1)^I
         sage: f(x=1.2)
@@ -1695,7 +1695,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     More examples::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: limit(x*log(x), x=0, dir='+')
         0
         sage: lim((x+1)^(1/x), x=0)
@@ -1723,7 +1723,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: f = log(log(x)) / log(x)
         sage: forget(); assume(x < -2); lim(f, x=0, taylor=True)
         0
@@ -1846,12 +1846,12 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
         sage: f = sqrt(1 - x^2)
         sage: g = diff(f, x); g
         -x/sqrt(-x^2 + 1)
-        sage: limit(g, x=1, dir='-')                                                    # needs sage.libs.maxima
+        sage: limit(g, x=1, dir='-')                                                    # needs sage.calculus
         -Infinity
 
     ::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: limit(1/x, x=0)
         Infinity
         sage: limit(1/x, x=0, dir='+')
@@ -1861,7 +1861,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Check that :issue:`8942` is fixed::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: f(x) = (cos(pi/4 - x) - tan(x)) / (1 - sin(pi/4 + x))
         sage: limit(f(x), x=pi/4, dir='minus')
         +Infinity
@@ -1872,12 +1872,12 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Check that :issue:`12708` is fixed::
 
-        sage: limit(tanh(x), x=0)                                                       # needs sage.libs.maxima
+        sage: limit(tanh(x), x=0)                                                       # needs sage.calculus
         0
 
     Check that :issue:`15386` is fixed::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: n = var('n')
         sage: assume(n>0)
         sage: sequence = -(3*n^2 + 1)*(-1)^n / sqrt(n^5 + 8*n^3 + 8)
@@ -1887,7 +1887,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Check if :issue:`23048` is fixed::
 
-        sage: (1/(x-3)).limit(x=3, dir='below')                                         # needs sage.libs.maxima
+        sage: (1/(x-3)).limit(x=3, dir='below')                                         # needs sage.calculus
         -Infinity
 
     From :issue:`14677`::
@@ -1913,7 +1913,7 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Specific tests for argument parsing logic to ensure coverage::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: limit(x + 1, x=1)
         2
         sage: limit(x + 1, x, 1)
@@ -1942,15 +1942,15 @@ def limit(ex, *args, dir=None, taylor=False, algorithm=None, **kwargs):
 
     Test conversion of ``v`` if not symbolic::
 
-        sage: limit(x**2, 'x', 3)                                                       # needs sage.libs.maxima
+        sage: limit(x**2, 'x', 3)                                                       # needs sage.calculus
         9
         sage: y = var('y')
-        sage: limit(x**2 + y, "y", x)  # Need y=var('y') defined for this test          # needs sage.libs.maxima
+        sage: limit(x**2 + y, "y", x)  # Need y=var('y') defined for this test          # needs sage.calculus
         x^2 + x
 
     Test conversion of a if not symbolic::
 
-        sage: limit(x**2, x, "3")                                                       # needs sage.libs.maxima
+        sage: limit(x**2, x, "3")                                                       # needs sage.calculus
         9
 
     Test using a constant number as variable 'v' fails::
@@ -2389,7 +2389,7 @@ def laplace(ex, t, s, algorithm=None):
     related to a choice that has to be made when defining Laplace
     transforms of distributions)::
 
-        sage: laplace(dirac_delta(t), t, s)                                             # needs sage.libs.maxima
+        sage: laplace(dirac_delta(t), t, s)                                             # needs sage.calculus
         1
         sage: F, a, cond = laplace(dirac_delta(t), t, s, algorithm='sympy')
         sage: a, cond  # random - sympy <1.10 gives (-oo, True)
@@ -2402,7 +2402,7 @@ def laplace(ex, t, s, algorithm=None):
     Heaviside step function can be handled with different interfaces.
     Try with Maxima::
 
-        sage: laplace(heaviside(t-1), t, s)                                             # needs sage.libs.maxima
+        sage: laplace(heaviside(t-1), t, s)                                             # needs sage.calculus
         e^(-s)/s
 
     Try with giac, if it is installed::
@@ -2466,7 +2466,7 @@ def laplace(ex, t, s, algorithm=None):
         sage: F, a, cond = laplace(t^n, t, s, algorithm='sympy')
         sage: a, cond
         (0, re(n) > -1)
-        sage: F.simplify()                                                              # needs sage.libs.maxima
+        sage: F.simplify()                                                              # needs sage.calculus
         s^(-n - 1)*gamma(n + 1)
 
 
@@ -2617,12 +2617,12 @@ def inverse_laplace(ex, s, t, algorithm=None):
     No explicit inverse Laplace transform, so one is returned formally a
     function ``ilt``::
 
-        sage: inverse_laplace(cos(s), s, t)                                             # needs sage.libs.maxima
+        sage: inverse_laplace(cos(s), s, t)                                             # needs sage.calculus
         ilt(cos(s), s, t)
 
     Transform an expression involving a time-shift, via SymPy::
 
-        sage: inverse_laplace(1/s^2*exp(-s), s, t, algorithm='sympy').simplify()        # needs sage.libs.maxima
+        sage: inverse_laplace(1/s^2*exp(-s), s, t, algorithm='sympy').simplify()        # needs sage.calculus
         (t - 1)*heaviside(t - 1)
 
     The same instance with Giac::
@@ -2640,13 +2640,13 @@ def inverse_laplace(ex, s, t, algorithm=None):
          - cos(1/2*sqrt(3)*(t - 1))*e^(1/2*t - 1/2) + e^(-t + 1))*heaviside(t - 1)
          + 2/3*(2*cos(1/2*sqrt(3)*(t - 2))*e^(1/2*t - 1) + e^(-t + 2))*heaviside(t - 2)
 
-        sage: inverse_laplace(1/(s - 1), s, x)                                          # needs sage.libs.maxima
+        sage: inverse_laplace(1/(s - 1), s, x)                                          # needs sage.calculus
         e^x
 
     The inverse Laplace transform of a constant is a delta
     distribution::
 
-        sage: inverse_laplace(1, s, t)                                                  # needs sage.libs.maxima
+        sage: inverse_laplace(1, s, t)                                                  # needs sage.calculus
         dirac_delta(t)
         sage: inverse_laplace(1, s, t, algorithm='sympy')
         dirac_delta(t)
@@ -2972,7 +2972,7 @@ def _laplace_latex_(self, *args):
         sage: f = function('f')(t)
         sage: _laplace_latex_(0,f,t,s)
         '\\mathcal{L}\\left(f\\left(t\\right), t, s\\right)'
-        sage: latex(laplace(f, t, s))                                                   # needs sage.libs.maxima
+        sage: latex(laplace(f, t, s))                                                   # needs sage.calculus
         \mathcal{L}\left(f\left(t\right), t, s\right)
     """
     return "\\mathcal{L}\\left(%s\\right)" % (', '.join(latex(x) for x in args))
@@ -2991,7 +2991,7 @@ def _inverse_laplace_latex_(self, *args):
         sage: F = function('F')(s)
         sage: _inverse_laplace_latex_(0,F,s,t)
         '\\mathcal{L}^{-1}\\left(F\\left(s\\right), s, t\\right)'
-        sage: latex(inverse_laplace(F,s,t))                                             # needs sage.libs.maxima
+        sage: latex(inverse_laplace(F,s,t))                                             # needs sage.calculus
         \mathcal{L}^{-1}\left(F\left(s\right), s, t\right)
     """
     return "\\mathcal{L}^{-1}\\left(%s\\right)" % (', '.join(latex(x) for x in args))

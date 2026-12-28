@@ -416,7 +416,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
 
             sage: m = matrix(SR,0,[]); m
             []
-            sage: m.exp()                                                               # needs sage.libs.maxima
+            sage: m.exp()                                                               # needs sage.calculus
             []
             sage: m = matrix(SR,1,[2]); m
             [2]
@@ -746,10 +746,10 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
 
             sage: var('x,y,z')
             (x, y, z)
-            sage: m = matrix([[z, (x+y)/(x+y)], [x^2, y^2+2]]); m                       # needs sage.libs.maxima
+            sage: m = matrix([[z, (x+y)/(x+y)], [x^2, y^2+2]]); m                       # needs sage.calculus
             [      z       1]
             [    x^2 y^2 + 2]
-            sage: m.simplify()                                                          # needs sage.libs.maxima
+            sage: m.simplify()                                                          # needs sage.calculus
             [      z       1]
             [    x^2 y^2 + 2]
         """
@@ -817,7 +817,7 @@ cdef class Matrix_symbolic_dense(Matrix_generic_dense):
 
         Symbolic matrices will have their entries simplified::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: a,n,k = SR.var('a,n,k')
             sage: f1 = sin(x)^2 + cos(x)^2
             sage: f2 = sin(x/(x^2 + x))

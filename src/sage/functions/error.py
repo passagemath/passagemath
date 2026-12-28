@@ -176,7 +176,7 @@ class Function_erf(BuiltinFunction):
 
         sage: erf(0)                                                                    # needs mpmath
         0
-        sage: solve(erf(x)==0, x)                                                       # needs sage.libs.maxima sage.symbolic
+        sage: solve(erf(x)==0, x)                                                       # needs sage.calculus sage.symbolic
         [x == 0]
 
     Make sure that we can hold::
