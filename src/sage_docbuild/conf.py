@@ -100,13 +100,16 @@ if _RepliteIframe is not None:
 
         All example blocks of a function, method, class or module are passed as
         separate ``code`` query parameters to one REPLite console, so they run
-        as separate cells in the same kernel and share state.  The iframe is
-        positioned over the placeholder in the currently shown tab by
-        ``jupyterlite-tabs.js``.
+        as separate cells in the same kernel and share state.  Consecutive
+        example blocks are separated by an empty cell.  The iframe is
+        positioned over the placeholder in the currently shown tab, and
+        ``jupyterlite-tabs.js`` scrolls the console to the first cell of the
+        block of the clicked tab.
         """
         def html(self):
             return (f'<div class="jupyterlite-shared-iframe-container"'
-                    f' data-jupyterlite-group="{self["group"]}">'
+                    f' data-jupyterlite-group="{self["group"]}"'
+                    f' data-jupyterlite-cell-count="{self["cell_count"]}">'
                     + super().html() + '</div>')
 else:
     _RepliteIframeLazy = None
@@ -1202,8 +1205,9 @@ class SagecodeTransform(SphinxTransform):
                             group = {'id': next_group_id, 'blocks': []}
                             next_group_id += 1
                             jupyterlite_groups[key] = group
-                        group['blocks'].extend(cells)
-                        jupyterlite_node_groups[id(node)] = group
+                        block_index = len(group['blocks'])
+                        group['blocks'].append(cells)
+                        jupyterlite_node_groups[id(node)] = (group, block_index)
             jupyterlite_iframes = {}
             for node in list(self.document.findall(nodes.literal_block)):
                 if node.get('language') is None and node.astext().startswith('sage:'):
@@ -1310,7 +1314,7 @@ class SagecodeTransform(SphinxTransform):
                             prev_node['classes'].append('with-sage-live-tab')
                         if jupyterlite_enabled:
                             # Tab for serverless execution in the browser
-                            group = jupyterlite_node_groups[id(node)]
+                            group, block_index = jupyterlite_node_groups[id(node)]
                             group_id = group['id']
                             shared_iframe = jupyterlite_iframes.get(group_id)
                             new_shared_iframe = shared_iframe is None
@@ -1333,19 +1337,34 @@ class SagecodeTransform(SphinxTransform):
                                     },
                                 )
                                 shared_iframe["group"] = str(group_id)
-                                for block in blocks:
-                                    shared_iframe["iframe_src"] += (
-                                        "&code=" + quote(block))
+                                cell_count = 1  # the preamble cell
+                                block_starts = []
+                                for block_number, block_cells in enumerate(blocks):
+                                    if block_number > 0:
+                                        # Separate the cells of different
+                                        # example blocks by an empty cell.
+                                        shared_iframe["iframe_src"] += "&code="
+                                        cell_count += 1
+                                    block_starts.append(cell_count)
+                                    for cell in block_cells:
+                                        shared_iframe["iframe_src"] += (
+                                            "&code=" + quote(cell))
+                                        cell_count += 1
+                                shared_iframe["cell_count"] = str(cell_count)
+                                group['block_starts'] = block_starts
                                 jupyterlite_iframes[group_id] = shared_iframe
                             container = TabContainer("", type="tab", new_set=False)
                             textnodes = [Text('JupyterLite')]
                             label = Label("", "", *textnodes)
                             container += label
                             content = Container("", is_div=True, classes=["tab-content"])
+                            block_start = group['block_starts'][block_index]
                             content += nodes.raw(
                                 "",
                                 f'<div class="jupyterlite-iframe-placeholder"'
-                                f' data-jupyterlite-group="{group_id}"></div>',
+                                f' data-jupyterlite-group="{group_id}"'
+                                f' data-jupyterlite-block-start="{block_start}">'
+                                f'</div>',
                                 format="html")
                             container += content
                             parent.insert(index, container)
