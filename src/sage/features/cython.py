@@ -32,9 +32,11 @@ class sage__misc__cython(JoinFeature):
         # It suffices to use a trivial CythonFeature because CythonFeature
         # is implemented via sage.misc.cython.
         JoinFeature.__init__(self, "sage.misc.cython", [
-            PythonModule("pkgconfig", spkg="pkgconfig"),
-            CythonFeature("sage.misc.cython", test_code="", spkg="cython")
-        ], spkg="cython")
+            PythonModule("pkgconfig",
+                         spkg="pkgconfig", type="standard"),
+            CythonFeature("sage.misc.cython", test_code="",
+                          spkg="cython", type="standard")
+        ], spkg="cython", type="standard")
 
 
 def all_features():
