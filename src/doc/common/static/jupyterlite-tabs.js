@@ -7,6 +7,10 @@
  * share state.  Sphinx inline tabs keep inactive tab contents hidden; the
  * iframe is kept outside of the tab contents and positioned over the active
  * placeholder, so hiding and showing tabs does not reload the iframe.
+ *
+ * Each placeholder records the index of the first cell of its example block.
+ * Clicking a JupyterLite tab scrolls the console of a same-origin iframe to
+ * that cell (a cross-origin iframe cannot be scrolled from here).
  */
 (function () {
   function update() {
@@ -64,6 +68,81 @@
     window.requestAnimationFrame(update);
   }
 
+  function cellPromptExecuted(cell) {
+    const prompt = cell.querySelector(".jp-InputPrompt");
+    if (!prompt) {
+      return true;
+    }
+    return /\[\d+\]/.test(prompt.textContent);
+  }
+
+  function alignToTarget(container) {
+    const target = container.dataset.jupyterliteTarget;
+    if (target === undefined) {
+      return true;
+    }
+    const iframe = container.querySelector("iframe");
+    if (!iframe) {
+      return false;
+    }
+    let iframeUrl;
+    try {
+      iframeUrl = new URL(iframe.src, window.location.href);
+    } catch (e) {
+      return true;
+    }
+    if (iframeUrl.origin !== window.location.origin) {
+      // The console in a cross-origin iframe can only be scrolled from
+      // inside the iframe.
+      return true;
+    }
+    let doc;
+    try {
+      doc = iframe.contentDocument;
+    } catch (e) {
+      return true;
+    }
+    if (!doc) {
+      return false;
+    }
+    const content = doc.querySelector(".jp-CodeConsole-content");
+    if (!content) {
+      return false;
+    }
+    const cells = content.querySelectorAll(".jp-Console-cell");
+    const expected = parseInt(
+      container.dataset.jupyterliteCellCount || "0", 10);
+    const index = parseInt(target, 10) || 0;
+    if ((expected && cells.length < expected) || cells.length <= index) {
+      return false;
+    }
+    const cell = cells[index];
+    const contentTop = content.getBoundingClientRect().top;
+    const cellTop = cell.getBoundingClientRect().top;
+    content.scrollTop += cellTop - contentTop;
+    // Earlier cells can still add output and move the target cell; keep
+    // aligning until the target cell itself has been executed.
+    return cellPromptExecuted(cell);
+  }
+
+  function jumpWhenReady(container) {
+    if (container._jupyterliteJumpTimer) {
+      return;
+    }
+    if (alignToTarget(container)) {
+      return;
+    }
+    const started = Date.now();
+    container._jupyterliteJumpTimer = window.setInterval(function () {
+      if (!container.isConnected
+          || Date.now() - started > 120000
+          || alignToTarget(container)) {
+        window.clearInterval(container._jupyterliteJumpTimer);
+        delete container._jupyterliteJumpTimer;
+      }
+    }, 200);
+  }
+
   function init() {
     // The tabs.js of sphinx-inline-tabs activates all labels with the same
     // text on the whole page.  That is desirable for the Sage, Python and
@@ -83,6 +162,9 @@
         const placeholder = label.nextElementSibling
           && label.nextElementSibling.querySelector(
             ".jupyterlite-iframe-placeholder");
+        const container = placeholder && document.querySelector(
+          '.jupyterlite-shared-iframe-container[data-jupyterlite-group="' +
+            placeholder.dataset.jupyterliteGroup + '"]');
         if (placeholder) {
           const group = placeholder.dataset.jupyterliteGroup;
           document.querySelectorAll(
@@ -113,6 +195,11 @@
           });
         }
         scheduleUpdate();
+        if (container && placeholder.dataset.jupyterliteBlockStart !== undefined) {
+          container.dataset.jupyterliteTarget =
+            placeholder.dataset.jupyterliteBlockStart;
+          jumpWhenReady(container);
+        }
       };
     });
     if (typeof ResizeObserver !== "undefined") {
