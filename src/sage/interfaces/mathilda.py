@@ -183,8 +183,8 @@ _DERIVATIVE = re.compile(
 
 def _expand_derivative(match):
     r"""
-    Rewrite ``Derivative[n, m][F][x, y]`` as ``diff[f[x, y], x, n, y, m]``
-    for the main loop of :func:`_to_sage`.
+    Rewrite :mathilda:`Derivative[n, m][F][x, y] <calculus/Derivative>` as
+    ``diff[f[x, y], x, n, y, m]`` for the main loop of :func:`_to_sage`.
     """
     orders = [int(order) for order in match.group(1).split(',')]
     arguments = [arg.strip() for arg in match.group(3).split(',')]
@@ -203,8 +203,9 @@ def _to_sage(expr):
     Handles the four differences that matter for machine-generated output:
     ``{...}`` becomes a list, ``f[...]`` becomes ``f(...)``, ``^`` becomes
     ``**``, and implicit multiplication is made explicit.  Function names are
-    mapped through a short table and otherwise lower-cased (``Factor`` is not
-    in the table, so it would become ``factor``).
+    mapped through a short table and otherwise lower-cased
+    (:mathilda:`Factor <algebra/Factor>` is not in the table, so it would
+    become ``factor``).
 
     EXAMPLES::
 
@@ -325,7 +326,7 @@ def _mathilda_derivative(orders, function, *arguments):
 
     This is the Python function :func:`_to_sage` emits for the derivative
     operators that Mathilda did not evaluate, such as
-    ``Derivative[1, 0][F][x, y]``.
+    :mathilda:`Derivative[1, 0][F][x, y] <calculus/Derivative>`.
 
     EXAMPLES::
 
@@ -348,7 +349,8 @@ def _mathilda_derivative(orders, function, *arguments):
 
 def _mathilda_sum(expression, *args):
     r"""
-    Return Mathilda's ``Sum[expr, {v, a, b}]`` as Sage's formal sum.
+    Return :mathilda:`Sum[expr, {v, a, b}] <calculus/Sum>` as Sage's formal
+    sum.
 
     EXAMPLES::
 
@@ -367,7 +369,8 @@ def _mathilda_sum(expression, *args):
 
 def _mathilda_product(expression, *args):
     r"""
-    Return Mathilda's ``Product[expr, {v, a, b}]`` as Sage's formal product.
+    Return :mathilda:`Product[expr, {v, a, b}] <calculus/Product>` as Sage's
+    formal product.
 
     EXAMPLES::
 
@@ -1316,13 +1319,13 @@ def mathilda_simplify(expression, command='Simplify', expand=False,
     - ``expression`` -- a Sage symbolic expression
 
     - ``command`` -- (default: ``'Simplify'``) the Mathilda simplifier to use,
-      ``'Simplify'`` or ``'FullSimplify'``
+      :mathilda:`Simplify <simplification/Simplify>` or ``'FullSimplify'``
 
-    - ``expand`` -- (default: ``False``); if ``True``, apply Mathilda's
-      ``Expand`` to the simplified expression
+    - ``expand`` -- (default: ``False``); if ``True``, apply
+      :mathilda:`Expand <algebra/Expand>` to the simplified expression
 
     - ``together`` -- (default: ``False``); if ``True``, combine a rational
-      expression with Mathilda's ``Together`` after expanding
+      expression with :mathilda:`Together <algebra/Together>` after expanding
 
     - ``rewrite_tan`` -- (default: ``False``); if ``True``, rewrite tangent,
       cotangent, secant, cosecant and hyperbolic tangent in terms of sine and
@@ -1394,7 +1397,8 @@ def mathilda_assumptions(expr):
     Translate the assumptions Sage holds on the variables of ``expr`` into
     Mathilda's notation.
 
-    Mathilda takes the facts it may use as the second argument of ``Simplify``,
+    Mathilda takes the facts it may use as the second argument of
+    :mathilda:`Simplify <simplification/Simplify>`,
     so the global assumption database (see
     :func:`sage.symbolic.assumptions.assume`) can be passed along with an
     expression.  Assumptions are sent for the variables that occur in
@@ -1402,8 +1406,9 @@ def mathilda_assumptions(expr):
 
     Relations are sent as they are, and the features of
     :class:`~sage.symbolic.assumptions.GenericDeclaration` that name a domain
-    become an :class:`Element` statement.  Features with no Mathilda
-    counterpart (``analytic``, ``increasing``, ...) are dropped.
+    become an :mathilda:`Element <simplification/Element>` statement.
+    Features with no Mathilda counterpart (``analytic``, ``increasing``, ...)
+    are dropped.
 
     INPUT:
 
@@ -1840,7 +1845,7 @@ class Mathilda(ExtraTabCompletion, Interface):
 
 class MathildaFunction(InterfaceFunction):
     r"""
-    A Mathilda function, such as ``mathilda.Sin``.
+    A Mathilda function, such as :mathilda:`Sin <elementary-functions/Sin>`.
 
     EXAMPLES::
 

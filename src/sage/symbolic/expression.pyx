@@ -5311,7 +5311,8 @@ cdef class Expression(Expression_abc):
 
         - ``algorithm`` -- (default: ``'maxima'``) the backend to use, one of
           ``'maxima'``, which expands one level at a time unless ``full`` is
-          set, and ``'mathilda'``, whose ``TrigExpand`` always expands
+          set, and ``'mathilda'``, whose
+          :mathilda:`TrigExpand <elementary-functions/TrigExpand>` always expands
           completely
 
         OUTPUT: a symbolic expression
@@ -5367,10 +5368,10 @@ cdef class Expression(Expression_abc):
             sage: cos((k1-k2)*x).expand().expand_trig(algorithm='mathilda')             # needs sage.libs.mathilda
             cos(k1*x)*cos(k2*x) + sin(k1*x)*sin(k2*x)
 
-        Mathilda's ``TrigExpand`` always expands completely, so it gives the
-        same expansion as ``full=True`` (arranged as Mathilda returns it) where
-        the default stops after one level; the flags that would hold a step
-        back are refused::
+        :mathilda:`TrigExpand <elementary-functions/TrigExpand>`
+        always expands completely, so it gives the same expansion as
+        ``full=True`` (arranged as Mathilda returns it) where the default stops
+        after one level; the flags that would hold a step back are refused::
 
             sage: sin(5*x).expand_trig(algorithm='mathilda')                            # needs sage.libs.mathilda
             5*cos(x)^4*sin(x) - 10*cos(x)^2*sin(x)^3 + sin(x)^5
@@ -5427,7 +5428,8 @@ cdef class Expression(Expression_abc):
           used.
 
         - ``algorithm`` -- (default: ``None``) ``'maxima'`` or ``'mathilda'``;
-          ``None`` selects Maxima.  Mathilda's ``TrigReduce`` takes no
+          ``None`` selects Maxima.
+          :mathilda:`TrigReduce <elementary-functions/TrigReduce>` takes no
           variable, so ``var`` must be ``None`` for it.
 
         OUTPUT: a symbolic expression
@@ -5444,7 +5446,9 @@ cdef class Expression(Expression_abc):
             sage: f.reduce_trig(x)                                                      # needs sage.libs.maxima
             sin(y)^2 + 1/8*sin(4*x) + 1/4*sin(2*x)
 
-        With Mathilda, whose ``TrigReduce`` takes no variable argument::
+        With Mathilda, whose
+        :mathilda:`TrigReduce <elementary-functions/TrigReduce>` takes no
+        variable argument::
 
             sage: f.reduce_trig(algorithm='mathilda')                                   # needs sage.libs.mathilda
             -1/2*cos(2*y) + 1/8*sin(4*x) + 1/4*sin(2*x) + 1/2
@@ -10462,7 +10466,7 @@ cdef class Expression(Expression_abc):
 
         - ``algorithm`` -- (default: ``'maxima'``) the backend to use, one of
           ``'maxima'``, which uses Maxima's ``partfrac``, and ``'mathilda'``,
-          which uses Mathilda's ``Apart``
+          which uses :mathilda:`Apart <algebra/Apart>`
 
         OUTPUT: a symbolic expression
 
@@ -10499,7 +10503,7 @@ cdef class Expression(Expression_abc):
             sage: f.partial_fraction(y, algorithm='mathilda')                           # needs sage.libs.mathilda
             1/(y + 1) + x/(x - 1)^3 - 2/(y + 1)^2 + 1/(y + 1)^3
 
-        Mathilda's ``Apart`` gives the same expansion::
+        :mathilda:`Apart <algebra/Apart>` gives the same expansion::
 
             sage: (x^2/(x+1)^3).partial_fraction(algorithm='mathilda')                  # needs sage.libs.mathilda
             1/(x + 1) - 2/(x + 1)^2 + 1/(x + 1)^3
@@ -10530,7 +10534,7 @@ cdef class Expression(Expression_abc):
 
         - ``algorithm`` -- (default: ``'maxima'``) the backend to use, one of
           ``'maxima'``, which uses Maxima's ``partfrac``, and ``'mathilda'``,
-          which uses Mathilda's ``Apart``
+          which uses :mathilda:`Apart <algebra/Apart>`
 
         OUTPUT: list of symbolic expressions
 
@@ -10571,7 +10575,8 @@ cdef class Expression(Expression_abc):
             sage: f.partial_fraction_decomposition(y, algorithm='mathilda')             # needs sage.libs.mathilda
             [x/(x - 1)^3, (y + 1)^(-3), -2/(y + 1)^2, 1/(y + 1)]
 
-        With Mathilda, whose ``Apart`` groups the terms of the expansion in
+        With Mathilda, whose
+        :mathilda:`Apart <algebra/Apart>` groups the terms of the expansion in
         its own order::
 
             sage: (x^2/(x+1)^3).partial_fraction_decomposition(algorithm='mathilda')    # needs sage.libs.mathilda
@@ -10843,7 +10848,7 @@ cdef class Expression(Expression_abc):
             x + 1
 
         Mathilda is told the assumptions Sage holds on the variables of the
-        expression, as ``Simplify``'s second argument::
+        expression, as :mathilda:`Simplify <simplification/Simplify>`'s second argument::
 
             sage: x, y = var('x, y')
             sage: forget()
