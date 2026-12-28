@@ -637,6 +637,7 @@ html_css_files = [
 
 html_js_files = [
     'jupyter-sphinx-furo.js',
+    'custom-tabs.js',
     'jupyterlite-tabs.js',
 ]
 

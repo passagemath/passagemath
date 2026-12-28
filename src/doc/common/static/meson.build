@@ -3,6 +3,7 @@ doc_sources = [
   'custom-furo.css',
   'custom-jupyter-sphinx.css',
   'custom-tabs.css',
+  'custom-tabs.js',
   'favicon.ico',
   'jupyter-sphinx-furo.js',
   'jupyterlite-tabs.js',

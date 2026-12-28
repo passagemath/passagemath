@@ -48,6 +48,20 @@ p.with-sage-tab {
     margin-bottom:0.25rem
 }
 
+/* When the paragraph before an example is very short -- typically a line that
+   is just "EXAMPLES:" -- the tab labels share its line instead of taking a row
+   of their own above the example.  custom-tabs.js adds the class and measures
+   the height of the label row.  Only the labels stick out above the tab set;
+   the tab set itself starts right below the paragraph, so links and text in
+   the paragraph stay clickable. */
+p.with-sage-tab.with-sage-tab-short {
+    margin-bottom: 0;
+}
+
+p.with-sage-tab.with-sage-tab-short + .tab-set > label {
+    margin-top: calc(-1 * var(--tab-label-height, 0px));
+}
+
 .jupyterlite-iframe-placeholder {
     width: 100%;
     height: 600px;
