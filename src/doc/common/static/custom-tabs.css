@@ -77,3 +77,43 @@ p.with-sage-tab.with-sage-tab-short + .tab-set > label {
     border: 1px solid #d8d8d8;
     box-shadow: 0 0.2rem 0.5rem rgba(108, 108, 108, 0.2);
 }
+
+.jupyterlite-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: var(--color-background-primary, #ffffff);
+    color: var(--color-foreground-secondary, #555555);
+    font-size: 0.9rem;
+}
+
+.jupyterlite-shared-iframe-container.jupyterlite-loading .jupyterlite-loading {
+    display: flex;
+}
+
+.jupyterlite-loading-spinner {
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--color-background-border, #d8d8d8);
+    border-top-color: var(--color-brand-primary, #0f0fff);
+    border-radius: 50%;
+    animation: jupyterlite-loading-spin 0.8s linear infinite;
+}
+
+@keyframes jupyterlite-loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jupyterlite-loading-spinner {
+        animation: none;
+    }
+}
