@@ -11,6 +11,11 @@
  * Each placeholder records the index of the first cell of its example block.
  * Clicking a JupyterLite tab scrolls the console of a same-origin iframe to
  * that cell (a cross-origin iframe cannot be scrolled from here).
+ *
+ * Until the code cells have been mounted, the shared iframe is covered by a
+ * loading overlay showing the current phase, the number and total size of the
+ * kernel packages (from the deployment's xeus_env.json, when available), and
+ * the elapsed time.
  */
 (function () {
   function update() {
@@ -43,6 +48,13 @@
         if (tabSet) {
           displayed.push(tabSet);
         }
+        // While the kernel environment is still installing, cover the
+        // iframe with a loading indicator so the click gives immediate
+        // feedback.  A cross-origin iframe cannot be inspected; its loading
+        // indicator is removed when the iframe document has loaded.
+        if (container.dataset.jupyterliteReady !== "true") {
+          showLoading(container);
+        }
         container.style.display = "block";
         container.style.position = "fixed";
         container.style.left = rect.left + "px";
@@ -66,6 +78,353 @@
 
   function scheduleUpdate() {
     window.requestAnimationFrame(update);
+  }
+
+  let loadingTimer = null;
+  const environmentInfoCache = {};
+
+  function iframeIsSameOrigin(iframe) {
+    try {
+      const url = new URL(iframe.src, window.location.href);
+      return url.origin === window.location.origin;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function prepareCrossOriginReadyMessage(iframe) {
+    if (iframe.dataset.jupyterliteReadySignal) {
+      return;
+    }
+    if (iframeIsSameOrigin(iframe)) {
+      return;
+    }
+    let url;
+    try {
+      url = new URL(iframe.src, window.location.href);
+    } catch (e) {
+      return;
+    }
+    const codes = url.searchParams.getAll("code");
+    if (!codes.length) {
+      return;
+    }
+    // A cross-origin iframe cannot be inspected from this page.  Prepend an
+    // invisible Javascript display to the first cell so that the REPL posts a
+    // message to the parent when the kernel starts executing the cells.
+    const signal = (
+      "try:\n" +
+      "    from IPython.display import Javascript as _JupyterLiteJavascript\n" +
+      "    display(_JupyterLiteJavascript(\"window.parent.postMessage(" +
+      "{type: 'jupyterlite-ready'}, '*')\"))\n" +
+      "except Exception:\n" +
+      "    pass\n"
+    );
+    codes[0] = signal + codes[0];
+    url.searchParams.delete("code");
+    codes.forEach(function (code) {
+      url.searchParams.append("code", code);
+    });
+    iframe.src = url.href;
+    iframe.dataset.jupyterliteReadySignal = "true";
+  }
+
+  function frameDocument(container) {
+    const iframe = container.querySelector("iframe");
+    if (!iframe) {
+      return null;
+    }
+    try {
+      return iframe.contentDocument || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function consolePresent(container) {
+    const doc = frameDocument(container);
+    return !!(doc && doc.querySelector(".jp-CodeConsole-content"));
+  }
+
+  function frameReady(container) {
+    const doc = frameDocument(container);
+    if (!doc) {
+      return false;
+    }
+    const content = doc.querySelector(".jp-CodeConsole-content");
+    if (!content) {
+      return false;
+    }
+    const cells = content.querySelectorAll(".jp-Console-cell");
+    const expected = parseInt(
+      container.dataset.jupyterliteCellCount || "0", 10);
+    if (expected > 0 && cells.length < expected) {
+      return false;
+    }
+    return cells.length > 0;
+  }
+
+  function formatBytes(bytes) {
+    if (!(bytes > 0)) {
+      return "";
+    }
+    if (bytes < 1e6) {
+      return Math.round(bytes / 1e3) + " KB";
+    }
+    return (bytes / 1e6).toFixed(1) + " MB";
+  }
+
+  function formatElapsed(seconds) {
+    if (seconds < 60) {
+      return seconds + " s";
+    }
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return minutes + " min " + (remainder < 10 ? "0" : "") + remainder + " s";
+  }
+
+  function fetchEnvironmentInfo(container) {
+    const iframe = container.querySelector("iframe");
+    if (!iframe) {
+      return Promise.resolve(null);
+    }
+    let base;
+    let kernel;
+    try {
+      const url = new URL(iframe.src, window.location.href);
+      base = new URL("../", url).href;
+      kernel = url.searchParams.get("kernel");
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+    const key = base + "|" + (kernel || "");
+    if (key in environmentInfoCache) {
+      return environmentInfoCache[key];
+    }
+    const promise = (async function () {
+      try {
+        let envName = null;
+        const kernelsResponse = await window.fetch(
+          base + "xeus/kernels.json", { credentials: "same-origin" });
+        if (kernelsResponse.ok) {
+          const kernels = await kernelsResponse.json();
+          const entry = (Array.isArray(kernels) ? kernels : []).find(
+            function (item) {
+              return !kernel || item.kernel === kernel;
+            });
+          if (entry && entry.env_name) {
+            envName = entry.env_name;
+          }
+        }
+        if (!envName) {
+          return null;
+        }
+        const envResponse = await window.fetch(
+          base + "xeus/" + encodeURIComponent(envName) + "/xeus_env.json",
+          { credentials: "same-origin" });
+        if (!envResponse.ok) {
+          return null;
+        }
+        const env = await envResponse.json();
+        const lock = env && env.lock;
+        if (!lock) {
+          return null;
+        }
+        let count = 0;
+        let bytes = 0;
+        [lock.packages, lock.pipPackages].forEach(function (packages) {
+          if (!packages) {
+            return;
+          }
+          Object.keys(packages).forEach(function (name) {
+            count += 1;
+            const size = packages[name] && packages[name].size;
+            if (typeof size === "number") {
+              bytes += size;
+            }
+          });
+        });
+        if (!count) {
+          return null;
+        }
+        return { count: count, bytes: bytes };
+      } catch (e) {
+        return null;
+      }
+    })();
+    environmentInfoCache[key] = promise;
+    return promise;
+  }
+
+  function updateLoadingText(container) {
+    if (!container.classList.contains("jupyterlite-loading")) {
+      return;
+    }
+    const indicator = container._jupyterliteLoadingIndicator;
+    if (!indicator) {
+      return;
+    }
+    const packagePhase = consolePresent(container) ||
+      !!container._jupyterliteCrossOriginLoaded;
+    const info = container._jupyterliteLoadingInfo;
+    let phaseText;
+    if (packagePhase) {
+      if (info && info.count) {
+        let size = formatBytes(info.bytes);
+        phaseText = "Downloading and unpacking " + info.count + " packages" +
+          (size ? " (" + size + ")" : "") + "\u2026";
+      } else {
+        phaseText = "Downloading and unpacking kernel packages\u2026";
+      }
+    } else {
+      phaseText = "Loading JupyterLite\u2026";
+    }
+    if (container._jupyterliteLoadingPhaseText !== phaseText) {
+      container._jupyterliteLoadingPhaseText = phaseText;
+      indicator.phase.textContent = phaseText;
+    }
+    const elapsed = Math.max(0, Math.floor(
+      (Date.now() - container._jupyterliteLoadingStart) / 1000));
+    if (container._jupyterliteLoadingElapsed !== elapsed) {
+      container._jupyterliteLoadingElapsed = elapsed;
+      indicator.elapsed.textContent =
+        "Elapsed " + formatElapsed(elapsed);
+    }
+  }
+
+  function markReady(container) {
+    container.dataset.jupyterliteReady = "true";
+    container.classList.remove("jupyterlite-loading");
+    container.removeAttribute("aria-busy");
+    if (container._jupyterliteReadyFallbackTimer) {
+      window.clearTimeout(container._jupyterliteReadyFallbackTimer);
+      delete container._jupyterliteReadyFallbackTimer;
+    }
+    if (loadingTimer && !document.querySelector(
+        ".jupyterlite-shared-iframe-container.jupyterlite-loading")) {
+      window.clearInterval(loadingTimer);
+      loadingTimer = null;
+    }
+  }
+
+  function checkLoading() {
+    document.querySelectorAll(
+      ".jupyterlite-shared-iframe-container.jupyterlite-loading"
+    ).forEach(function (container) {
+      if (frameReady(container)) {
+        markReady(container);
+      } else {
+        updateLoadingText(container);
+      }
+    });
+    if (loadingTimer && !document.querySelector(
+        ".jupyterlite-shared-iframe-container.jupyterlite-loading")) {
+      window.clearInterval(loadingTimer);
+      loadingTimer = null;
+    }
+  }
+
+  function prepareLoadingListener(container) {
+    if (container._jupyterliteLoadListener) {
+      return;
+    }
+    container._jupyterliteLoadListener = true;
+    const iframe = container.querySelector("iframe");
+    if (!iframe) {
+      return;
+    }
+    if (iframeIsSameOrigin(iframe)) {
+      iframe.addEventListener("load", checkLoading);
+    } else {
+      iframe.addEventListener("load", function () {
+        container._jupyterliteCrossOriginLoaded = true;
+        if (iframe.dataset.jupyterliteReadySignal) {
+          updateLoadingText(container);
+        } else {
+          // No ready signal could be injected; reveal the iframe once its
+          // document has loaded as a fallback.
+          markReady(container);
+        }
+      });
+    }
+  }
+
+  function onReadyMessage(event) {
+    if (!event.data || event.data.type !== "jupyterlite-ready") {
+      return;
+    }
+    document.querySelectorAll(
+      ".jupyterlite-shared-iframe-container"
+    ).forEach(function (container) {
+      const iframe = container.querySelector("iframe");
+      if (iframe && event.source === iframe.contentWindow) {
+        markReady(container);
+      }
+    });
+  }
+
+  function showLoading(container) {
+    if (!container._jupyterliteLoadingIndicator) {
+      const indicator = document.createElement("div");
+      indicator.className = "jupyterlite-loading";
+      const phase = document.createElement("div");
+      phase.className = "jupyterlite-loading-phase";
+      phase.setAttribute("role", "status");
+      phase.setAttribute("aria-live", "polite");
+      phase.textContent = "Loading JupyterLite\u2026";
+      const progress = document.createElement("div");
+      progress.className = "jupyterlite-loading-progress";
+      progress.setAttribute("role", "progressbar");
+      progress.setAttribute("aria-label", "Loading JupyterLite");
+      const bar = document.createElement("div");
+      bar.className = "jupyterlite-loading-bar";
+      bar.setAttribute("aria-hidden", "true");
+      progress.appendChild(bar);
+      const elapsed = document.createElement("div");
+      elapsed.className = "jupyterlite-loading-elapsed";
+      elapsed.textContent = "Elapsed 0 s";
+      elapsed.setAttribute("aria-hidden", "true");
+      indicator.appendChild(phase);
+      indicator.appendChild(progress);
+      indicator.appendChild(elapsed);
+      container.appendChild(indicator);
+      container._jupyterliteLoadingIndicator = {
+        element: indicator,
+        phase: phase,
+        elapsed: elapsed
+      };
+    }
+    const iframe = container.querySelector("iframe");
+    if (iframe) {
+      prepareCrossOriginReadyMessage(iframe);
+    }
+    prepareLoadingListener(container);
+    if (!container.classList.contains("jupyterlite-loading")) {
+      container.classList.add("jupyterlite-loading");
+      container.setAttribute("aria-busy", "true");
+      container._jupyterliteLoadingStart = Date.now();
+      container._jupyterliteLoadingPhaseText = null;
+      container._jupyterliteLoadingElapsed = null;
+      container._jupyterliteReadyFallbackTimer = window.setTimeout(
+        function () {
+          if (container.classList.contains("jupyterlite-loading")) {
+            markReady(container);
+          }
+        }, 120000);
+    }
+    if (!container._jupyterliteLoadingInfoRequested) {
+      container._jupyterliteLoadingInfoRequested = true;
+      fetchEnvironmentInfo(container).then(function (info) {
+        if (info) {
+          container._jupyterliteLoadingInfo = info;
+          updateLoadingText(container);
+        }
+      });
+    }
+    updateLoadingText(container);
+    if (!loadingTimer) {
+      loadingTimer = window.setInterval(checkLoading, 100);
+    }
   }
 
   function cellPromptExecuted(cell) {
@@ -202,6 +561,9 @@
         }
       };
     });
+    document.querySelectorAll(".jupyterlite-shared-iframe-container").forEach(
+      prepareLoadingListener
+    );
     if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(scheduleUpdate);
       document.querySelectorAll(".jupyterlite-iframe-placeholder").forEach(
@@ -219,6 +581,7 @@
     init();
   }
   window.addEventListener("load", scheduleUpdate);
+  window.addEventListener("message", onReadyMessage);
   window.addEventListener("resize", scheduleUpdate);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   document.addEventListener("scroll", scheduleUpdate, { passive: true, capture: true });

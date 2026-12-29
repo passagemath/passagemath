@@ -77,3 +77,67 @@ p.with-sage-tab.with-sage-tab-short + .tab-set > label {
     border: 1px solid #d8d8d8;
     box-shadow: 0 0.2rem 0.5rem rgba(108, 108, 108, 0.2);
 }
+
+.jupyterlite-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    box-sizing: border-box;
+    text-align: center;
+    background: var(--color-background-primary, #ffffff);
+    color: var(--color-foreground-secondary, #555555);
+    font-size: 0.9rem;
+}
+
+.jupyterlite-shared-iframe-container.jupyterlite-loading .jupyterlite-loading {
+    display: flex;
+}
+
+.jupyterlite-loading-phase {
+    color: var(--color-foreground-primary, #333333);
+}
+
+.jupyterlite-loading-progress {
+    position: relative;
+    width: min(16rem, 70%);
+    height: 0.35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-background-border, #d8d8d8);
+}
+
+.jupyterlite-loading-bar {
+    position: absolute;
+    inset: 0;
+    width: 35%;
+    border-radius: inherit;
+    background: var(--color-brand-primary, #0f0fff);
+    animation: jupyterlite-loading-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes jupyterlite-loading-slide {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(286%);
+    }
+}
+
+.jupyterlite-loading-elapsed {
+    font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jupyterlite-loading-bar {
+        width: 100%;
+        opacity: 0.4;
+        animation: none;
+    }
+}
