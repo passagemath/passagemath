@@ -82,6 +82,7 @@
 
   let loadingTimer = null;
   const environmentInfoCache = {};
+  let syncedTheme = null;
 
   function iframeIsSameOrigin(iframe) {
     try {
@@ -92,11 +93,194 @@
     }
   }
 
-  function prepareCrossOriginReadyMessage(iframe) {
-    if (iframe.dataset.jupyterliteReadySignal) {
+  // The Sage documentation uses the furo theme, which stores its mode
+  // ("auto", "light", or "dark") as ``data-theme`` on the body.  Resolve it
+  // to one of the light/dark themes shipped with JupyterLite.
+  function currentThemeName() {
+    const mode = document.body && document.body.dataset.theme;
+    if (mode === "dark") {
+      return "JupyterLab Dark";
+    }
+    if (mode === "light") {
+      return "JupyterLab Light";
+    }
+    if (window.matchMedia
+        && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      return "JupyterLab Dark";
+    }
+    return "JupyterLab Light";
+  }
+
+  // Switch the theme of a JupyterLite document.  JupyterLab sets the theme
+  // by loading the theme extension's stylesheet and recording the theme on
+  // the body; do the same here.  This function must be self-contained: its
+  // source is also embedded into cross-origin iframes (bridgePythonCode).
+  function applyThemeToDocument(doc, theme) {
+    if (!doc || !doc.body || !theme) {
+      return false;
+    }
+    const dark = /dark|night|black/i.test(theme);
+    const links = Array.prototype.filter.call(
+      doc.querySelectorAll('link[rel="stylesheet"]'),
+      function (link) {
+        return /theme-(light|dark)/.test(link.href)
+          && /-extension\/index\.css([?#]|$)/.test(link.href);
+      }
+    );
+    const updateBody = function () {
+      doc.body.dataset.jpThemeLight = dark ? "false" : "true";
+      doc.body.dataset.jpThemeName = theme;
+      doc.body.style.colorScheme = dark ? "dark" : "light";
+    };
+    if (!links.length) {
+      // The theme stylesheet has not been loaded yet; try again later.
+      return false;
+    }
+    doc.__jupyterliteThemeTarget = theme;
+    const currentLink = links[0];
+    const targetHref = currentLink.href.replace(
+      /theme-(light|dark)(-high-contrast)?-extension/,
+      dark ? "theme-dark-extension" : "theme-light-extension");
+    if (targetHref === currentLink.href) {
+      if (!currentLink.sheet) {
+        // The stylesheet is still loading.
+        return true;
+      }
+      links.forEach(function (link) {
+        if (link !== currentLink) {
+          link.remove();
+        }
+      });
+      updateBody();
+      return true;
+    }
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].href === targetHref) {
+        // A switch to the target theme is already in progress.
+        return true;
+      }
+    }
+    const link = doc.createElement("link");
+    link.rel = "stylesheet";
+    link.type = "text/css";
+    link.href = targetHref;
+    link.addEventListener("load", function () {
+      if (!link.parentNode || doc.__jupyterliteThemeTarget !== theme) {
+        return;
+      }
+      Array.prototype.forEach.call(
+        doc.querySelectorAll('link[rel="stylesheet"]'),
+        function (other) {
+          if (other !== link
+              && /theme-(light|dark)/.test(other.href)
+              && /-extension\/index\.css([?#]|$)/.test(other.href)) {
+            other.remove();
+          }
+        });
+      updateBody();
+    });
+    link.addEventListener("error", function () {
+      link.remove();
+    });
+    doc.body.appendChild(link);
+    return true;
+  }
+
+  function applyThemeToSameOriginIframe(iframe, theme) {
+    if (!iframeIsSameOrigin(iframe)) {
+      return false;
+    }
+    let doc = null;
+    try {
+      doc = iframe.contentDocument;
+    } catch (e) {
+      return false;
+    }
+    if (!doc || !doc.body) {
+      return false;
+    }
+    try {
+      return applyThemeToDocument(doc, theme);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyThemeToIframe(iframe, theme) {
+    if (iframeIsSameOrigin(iframe)) {
+      return applyThemeToSameOriginIframe(iframe, theme);
+    }
+    try {
+      iframe.contentWindow.postMessage(
+        { type: "jupyterlite-theme", theme: theme }, "*");
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function syncTheme() {
+    const theme = currentThemeName();
+    if (theme === syncedTheme) {
+      return;
+    }
+    syncedTheme = theme;
+    document.querySelectorAll(".jupyterlite-shared-iframe-container").forEach(
+      function (container) {
+        const iframe = container.querySelector("iframe");
+        if (!iframe || !iframe.dataset.jupyterliteBridgePrepared) {
+          return;
+        }
+        applyThemeToIframe(iframe, theme);
+      }
+    );
+  }
+
+  function ensureThemeApplied(container) {
+    const iframe = container.querySelector("iframe");
+    if (!iframe || !iframe.dataset.jupyterliteBridgePrepared) {
       return;
     }
     if (iframeIsSameOrigin(iframe)) {
+      applyThemeToSameOriginIframe(iframe, currentThemeName());
+    }
+  }
+
+  // Python code that runs a small script in a cross-origin REPLite page.
+  // The page cannot be accessed from here, and JupyterLite does not expose
+  // its theme manager unless ``exposeAppInBrowser`` is configured, so the
+  // script listens for the theme messages from this page and switches the
+  // theme stylesheet itself.
+  function bridgePythonCode() {
+    const script = (
+      "(function () {\n" +
+      "  var applyTheme = " + applyThemeToDocument.toString() + ";\n" +
+      "  window.addEventListener('message', function (event) {\n" +
+      "    var data = event.data;\n" +
+      "    if (data && data.type === 'jupyterlite-theme'\n" +
+      "        && typeof data.theme === 'string') {\n" +
+      "      applyTheme(document, data.theme);\n" +
+      "    }\n" +
+      "  });\n" +
+      "  try {\n" +
+      "    window.parent.postMessage({type: 'jupyterlite-ready'}, '*');\n" +
+      "    window.parent.postMessage(" +
+      "{type: 'jupyterlite-theme-request'}, '*');\n" +
+      "  } catch (e) {}\n" +
+      "})();"
+    );
+    return (
+      "try:\n" +
+      "    from IPython.display import Javascript as _JupyterLiteJavascript\n" +
+      "    display(_JupyterLiteJavascript(" +
+      JSON.stringify(script) + "))\n" +
+      "except Exception:\n" +
+      "    pass\n"
+    );
+  }
+
+  function prepareIframe(iframe) {
+    if (iframe.dataset.jupyterliteBridgePrepared) {
       return;
     }
     let url;
@@ -105,28 +289,31 @@
     } catch (e) {
       return;
     }
-    const codes = url.searchParams.getAll("code");
-    if (!codes.length) {
-      return;
+    const sameOrigin = iframeIsSameOrigin(iframe);
+    const theme = currentThemeName();
+    // REPLite applies the ``theme`` query parameter before rendering.  A
+    // same-origin iframe is kept in sync by applyThemeToDocument, which can
+    // access its document directly.
+    url.searchParams.set("theme", theme);
+    if (!sameOrigin) {
+      const codes = url.searchParams.getAll("code");
+      if (codes.length) {
+        // A cross-origin iframe cannot be inspected from this page.  Prepend
+        // an invisible Javascript display to the first cell so that the REPL
+        // installs the theme listener and posts a message to the parent when
+        // the kernel starts executing the cells.
+        codes[0] = bridgePythonCode() + codes[0];
+        url.searchParams.delete("code");
+        codes.forEach(function (code) {
+          url.searchParams.append("code", code);
+        });
+        iframe.dataset.jupyterliteReadySignal = "true";
+      }
     }
-    // A cross-origin iframe cannot be inspected from this page.  Prepend an
-    // invisible Javascript display to the first cell so that the REPL posts a
-    // message to the parent when the kernel starts executing the cells.
-    const signal = (
-      "try:\n" +
-      "    from IPython.display import Javascript as _JupyterLiteJavascript\n" +
-      "    display(_JupyterLiteJavascript(\"window.parent.postMessage(" +
-      "{type: 'jupyterlite-ready'}, '*')\"))\n" +
-      "except Exception:\n" +
-      "    pass\n"
-    );
-    codes[0] = signal + codes[0];
-    url.searchParams.delete("code");
-    codes.forEach(function (code) {
-      url.searchParams.append("code", code);
-    });
-    iframe.src = url.href;
-    iframe.dataset.jupyterliteReadySignal = "true";
+    if (iframe.src !== url.href) {
+      iframe.src = url.href;
+    }
+    iframe.dataset.jupyterliteBridgePrepared = "true";
   }
 
   function frameDocument(container) {
@@ -305,12 +492,14 @@
       window.clearInterval(loadingTimer);
       loadingTimer = null;
     }
+    ensureThemeApplied(container);
   }
 
   function checkLoading() {
     document.querySelectorAll(
       ".jupyterlite-shared-iframe-container.jupyterlite-loading"
     ).forEach(function (container) {
+      ensureThemeApplied(container);
       if (frameReady(container)) {
         markReady(container);
       } else {
@@ -334,7 +523,10 @@
       return;
     }
     if (iframeIsSameOrigin(iframe)) {
-      iframe.addEventListener("load", checkLoading);
+      iframe.addEventListener("load", function () {
+        ensureThemeApplied(container);
+        checkLoading();
+      });
     } else {
       iframe.addEventListener("load", function () {
         container._jupyterliteCrossOriginLoaded = true;
@@ -349,18 +541,31 @@
     }
   }
 
-  function onReadyMessage(event) {
-    if (!event.data || event.data.type !== "jupyterlite-ready") {
+  function onJupyterLiteMessage(event) {
+    const data = event.data;
+    if (!data || typeof data !== "object") {
       return;
     }
-    document.querySelectorAll(
-      ".jupyterlite-shared-iframe-container"
-    ).forEach(function (container) {
-      const iframe = container.querySelector("iframe");
-      if (iframe && event.source === iframe.contentWindow) {
-        markReady(container);
-      }
-    });
+    if (data.type === "jupyterlite-ready") {
+      document.querySelectorAll(
+        ".jupyterlite-shared-iframe-container"
+      ).forEach(function (container) {
+        const iframe = container.querySelector("iframe");
+        if (iframe && event.source === iframe.contentWindow) {
+          markReady(container);
+          applyThemeToIframe(iframe, currentThemeName());
+        }
+      });
+    } else if (data.type === "jupyterlite-theme-request") {
+      document.querySelectorAll(
+        ".jupyterlite-shared-iframe-container"
+      ).forEach(function (container) {
+        const iframe = container.querySelector("iframe");
+        if (iframe && event.source === iframe.contentWindow) {
+          applyThemeToIframe(iframe, currentThemeName());
+        }
+      });
+    }
   }
 
   function showLoading(container) {
@@ -396,7 +601,7 @@
     }
     const iframe = container.querySelector("iframe");
     if (iframe) {
-      prepareCrossOriginReadyMessage(iframe);
+      prepareIframe(iframe);
     }
     prepareLoadingListener(container);
     if (!container.classList.contains("jupyterlite-loading")) {
@@ -572,6 +777,30 @@
         }
       );
     }
+    if (window.MutationObserver && document.body) {
+      const themeObserver = new MutationObserver(function (mutations) {
+        for (const mutation of mutations) {
+          if (mutation.type === "attributes"
+              && mutation.attributeName === "data-theme") {
+            syncTheme();
+            return;
+          }
+        }
+      });
+      themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["data-theme"]
+      });
+    }
+    if (window.matchMedia) {
+      const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+      if (colorScheme.addEventListener) {
+        colorScheme.addEventListener("change", syncTheme);
+      } else if (colorScheme.addListener) {
+        colorScheme.addListener(syncTheme);
+      }
+    }
+    syncTheme();
     scheduleUpdate();
   }
 
@@ -581,7 +810,7 @@
     init();
   }
   window.addEventListener("load", scheduleUpdate);
-  window.addEventListener("message", onReadyMessage);
+  window.addEventListener("message", onJupyterLiteMessage);
   window.addEventListener("resize", scheduleUpdate);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   document.addEventListener("scroll", scheduleUpdate, { passive: true, capture: true });
