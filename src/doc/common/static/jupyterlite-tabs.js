@@ -92,6 +92,43 @@
     }
   }
 
+  function prepareCrossOriginReadyMessage(iframe) {
+    if (iframe.dataset.jupyterliteReadySignal) {
+      return;
+    }
+    if (iframeIsSameOrigin(iframe)) {
+      return;
+    }
+    let url;
+    try {
+      url = new URL(iframe.src, window.location.href);
+    } catch (e) {
+      return;
+    }
+    const codes = url.searchParams.getAll("code");
+    if (!codes.length) {
+      return;
+    }
+    // A cross-origin iframe cannot be inspected from this page.  Prepend an
+    // invisible Javascript display to the first cell so that the REPL posts a
+    // message to the parent when the kernel starts executing the cells.
+    const signal = (
+      "try:\n" +
+      "    from IPython.display import Javascript as _JupyterLiteJavascript\n" +
+      "    display(_JupyterLiteJavascript(\"window.parent.postMessage(" +
+      "{type: 'jupyterlite-ready'}, '*')\"))\n" +
+      "except Exception:\n" +
+      "    pass\n"
+    );
+    codes[0] = signal + codes[0];
+    url.searchParams.delete("code");
+    codes.forEach(function (code) {
+      url.searchParams.append("code", code);
+    });
+    iframe.src = url.href;
+    iframe.dataset.jupyterliteReadySignal = "true";
+  }
+
   function frameDocument(container) {
     const iframe = container.querySelector("iframe");
     if (!iframe) {
@@ -227,7 +264,8 @@
     if (!indicator) {
       return;
     }
-    const packagePhase = consolePresent(container);
+    const packagePhase = consolePresent(container) ||
+      !!container._jupyterliteCrossOriginLoaded;
     const info = container._jupyterliteLoadingInfo;
     let phaseText;
     if (packagePhase) {
@@ -258,6 +296,10 @@
     container.dataset.jupyterliteReady = "true";
     container.classList.remove("jupyterlite-loading");
     container.removeAttribute("aria-busy");
+    if (container._jupyterliteReadyFallbackTimer) {
+      window.clearTimeout(container._jupyterliteReadyFallbackTimer);
+      delete container._jupyterliteReadyFallbackTimer;
+    }
     if (loadingTimer && !document.querySelector(
         ".jupyterlite-shared-iframe-container.jupyterlite-loading")) {
       window.clearInterval(loadingTimer);
@@ -294,12 +336,31 @@
     if (iframeIsSameOrigin(iframe)) {
       iframe.addEventListener("load", checkLoading);
     } else {
-      // A cross-origin iframe cannot be inspected; reveal it once its own
-      // document (and not the full kernel) has loaded.
       iframe.addEventListener("load", function () {
-        markReady(container);
+        container._jupyterliteCrossOriginLoaded = true;
+        if (iframe.dataset.jupyterliteReadySignal) {
+          updateLoadingText(container);
+        } else {
+          // No ready signal could be injected; reveal the iframe once its
+          // document has loaded as a fallback.
+          markReady(container);
+        }
       });
     }
+  }
+
+  function onReadyMessage(event) {
+    if (!event.data || event.data.type !== "jupyterlite-ready") {
+      return;
+    }
+    document.querySelectorAll(
+      ".jupyterlite-shared-iframe-container"
+    ).forEach(function (container) {
+      const iframe = container.querySelector("iframe");
+      if (iframe && event.source === iframe.contentWindow) {
+        markReady(container);
+      }
+    });
   }
 
   function showLoading(container) {
@@ -333,6 +394,10 @@
         elapsed: elapsed
       };
     }
+    const iframe = container.querySelector("iframe");
+    if (iframe) {
+      prepareCrossOriginReadyMessage(iframe);
+    }
     prepareLoadingListener(container);
     if (!container.classList.contains("jupyterlite-loading")) {
       container.classList.add("jupyterlite-loading");
@@ -340,6 +405,12 @@
       container._jupyterliteLoadingStart = Date.now();
       container._jupyterliteLoadingPhaseText = null;
       container._jupyterliteLoadingElapsed = null;
+      container._jupyterliteReadyFallbackTimer = window.setTimeout(
+        function () {
+          if (container.classList.contains("jupyterlite-loading")) {
+            markReady(container);
+          }
+        }, 120000);
     }
     if (!container._jupyterliteLoadingInfoRequested) {
       container._jupyterliteLoadingInfoRequested = true;
@@ -510,6 +581,7 @@
     init();
   }
   window.addEventListener("load", scheduleUpdate);
+  window.addEventListener("message", onReadyMessage);
   window.addEventListener("resize", scheduleUpdate);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   document.addEventListener("scroll", scheduleUpdate, { passive: true, capture: true });
