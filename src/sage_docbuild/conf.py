@@ -1108,6 +1108,34 @@ def skip_member(app, what, name, obj, skip, options):
     return skip
 
 
+def _collapse_whitespace_before_tag_comments(code):
+    r"""
+    Collapse the whitespace before ``# needs`` and ``# optional`` comments in
+    ``code`` to two spaces.
+
+    Doctest comments are aligned to columns, which is not wanted in the
+    JupyterLite REPL cells.  String literals and indentation before a
+    comment-only line are left alone.
+    """
+    from sage.repl.preparse import strip_string_literals
+    safe, literals, _ = strip_string_literals(code)
+    for label in set(re.findall(r'#%\((L\d+)\)s', safe)):
+        literals[label] = re.sub(
+            r'(?<=\S)[ \t]+(?=#\s*(?:needs|optional)\b)',
+            '  ', literals[label], flags=re.IGNORECASE)
+
+    def collapse_before_comment(match):
+        label = match.group(2)
+        if re.match(r'[ \t]*(?:needs|optional)\b', literals[label],
+                    re.IGNORECASE):
+            return '  ' + match.group(1)
+        return match.group(0)
+
+    safe = re.sub(r'(?<=\S)[ \t]+(#%\((L\d+)\)s)',
+                  collapse_before_comment, safe)
+    return safe % literals
+
+
 class SagecodeTransform(SphinxTransform):
     """
     Transform a code block to a live code block enabled by jupyter-sphinx.
@@ -1175,6 +1203,8 @@ class SagecodeTransform(SphinxTransform):
                         pending = []
                         for raw_chunk in raw_chunks:
                             preparsed = preparse('\n'.join(raw_chunk))
+                            preparsed = _collapse_whitespace_before_tag_comments(
+                                preparsed)
                             if not any(line.strip()
                                        and not line.lstrip().startswith('#')
                                        for line in preparsed.splitlines()):
