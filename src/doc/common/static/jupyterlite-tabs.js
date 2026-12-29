@@ -11,6 +11,11 @@
  * Each placeholder records the index of the first cell of its example block.
  * Clicking a JupyterLite tab scrolls the console of a same-origin iframe to
  * that cell (a cross-origin iframe cannot be scrolled from here).
+ *
+ * Until the code cells have been mounted, the shared iframe is covered by a
+ * loading overlay showing the current phase, the number and total size of the
+ * kernel packages (from the deployment's xeus_env.json, when available), and
+ * the elapsed time.
  */
 (function () {
   function update() {
@@ -76,6 +81,7 @@
   }
 
   let loadingTimer = null;
+  const environmentInfoCache = {};
 
   function iframeIsSameOrigin(iframe) {
     try {
@@ -86,17 +92,25 @@
     }
   }
 
-  function frameReady(container) {
+  function frameDocument(container) {
     const iframe = container.querySelector("iframe");
     if (!iframe) {
-      return false;
+      return null;
     }
-    let doc;
     try {
-      doc = iframe.contentDocument;
+      return iframe.contentDocument || null;
     } catch (e) {
-      return false;
+      return null;
     }
+  }
+
+  function consolePresent(container) {
+    const doc = frameDocument(container);
+    return !!(doc && doc.querySelector(".jp-CodeConsole-content"));
+  }
+
+  function frameReady(container) {
+    const doc = frameDocument(container);
     if (!doc) {
       return false;
     }
@@ -111,6 +125,133 @@
       return false;
     }
     return cells.length > 0;
+  }
+
+  function formatBytes(bytes) {
+    if (!(bytes > 0)) {
+      return "";
+    }
+    if (bytes < 1e6) {
+      return Math.round(bytes / 1e3) + " KB";
+    }
+    return (bytes / 1e6).toFixed(1) + " MB";
+  }
+
+  function formatElapsed(seconds) {
+    if (seconds < 60) {
+      return seconds + " s";
+    }
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return minutes + " min " + (remainder < 10 ? "0" : "") + remainder + " s";
+  }
+
+  function fetchEnvironmentInfo(container) {
+    const iframe = container.querySelector("iframe");
+    if (!iframe) {
+      return Promise.resolve(null);
+    }
+    let base;
+    let kernel;
+    try {
+      const url = new URL(iframe.src, window.location.href);
+      base = new URL("../", url).href;
+      kernel = url.searchParams.get("kernel");
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+    const key = base + "|" + (kernel || "");
+    if (key in environmentInfoCache) {
+      return environmentInfoCache[key];
+    }
+    const promise = (async function () {
+      try {
+        let envName = null;
+        const kernelsResponse = await window.fetch(
+          base + "xeus/kernels.json", { credentials: "same-origin" });
+        if (kernelsResponse.ok) {
+          const kernels = await kernelsResponse.json();
+          const entry = (Array.isArray(kernels) ? kernels : []).find(
+            function (item) {
+              return !kernel || item.kernel === kernel;
+            });
+          if (entry && entry.env_name) {
+            envName = entry.env_name;
+          }
+        }
+        if (!envName) {
+          return null;
+        }
+        const envResponse = await window.fetch(
+          base + "xeus/" + encodeURIComponent(envName) + "/xeus_env.json",
+          { credentials: "same-origin" });
+        if (!envResponse.ok) {
+          return null;
+        }
+        const env = await envResponse.json();
+        const lock = env && env.lock;
+        if (!lock) {
+          return null;
+        }
+        let count = 0;
+        let bytes = 0;
+        [lock.packages, lock.pipPackages].forEach(function (packages) {
+          if (!packages) {
+            return;
+          }
+          Object.keys(packages).forEach(function (name) {
+            count += 1;
+            const size = packages[name] && packages[name].size;
+            if (typeof size === "number") {
+              bytes += size;
+            }
+          });
+        });
+        if (!count) {
+          return null;
+        }
+        return { count: count, bytes: bytes };
+      } catch (e) {
+        return null;
+      }
+    })();
+    environmentInfoCache[key] = promise;
+    return promise;
+  }
+
+  function updateLoadingText(container) {
+    if (!container.classList.contains("jupyterlite-loading")) {
+      return;
+    }
+    const indicator = container._jupyterliteLoadingIndicator;
+    if (!indicator) {
+      return;
+    }
+    const packagePhase = consolePresent(container);
+    const info = container._jupyterliteLoadingInfo;
+    let phaseText;
+    if (packagePhase) {
+      if (info && info.count) {
+        let size = formatBytes(info.bytes);
+        phaseText = "Downloading and unpacking " + info.count + " packages" +
+          (size ? " (" + size + ")" : "") + "\u2026";
+      } else {
+        phaseText = "Downloading and unpacking kernel packages\u2026";
+      }
+    } else {
+      phaseText = "Loading JupyterLite\u2026";
+    }
+    if (container._jupyterliteLoadingPhaseText !== phaseText) {
+      container._jupyterliteLoadingPhaseText = phaseText;
+      indicator.phase.textContent = phaseText;
+    }
+    const elapsed = Math.max(0, Math.floor(
+      (Date.now() - container._jupyterliteLoadingStart) / 1000));
+    if (container._jupyterliteLoadingElapsed !== elapsed) {
+      container._jupyterliteLoadingElapsed = elapsed;
+      indicator.elapsed.textContent =
+        "Elapsed " + formatElapsed(elapsed);
+    }
   }
 
   function markReady(container) {
@@ -130,6 +271,8 @@
     ).forEach(function (container) {
       if (frameReady(container)) {
         markReady(container);
+      } else {
+        updateLoadingText(container);
       }
     });
     if (loadingTimer && !document.querySelector(
@@ -163,24 +306,51 @@
     if (!container._jupyterliteLoadingIndicator) {
       const indicator = document.createElement("div");
       indicator.className = "jupyterlite-loading";
-      indicator.setAttribute("role", "status");
-      indicator.setAttribute("aria-live", "polite");
-      const spinner = document.createElement("div");
-      spinner.className = "jupyterlite-loading-spinner";
-      spinner.setAttribute("aria-hidden", "true");
-      const text = document.createElement("div");
-      text.className = "jupyterlite-loading-text";
-      text.textContent = "Loading JupyterLite\u2026";
-      indicator.appendChild(spinner);
-      indicator.appendChild(text);
+      const phase = document.createElement("div");
+      phase.className = "jupyterlite-loading-phase";
+      phase.setAttribute("role", "status");
+      phase.setAttribute("aria-live", "polite");
+      phase.textContent = "Loading JupyterLite\u2026";
+      const progress = document.createElement("div");
+      progress.className = "jupyterlite-loading-progress";
+      progress.setAttribute("role", "progressbar");
+      progress.setAttribute("aria-label", "Loading JupyterLite");
+      const bar = document.createElement("div");
+      bar.className = "jupyterlite-loading-bar";
+      bar.setAttribute("aria-hidden", "true");
+      progress.appendChild(bar);
+      const elapsed = document.createElement("div");
+      elapsed.className = "jupyterlite-loading-elapsed";
+      elapsed.textContent = "Elapsed 0 s";
+      elapsed.setAttribute("aria-hidden", "true");
+      indicator.appendChild(phase);
+      indicator.appendChild(progress);
+      indicator.appendChild(elapsed);
       container.appendChild(indicator);
-      container._jupyterliteLoadingIndicator = indicator;
+      container._jupyterliteLoadingIndicator = {
+        element: indicator,
+        phase: phase,
+        elapsed: elapsed
+      };
     }
     prepareLoadingListener(container);
     if (!container.classList.contains("jupyterlite-loading")) {
       container.classList.add("jupyterlite-loading");
       container.setAttribute("aria-busy", "true");
+      container._jupyterliteLoadingStart = Date.now();
+      container._jupyterliteLoadingPhaseText = null;
+      container._jupyterliteLoadingElapsed = null;
     }
+    if (!container._jupyterliteLoadingInfoRequested) {
+      container._jupyterliteLoadingInfoRequested = true;
+      fetchEnvironmentInfo(container).then(function (info) {
+        if (info) {
+          container._jupyterliteLoadingInfo = info;
+          updateLoadingText(container);
+        }
+      });
+    }
+    updateLoadingText(container);
     if (!loadingTimer) {
       loadingTimer = window.setInterval(checkLoading, 100);
     }
