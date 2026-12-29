@@ -669,13 +669,13 @@ def simplify_chain_real(expr):
 
     We consider variables that are coordinates of a chart on a real manifold::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: M = Manifold(2, 'M', structure='topological')
         sage: X.<x,y> = M.chart('x:(0,1) y')
 
     The following assumptions then hold::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: assumptions()
         [x is real, x > 0, x < 1, y is real]
 
@@ -741,7 +741,7 @@ def simplify_chain_real(expr):
 
     TESTS::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: forget()  # for doctests below
     """
     if expr.number_of_operands() == 0:
@@ -783,13 +783,13 @@ def simplify_chain_generic(expr):
     We consider variables that are coordinates of a chart on a complex
     manifold::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: M = Manifold(2, 'M', structure='topological', field='complex')
         sage: X.<x,y> = M.chart()
 
     Then neither ``x`` nor ``y`` is assumed to be real::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: assumptions()
         []
 
@@ -820,7 +820,7 @@ def simplify_chain_generic(expr):
 
     TESTS::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: forget()  # for doctests below
     """
     if expr.number_of_operands() == 0:

@@ -920,7 +920,7 @@ class HyperbolicGeodesic(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: g = HyperbolicPlane().UHP().random_geodesic()
             sage: m = g.midpoint()
             sage: end1, end2 = g.endpoints()
@@ -1611,7 +1611,7 @@ class HyperbolicGeodesicUHP(HyperbolicGeodesic):
 
             sage: UHP = HyperbolicPlane().UHP()
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: g = UHP.random_geodesic()
             sage: m = g.midpoint()
             sage: d1 = UHP.dist(m, g.start())

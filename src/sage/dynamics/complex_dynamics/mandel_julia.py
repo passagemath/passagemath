@@ -161,7 +161,7 @@ def mandelbrot_plot(f=None, **kwds):
 
         sage: R.<z,c> = CC[]
         sage: f = z^2 + c
-        sage: mandelbrot_plot(f)                                                        # needs sage.libs.maxima sage.plot
+        sage: mandelbrot_plot(f)                                                        # needs sage.calculus sage.plot
         500x500px 24-bit RGB image
 
     ::
@@ -184,7 +184,7 @@ def mandelbrot_plot(f=None, **kwds):
 
         sage: R.<z,c> = CC[]
         sage: f = z^3 + c
-        sage: mandelbrot_plot(f, interact=True)                                         # needs sage.libs.maxima sage.plot
+        sage: mandelbrot_plot(f, interact=True)                                         # needs sage.calculus sage.plot
         Traceback (most recent call last):
         ...
         NotImplementedError: interact only implemented for z^2 + c

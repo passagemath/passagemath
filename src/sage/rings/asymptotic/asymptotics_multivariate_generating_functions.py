@@ -36,8 +36,8 @@ A univariate smooth point example::
     sage: F
     (-1/(x + 3), [(x - 1/2, 3)])
     sage: alpha = [1]
-    sage: decomp = F.asymptotic_decomposition(alpha)                                    # needs sage.libs.maxima
-    sage: decomp                                                                        # needs sage.libs.maxima
+    sage: decomp = F.asymptotic_decomposition(alpha)                                    # needs sage.calculus
+    sage: decomp                                                                        # needs sage.calculus
     (0, []) +
     (-1/2*r^2*(x^2/(x^5 + 9*x^4 + 27*x^3 + 27*x^2)
      + 6*x/(x^5 + 9*x^4 + 27*x^3 + 27*x^2)
@@ -49,10 +49,10 @@ A univariate smooth point example::
      - 9*x/(x^5 + 9*x^4 + 27*x^3 + 27*x^2)
      - 9/(x^5 + 9*x^4 + 27*x^3 + 27*x^2),
      [(x - 1/2, 1)])
-    sage: F1 = decomp[1]                                                                # needs sage.libs.maxima
+    sage: F1 = decomp[1]                                                                # needs sage.calculus
     sage: p = {x: 1/2}
-    sage: asy = F1.asymptotics(p, alpha, 3)                                             # needs sage.libs.maxima
-    sage: asy                                                                           # needs sage.libs.maxima
+    sage: asy = F1.asymptotics(p, alpha, 3)                                             # needs sage.calculus
+    sage: asy                                                                           # needs sage.calculus
     (8/343*(49*r^2 + 161*r + 114)*2^r, 2, 8/7*r^2 + 184/49*r + 912/343)
     sage: F.relative_error(asy[0], alpha, [1, 2, 4, 8, 16], asy[1])                     # needs sage.libs.maxima
     [((1,), 7.555555556, [7.556851312], [-0.0001714971672]),
@@ -122,21 +122,21 @@ A multiple point example (Example 6.5 of [RW2012]_)::
     sage: F.is_convenient_multiple_point(p)
     (True, 'convenient in variables [x, y]')
     sage: alpha = (var('a'), var('b'))
-    sage: decomp =  F.asymptotic_decomposition(alpha); decomp                           # needs sage.libs.maxima
+    sage: decomp =  F.asymptotic_decomposition(alpha); decomp                           # needs sage.calculus
     (0, []) +
     (-1/9*r^2*(2*a^2/x^2 + 2*b^2/y^2 - 5*a*b/(x*y))
      - 1/9*r*(6*a/x^2 + 6*b/y^2 - 5*a/(x*y) - 5*b/(x*y))
      - 4/9/x^2 - 4/9/y^2 + 5/9/(x*y),
      [(x + 2*y - 1, 1), (2*x + y - 1, 1)])
-    sage: F1 = decomp[1]                                                                # needs sage.libs.maxima
-    sage: F1.asymptotics(p, alpha, 2)                                                   # needs sage.libs.maxima
+    sage: F1 = decomp[1]                                                                # needs sage.calculus
+    sage: F1.asymptotics(p, alpha, 2)                                                   # needs sage.calculus
     (-3*((2*a^2 - 5*a*b + 2*b^2)*r^2 + (a + b)*r + 3)*(1/((1/3)^a*(1/3)^b))^r,
      1/((1/3)^a*(1/3)^b), -3*(2*a^2 - 5*a*b + 2*b^2)*r^2 - 3*(a + b)*r - 9)
     sage: alpha = [4, 3]
-    sage: decomp =  F.asymptotic_decomposition(alpha)                                   # needs sage.libs.maxima
-    sage: F1 = decomp[1]                                                                # needs sage.libs.maxima
-    sage: asy = F1.asymptotics(p, alpha, 2)                                             # needs sage.libs.maxima
-    sage: asy                                                                           # needs sage.libs.maxima
+    sage: decomp =  F.asymptotic_decomposition(alpha)                                   # needs sage.calculus
+    sage: F1 = decomp[1]                                                                # needs sage.calculus
+    sage: asy = F1.asymptotics(p, alpha, 2)                                             # needs sage.calculus
+    sage: asy                                                                           # needs sage.calculus
     (3*(10*r^2 - 7*r - 3)*2187^r, 2187, 30*r^2 - 21*r - 9)
     sage: F.relative_error(asy[0], alpha, [1, 2, 4, 8], asy[1])                         # needs sage.libs.maxima
     [((4, 3), 30.72702332, [0.0000000000], [1.000000000]),
@@ -734,8 +734,8 @@ class FractionWithFactoredDenominator(RingElement):
             sage: f = 5*x^3 + 1/x + 1/(x-1) + exp(x)/(3*x^2 + 1)
             sage: f
             (5*x^5 - 5*x^4 + 2*x - 1)/(x^2 - x) + e^x/(3*x^2 + 1)
-            sage: decomp = FFPD(f).univariate_decomposition()                           # needs sage.libs.maxima
-            sage: decomp                                                                # needs sage.libs.maxima
+            sage: decomp = FFPD(f).univariate_decomposition()                           # needs sage.calculus
+            sage: decomp                                                                # needs sage.calculus
             (0, []) +
             (15/4*x^7 - 15/4*x^6 + 5/4*x^5 - 5/4*x^4 + 3/2*x^3 + 1/4*x^2*e^x -
              3/4*x^2 - 1/4*x*e^x + 1/2*x - 1/4, [(x - 1, 1)]) +
@@ -919,7 +919,7 @@ class FractionWithFactoredDenominator(RingElement):
             sage: decomp = f.nullstellensatz_decomposition()
             sage: decomp
             (0, []) + (sin(y), [(x, 1)]) + (-y*sin(y), [(x*y + 1, 1)])
-            sage: bool(decomp.sum().quotient() == G/H)                                  # needs sage.libs.maxima
+            sage: bool(decomp.sum().quotient() == G/H)                                  # needs sage.calculus
             True
             sage: [r.nullstellensatz_certificate() is None for r in decomp]
             [True, True, True]
@@ -1101,7 +1101,7 @@ class FractionWithFactoredDenominator(RingElement):
             (0, []) + (x^4*y^3*sin(x), [(x*y + 1, 1)]) +
             (-(x^5*y^5 - x^4*y^4 + x^3*y^3 - x^2*y^2 + x*y - 1)*sin(x),
              [(y, 3), (x, 2)])
-            sage: bool(decomp.sum().quotient() == G/H)                                  # needs sage.libs.maxima
+            sage: bool(decomp.sum().quotient() == G/H)                                  # needs sage.calculus
             True
             sage: for r in decomp:
             ....:     J = r.algebraic_dependence_certificate()
@@ -1234,7 +1234,7 @@ class FractionWithFactoredDenominator(RingElement):
             (-(x*y^2*sin(x) + x^2*y + x*y + y*sin(x) + x)*y, [(y, 1)]) +
             ((x*y^2*sin(x) + x^2*y + x*y + y*sin(x) + x)*x*y, [(x*y + 1, 1)]) +
             (x*y^2*sin(x) + x^2*y + x*y + y*sin(x) + x, [(y, 1), (x, 1)])
-            sage: bool(decomp.sum().quotient() == f)                                    # needs sage.libs.maxima
+            sage: bool(decomp.sum().quotient() == f)                                    # needs sage.calculus
             True
             sage: all(check_decomp(r) for r in decomp)
             True
@@ -1430,7 +1430,7 @@ class FractionWithFactoredDenominator(RingElement):
             sage: f = (x^2 + 1)/((x - 1)^3*(x + 2))
             sage: F = FFPD(f)
             sage: alpha = [var('a')]
-            sage: F.asymptotic_decomposition(alpha)                                     # needs sage.libs.maxima
+            sage: F.asymptotic_decomposition(alpha)                                     # needs sage.calculus
             (0, []) +
             (1/54*(5*a^2 + 2*a^2/x + 11*a^2/x^2)*r^2
              - 1/54*(5*a - 2*a/x - 33*a/x^2)*r + 11/27/x^2,
@@ -1445,7 +1445,7 @@ class FractionWithFactoredDenominator(RingElement):
             sage: G = 1/Hfac.unit()
             sage: F = FFPD(G, Hfac)
             sage: alpha = var('a, b')
-            sage: F.asymptotic_decomposition(alpha)                                     # needs sage.libs.maxima
+            sage: F.asymptotic_decomposition(alpha)                                     # needs sage.calculus
             (0, []) +
             (-1/3*r*(a/x - 2*b/y) - 1/3/x + 2/3/y,
              [(x + 2*y - 1, 1), (2*x + y - 1, 1)])
@@ -1550,9 +1550,9 @@ class FractionWithFactoredDenominator(RingElement):
             sage: F = FFPD(G, Hfac); print(F)
             (1, [(x*y + x + y - 1, 2)])
             sage: alpha = [4, 3]
-            sage: decomp = F.asymptotic_decomposition(alpha); decomp                    # needs sage.libs.maxima
+            sage: decomp = F.asymptotic_decomposition(alpha); decomp                    # needs sage.calculus
             (0, []) + (... - 1/2, [(x*y + x + y - 1, 1)])
-            sage: F1 = decomp[1]                                                        # needs sage.libs.maxima
+            sage: F1 = decomp[1]                                                        # needs sage.calculus
             sage: p = {y: 1/3, x: 1/2}
             sage: asy = F1.asymptotics(p, alpha, 2, verbose=True)                       # needs sage.libs.maxima
             Creating auxiliary functions...
@@ -1583,9 +1583,9 @@ class FractionWithFactoredDenominator(RingElement):
             sage: F
             (-16, [(x + 2*y + z - 4, 1), (2*x + y + z - 4, 2)])
             sage: alpha = [3, 3, 2]
-            sage: decomp = F.asymptotic_decomposition(alpha); decomp                    # needs sage.libs.maxima
+            sage: decomp = F.asymptotic_decomposition(alpha); decomp                    # needs sage.calculus
             (0, []) + (..., [(x + 2*y + z - 4, 1), (2*x + y + z - 4, 1)])
-            sage: F1 = decomp[1]                                                        # needs sage.libs.maxima
+            sage: F1 = decomp[1]                                                        # needs sage.calculus
             sage: p = {x: 1, y: 1, z: 1}
             sage: asy = F1.asymptotics(p, alpha, 2, verbose=True) # long time
             Creating auxiliary functions...
@@ -3754,13 +3754,13 @@ def diff_all(f, V, n, ending=[], sub=None, sub_final=None,
         sage: dd[(x, x, x)]
         24*x
 
-        sage: dd = diff_all(f, [x], 3, sub=d1, rekey=f)                                 # needs sage.libs.maxima
-        sage: dd[diff(f, x, 3)]                                                         # needs sage.libs.maxima
+        sage: dd = diff_all(f, [x], 3, sub=d1, rekey=f)                                 # needs sage.calculus
+        sage: dd[diff(f, x, 3)]                                                         # needs sage.calculus
         24*x
 
         sage: a = {x:1}
-        sage: dd = diff_all(f, [x], 3, sub=d1, rekey=f, sub_final=a)                    # needs sage.libs.maxima
-        sage: dd[diff(f, x, 3)]                                                         # needs sage.libs.maxima
+        sage: dd = diff_all(f, [x], 3, sub=d1, rekey=f, sub_final=a)                    # needs sage.calculus
+        sage: dd[diff(f, x, 3)]                                                         # needs sage.calculus
         24
 
     ::
@@ -3783,8 +3783,8 @@ def diff_all(f, V, n, ending=[], sub=None, sub_final=None,
 
         sage: f = exp(x*y*z)
         sage: ff = function('ff')(*X)
-        sage: dd = diff_all(f, X, 2, rekey=ff)                                          # needs sage.libs.maxima
-        sage: dd[diff(ff, x, z)]                                                        # needs sage.libs.maxima
+        sage: dd = diff_all(f, X, 2, rekey=ff)                                          # needs sage.calculus
+        sage: dd[diff(ff, x, z)]                                                        # needs sage.calculus
         x*y^2*z*e^(x*y*z) + y*e^(x*y*z)
     """
     singleton = False

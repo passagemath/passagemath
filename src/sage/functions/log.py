@@ -1050,7 +1050,7 @@ class Function_exp_polar(BuiltinFunction):
 
         Check that :issue:`24441` is fixed::
 
-            sage: exp_polar(arcsec(jacobi_sn(1.1*I*x, x)))  # should be fast            # needs sage.symbolic sage.libs.maxima
+            sage: exp_polar(arcsec(jacobi_sn(1.1*I*x, x)))  # should be fast            # needs sage.symbolic sage.calculus
             exp_polar(arcsec(jacobi_sn(1.10000000000000*I*x, x)))
         """
         try:
@@ -1145,7 +1145,7 @@ class Function_harmonic_number_generalized(BuiltinFunction):
 
             sage: loads(dumps(harmonic_number(x, 5)))                                   # needs sage.symbolic
             harmonic_number(x, 5)
-            sage: harmonic_number(x, x)._sympy_()                                       # needs sympy sage.symbolic sage.libs.maxima
+            sage: harmonic_number(x, x)._sympy_()                                       # needs sympy sage.symbolic sage.calculus
             harmonic(x, x)
         """
         BuiltinFunction.__init__(self, "harmonic_number", nargs=2,

@@ -238,7 +238,7 @@ class GenericDeclaration(UniqueRepresentation):
             sage: from sage.symbolic.assumptions import GenericDeclaration
             sage: decl = GenericDeclaration(x, 'even')
             sage: decl.assume()
-            sage: cos(x*pi).simplify()                                                  # needs sage.libs.maxima
+            sage: cos(x*pi).simplify()                                                  # needs sage.calculus
             1
             sage: decl2 = GenericDeclaration(x, 'odd')
             sage: decl2.assume()                                                        # needs sage.libs.maxima
@@ -379,7 +379,7 @@ class GenericDeclaration(UniqueRepresentation):
             sage: GenericDeclaration(x, 'imaginary').contradicts(x==y+z)
             False
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: GenericDeclaration(x, 'rational').contradicts(y==pi)
             False
             sage: GenericDeclaration(x, 'rational').contradicts(x==pi)
@@ -500,15 +500,15 @@ def assume(*args):
     Here, we verify that for `x>0`, `\sqrt{x^2}=x`::
 
         sage: assume(x > 0)
-        sage: bool(sqrt(x^2) == x)                                                      # needs sage.libs.maxima
+        sage: bool(sqrt(x^2) == x)                                                      # needs sage.calculus
         True
 
     This will be assumed in the current Sage session until forgotten::
 
-        sage: bool(sqrt(x^2) == x)                                                      # needs sage.libs.maxima
+        sage: bool(sqrt(x^2) == x)                                                      # needs sage.calculus
         True
         sage: forget()
-        sage: bool(sqrt(x^2) == x)                                                      # needs sage.libs.maxima
+        sage: bool(sqrt(x^2) == x)                                                      # needs sage.calculus
         False
 
     Another major use case is in taking certain integrals and limits
@@ -532,7 +532,7 @@ def assume(*args):
         ValueError: Sum is divergent.
         sage: forget()
         sage: assume(abs(q) < 1)
-        sage: sum(a*q^k, k, 0, oo)                                                      # needs sage.libs.maxima
+        sage: sum(a*q^k, k, 0, oo)                                                      # needs sage.calculus
         -a/(q - 1)
         sage: forget()
 
@@ -553,7 +553,7 @@ def assume(*args):
         sage: sin(n*pi)
         0
         sage: forget()
-        sage: sin(n*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(n*pi).simplify()                                                      # needs sage.calculus
         sin(pi*n)
 
     Instead of using chained comparison notation, each relationship
@@ -618,14 +618,14 @@ def assume(*args):
         sage: var('m,n')
         (m, n)
         sage: assume(n, 'integer'); assume(m, 'integer')
-        sage: sin(n*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(n*pi).simplify()                                                      # needs sage.calculus
         0
-        sage: sin(m*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(m*pi).simplify()                                                      # needs sage.calculus
         0
         sage: forget()
-        sage: sin(n*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(n*pi).simplify()                                                      # needs sage.calculus
         sin(pi*n)
-        sage: sin(m*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(m*pi).simplify()                                                      # needs sage.calculus
         sin(pi*m)
 
     Check that positive integers can be created (:issue:`20132`)
@@ -685,7 +685,7 @@ def assume(*args):
         sage: x, y = SR.var('x, y')
         sage: assume(x > 0)
         sage: assume(y > 0)
-        sage: bool(y*(x - y) == 0)                                                      # needs sage.libs.maxima
+        sage: bool(y*(x - y) == 0)                                                      # needs sage.calculus
         False
     """
     for x in preprocess_assumptions(args):
@@ -722,7 +722,7 @@ def forget(*args):
         sage: assume(y, 'even', z, 'complex')
         sage: assumptions()
         [y > 0, y is even, z is complex]
-        sage: cos(y*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: cos(y*pi).simplify()                                                      # needs sage.calculus
         1
         sage: forget(y,'even')
         sage: cos(y*pi).simplify()                                                      # needs sage.libs.maxima
@@ -820,12 +820,12 @@ def _forget_all():
         sage: assume(x > 0, y < 0)
         sage: bool(x*y < 0)      # means definitely true
         True
-        sage: bool(x*y > 0)      # might not be true                                    # needs sage.libs.maxima
+        sage: bool(x*y > 0)      # might not be true                                    # needs sage.calculus
         False
         sage: forget()    # implicitly calls _forget_all
-        sage: bool(x*y < 0)      # might not be true                                    # needs sage.libs.maxima
+        sage: bool(x*y < 0)      # might not be true                                    # needs sage.calculus
         False
-        sage: bool(x*y > 0)      # might not be true                                    # needs sage.libs.maxima
+        sage: bool(x*y > 0)      # might not be true                                    # needs sage.calculus
         False
 
     TESTS:
@@ -835,14 +835,14 @@ def _forget_all():
         sage: var('m,n')
         (m, n)
         sage: assume(n, 'integer'); assume(m, 'integer')
-        sage: sin(n*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(n*pi).simplify()                                                      # needs sage.calculus
         0
-        sage: sin(m*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(m*pi).simplify()                                                      # needs sage.calculus
         0
         sage: forget()
-        sage: sin(n*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(n*pi).simplify()                                                      # needs sage.calculus
         sin(pi*n)
-        sage: sin(m*pi).simplify()                                                      # needs sage.libs.maxima
+        sage: sin(m*pi).simplify()                                                      # needs sage.calculus
         sin(pi*m)
     """
     global _assumptions
