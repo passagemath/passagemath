@@ -502,6 +502,306 @@
     }, 200);
   }
 
+  function decodeBase64Text(encoded) {
+    if (!encoded) {
+      return "";
+    }
+    const binary = window.atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  function encodeBase64Text(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(
+        null, bytes.subarray(i, i + 0x8000));
+    }
+    return window.btoa(binary);
+  }
+
+  function makeCellId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+      /[xy]/g, function (c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === "x" ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+  }
+
+  function makeNotebook(preamble, cells, kernel) {
+    const makeCell = function (source) {
+      return {
+        cell_type: "code",
+        execution_count: null,
+        id: makeCellId(),
+        metadata: {},
+        outputs: [],
+        source: source
+      };
+    };
+    const notebookCells = [];
+    if (preamble) {
+      notebookCells.push(makeCell(preamble));
+    }
+    cells.forEach(function (source) {
+      notebookCells.push(makeCell(source));
+    });
+    return {
+      cells: notebookCells,
+      metadata: {
+        kernelspec: {
+          display_name: kernel === "xpython" ? "Python 3 (XPython)" : kernel,
+          language: "python",
+          name: kernel
+        },
+        language_info: {
+          name: "python"
+        }
+      },
+      nbformat: 4,
+      nbformat_minor: 5
+    };
+  }
+
+  function notebookForPlaceholder(placeholder) {
+    const group = placeholder.dataset.jupyterliteGroup;
+    const container = document.querySelector(
+      '.jupyterlite-shared-iframe-container[data-jupyterlite-group="' +
+        group + '"]');
+    if (!container) {
+      return null;
+    }
+    const iframe = container.querySelector("iframe");
+    if (!iframe) {
+      return null;
+    }
+    let iframeUrl;
+    try {
+      iframeUrl = new URL(iframe.src, window.location.href);
+    } catch (e) {
+      return null;
+    }
+    const codes = iframeUrl.searchParams.getAll("code");
+    // The first code parameter is the REPL preamble; the remaining cells are
+    // all example cells of the documented object, with empty cells separating
+    // the example blocks.  Open the same cells as the embedded REPL runs.
+    const cells = codes.slice(1);
+    const preamble = decodeBase64Text(
+      container.dataset.jupyterliteNotebookPreamble || "");
+    const kernel = iframeUrl.searchParams.get("kernel") || "xpython";
+    return {
+      labUrl: new URL("../lab/", iframeUrl),
+      notebook: makeNotebook(preamble, cells, kernel)
+    };
+  }
+
+  const deploymentInfoCache = {};
+
+  function deploymentInfoForLab(labUrl) {
+    const key = labUrl.origin + labUrl.pathname;
+    if (!(key in deploymentInfoCache)) {
+      deploymentInfoCache[key] = (async function () {
+        let config = {};
+        try {
+          const response = await window.fetch(
+            new URL("../jupyter-lite.json", labUrl),
+            { credentials: "same-origin" });
+          if (response.ok) {
+            const data = await response.json();
+            config = data["jupyter-config-data"] || {};
+          }
+        } catch (e) {
+          config = {};
+        }
+        const extensions = config.federated_extensions || [];
+        const hasOpenUrl = extensions.some(function (extension) {
+          return extension && extension.name ===
+            "jupyterlab-open-url-parameter";
+        });
+        let storageName = config.contentsStorageName;
+        if (!storageName) {
+          const baseUrl = new URL(
+            config.baseUrl || "./", new URL("../", labUrl)).pathname;
+          storageName = "JupyterLite Storage - " + baseUrl;
+        }
+        return { hasOpenUrl: hasOpenUrl, storageName: storageName };
+      })();
+    }
+    return deploymentInfoCache[key];
+  }
+
+  function openExistingDatabase(name) {
+    return new Promise(function (resolve, reject) {
+      let aborted = false;
+      let request;
+      try {
+        request = window.indexedDB.open(name);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+      request.onupgradeneeded = function () {
+        aborted = true;
+        try {
+          request.transaction.abort();
+        } catch (e) {
+          // ignore
+        }
+      };
+      request.onerror = function () {
+        if (aborted) {
+          resolve(null);
+        } else {
+          reject(request.error);
+        }
+      };
+      request.onsuccess = function () {
+        const db = request.result;
+        if (aborted || !db.objectStoreNames.contains("files")) {
+          db.close();
+          resolve(null);
+        } else {
+          resolve(db);
+        }
+      };
+    });
+  }
+
+  async function waitForDatabase(name, timeout) {
+    const deadline = Date.now() + timeout;
+    for (;;) {
+      const db = await openExistingDatabase(name);
+      if (db) {
+        return db;
+      }
+      if (Date.now() >= deadline) {
+        return null;
+      }
+      await new Promise(function (resolve) {
+        window.setTimeout(resolve, 100);
+      });
+    }
+  }
+
+  async function writeNotebookToStorage(storageName, filename, notebook) {
+    const db = await waitForDatabase(storageName, 30000);
+    if (!db) {
+      throw new Error("JupyterLite storage is not available");
+    }
+    try {
+      const now = new Date().toISOString();
+      const size = new TextEncoder().encode(
+        JSON.stringify(notebook)).length;
+      const record = {
+        name: filename,
+        path: filename,
+        last_modified: now,
+        created: now,
+        format: "json",
+        mimetype: "application/json",
+        content: notebook,
+        size: size,
+        writable: true,
+        type: "notebook"
+      };
+      await new Promise(function (resolve, reject) {
+        const transaction = db.transaction("files", "readwrite");
+        transaction.objectStore("files").put(record, filename);
+        transaction.oncomplete = function () {
+          resolve();
+        };
+        transaction.onerror = function () {
+          reject(transaction.error);
+        };
+        transaction.onabort = function () {
+          reject(transaction.error || new Error("aborted"));
+        };
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  function uniqueNotebookName() {
+    let suffix;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const values = new Uint32Array(1);
+      window.crypto.getRandomValues(values);
+      suffix = values[0].toString(36);
+    } else {
+      suffix = Math.floor(Math.random() * 0xffffffff).toString(36);
+    }
+    return "passagemath-example-" + Date.now().toString(36) +
+      "-" + suffix + ".ipynb";
+  }
+
+  function openNotebookInLab(placeholder) {
+    const info = notebookForPlaceholder(placeholder);
+    if (!info) {
+      return;
+    }
+    const filename = uniqueNotebookName();
+    const encoded = encodeBase64Text(JSON.stringify(info.notebook));
+    const dataUrl =
+      "data:application/x-ipynb+json;base64," + encoded + "#/" + filename;
+    const fromUrl = new URL(info.labUrl.href);
+    fromUrl.searchParams.set("fromURL", dataUrl);
+    if (info.labUrl.origin !== window.location.origin) {
+      window.open(fromUrl.href, "_blank", "noopener");
+      return;
+    }
+    // Open the tab synchronously, while the click is still a user gesture.
+    const win = window.open("about:blank", "_blank");
+    if (win) {
+      try {
+        win.opener = null;
+        win.document.title = "Opening notebook\u2026";
+        win.document.body.textContent =
+          "Opening notebook in JupyterLite Lab\u2026";
+      } catch (e) {
+        // ignore
+      }
+    }
+    const showFromUrl = function () {
+      if (win) {
+        win.location.replace(fromUrl.href);
+      } else {
+        window.open(fromUrl.href, "_blank");
+      }
+    };
+    deploymentInfoForLab(info.labUrl).then(function (deployment) {
+      if (deployment.hasOpenUrl) {
+        // The deployment accepts the notebook contents in the fromURL
+        // parameter and uploads them as a new notebook.
+        showFromUrl();
+        return;
+      }
+      // Older deployments only open files that already exist in the
+      // deployment's browser storage.  Add the notebook to that storage
+      // (which the embedded REPL of the same origin has initialized).
+      writeNotebookToStorage(
+        deployment.storageName, filename, info.notebook).then(
+        function () {
+          const url = new URL(info.labUrl.href);
+          url.searchParams.set("path", filename);
+          if (win) {
+            win.location.replace(url.href);
+          } else {
+            window.open(url.href, "_blank");
+          }
+        },
+        showFromUrl);
+    }, showFromUrl);
+  }
+
   function init() {
     // The tabs.js of sphinx-inline-tabs activates all labels with the same
     // text on the whole page.  That is desirable for the Sage, Python and
@@ -561,6 +861,18 @@
         }
       };
     });
+    document.querySelectorAll(".jupyterlite-open-lab-button").forEach(
+      function (button) {
+        button.addEventListener("click", function (event) {
+          event.preventDefault();
+          const tabContent = button.closest(".tab-content");
+          const placeholder = tabContent && tabContent.querySelector(
+            ".jupyterlite-iframe-placeholder");
+          if (placeholder) {
+            openNotebookInLab(placeholder);
+          }
+        });
+      });
     document.querySelectorAll(".jupyterlite-shared-iframe-container").forEach(
       prepareLoadingListener
     );
