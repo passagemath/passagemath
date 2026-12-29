@@ -11,6 +11,7 @@ name = "passagemath-docbuild"
 description = "passagemath: Build system of the Sage documentation"
 dependencies = [
     SPKG_INSTALL_REQUIRES_sphinx
+    "sphinx < 9",                      dnl Until sage autodoc updated
 ]
 dynamic = ["version"]
 include(`pyproject_toml_metadata.m4')dnl'
