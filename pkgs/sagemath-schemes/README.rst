@@ -95,3 +95,12 @@ What is included
 * `Modular Abelian Varieties <https://passagemath.org/docs/latest/html/en/reference/modabvar/index.html>`_
 
 * `Arithmetic Dynamical Systems <https://passagemath.org/docs/latest/html/en/reference/dynamics/index.html#arithmetic-dynamical-systems>`_
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

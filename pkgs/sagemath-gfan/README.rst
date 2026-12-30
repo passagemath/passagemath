@@ -77,3 +77,12 @@ About this pip-installable distribution package
 This pip-installable distribution ``passagemath-gfan`` provides an interface to
 `gfan <https://users-math.au.dk/jensen/software/gfan/gfan.html>`_, the package for
 Groebner fans and tropical varieties.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

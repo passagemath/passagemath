@@ -80,3 +80,12 @@ optional distribution for use with ``passagemath-standard``.
 It provides a Cython interface to the ``mcqd`` library,
 providing a fast exact algorithm for finding a maximum clique in
 an undirected graph.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

@@ -95,3 +95,12 @@ What is included
 * `Real Interpolation using GSL - Symbolic Calculus <https://passagemath.org/docs/latest/html/en/reference/calculus/sage/calculus/interpolation.html>`__
 
 * `Probability Spaces and Distributions <https://passagemath.org/docs/latest/html/en/reference/probability/index.html>`_
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-gsl.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-gsl demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-gsl.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

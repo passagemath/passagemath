@@ -126,3 +126,12 @@ Development
     passagemath $ python3 -m venv combinat-venv
     passagemath $ source combinat-venv/bin/activate
     (combinat-venv) passagemath $ pip install -v -e pkgs/sagemath-combinat
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-combinat.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-combinat demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-combinat.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

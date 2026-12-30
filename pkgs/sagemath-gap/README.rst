@@ -340,3 +340,12 @@ Collections
 
 ``pip install "passagemath-gap[full]"``
  installs the full set of GAP packages shipped by the GAP distribution and their dependencies
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

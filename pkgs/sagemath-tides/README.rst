@@ -89,3 +89,12 @@ What is included
 
 - `Interface to TIDES <https://passagemath.org/docs/latest/html/en/reference/interfaces/sage/interfaces/tides.html#module-sage.interfaces.tides>`__
 - this interface is the backend for `sage.calculus.desolvers.desolve_mintides <https://passagemath.org/docs/latest/html/en/reference/calculus/sage/calculus/desolvers.html#sage.calculus.desolvers.desolve_mintides>`__ and `sage.calculus.desolvers.desolve_tides_mpfr <https://passagemath.org/docs/latest/html/en/reference/calculus/sage/calculus/desolvers.html#sage.calculus.desolvers.desolve_tides_mpfr>`__
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

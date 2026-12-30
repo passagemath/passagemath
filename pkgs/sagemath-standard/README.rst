@@ -76,3 +76,12 @@ About this pip-installable distribution package
 
 This pip-installable distribution ``passagemath-standard`` is a metapackage
 that provides all standard components of the Sage library.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

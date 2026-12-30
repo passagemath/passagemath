@@ -118,3 +118,12 @@ Using the ``sage.libs.primesieve`` interface::
     [2, 3, 5, 7, 11, 13, 17, 19]
     sage: prime_range(10, 30)
     [11, 13, 17, 19, 23, 29]
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-primesieve-primecount.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-primesieve-primecount demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-primesieve-primecount.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

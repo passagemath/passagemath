@@ -139,3 +139,12 @@ Use with sage.geometry.polyhedron::
 
     In [3]: P.volume(measure='induced_lattice', engine='latte')
     Out[3]: 3
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

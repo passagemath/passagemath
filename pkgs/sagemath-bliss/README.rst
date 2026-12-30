@@ -84,3 +84,12 @@ What is included
 ----------------
 
 * see https://github.com/passagemath/passagemath/blob/main/pkgs/sagemath-bliss/MANIFEST.in
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-bliss.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-bliss demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-bliss.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.
