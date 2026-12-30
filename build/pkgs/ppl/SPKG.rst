@@ -28,7 +28,7 @@ Benchmarks are included in this paper: https://arxiv.org/abs/cs/0612085
 License
 -------
 
-GPL v3+
+GNU Affero General Public License, version 3 only
 
 
 Upstream Contact
