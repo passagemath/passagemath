@@ -291,6 +291,237 @@ def _jupyterlite_preamble_for_docname(docname):
     return JUPYTERLITE_TRACEBACK_PATCH + JUPYTERLITE_PREAMBLE
 
 
+_passagemath_distributions_by_spkg_cache = None
+
+
+def _passagemath_distributions_by_spkg():
+    r"""
+    Return a dictionary mapping SPKG names to the ``sagemath-*`` distributions
+    that ship modules for them, from ``pkgs/*/setup.py``.
+    """
+    global _passagemath_distributions_by_spkg_cache
+    if _passagemath_distributions_by_spkg_cache is not None:
+        return _passagemath_distributions_by_spkg_cache
+    distributions_by_spkg = {}
+    from sage.env import SAGE_ROOT
+    pkgs = os.path.join(SAGE_ROOT, 'pkgs') if SAGE_ROOT else ''
+    if os.path.isdir(pkgs):
+        for distribution in sorted(os.listdir(pkgs)):
+            if not distribution.startswith('sagemath-'):
+                continue
+            setup_py = os.path.join(pkgs, distribution, 'setup.py')
+            try:
+                with open(setup_py, encoding='utf-8', errors='replace') as f:
+                    text = f.read()
+            except OSError:
+                continue
+            match = re.search(r'\bspkgs\s*=\s*\[([^\]]*)\]', text,
+                              re.DOTALL)
+            if not match:
+                continue
+            for spkg in re.findall(r"['\"]([^'\"]+)['\"]",
+                                   match.group(1)):
+                distributions_by_spkg.setdefault(spkg, []).append(
+                    distribution)
+    _passagemath_distributions_by_spkg_cache = distributions_by_spkg
+    return distributions_by_spkg
+
+
+def _conda_package_for_spkg(spkg):
+    r"""
+    Return the conda package name providing the SPKG ``spkg``.
+
+    ``sagemath_*`` SPKGs correspond to ``passagemath-*`` distributions, and
+    ``pypi/passagemath-*`` SPKGs to the distribution of the same name.
+    Other SPKGs are mapped to a ``passagemath-*`` distribution if one ships
+    their modules, and otherwise to the name of the conda package.
+    """
+    if spkg.startswith('pypi/'):
+        return spkg[len('pypi/'):].replace('_', '-')
+    if spkg.startswith('sagemath_'):
+        return 'passagemath-' + spkg[len('sagemath_'):].replace('_', '-')
+    if spkg == 'gap_packages':
+        spkg = 'gap'
+    from sage.env import SAGE_ROOT
+    pkgs = os.path.join(SAGE_ROOT, 'pkgs') if SAGE_ROOT else ''
+    if os.path.isdir(pkgs):
+        distribution = 'sagemath-' + spkg.replace('_', '-')
+        if os.path.isdir(os.path.join(pkgs, distribution)):
+            return 'passagemath-' + distribution[len('sagemath-'):]
+        candidates = _passagemath_distributions_by_spkg().get(spkg)
+        if candidates and len(candidates) == 1:
+            distribution = candidates[0]
+            return 'passagemath-' + distribution[len('sagemath-'):]
+    if spkg.endswith('_py'):
+        return 'python-' + spkg[:-len('_py')].replace('_', '-')
+    if spkg.endswith('_python'):
+        return spkg[:-len('_python')].replace('_', '-') + '-python'
+    return spkg.replace('_', '-')
+
+
+def _conda_package_for_known_spkg(spkg):
+    r"""
+    Return the conda package name if ``spkg`` is a known SPKG, else ``None``.
+    """
+    from sage.env import SAGE_ROOT
+    if SAGE_ROOT and os.path.isdir(os.path.join(SAGE_ROOT, 'build', 'pkgs',
+                                                spkg)):
+        return _conda_package_for_spkg(spkg)
+    return None
+
+
+_passagemath_module_package_cache = {}
+
+
+def _passagemath_package_for_module(module_name):
+    r"""
+    Return the ``passagemath-*`` conda package of the module ``module_name``,
+    from the ``# sage_setup: distribution = ...`` directive in its source.
+    """
+    try:
+        return _passagemath_module_package_cache[module_name]
+    except KeyError:
+        pass
+    package = None
+    if module_name.startswith('sage.'):
+        base = os.path.join(SAGE_SRC, *module_name.split('.'))
+        for filename in (base + '.py',
+                         base + '.pyx',
+                         base + '.pxd',
+                         os.path.join(base, '__init__.py'),
+                         os.path.join(base, '__init__.pyx')):
+            try:
+                with open(filename, encoding='utf-8', errors='replace') as f:
+                    head = f.read(4096)
+            except OSError:
+                continue
+            match = re.search(
+                r'^#\s*sage_setup:\s*distribution\s*=\s*([A-Za-z0-9_-]+)',
+                head, re.MULTILINE)
+            if match:
+                distribution = match.group(1)
+                if distribution.startswith('sagemath-'):
+                    package = 'passagemath-' + distribution[len('sagemath-'):]
+                break
+    _passagemath_module_package_cache[module_name] = package
+    return package
+
+
+_jupyterlite_features_by_name_cache = None
+
+
+def _jupyterlite_feature_by_name(name):
+    r"""
+    Return the feature with the given doctest tag name, or ``None``.
+    """
+    global _jupyterlite_features_by_name_cache
+    if _jupyterlite_features_by_name_cache is None:
+        from sage.features.all import all_features
+        features = {}
+        for feature in all_features():
+            features.setdefault(feature.name, feature)
+            for joined in feature.joined_features():
+                features.setdefault(joined.name, joined)
+        _jupyterlite_features_by_name_cache = features
+    return _jupyterlite_features_by_name_cache.get(name)
+
+
+def _conda_packages_for_feature(feature):
+    r"""
+    Return the set of conda packages providing ``feature``.
+
+    If the feature declares an SPKG, its package is used; otherwise the
+    distributions of the feature's modules are collected, including those of
+    the features it is joined from.
+    """
+    packages = set()
+    if feature.spkg:
+        package = _conda_package_for_spkg(feature.spkg)
+        if package:
+            packages.add(package)
+        return packages
+    package = _passagemath_package_for_module(feature.name)
+    if package:
+        packages.add(package)
+    if not packages:
+        package = _conda_package_for_known_spkg(feature.name)
+        if package:
+            packages.add(package)
+    for joined in feature.joined_features():
+        if joined.spkg:
+            package = _conda_package_for_spkg(joined.spkg)
+        else:
+            package = _passagemath_package_for_module(joined.name)
+        if package:
+            packages.add(package)
+    return packages
+
+
+_jupyterlite_tag_packages_cache = {}
+
+
+def _conda_packages_for_tag(tag):
+    r"""
+    Return the set of conda packages needed for a ``# needs`` or
+    ``# optional`` doctest tag.
+    """
+    try:
+        return _jupyterlite_tag_packages_cache[tag]
+    except KeyError:
+        pass
+    packages = set()
+    feature = _jupyterlite_feature_by_name(tag)
+    if feature is not None:
+        packages.update(_conda_packages_for_feature(feature))
+    else:
+        package = (_passagemath_package_for_module(tag)
+                   or _conda_package_for_known_spkg(tag))
+        if package:
+            packages.add(package)
+    packages = frozenset(packages)
+    _jupyterlite_tag_packages_cache[tag] = packages
+    return packages
+
+
+_sage_source_file_cache = {}
+
+
+def _sage_source_file_for_docname(docname):
+    r"""
+    Return the source file of the documented Sage module, or ``None``.
+    """
+    try:
+        return _sage_source_file_cache[docname]
+    except KeyError:
+        pass
+    filename = None
+    module = docname.replace('/', '.')
+    if module.startswith('reference.'):
+        module = module[len('reference.'):]
+    if module.startswith('sage.'):
+        base = os.path.join(SAGE_SRC, *module.split('.'))
+        for candidate in (base + '.py',
+                          base + '.pyx',
+                          base + '.pxd',
+                          os.path.join(base, '__init__.py'),
+                          os.path.join(base, '__init__.pyx')):
+            if os.path.exists(candidate):
+                filename = candidate
+                break
+    _sage_source_file_cache[docname] = filename
+    return filename
+
+
+def _conda_packages_for_tags(tags):
+    r"""
+    Return the set of conda packages needed for the doctest ``tags``.
+    """
+    packages = set()
+    for tag in tags:
+        packages.update(_conda_packages_for_tag(tag))
+    return packages
+
+
 # This code is executed before each ".. PLOT::" directive in the Sphinx
 # documentation. It defines a 'sphinx_plot' function that displays a Sage object
 # through matplotlib, so that it will be displayed in the HTML doc
@@ -1185,9 +1416,28 @@ class SagecodeTransform(SphinxTransform):
             if module.startswith('reference.'):
                 module = module[len('reference.'):]
             is_module_page = module.startswith('sage.')
+            jupyterlite_conda_base = set()
             if jupyterlite_enabled:
+                from sage.doctest.parsing import parse_file_optional_tags
+                from sage.doctest.parsing import parse_optional_tags
                 from sage.repl.preparse import preparse
                 from sphinx import addnodes
+                if passagemath_top_level is not None:
+                    jupyterlite_conda_base.add(
+                        passagemath_top_level.replace('_', '-'))
+                if is_module_page:
+                    filename = _sage_source_file_for_docname(self.env.docname)
+                    if filename is not None:
+                        try:
+                            from itertools import islice
+                            with open(filename, encoding='utf-8',
+                                      errors='replace') as f:
+                                file_tags = parse_file_optional_tags(
+                                    enumerate(islice(f, 11)))
+                        except OSError:
+                            file_tags = {}
+                        jupyterlite_conda_base.update(
+                            _conda_packages_for_tags(file_tags))
                 next_group_id = 0
                 for node in self.document.findall(nodes.literal_block):
                     if node.get('language') is None and node.astext().startswith('sage:'):
@@ -1232,9 +1482,19 @@ class SagecodeTransform(SphinxTransform):
                             key = ('block', id(node))
                         group = jupyterlite_groups.get(key)
                         if group is None:
-                            group = {'id': next_group_id, 'blocks': []}
+                            group = {'id': next_group_id, 'blocks': [],
+                                     'packages': set(jupyterlite_conda_base)}
                             next_group_id += 1
                             jupyterlite_groups[key] = group
+                        block_packages = set(jupyterlite_conda_base)
+                        for line in node.rawsource.splitlines():
+                            newline = line.lstrip()
+                            if (newline.startswith('sage: ')
+                                    or newline.startswith('....: ')):
+                                block_packages.update(
+                                    _conda_packages_for_tags(
+                                        parse_optional_tags(line)))
+                        group['packages'].update(block_packages)
                         block_index = len(group['blocks'])
                         group['blocks'].append(cells)
                         jupyterlite_node_groups[id(node)] = (group, block_index)
@@ -1355,7 +1615,6 @@ class SagecodeTransform(SphinxTransform):
                                     prefix=JUPYTERLITE_URL,
                                     width="100%",
                                     height="100%",
-                                    content=jupyterlite_preamble.splitlines(),
                                     lite_options={
                                         'kernel': JUPYTERLITE_KERNEL,
                                         'execute': '1',
@@ -1367,7 +1626,18 @@ class SagecodeTransform(SphinxTransform):
                                     },
                                 )
                                 shared_iframe["group"] = str(group_id)
-                                cell_count = 1  # the preamble cell
+                                cell_count = 0
+                                if group['packages']:
+                                    shared_iframe["iframe_src"] += (
+                                        "&code=" + quote(
+                                            "%conda install "
+                                            + " ".join(sorted(
+                                                group['packages']))))
+                                    cell_count += 1
+                                shared_iframe["iframe_src"] += (
+                                    "&code="
+                                    + quote(jupyterlite_preamble.rstrip("\n")))
+                                cell_count += 1  # the import preamble cell
                                 block_starts = []
                                 for block_number, block_cells in enumerate(blocks):
                                     if block_number > 0:
