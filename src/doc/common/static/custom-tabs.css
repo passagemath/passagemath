@@ -67,6 +67,28 @@ p.with-sage-tab.with-sage-tab-short + .tab-set > label {
     height: 600px;
 }
 
+.jupyterlite-tab-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.25rem;
+}
+
+.jupyterlite-open-lab-button {
+    font: inherit;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    padding: 0.15em 0.6em;
+    border: 1px solid var(--color-background-border, #d8d8d8);
+    border-radius: 4px;
+    background: var(--color-background-secondary, #f3f3f3);
+    color: var(--color-foreground-primary, #333333);
+    cursor: pointer;
+}
+
+.jupyterlite-open-lab-button:hover {
+    background: var(--color-background-hover, #e8e8e8);
+}
+
 .jupyterlite-shared-iframe-container {
     display: none;
 }

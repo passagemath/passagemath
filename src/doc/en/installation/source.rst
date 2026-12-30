@@ -1002,7 +1002,9 @@ Environment variables controlling the documentation build
   REPL tabs of the live documentation, which run the code examples in the
   browser using WebAssembly builds of passagemath.  The example blocks of a
   documented function (or other documented object) share one JupyterLite
-  kernel.  The default is the `passagemath JupyterLite demo
+  kernel.  A button in each "JupyterLite" tab opens the example as a new
+  notebook in the JupyterLab application of the deployment.  The default is
+  the `passagemath JupyterLite demo
   <https://passagemath.org/passagemath-jupyterlite-demo/>`_.  Set this to the
   empty string to disable the JupyterLite tabs.
 

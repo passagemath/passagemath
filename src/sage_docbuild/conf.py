@@ -15,6 +15,7 @@ behavior.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+import base64
 import importlib
 import importlib.util
 import os
@@ -107,9 +108,13 @@ if _RepliteIframe is not None:
         block of the clicked tab.
         """
         def html(self):
+            preamble = self.get("notebook_preamble", "")
+            encoded_preamble = base64.b64encode(
+                preamble.encode("utf-8")).decode("ascii")
             return (f'<div class="jupyterlite-shared-iframe-container"'
                     f' data-jupyterlite-group="{self["group"]}"'
-                    f' data-jupyterlite-cell-count="{self["cell_count"]}">'
+                    f' data-jupyterlite-cell-count="{self["cell_count"]}"'
+                    f' data-jupyterlite-notebook-preamble="{encoded_preamble}">'
                     + super().html() + '</div>')
 else:
     _RepliteIframeLazy = None
@@ -275,7 +280,7 @@ def _passagemath_top_level_for_docname(docname):
     return top_level
 
 
-def _jupyterlite_preamble_for_docname(docname):
+def _jupyterlite_import_for_docname(docname):
     r"""
     Return the Python import preamble for the JupyterLite tabs of ``docname``.
 
@@ -286,9 +291,15 @@ def _jupyterlite_preamble_for_docname(docname):
     """
     top_level = _passagemath_top_level_for_docname(docname)
     if top_level is not None:
-        return (JUPYTERLITE_TRACEBACK_PATCH
-                + f"from {top_level} import *\n")
-    return JUPYTERLITE_TRACEBACK_PATCH + JUPYTERLITE_PREAMBLE
+        return f"from {top_level} import *\n"
+    return JUPYTERLITE_PREAMBLE
+
+
+def _jupyterlite_preamble_for_docname(docname):
+    r"""
+    Return the Python preamble for the JupyterLite REPL tabs of ``docname``.
+    """
+    return JUPYTERLITE_TRACEBACK_PATCH + _jupyterlite_import_for_docname(docname)
 
 
 # This code is executed before each ".. PLOT::" directive in the Sphinx
@@ -1179,6 +1190,10 @@ class SagecodeTransform(SphinxTransform):
                 _jupyterlite_preamble_for_docname(self.env.docname)
                 if jupyterlite_enabled
                 else JUPYTERLITE_TRACEBACK_PATCH + JUPYTERLITE_PREAMBLE)
+            jupyterlite_notebook_preamble = (
+                _jupyterlite_import_for_docname(self.env.docname)
+                if jupyterlite_enabled
+                else "")
             jupyterlite_groups = {}
             jupyterlite_node_groups = {}
             module = self.env.docname.replace('/', '.')
@@ -1367,6 +1382,8 @@ class SagecodeTransform(SphinxTransform):
                                     },
                                 )
                                 shared_iframe["group"] = str(group_id)
+                                shared_iframe["notebook_preamble"] = (
+                                    jupyterlite_notebook_preamble)
                                 cell_count = 1  # the preamble cell
                                 block_starts = []
                                 for block_number, block_cells in enumerate(blocks):
@@ -1391,6 +1408,12 @@ class SagecodeTransform(SphinxTransform):
                             block_start = group['block_starts'][block_index]
                             content += nodes.raw(
                                 "",
+                                f'<div class="jupyterlite-tab-toolbar">'
+                                f'<button type="button"'
+                                f' class="jupyterlite-open-lab-button"'
+                                f' title="Open this example in the'
+                                f' JupyterLite lab as a new notebook">'
+                                f'Open in Lab</button></div>'
                                 f'<div class="jupyterlite-iframe-placeholder"'
                                 f' data-jupyterlite-group="{group_id}"'
                                 f' data-jupyterlite-block-start="{block_start}">'
