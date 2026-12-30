@@ -50,7 +50,7 @@ On Mastodon / in the Fediverse, follow [@passagemath.org@bsky.brid.gy](https://m
 
 Join [passagemath.discourse.group](https://passagemath.discourse.group/) for help and discussions.
 
-As of 2026-02-07, the [passagemath GitHub organization](https://github.com/passagemath) had 145 members.
+As of 2026-12-30, the [passagemath GitHub organization](https://github.com/passagemath) had 200 members.
 
 [People all around the globe](https://www.sagemath.org/development-map.html) have contributed to the
 development of SageMath since 2005, and hence of passagemath.
@@ -309,11 +309,14 @@ sage: from passagemath_cmr import *
 
 WebAssembly builds of the modularized packages marked above as ‹Wasm›,
 using the Emscripten toolchain, are available in the prefix.dev
-[emscripten-forge-4x channel](https://prefix.dev/channels/emscripten-forge-4x).
+[emscripten-forge/4x](https://prefix.dev/channels/@emscripten-forge/4x) and
+[6x](https://prefix.dev/channels/@emscripten-forge/6x) channels.
 
 They can be used with [JupyterLite](https://github.com/jupyterlite/jupyterlite)
 in a web browser for serverless operation, as illustrated by the
-[passagemath JupyterLite demo website](http://passagemath.org/passagemath-jupyterlite-demo/).
+[passagemath JupyterLite demo website](http://passagemath.org/passagemath-jupyterlite-demo/)
+and the JupyterLite tabs on all code examples in the
+[online documentation](https://passagemath.org/docs/latest/html/en/index.html).
 
 [![lite-badge](https://jupyterlite.rtfd.io/en/latest/_static/badge.svg)](http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-combinat.ipynb)
 
