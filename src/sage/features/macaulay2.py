@@ -43,5 +43,6 @@ class Macaulay2(Executable):
 def all_features():
     return [JoinFeature("macaulay2",
                         (Macaulay2(),
+                         PythonModule('sage.libs.macaulay2'),
                          PythonModule('sage.interfaces.macaulay2')),
                         spkg='sagemath_macaulay2')]

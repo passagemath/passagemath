@@ -756,6 +756,34 @@ class sage__libs__mathilda(JoinFeature):
                              spkg='sagemath_mathilda', type='optional')
 
 
+class sage__libs__macaulay2(JoinFeature):
+    r"""
+    A :class:`sage.features.Feature` describing the presence of Cython modules
+    depending on Macaulay2.
+
+    In addition to the modularization purposes that this tag serves,
+    it also provides attribution to the upstream project.
+
+    TESTS::
+
+        sage: from sage.features.sagemath import sage__libs__macaulay2
+        sage: sage__libs__macaulay2().is_present()                                           # needs sage.libs.macaulay2
+        FeatureTestResult('sage.libs.macaulay2', True)
+    """
+    def __init__(self):
+        r"""
+        TESTS::
+
+            sage: from sage.features.sagemath import sage__libs__macaulay2
+            sage: isinstance(sage__libs__macaulay2(), sage__libs__macaulay2)
+            True
+        """
+        JoinFeature.__init__(self, 'sage.libs.macaulay2',
+                             [PythonModule('sage.libs.macaulay2'),
+                              PythonModule('sage.interfaces.macaulay2')],
+                             spkg='sagemath_macaulay2', type='optional')
+
+
 class sage__libs__ntl(JoinFeature):
     r"""
     A :class:`sage.features.Feature` describing the presence of :mod:`sage.libs.ntl`
@@ -1484,6 +1512,7 @@ def all_features():
             sage__libs__iml(),
             sage__libs__linbox(),
             sage__libs__m4ri(),
+            sage__libs__macaulay2(),
             sage__libs__mathilda(),
             sage__libs__maxima(),
             sage__libs__ntl(),
