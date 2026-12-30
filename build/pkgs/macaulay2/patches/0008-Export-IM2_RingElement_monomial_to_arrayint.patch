@@ -1,0 +1,40 @@
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Wed, 30 Dec 2026 18:00:00 +0000
+Subject: [PATCH] M2/Macaulay2/e/interface: Export IM2_RingElement_monomial_to_arrayint
+
+The Sage Cython interface needs the exponent vectors of the terms of a
+ring element (as returned by IM2_RingElement_list_form) to convert
+polynomials to Sage objects without parsing printed output.
+
+diff --git a/M2/Macaulay2/e/interface/ringelement.cpp b/M2/Macaulay2/e/interface/ringelement.cpp
+index 9d1bf034e..bae6ffd83 100644
+--- a/M2/Macaulay2/e/interface/ringelement.cpp
++++ b/M2/Macaulay2/e/interface/ringelement.cpp
+@@ -633,6 +633,12 @@ int IM2_RingElement_n_terms(
+   return a->n_terms(nvars);
+ }
+ 
++M2_arrayint IM2_RingElement_monomial_to_arrayint(
++    const EngineMonomial *m)
++{
++  return m->to_arrayint();
++}
++
+ engine_RawArrayPairOrNull IM2_RingElement_list_form(
+     const Ring *coeffRing, /* ring of the result coefficients */
+     const RingElement *f)
+diff --git a/M2/Macaulay2/e/interface/ringelement.h b/M2/Macaulay2/e/interface/ringelement.h
+index 0af133af5..b4b6e9744 100644
+--- a/M2/Macaulay2/e/interface/ringelement.h
++++ b/M2/Macaulay2/e/interface/ringelement.h
+@@ -333,6 +333,10 @@ engine_RawArrayPairOrNull IM2_RingElement_list_form(
+     const Ring *coeffRing, /* ring of the result coefficients */
+     const RingElement *f); /* drg: connected rawPairs */
+ 
++M2_arrayint IM2_RingElement_monomial_to_arrayint(
++    const EngineMonomial *m);
++/* The exponent representation [2n+1, v1, e1, ..., vn, en] of a monomial. */
++
+ engine_RawRingElementArrayOrNull rawConvolve(engine_RawRingElementArray H,
+                                              int convolve_type);
+ /* assumes: H[0]..H[n] are in a ring.
