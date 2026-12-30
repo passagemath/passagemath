@@ -141,3 +141,12 @@ The last example again, using the Sage REPL::
 
     sage: (x+5)^(1/3)           # the Sage preparser translates this to (x+5)**QQ('1/3')
     (x+5)^(1/3)
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

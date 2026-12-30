@@ -76,3 +76,12 @@ About this pip-installable distribution package
 
 This pip-installable distribution ``passagemath-macaulay2-doc`` is a
 distribution of documentation for use with ``passagemath-macaulay2``.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

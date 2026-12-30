@@ -165,3 +165,12 @@ See https://pari.math.u-bordeaux.fr/packages.html for detailed descriptions.
 ``pip install "passagemath-pari[seadata-big]"``
 
 ``pip install "passagemath-pari[seadata-small]"``
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

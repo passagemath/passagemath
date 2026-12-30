@@ -104,3 +104,12 @@ Examples
      (0.3535533905932738, -0.12500000000000003, 0.0),
      (0.7071067811865476, -0.5000000000000001, 0.0),
      (1.0, -1.0, 0.0)]
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-sirocco.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-sirocco demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-sirocco.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

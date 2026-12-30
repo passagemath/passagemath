@@ -78,3 +78,12 @@ This pip-installable distribution ``passagemath-database-stein-watkins`` is a
 distribution of data for use with ``passagemath-schemes``.
 
 Because the database is huge, there is no wheel provided on PyPI.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

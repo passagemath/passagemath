@@ -101,3 +101,12 @@ Examples
 
     In [3]: g.is_planar()
     Out[3]: False
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-planarity.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-planarity demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-planarity.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

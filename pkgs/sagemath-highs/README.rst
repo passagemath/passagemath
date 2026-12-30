@@ -81,3 +81,12 @@ It can be installed as an extra of the distribution
 `sagemath-polyhedra <https://pypi.org/project/sagemath-polyhedra>`_::
 
   $ pip install "passagemath-polyhedra[highs]"
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-highs.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-highs demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-highs.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.
