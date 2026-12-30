@@ -1,0 +1,27 @@
+From fce6353f90fb49a2c3d80f4ed783cde0805d89be Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Mon, 18 May 2026 10:36:19 -0700
+Subject: [PATCH] M2/Macaulay2/e/CMakeLists.txt: Build as LIBRARY, not ARCHIVE
+
+---
+ M2/Macaulay2/e/CMakeLists.txt | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/M2/Macaulay2/e/CMakeLists.txt b/M2/Macaulay2/e/CMakeLists.txt
+index 20b2d81f6..455e69b83 100644
+--- a/M2/Macaulay2/e/CMakeLists.txt
++++ b/M2/Macaulay2/e/CMakeLists.txt
+@@ -419,9 +419,8 @@ target_compile_options(M2-engine PRIVATE
+ ###############################################################################
+ ## Export the target
+ 
+-# TODO: change ARCHIVE to LIBRARY once M2-engine can be used independently
+ install(TARGETS M2-engine mathicgb mathic memtailor EXPORT Macaulay2
+-  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}/Macaulay2/lib
++  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   COMPONENT devel EXCLUDE_FROM_ALL
+   PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Macaulay2
+   COMPONENT devel EXCLUDE_FROM_ALL)
+-- 
+2.53.0
+

@@ -1,0 +1,25 @@
+From 363fad2470e5a8d8c8c6a4cdfe5ca955b9c02c99 Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Mon, 18 May 2026 16:43:23 -0700
+Subject: [PATCH] Macaulay2/e/CMakeLists.txt: Link in M2-supervisor
+
+---
+ M2/Macaulay2/e/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/M2/Macaulay2/e/CMakeLists.txt b/M2/Macaulay2/e/CMakeLists.txt
+index 455e69b83..8e5ed6d06 100644
+--- a/M2/Macaulay2/e/CMakeLists.txt
++++ b/M2/Macaulay2/e/CMakeLists.txt
+@@ -371,7 +371,7 @@ target_include_directories(M2-engine PUBLIC
+   $<INSTALL_INTERFACE:include/Macaulay2>)
+ 
+ # TODO: make engine independent of interpreter headers
+-target_link_libraries(M2-engine PUBLIC memtailor mathic mathicgb)
++target_link_libraries(M2-engine PUBLIC memtailor mathic mathicgb M2-supervisor)
+ 
+ if(EIGEN3_FOUND)
+   target_link_libraries(M2-engine PUBLIC Eigen3::Eigen)
+-- 
+2.53.0
+

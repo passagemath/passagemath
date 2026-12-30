@@ -1,0 +1,44 @@
+From 05ca4b0694bc1839db5d0cdf076fc8256b0c57ac Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Wed, 30 Dec 2026 17:27:33 +0000
+Subject: [PATCH] M2/Macaulay2/system: Define thread_prepare_list in
+ M2-supervisor
+
+M2-supervisor initializes and manages the list of thread initialization
+hooks, so it is the natural owner of its head pointer.  Previously the
+symbol was defined by the engine (Macaulay2/e/interface/m2-types.cpp),
+which meant that libM2-supervisor could not be linked as a shared library
+with all symbols resolved.
+---
+ M2/Macaulay2/e/interface/m2-types.cpp | 2 --
+ M2/Macaulay2/system/supervisor.cpp    | 1 +
+ 2 files changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/M2/Macaulay2/e/interface/m2-types.cpp b/M2/Macaulay2/e/interface/m2-types.cpp
+index 43a2223c7..5017537b0 100644
+--- a/M2/Macaulay2/e/interface/m2-types.cpp
++++ b/M2/Macaulay2/e/interface/m2-types.cpp
+@@ -52,8 +52,6 @@ int M2_numTBBThreads = 0;
+ int M2_gbTrace = 0;
+ int M2_numericalAlgebraicGeometryTrace = 0;
+ 
+-struct FUNCTION_CELL *thread_prepare_list;
+-
+ /*
+  Local Variables:
+  indent-tabs-mode: nil
+diff --git a/M2/Macaulay2/system/supervisor.cpp b/M2/Macaulay2/system/supervisor.cpp
+index 04e2e7dd0..7aab79f23 100644
+--- a/M2/Macaulay2/system/supervisor.cpp
++++ b/M2/Macaulay2/system/supervisor.cpp
+@@ -69,6 +69,7 @@ extern "C" {
+ 
+   THREADLOCALDECL(struct atomic_field, interrupts_interruptedFlag);
+   THREADLOCALDECL(struct atomic_field, interrupts_exceptionFlag);
++  struct FUNCTION_CELL *thread_prepare_list = NULL;
+   struct ThreadSupervisor* threadSupervisor = 0 ;
+   void initializeThreadSupervisor()
+   {
+-- 
+2.53.0
+
