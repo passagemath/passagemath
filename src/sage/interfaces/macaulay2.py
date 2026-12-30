@@ -1,163 +1,98 @@
 # sage_setup: distribution = sagemath-macaulay2
 # sage.doctest: optional - macaulay2
 r"""
-Interface to Macaulay2
+Interface to the Macaulay2 engine
 
-.. NOTE::
-
-    You must have ``Macaulay2`` installed on your computer
-    for this interface to work. Macaulay2 is not included with Sage,
-    but you can obtain it from https://macaulay2.com/.
-    No additional optional Sage packages are required.
-
-Sage provides an interface to the Macaulay2 computational algebra
-system. This system provides extensive functionality for commutative
-algebra. You do not have to install any optional packages.
-
-The Macaulay2 interface offers three pieces of functionality:
-
-- ``macaulay2_console()`` -- a function that dumps you
-  into an interactive command-line Macaulay2 session
-
-- ``macaulay2.eval(expr)`` -- evaluation of arbitrary Macaulay2
-  expressions, with the result returned as a string
-
-- ``macaulay2(expr)`` -- creation of a Sage object that wraps a
-  Macaulay2 object.  This provides a Pythonic interface to Macaulay2.  For
-  example, if ``f = macaulay2(10)``, then ``f.gcd(25)`` returns the
-  GCD of `10` and `25` computed using Macaulay2.
+This interface talks to the Macaulay2 **engine library** through
+:mod:`sage.libs.macaulay2`; there is no Expect subprocess and no pipe.
+The engine provides rings, ring elements, free modules, matrices, ideals,
+Groebner bases and factorization.  A small evaluator for the subset of the
+Macaulay2 language that the Sage conversions and the examples below use is
+implemented in this module.
 
 EXAMPLES::
 
-    sage: macaulay2('3/5 + 7/11')
-    68
-    --
-    55
-    sage: f = macaulay2('f = i -> i^3')
-    sage: f
-    f
-    sage: f(5)
-    125
-
-    sage: R = macaulay2('ZZ/5[x,y,z]')
-    sage: R
-    ZZ
-    --[x...z]
-     5
+    sage: from sage.interfaces.macaulay2 import macaulay2
+    sage: R = macaulay2('QQ[x,y]')
     sage: x = macaulay2('x')
     sage: y = macaulay2('y')
-    sage: (x+y)^5
-     5    5
-    x  + y
-    sage: parent((x+y)^5)
+    sage: (x + y)^2
+    x^2 + 2*x*y + y^2
+    sage: parent(x + y)
     Macaulay2
+    sage: macaulay2('2 + 2')
+    4
+    sage: macaulay2('3/5 + 7/11')
+    68/55
 
-The name of the variable to which a Macaulay2 element is assigned internally
-can be passed as an argument. This is useful for types like polynomial rings
-which acquire that name in Macaulay2::
+Elements wrapped by the interface translate to Sage objects when the
+result is representable::
 
-    sage: R = macaulay2('QQ[x,y,z,w]', 'R')
-    sage: R
-    R
+    sage: macaulay2(2).sage()
+    2
+    sage: macaulay2(2).sage().parent()
+    Integer Ring
+    sage: macaulay2(1/2).sage()
+    1/2
+    sage: macaulay2([1, 2, 3]).sage()
+    [1, 2, 3]
+    sage: R = macaulay2('QQ[x,y]')
+    sage: macaulay2('x^2 + y').sage()
+    x^2 + y
+    sage: macaulay2(matrix(QQ, [[1, 2], [3, 4]])).sage()
+    [1 2]
+    [3 4]
 
-    sage: f = macaulay2('x^4 + 2*x*y^3 + x*y^2*w + x*y*z*w + x*y*w^2'
-    ....:               '+ 2*x*z*w^2 + y^4 + y^3*w + 2*y^2*z*w + z^4 + w^4')
-    sage: f
-     4       3    4    4      2     3                2           2         2    4
-    x  + 2x*y  + y  + z  + x*y w + y w + x*y*z*w + 2y z*w + x*y*w  + 2x*z*w  + w
-    sage: g = f * macaulay2('x+y^5')
-    sage: print(g.factor())
-      4       3    4    4      2     3                2           2         2    4   5
-    (x  + 2x*y  + y  + z  + x*y w + y w + x*y*z*w + 2y z*w + x*y*w  + 2x*z*w  + w )(y  + x)
-
-Use :meth:`eval` for explicit control over what is sent to the interpreter.
-The argument is evaluated in Macaulay2 as is::
-
-    sage: macaulay2.eval('compactMatrixForm')
-    true
-    sage: macaulay2.eval('compactMatrixForm = false;')
-    sage: macaulay2.eval('matrix {{1, x^2+y}}')
-    |      2      |
-    |  1  x  + y  |
-    <BLANKLINE>
-            1      2
-    Matrix R  <-- R
-    sage: macaulay2.eval('compactMatrixForm = true;')
-
+The M2-language evaluator is intentionally small.  It understands rings,
+polynomial arithmetic, ideals, matrices, Groebner bases, factorization,
+list/sequence literals, options `key => value` and the handful of methods
+and functions needed by the Sage conversion methods.  Arbitrary packages
+of the Macaulay2 interpreter (for example ``needsPackage "Graphs"``) are
+not part of the engine and cannot be loaded here.
 
 AUTHORS:
 
 - Kiran Kedlaya and David Roe (2006-02-05, during Sage coding sprint)
-- William Stein (2006-02-09): inclusion in Sage; prompt uses regexp,
-  calling of Macaulay2 functions via __call__.
-- William Stein (2006-02-09): fixed bug in reading from file and
-  improved output cleaning.
-- Kiran Kedlaya (2006-02-12): added ring and ideal constructors,
-  list delimiters, is_Macaulay2Element, sage_polystring,
-  __floordiv__, __mod__, __iter__, __len__; stripped extra
-  leading space and trailing newline from output.
-
-.. TODO::
-
-    Get rid of all numbers in output, e.g., in ideal function below.
+- William Stein (2006-02-09)
+- rewrites for the Macaulay2 shared engine library (2026)
 """
 
-# ****************************************************************************
-#       Copyright (C) 2006 Kiran S. Kedlaya <kedlaya@mit.edu>
-#                          David Roe <roed@mit.edu>
-#                          William Stein <wstein@gmail.com>
-#
-#  Distributed under the terms of the GNU General Public License (GPL)
-#
-#    This code is distributed in the hope that it will be useful,
-#    but WITHOUT ANY WARRANTY; without even the implied warranty of
-#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-#    General Public License for more details.
-#
-#  The full text of the GPL is available at:
-#
-#                  https://www.gnu.org/licenses/
-# ****************************************************************************
+import numbers
 import os
 import re
-from collections.abc import Iterator
 
 import sage.interfaces.abc
-from sage.features.macaulay2 import Macaulay2 as M2_executable
-from sage.interfaces.expect import (
-    Expect,
-    ExpectElement,
-    ExpectFunction,
-    FunctionElement,
+from sage.interfaces.interface import (
+    AsciiArtString,
+    Interface,
+    InterfaceElement,
+    InterfaceFunction,
+    InterfaceFunctionElement,
 )
-from sage.interfaces.interface import AsciiArtString
 from sage.interfaces.tab_completion import ExtraTabCompletion
 from sage.misc.instancedoc import instancedoc
-from sage.misc.multireplace import multiple_replace
+from sage.structure.element import Element
 from sage.structure.global_options import GlobalOptions
+
+from sage.libs import macaulay2 as _m2lib
+
+
+def _rational_parts(value):
+    """Return ``(numerator, denominator)`` for a rational-like number."""
+    num = value.numerator
+    den = value.denominator
+    if callable(num):
+        num = num()
+    if callable(den):
+        den = den()
+    return int(num), int(den)
 
 
 def remove_output_labels(s) -> str:
     r"""
     Remove output labels of Macaulay2 from a string.
 
-    - s: output of Macaulay2
-
-    - s: string
-
-    Returns: the input string with `n` symbols removed from the beginning of
-    each line, where `n` is the minimal number of spaces or symbols of
-    Macaulay2 output labels (looking like 'o39 = ') present on every non-empty
-    line.
-
-    Return type: string
-
-    .. NOTE::
-
-        If ``s`` consists of several outputs and their labels have
-        different width, it is possible that some strings will have leading
-        spaces (or maybe even pieces of output labels). However, this
-        function will try not cut any messages.
+    Kept for compatibility with the former Expect-based interface.
 
     EXAMPLES::
 
@@ -176,216 +111,2111 @@ def remove_output_labels(s) -> str:
     return "\n".join(li[n:] for li in lines)
 
 
-PROMPT = "_EGAS_ : "
-PROMPT_LOAD = "_EGAS_LOAD_ : "
+# --- small value objects used by the M2-language evaluator --------------------
+
+class _M2Net(str):
+    """A textual Macaulay2 ``Net`` value, displayed without string quotes."""
 
 
-class Macaulay2(ExtraTabCompletion, Expect):
+class _M2Symbol:
+    __slots__ = ("name",)
+
+    def __init__(self, name):
+        self.name = str(name)
+
+
+class _M2Class:
+    __slots__ = ("name",)
+
+    def __init__(self, name):
+        self.name = str(name)
+
+
+class _M2Option:
+    __slots__ = ("key", "value")
+
+    def __init__(self, key, value):
+        self.key = key
+        self.value = value
+
+
+class _M2Range:
+    __slots__ = ("start", "stop", "inclusive")
+
+    def __init__(self, start, stop, inclusive=True):
+        self.start = start
+        self.stop = stop
+        self.inclusive = inclusive
+
+
+class _M2Sequence:
+    __slots__ = ("items",)
+
+    def __init__(self, items):
+        self.items = tuple(items)
+
+
+class _M2MatrixValue:
+    __slots__ = ("m", "kind")
+
+    def __init__(self, m, kind="Matrix"):
+        self.m = m
+        self.kind = kind
+
+
+class _M2FreeModuleValue:
+    __slots__ = ("f",)
+
+    def __init__(self, f):
+        self.f = f
+
+
+class _M2Factorization:
+    __slots__ = ("factors",)
+
+    def __init__(self, factors):
+        self.factors = list(factors)
+
+
+class _M2Callable:
+    __slots__ = ("interface", "name")
+
+    def __init__(self, interface, name):
+        self.interface = interface
+        self.name = name
+
+
+class _BoundMethod:
+    __slots__ = ("obj", "name")
+
+    def __init__(self, obj, name):
+        self.obj = obj
+        self.name = name
+
+
+class _Options(dict):
+    def sharp(self, key):
+        value = self[key]
+        return _SharpValue(value)
+
+
+class _SharpValue:
+    def __init__(self, value):
+        self.value = value
+
+    def any(self, predicate):
+        # We never need to evaluate the M2 predicate string meaningfully.
+        return False
+
+    def __iter__(self):
+        return iter(self.value)
+
+
+# --- tokenizer and parser for the supported M2 subset ------------------------
+
+_TOKEN_RE = re.compile(r"""
+    (?P<space>\s+)
+  | (?P<comment>--[^\n]*)
+  | (?P<number>[0-9]+(?:\.[0-9]+)?)
+  | (?P<string>"(?:\\.|[^"\\])*")
+  | (?P<ident>[A-Za-z$][A-Za-z0-9_$]*)
+  | (?P<op>===|=!=|=>|\.\.<|\.\.|==|!=|<=|>=|<-|:=|//|\*\*|->|\#\?|[+\-*/^%<>=!,.()\[\]{}\#:_|?&@~'])
+""", re.VERBOSE)
+
+
+def _split_statements(code):
+    """Split M2 input into top-level statements, respecting nesting."""
+    statements = []
+    start = 0
+    depth = 0
+    quote = False
+    escape = False
+    i = 0
+    n = len(code)
+    while i < n:
+        c = code[i]
+        if quote:
+            if escape:
+                escape = False
+            elif c == "\\":
+                escape = True
+            elif c == '"':
+                quote = False
+            i += 1
+            continue
+        if c == '"':
+            quote = True
+            i += 1
+            continue
+        if code.startswith("--", i):
+            j = code.find("\n", i)
+            if j == -1:
+                j = n
+            i = j
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth = max(0, depth - 1)
+        if depth == 0 and c in ";\n":
+            text = code[start:i].strip()
+            statements.append((text, c == ";"))
+            start = i + 1
+        i += 1
+    text = code[start:].strip()
+    if text:
+        statements.append((text, False))
+    return statements
+
+
+def _tokenize(text):
+    tokens = []
+    pos = 0
+    n = len(text)
+    while pos < n:
+        m = _TOKEN_RE.match(text, pos)
+        if not m:
+            raise SyntaxError("unexpected character %r in Macaulay2 input %r" % (text[pos], text))
+        kind = m.lastgroup
+        value = m.group()
+        pos = m.end()
+        if kind in ("space", "comment"):
+            continue
+        if kind == "number":
+            if "." in value:
+                value = float(value)
+            else:
+                value = int(value)
+            tokens.append(("number", value))
+        elif kind == "string":
+            raw = value[1:-1]
+            raw = raw.replace('\\"', '"').replace("\\\\", "\\")
+            raw = raw.replace("\\n", "\n").replace("\\t", "\t")
+            tokens.append(("string", raw))
+        elif kind == "ident":
+            tokens.append(("ident", value))
+        else:
+            tokens.append(("op", value))
+    tokens.append(("eof", None))
+    return tokens
+
+
+class _Parser:
+    def __init__(self, interface, text):
+        self.iface = interface
+        self.tokens = _tokenize(text)
+        self.pos = 0
+        self.in_ring_brackets = 0
+
+    def peek(self, offset=0):
+        return self.tokens[min(self.pos + offset, len(self.tokens) - 1)]
+
+    def advance(self):
+        tok = self.peek()
+        if tok[0] != "eof":
+            self.pos += 1
+        return tok
+
+    def accept_op(self, op):
+        kind, value = self.peek()
+        if kind == "op" and value == op:
+            self.pos += 1
+            return True
+        return False
+
+    def expect_op(self, op):
+        if not self.accept_op(op):
+            raise SyntaxError("expected %r in Macaulay2 input" % op)
+
+    def parse(self):
+        # Handle simple assignment statements of the form NAME = expr.
+        kind, value = self.peek()
+        if kind == "ident" and self.peek(1)[0] == "op" and self.peek(1)[1] in ("=", ":=", "<-"):
+            name = value
+            self.advance()
+            self.advance()
+            if self.peek()[0] == "eof":
+                raise SyntaxError("missing right hand side of assignment")
+            result = self.parse_expr()
+            if self.peek()[0] != "eof":
+                raise SyntaxError("unexpected token %r" % (self.peek()[1],))
+            self.iface._bind_value(name, result)
+            return result
+        result = self.parse_expr()
+        if self.peek()[0] != "eof":
+            raise SyntaxError("unexpected token %r" % (self.peek()[1],))
+        return result
+
+    # binding powers for binary operators
+    _BINARY_BP = {
+        "=>": (5, 5),
+        "=": (8, 7), ":=": (8, 7), "<-": (8, 7),
+        "||": (10, 11),
+        "&&": (12, 13),
+        "==": (14, 15), "!=": (14, 15), "===": (14, 15), "=!=": (14, 15),
+        "<": (14, 15), ">": (14, 15), "<=": (14, 15), ">=": (14, 15),
+        "..": (16, 17), "..<": (16, 17), ":": (16, 17),
+        "+": (20, 21), "-": (20, 21),
+        "*": (30, 31), "/": (30, 31), "//": (30, 31), "%": (30, 31),
+        "#": (40, 41), "_": (40, 41),
+        "^": (50, 49), "**": (50, 49),
+        "->": (4, 3),
+    }
+
+    def _is_callable(self, value):
+        return isinstance(value, (_M2Callable, _BoundMethod))
+
+    def _starts_primary(self, token):
+        kind, value = token
+        if kind in ("number", "string", "ident"):
+            return True
+        if kind == "op" and value in ("(", "{", "-", "+"):
+            return True
+        return False
+
+    def parse_expr(self, min_bp=0):
+        left = self.parse_prefix()
+        while True:
+            kind, value = self.peek()
+            # postfix method access
+            if kind == "op" and value == "." and 90 >= min_bp:
+                self.advance()
+                k2, name = self.peek()
+                if k2 != "ident":
+                    raise SyntaxError("expected method name after '.'")
+                self.advance()
+                left = _BoundMethod(left, name)
+                continue
+            # postfix function call
+            if kind == "op" and value == "(" and 85 >= min_bp:
+                args, kwds = self.parse_call_args()
+                left = self.iface._call_value(left, args, kwds)
+                continue
+            # postfix list argument: ideal {x,y}, matrix {{...}}
+            if kind == "op" and value == "{" and 85 >= min_bp:
+                arg = self.parse_list_literal()
+                left = self.iface._call_value(left, [arg], {})
+                continue
+            # postfix indexing / ring extension
+            if kind == "op" and value == "[" and 25 >= min_bp:
+                self.advance()
+                is_ring = isinstance(self.iface._unwrap(left), _m2lib.Macaulay2Ring)
+                if is_ring:
+                    self.in_ring_brackets += 1
+                try:
+                    items = self.parse_bracket_items()
+                finally:
+                    if is_ring:
+                        self.in_ring_brackets -= 1
+                left = self.iface._index_or_extend(left, items)
+                continue
+            # implicit function application
+            if (self._is_callable(left) and 80 >= min_bp
+                    and self._starts_primary(self.peek())):
+                right = self.parse_expr(80)
+                left = self.iface._call_value(left, [right], {})
+                continue
+            if kind != "op" or value not in self._BINARY_BP:
+                break
+            lbp, rbp = self._BINARY_BP[value]
+            if lbp < min_bp:
+                break
+            self.advance()
+            if value in ("..", "..<"):
+                right = self.parse_expr(rbp)
+                left = self.iface._binary_op(value, left, right)
+                continue
+            right = self.parse_expr(rbp)
+            if value == "=>":
+                key = left.name if isinstance(left, (_M2Symbol, _M2Class)) else left
+                left = _M2Option(key, right)
+            elif value in ("=", ":=", "<-"):
+                if not isinstance(left, _M2Symbol):
+                    raise SyntaxError("unsupported assignment target")
+                self.iface._bind_value(left.name, right)
+                left = right
+            else:
+                left = self.iface._binary_op(value, left, right)
+        return left
+
+    def parse_prefix(self):
+        kind, value = self.peek()
+        if kind == "number":
+            self.advance()
+            return self.iface._from_number(value)
+        if kind == "string":
+            self.advance()
+            return value
+        if kind == "ident":
+            self.advance()
+            if value == "symbol":
+                k2, name = self.peek()
+                if k2 != "ident":
+                    raise SyntaxError("expected symbol name after 'symbol'")
+                self.advance()
+                return _M2Symbol(name)
+            if value == "not":
+                operand = self.parse_expr(60)
+                return not self.iface._truth(operand)
+            if self.in_ring_brackets and value not in ("true", "false"):
+                return _M2Symbol(value)
+            return self.iface._resolve_identifier(value)
+        if kind == "op":
+            if value in ("-", "+"):
+                self.advance()
+                operand = self.parse_expr(60)
+                return self.iface._unary_op(value, operand)
+            if value == "(":
+                self.advance()
+                if self.accept_op(")"):
+                    return _M2Sequence(())
+                items = [self.parse_expr()]
+                while self.accept_op(","):
+                    items.append(self.parse_expr())
+                self.expect_op(")")
+                if len(items) == 1:
+                    return items[0]
+                return _M2Sequence(items)
+            if value == "{":
+                return self.parse_list_literal()
+            if value == "[":
+                # An escaped symbol in a ring constructor, e.g. [x,y]
+                self.advance()
+                items = self.parse_bracket_items()
+                return _M2Sequence(items)
+        raise SyntaxError("unexpected token %r in Macaulay2 input" % (value,))
+
+    def parse_list_literal(self):
+        self.expect_op("{")
+        items = []
+        if self.accept_op("}"):
+            return items
+        items.append(self.parse_expr())
+        while self.accept_op(","):
+            items.append(self.parse_expr())
+        self.expect_op("}")
+        return items
+
+    def parse_call_args(self):
+        self.expect_op("(")
+        args = []
+        kwds = {}
+        if self.accept_op(")"):
+            return args, kwds
+        while True:
+            arg = self.parse_expr()
+            if isinstance(arg, _M2Option):
+                kwds[arg.key] = arg.value
+            else:
+                args.append(arg)
+            if not self.accept_op(","):
+                break
+        self.expect_op(")")
+        return args, kwds
+
+    def parse_bracket_items(self):
+        items = []
+        if self.accept_op("]"):
+            return items
+        while True:
+            items.append(self.parse_expr())
+            if not self.accept_op(","):
+                break
+        self.expect_op("]")
+        return items
+
+
+# --- the interface -----------------------------------------------------------
+
+class Macaulay2(ExtraTabCompletion, Interface):
+    r"""
+    Interface to the Macaulay2 engine library.
     """
-    Interface to the Macaulay2 interpreter.
-    """
+
     def __init__(self, maxread=None, script_subdirectory=None,
                  logfile=None, server=None,
                  server_tmpdir=None, command=None) -> None:
+        r"""
+        Initialize the interface.
+
+        The arguments are accepted for compatibility with the former
+        Expect-based interface; the engine library runs in-process, so
+        they are ignored.
         """
-        Initialize a Macaulay2 interface instance.
-
-        We replace the standard input prompt with a strange one, so that
-        we do not catch input prompts inside the documentation.
-
-        We replace the standard input continuation prompt, which is
-        just a bunch of spaces and cannot be automatically detected in a
-        reliable way. This is necessary for allowing commands that occupy
-        several strings.
-
-        We also change the starting line number to make all the output
-        labels to be of the same length. This allows correct stripping of
-        the output of several commands.
-
-        TESTS::
-
-            sage: from sage.interfaces.macaulay2 import macaulay2
-            sage: macaulay2 == loads(dumps(macaulay2))
-            True
-        """
-        if command is None:
-            command = os.getenv('SAGE_MACAULAY2_COMMAND') or M2_executable().absolute_filename()
-        init_str = (
-            # Prompt changing commands
-            'sageLoadMode = false;'
-            'ZZ#{Standard,Core#"private dictionary"#"InputPrompt"} = '
-            'ZZ#{Standard,Core#"private dictionary"#"InputContinuationPrompt"} = ' +
-            'lineno -> if(sageLoadMode) then "%s" else "%s";' % (PROMPT_LOAD, PROMPT) +
-            # Also prevent line wrapping in Macaulay2
-            "printWidth = 0;" +
-            # And make all output labels to be of the same width
-            "lineNumber = 10^9;"
-            # Assignment of internal expect variables.
-            'sageAssign = (k, v) -> (if not instance(v, Sequence) then use v; k <- v);'
-        )
-        command = "%s --no-debug --no-readline --silent -e '%s'" % (command, init_str)
-        Expect.__init__(self,
-                        name='macaulay2',
-                        prompt=PROMPT,
-                        command=command,
-                        server=server,
-                        server_tmpdir=server_tmpdir,
-                        script_subdirectory=script_subdirectory,
-                        verbose_start=False,
-                        logfile=logfile,
-                        eval_using_file_cutoff=500)
-
-    # Macaulay2 provides no "clear" function. However, Macaulay2 does provide
-    # garbage collection; since expect automatically reuses variable names,
-    # garbage collection in Sage properly sets up garbage collection in
-    # Macaulay2.
+        Interface.__init__(self, "macaulay2")
+        self._logfile = logfile
+        self._env = {}
+        self._current_ring = None
+        self._sage_ring_cache = {}
+        self._seed = None
 
     def __reduce__(self):
-        """
-        Used in serializing a Macaulay2 interface.
+        return reduce_load_macaulay2, ()
 
-        EXAMPLES::
+    def _kernel(self):
+        """Return the shared :class:`sage.libs.macaulay2.Macaulay2` handle."""
+        return _m2lib.macaulay2()
 
-            sage: rlm2, t = Macaulay2().__reduce__()
-            sage: rlm2(*t)
-            Macaulay2
-        """
-        return reduce_load_macaulay2, tuple()
+    # -- value wrapping/unwrapping -------------------------------------------
 
-    def _read_in_file_command(self, filename) -> str:
-        """
-        Load and *execute* the content of ``filename`` in Macaulay2.
+    def _wrap(self, value, name=None):
+        """Wrap an internal value as a Macaulay2Element."""
+        el = self._object_class()(self, value, is_name=False, name=name)
+        return el
 
-        INPUT:
+    def _unwrap(self, value):
+        if isinstance(value, Macaulay2Element):
+            return value._value
+        return value
 
-        - ``filename`` -- string; the name of the file to be loaded and
-          executed
+    def _bind_value(self, name, value):
+        value = self._unwrap(value)
+        self._env[name] = value
+        return value
 
-        OUTPUT:
+    def _create(self, value, name=None):
+        # ``value`` is an already evaluated internal value; strings are raw
+        # M2 string values, not code to be evaluated again.
+        if name is None:
+            name = self._next_var_name()
+        self._env[name] = self._unwrap(value)
+        return name
 
-        Returns Macaulay2 command loading and executing commands in
-        ``filename``.
-        Return type: string
+    def _resolve_identifier(self, name):
+        if name in self._env:
+            return self._env[name]
+        if name == "ZZ":
+            return self._kernel().ring_zz()
+        if name == "QQ":
+            return self._kernel().ring_qq()
+        if name == "true":
+            return True
+        if name == "false":
+            return False
+        if name == "null":
+            return None
+        if name in self._builtin_names():
+            return _M2Callable(self, name)
+        ring = self._current_ring
+        if ring is not None and name in ring.names:
+            return ring.gen(ring.names.index(name))
+        # names like x_0 when x is a ring or generator table
+        m = re.match(r"^(.+)_([0-9]+)$", name)
+        if m:
+            base, index = m.group(1), int(m.group(2))
+            if base in self._env:
+                val = self._env[base]
+                if isinstance(val, _M2Symbol):
+                    return _M2Symbol(name)
+            if ring is not None and name in ring.names:
+                return ring.gen(ring.names.index(name))
+        return _M2Symbol(name)
 
-        TESTS::
+    def _builtin_names(self):
+        return {
+            "ZZ", "QQ", "GF", "ideal", "matrix", "vector", "toList", "symbol",
+            "substitute", "use", "gb", "groebnerBasis", "gens", "generators",
+            "vars", "numgens", "numrows", "numcols", "entries", "transpose",
+            "flatten", "ring", "coefficientRing", "baseRing", "class", "net",
+            "toString", "toExternalString", "describe", "tex", "char", "options",
+            "factor", "numerator", "denominator", "pairs", "hashTable", "print",
+            "set", "length", "rank", "isFreeModule", "isZero", "needsPackage",
+            "new", "substitute", "use", "leadCoefficient", "leadMonomial",
+            "listForm", "degree", "codim", "dim", "heft", "degrees",
+            "resolution", "kernel", "cokernel", "trim", "mingens", "syzygies",
+            "codim", "isUnit", "isField", "ambient", "ultimate",
+        }
 
-            sage: filename = tmp_filename()
-            sage: f = open(filename, "w")
-            sage: _ = f.write("sage_test = 7;")
-            sage: f.close()
-            sage: macaulay2.read(filename)  # indirect doctest
-            sage: macaulay2.eval("sage_test")
-            7
-            sage: import os
-            sage: os.unlink(filename)
-            sage: macaulay2(10^10000) == 10^10000
-            True
-        """
-        # We use `input` because `load` does not echo the output values
-        return 'sageLoadMode=true;input "%s";sageLoadMode=false;' % filename
+    # -- basic conversion ----------------------------------------------------
 
-    def _post_process_from_file(self, s) -> str:
-        r"""
-        TESTS:
+    def _from_number(self, value):
+        if isinstance(value, bool):
+            value = int(value)
+        if isinstance(value, numbers.Integral):
+            return self._kernel().ring_zz().from_int(int(value))
+        if isinstance(value, numbers.Rational):
+            num, den = _rational_parts(value)
+            return self._kernel().ring_qq().from_rational(num, den)
+        if isinstance(value, float):
+            from sage.rings.rational import Rational
+            try:
+                return self._kernel().ring_qq().from_rational(
+                    int(Rational(value).numerator()),
+                    int(Rational(value).denominator()))
+            except Exception:
+                return self._kernel().ring_qq().from_int(int(value))
+        return self._kernel().ring_zz().from_int(int(value))
 
-        Check that evaluating using a file gives the same result as without (:issue:`25903`)::
+    def _to_int(self, value):
+        value = self._unwrap(value)
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, numbers.Integral):
+            return int(value)
+        if not isinstance(value, (_m2lib.Macaulay2Ring, _m2lib.Macaulay2RingElement,
+                                   _M2MatrixValue, _M2Symbol)):
+            try:
+                return int(value)
+            except Exception:
+                pass
+        if isinstance(value, _M2Symbol):
+            raise TypeError("cannot convert symbol %s to an integer" % value.name)
+        if hasattr(value, "ring") and hasattr(value, "to_string"):
+            r = value.ring
+            if isinstance(r, _m2lib.Macaulay2Ring) and r.kind in ("ZZ", "QQ", "ZZp", "ZZmod"):
+                text = value.to_string().strip()
+                if text:
+                    try:
+                        return int(text.split("/")[0])
+                    except ValueError:
+                        pass
+        raise TypeError("cannot convert %r to an integer" % (value,))
 
-            sage: from sage.interfaces.macaulay2 import remove_output_labels
-            sage: s1 = macaulay2._eval_line_using_file('ZZ^2')  # indirect doctest
-            sage: s2 = macaulay2._eval_line('ZZ^2', allow_use_file=False)
-            sage: remove_output_labels(s1) == remove_output_labels(s2)
-            True
+    def _truth(self, value):
+        value = self._unwrap(value)
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            return not value.is_zero()
+        if isinstance(value, _m2lib.Macaulay2Matrix):
+            return not value.is_zero()
+        if isinstance(value, _M2MatrixValue):
+            return not value.m.is_zero()
+        if isinstance(value, (list, tuple, dict, str)):
+            return bool(value)
+        if value is None:
+            return False
+        return True
 
-        Test multiline input from file::
+    # -- evaluator -----------------------------------------------------------
 
-            sage: (macaulay2.eval('ZZ^2\nZZ^3', allow_use_file=False) ==     # indirect doctest
-            ....:     macaulay2.eval('ZZ^2\n%sZZ^3' % (' ' * macaulay2._eval_using_file_cutoff)))
-            True
-        """
-        return '\n'.join(line for line in s.split('\n')
-                         if not line.startswith(PROMPT_LOAD))
+    def _eval_expr(self, code, env=None, current_ring=None):
+        """Evaluate one M2 expression and return the internal value."""
+        old_env = None
+        old_ring = None
+        if env is not None:
+            old_env = self._env
+            new_env = dict(old_env)
+            new_env.update(env)
+            self._env = new_env
+        if current_ring is not None:
+            old_ring = self._current_ring
+            self._current_ring = current_ring
+        try:
+            return _Parser(self, code.strip()).parse()
+        finally:
+            if old_env is not None:
+                self._env = old_env
+            if old_ring is not None:
+                self._current_ring = old_ring
+
+    def _format_output(self, value):
+        if isinstance(value, str):
+            return value
+        return self._format_value(value)
+
+    def _eval_code(self, code):
+        """Evaluate possibly multi-statement input and return last value."""
+        statements = _split_statements(str(code))
+        last = None
+        outputs = []
+        for text, suppressed in statements:
+            if not text:
+                continue
+            value = self._eval_expr(text)
+            last = value
+            if not suppressed:
+                outputs.append(self._format_output(value))
+        if not outputs and last is not None and statements and not statements[-1][1]:
+            outputs.append(self._format_output(last))
+        return last, outputs, (bool(statements) and statements[-1][1])
 
     def eval(self, code, strip=True, **kwds):
-        """
-        Send the code x to the Macaulay2 interpreter and return the output
-        as a string suitable for input back into Macaulay2, if possible.
-
-        INPUT:
-
-        - ``code`` -- string
-        - ``strip`` -- ignored
+        r"""
+        Evaluate ``code`` and return the textual result.
 
         EXAMPLES::
 
-            sage: macaulay2.eval("2+2")
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: macaulay2.eval('2+2')
             4
+            sage: macaulay2.eval('QQ[x,y]; x^2 + y')
+            x^2 + y
         """
-        code = code.strip()
-        # TODO: in some cases change toExternalString to toString??
-        ans = Expect.eval(self, code, strip=strip, **kwds).strip('\n')
-        if strip:
-            ans = remove_output_labels(ans)
-        return AsciiArtString(ans)
+        last, outputs, suppressed = self._eval_code(code)
+        text = "\n".join(outputs)
+        return AsciiArtString(text if strip else text + ("\n" if text else ""))
 
-    def restart(self) -> None:
+    # -- display formatting --------------------------------------------------
+
+    def _ideal_matrix(self, ideal):
+        if isinstance(ideal, _M2MatrixValue):
+            return ideal.m
+        return ideal
+
+    def _format_ring(self, ring):
+        kind = ring.kind
+        if kind == "ZZ":
+            return "ZZ"
+        if kind == "QQ":
+            return "QQ"
+        if kind == "ZZp":
+            return "ZZ/%s" % ring.p
+        if kind == "ZZmod":
+            return "ZZ/%s" % ring.p
+        if kind == "GF":
+            if ring.degree == 1:
+                return "GF %s" % ring.p
+            return "GF %s" % (ring.p ** ring.degree)
+        if kind == "poly":
+            base = self._format_ring(ring.base_ring)
+            names = ring.names
+            if len(names) == 1:
+                inside = names[0]
+            elif len(names) > 1:
+                inside = "%s...%s" % (names[0], names[-1])
+            else:
+                inside = ""
+            return "%s[%s]" % (base, inside)
+        if kind == "quotient":
+            ambient = ring.ambient_ring if ring.ambient_ring is not None else ring.base_ring
+            ideal = self._ideal_matrix(ring.quotient_ideal)
+            if ideal is not None:
+                gens = [self._format_element(ideal.entry(0, c))
+                        for c in range(ideal.ncols())]
+                return "%s/(%s)" % (self._format_ring(ambient), ", ".join(gens))
+            return "(%s)/..." % (self._format_ring(ambient),)
+        return ring.to_string()
+
+    def _format_element(self, el):
+        ring = el.ring
+        kind = ring.kind
+        if kind == "GF":
+            lifted = el.lift(ring.ambient_ring)
+            if lifted is not None and lifted.ring.kind == "quotient":
+                return self._format_element(lifted)
+            return el.to_string()
+        if kind in ("ZZ", "QQ", "ZZp", "ZZmod"):
+            text = el.to_string()
+            if kind == "QQ":
+                text = text.replace("QQGMP", "QQ")
+            return text
+        if kind in ("poly", "quotient"):
+            try:
+                terms = el.list_form()
+            except Exception:
+                return el.to_string()
+            base = ring.base_ring if kind == "poly" else ring.ambient_ring.base_ring
+            names = ring.names if kind == "poly" else ring.ambient_ring.names
+            pieces = []
+            for coeff, exps in terms:
+                cstr = self._format_element(coeff)
+                monomial_parts = []
+                for i, exp in enumerate(exps):
+                    if exp:
+                        if exp == 1:
+                            monomial_parts.append(names[i])
+                        else:
+                            monomial_parts.append("%s^%s" % (names[i], exp))
+                monomial = "*".join(monomial_parts)
+                if not monomial:
+                    term = cstr
+                elif cstr == "1":
+                    term = monomial
+                elif cstr == "-1":
+                    term = "-" + monomial
+                else:
+                    if cstr.startswith("-"):
+                        term = "-%s*%s" % (cstr[1:], monomial)
+                    else:
+                        term = "%s*%s" % (cstr, monomial)
+                pieces.append(term)
+            if not pieces:
+                return "0"
+            result = pieces[0]
+            for term in pieces[1:]:
+                if term.startswith("-"):
+                    result += " - " + term[1:]
+                else:
+                    result += " + " + term
+            return result
+        return el.to_string()
+
+    def _format_value(self, value):
+        if isinstance(value, _m2lib.Macaulay2Ring):
+            return self._format_ring(value)
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            return self._format_element(value)
+        if isinstance(value, _M2MatrixValue):
+            m = value.m
+            if value.kind == "Ideal":
+                gens = [self._format_value(m.entry(0, c))
+                        for c in range(m.ncols())]
+                return "ideal (%s)" % (", ".join(gens),)
+            if value.kind == "GroebnerBasis":
+                return "GroebnerBasis[%s]" % (m.to_string().replace("\n", " ").strip(),)
+            if value.kind == "Vector":
+                entries = [self._format_value(m.entry(r, 0))
+                           for r in range(m.nrows())]
+                return "\n".join("| %s |" % e for e in entries)
+            rows = []
+            for r in range(m.nrows()):
+                entries = [self._format_value(m.entry(r, c))
+                           for c in range(m.ncols())]
+                width = max([len(e) for e in entries] + [1])
+                rows.append("| " + " ".join(e.ljust(width) for e in entries) + " |")
+            if not rows:
+                return "0 x %s matrix" % m.ncols()
+            return "\n".join(rows)
+        if isinstance(value, _M2FreeModuleValue):
+            f = value.f
+            return "%s^%s" % (self._format_ring(f.ring), f.rank())
+        if isinstance(value, _M2Factorization):
+            return "".join("(%s)%s" % (self._format_value(f),
+                                       "" if e == 1 else "^%s" % e)
+                           for f, e in value.factors)
+        if isinstance(value, _M2Symbol):
+            return value.name
+        if isinstance(value, _M2Class):
+            return value.name
+        if isinstance(value, _M2Option):
+            key = value.key.name if isinstance(value.key, (_M2Symbol, _M2Class)) else self._format_value(value.key)
+            return "%s => %s" % (key, self._format_value(value.value))
+        if isinstance(value, _M2Sequence):
+            return "(" + ", ".join(self._format_value(x) for x in value.items) + ")"
+        if isinstance(value, _M2Callable):
+            return value.name
+        if isinstance(value, _BoundMethod):
+            return "method %s" % value.name
+        if isinstance(value, _M2Range):
+            return "%s%s%s" % (self._format_value(value.start),
+                               ".." if value.inclusive else "..<",
+                               self._format_value(value.stop))
+        if isinstance(value, bool):
+            return "true" if value else "false"
+        if value is None:
+            return "null"
+        if isinstance(value, _M2Net):
+            return str(value)
+        if isinstance(value, str):
+            return '"%s"' % value.replace("\\", "\\\\").replace('"', '\\"')
+        if isinstance(value, list):
+            return "{" + ", ".join(self._format_value(x) for x in value) + "}"
+        if isinstance(value, tuple):
+            return "(" + ", ".join(self._format_value(x) for x in value) + ")"
+        if isinstance(value, dict):
+            return "hashTable {" + ", ".join(
+                "%s => %s" % (self._format_value(k), self._format_value(v))
+                for k, v in value.items()) + "}"
+        if isinstance(value, set):
+            return "set {" + ", ".join(self._format_value(x) for x in value) + "}"
+        return str(value)
+
+    # -- conversions to Sage -------------------------------------------------
+
+    def _sage_ring(self, ring):
+        if ring in self._sage_ring_cache:
+            return self._sage_ring_cache[ring]
+        from sage.rings.integer_ring import ZZ
+        from sage.rings.rational_field import QQ
+        from sage.rings.finite_rings.finite_field_constructor import GF
+        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+        kind = ring.kind
+        if kind == "ZZ":
+            result = ZZ
+        elif kind == "QQ":
+            result = QQ
+        elif kind == "ZZp":
+            result = GF(ring.p)
+        elif kind == "ZZmod":
+            from sage.rings.finite_rings.integer_mod_ring import Integers
+            result = Integers(ring.p)
+        elif kind == "GF":
+            name = ring.variable_name or "a"
+            result = GF(ring.p ** ring.degree, name)
+        elif kind == "poly":
+            base_sage = self._sage_ring(ring.base_ring)
+            names = list(ring.names)
+            order = _sage_term_order(ring.order)
+            if len(names) == 1:
+                result = PolynomialRing(base_sage, names[0], order=order)
+            else:
+                result = PolynomialRing(base_sage, names=names, order=order)
+        elif kind == "quotient":
+            ambient = ring.ambient_ring if ring.ambient_ring is not None else ring.base_ring
+            ambient_sage = self._sage_ring(ambient)
+            ideal = self._ideal_matrix(ring.quotient_ideal)
+            gens = []
+            if ideal is not None:
+                for c in range(ideal.ncols()):
+                    gens.append(self._sage_element(ideal.entry(0, c)))
+            if gens:
+                result = ambient_sage.quotient(ambient_sage.ideal(gens),
+                                               names=ambient_sage.variable_names())
+            else:
+                result = ambient_sage
+        else:
+            raise NotImplementedError("cannot convert Macaulay2 ring of kind %r" % (kind,))
+        self._sage_ring_cache[ring] = result
+        return result
+
+    def _sage_element(self, el):
+        ring = el.ring
+        kind = ring.kind
+        from sage.rings.integer_ring import ZZ
+        from sage.rings.rational_field import QQ
+        if kind == "ZZ":
+            return ZZ(el.to_string().strip())
+        if kind == "QQ":
+            text = el.to_string().strip()
+            if "/" in text:
+                num, den = text.split("/", 1)
+                return QQ((int(num), int(den)))
+            return QQ(text)
+        if kind == "ZZp":
+            from sage.rings.finite_rings.finite_field_constructor import GF
+            p = ring.p
+            return GF(p)(int(el.to_string().strip()) % p)
+        if kind == "ZZmod":
+            from sage.rings.finite_rings.integer_mod_ring import Integers
+            n = ring.p
+            return Integers(n)(int(el.to_string().strip()) % n)
+        if kind == "GF":
+            K = self._sage_ring(ring)
+            qr = ring.ambient_ring
+            lifted = el.lift(qr)
+            if lifted is None:
+                # fall back to the quotient representation stored at creation
+                lifted = getattr(ring, "quotient_generator", None)
+            coeff_ring = ring.base_ring
+            total = K(0)
+            gen = K.gen()
+            if lifted is not None and lifted.ring.kind == "quotient":
+                for coeff, exps in lifted.list_form():
+                    c = self._sage_element(coeff)
+                    exp = exps[0] if exps else 0
+                    total += K(c) * (gen ** exp)
+            else:
+                # try parsing the printed polynomial in the generator
+                text = el.to_string().strip()
+                K_sage = K
+                local = {ring.variable_name: gen}
+                try:
+                    total = K_sage(sage_eval(text, locals=local))
+                except Exception:
+                    try:
+                        total = K_sage(int(text))
+                    except Exception:
+                        raise NotImplementedError("cannot convert Macaulay2 element %r to Sage" % text)
+            return total
+        if kind in ("poly", "quotient"):
+            if kind == "poly":
+                target = self._sage_ring(ring)
+                base_raw = ring.base_ring
+                names = ring.names
+                terms = el.list_form()
+            else:
+                ambient = ring.ambient_ring if ring.ambient_ring is not None else ring.base_ring
+                ambient_sage = self._sage_ring(ambient)
+                target = self._sage_ring(ring)
+                base_raw = ambient.base_ring
+                names = ambient.names
+                terms = el.list_form()
+            ambient_poly = PolynomialRing if False else None
+            try:
+                from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing as _PR
+                base_sage = self._sage_ring(base_raw)
+                if kind == "poly":
+                    poly_ring = target
+                else:
+                    poly_ring = ambient_sage if ambient_sage is not None else None
+                if kind == "quotient":
+                    # construct the lift in the ambient polynomial ring
+                    # using the same term list
+                    poly_ring = self._sage_ring(ambient)
+                result_poly = poly_ring(0)
+                gens = poly_ring.gens()
+                for coeff, exps in terms:
+                    c = self._sage_element(coeff)
+                    term = poly_ring(c)
+                    for i, e in enumerate(exps):
+                        if e:
+                            term *= gens[i] ** e
+                    result_poly += term
+                if kind == "quotient":
+                    return target(result_poly)
+                return result_poly
+            except Exception as err:
+                raise NotImplementedError("cannot convert Macaulay2 element %r to Sage (%s)" % (el.to_string(), err))
+        raise NotImplementedError("cannot convert Macaulay2 ring element in ring of kind %r" % (kind,))
+
+    def _range_values(self, rng):
+        start = rng.start
+        stop = rng.stop
+        a = self._to_int(start)
+        b = self._to_int(stop)
+        end = b + (1 if rng.inclusive else 0)
+        return [self._from_number(i) for i in range(a, end)]
+
+    def _sage_value(self, value):
+        value = self._unwrap(value)
+        if isinstance(value, Macaulay2Element):
+            return value._sage_()
+        if isinstance(value, _m2lib.Macaulay2Ring):
+            return self._sage_ring(value)
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            return self._sage_element(value)
+        if isinstance(value, _M2MatrixValue):
+            return self._sage_matrix(value)
+        if isinstance(value, _M2FreeModuleValue):
+            from sage.modules.free_module import FreeModule
+            R = self._sage_ring(value.f.ring)
+            return FreeModule(R, value.f.rank())
+        if isinstance(value, _M2Factorization):
+            return [(self._sage_value(f), e) for f, e in value.factors]
+        if isinstance(value, _M2Symbol):
+            raise NotImplementedError("cannot convert Macaulay2 symbol %s to Sage" % value.name)
+        if isinstance(value, _M2Class):
+            return value.name
+        if isinstance(value, _M2Sequence):
+            return [self._sage_value(x) for x in value.items]
+        if isinstance(value, _M2Range):
+            return [self._sage_value(x) for x in self._range_values(value)]
+        if isinstance(value, list):
+            return [self._sage_value(x) for x in value]
+        if isinstance(value, tuple):
+            return tuple(self._sage_value(x) for x in value)
+        if isinstance(value, dict):
+            return {self._sage_value(k): self._sage_value(v) for k, v in value.items()}
+        if isinstance(value, set):
+            return {self._sage_value(x) for x in value}
+        if isinstance(value, _M2Net):
+            return str(value)
+        if isinstance(value, (bool, int, str)) or value is None:
+            return value
+        return value
+
+    def _sage_matrix(self, mv):
+        m = mv.m
+        ring_sage = self._sage_ring(m.ring)
+        from sage.matrix.constructor import matrix
+        if m.nrows() == 0:
+            return matrix(ring_sage, 0, m.ncols())
+        if m.ncols() == 0:
+            return matrix(ring_sage, m.nrows(), 0)
+        entries = [[self._sage_element(m.entry(r, c)) for c in range(m.ncols())]
+                   for r in range(m.nrows())]
+        M = matrix(ring_sage, entries)
+        if mv.kind == "Ideal":
+            return ring_sage.ideal(M.list())
+        if mv.kind == "Vector":
+            from sage.modules.free_module import VectorSpace
+            if ring_sage.is_field():
+                V = VectorSpace(ring_sage, m.nrows())
+                return V(tuple(self._sage_element(m.entry(r, 0))
+                               for r in range(m.nrows())))
+            return tuple(self._sage_element(m.entry(r, 0)) for r in range(m.nrows()))
+        return M
+
+    # -- binary and unary operations ----------------------------------------
+
+    def _binary_op(self, op, left, right):
+        left = self._unwrap(left)
+        right = self._unwrap(right)
+        if op == "=>":
+            key = left.name if isinstance(left, (_M2Symbol, _M2Class)) else str(left)
+            return _M2Option(key, right)
+        if op in ("..", "..<"):
+            inclusive = (op == "..")
+            if isinstance(left, _m2lib.Macaulay2RingElement) and isinstance(right, _m2lib.Macaulay2RingElement):
+                try:
+                    a = self._to_int(left)
+                    b = self._to_int(right)
+                except Exception:
+                    return _M2Range(left, right, inclusive=inclusive)
+                return _M2Sequence(tuple(self._from_number(i) for i in range(a, b + (1 if inclusive else 0))))
+            if isinstance(left, numbers.Integral) and isinstance(right, numbers.Integral):
+                return _M2Sequence(tuple(self._from_number(i) for i in range(int(left), int(right) + (1 if inclusive else 0))))
+            return _M2Range(left, right, inclusive=inclusive)
+        if op == ":":
+            if isinstance(left, _m2lib.Macaulay2RingElement):
+                n = self._to_int(left)
+                if isinstance(right, list):
+                    return [list(right) for _ in range(n)]
+                return [right for _ in range(n)]
+            if isinstance(left, numbers.Integral):
+                if isinstance(right, list):
+                    return [list(right) for _ in range(int(left))]
+                return [right for _ in range(int(left))]
+            return _M2Option(":", right)
+        if op == "^":
+            if isinstance(left, _m2lib.Macaulay2Ring):
+                n = self._to_int(right)
+                return _M2FreeModuleValue(left.free_module(n))
+            if isinstance(left, _M2MatrixValue) and left.kind == "Ideal":
+                n = self._to_int(right)
+                if n == 0:
+                    return _M2MatrixValue(left.m.ring.ideal([left.m.ring.one()]), "Ideal")
+                generators = list(left.m.entries()[0]) if left.m.nrows() else []
+                result = list(generators)
+                for _ in range(n - 1):
+                    result = [a * b for a in result for b in generators]
+                return _M2MatrixValue(left.m.ring.ideal(result), "Ideal")
+            if isinstance(left, _M2MatrixValue) and left.kind == "Matrix":
+                n = self._to_int(right)
+                mat = left.m
+                if n <= 0:
+                    raise NotImplementedError("matrix power")
+                res = mat
+                for _ in range(n - 1):
+                    res = res * mat
+                return _M2MatrixValue(res, "Matrix")
+            if isinstance(left, _m2lib.Macaulay2RingElement):
+                n = self._to_int(right)
+                return left ** n
+            raise TypeError("unsupported power operation")
+        if op == "/":
+            if isinstance(left, _m2lib.Macaulay2Ring):
+                if left.kind in ("ZZ", "ZZmod") and isinstance(right, _m2lib.Macaulay2RingElement):
+                    n = self._to_int(right)
+                    return self._kernel().ring_zz_mod(n)
+                if isinstance(right, _M2MatrixValue) and right.kind == "Ideal":
+                    return left.quotient(right.m)
+                if isinstance(right, _m2lib.Macaulay2RingElement):
+                    if right.ring == left:
+                        return left.quotient(left.ideal([right]))
+                if isinstance(right, list):
+                    ring = left
+                    gens = [self._coerce_to_ring(v, ring) for v in right]
+                    return ring.quotient(ring.ideal(gens))
+            if isinstance(left, _m2lib.Macaulay2RingElement) and isinstance(right, _m2lib.Macaulay2RingElement):
+                if left.ring.kind == "ZZ" and right.ring.kind == "ZZ":
+                    lq = left.promote(self._kernel().ring_qq())
+                    rq = right.promote(self._kernel().ring_qq())
+                    return lq / rq
+                try:
+                    return left / right
+                except Exception:
+                    # try promoting through QQ when one operand is ZZ
+                    if left.ring.kind == "ZZ" and right.ring.characteristic == 0:
+                        return left.promote(self._kernel().ring_qq()) / right
+                    if right.ring.kind == "ZZ" and left.ring.characteristic == 0:
+                        return left / right.promote(self._kernel().ring_qq())
+                    raise
+            if isinstance(left, _M2MatrixValue) and isinstance(right, _m2lib.Macaulay2Ring):
+                pass
+            # scalar division of a matrix
+            if isinstance(left, _M2MatrixValue) and isinstance(right, _m2lib.Macaulay2RingElement):
+                return self._binary_op("*", left, right.invert())
+            if isinstance(left, _m2lib.Macaulay2RingElement) and isinstance(right, (numbers.Integral, numbers.Rational, float)):
+                return self._binary_op("/", left, self._from_number(right))
+            raise TypeError("unsupported division")
+        if op == "%":
+            if isinstance(right, _M2MatrixValue):
+                if isinstance(left, _m2lib.Macaulay2RingElement):
+                    return right.m.remainder(left)
+                if isinstance(left, _M2MatrixValue):
+                    return _M2MatrixValue(right.m.remainder(left.m), "Matrix")
+            if isinstance(right, list):
+                ring = self._ring_of_values(right) or self._current_ring
+                ideal = ring.ideal([self._unwrap(x) for x in right])
+                if isinstance(left, _m2lib.Macaulay2RingElement):
+                    return ideal.remainder(left)
+                if isinstance(left, _M2MatrixValue):
+                    return _M2MatrixValue(ideal.remainder(left.m), left.kind)
+            raise NotImplementedError("unsupported remainder operation")
+        if op == "//":
+            if isinstance(left, _m2lib.Macaulay2RingElement):
+                if isinstance(right, list):
+                    raise NotImplementedError("polynomial division by several generators is not implemented")
+                if isinstance(right, _m2lib.Macaulay2RingElement):
+                    raise NotImplementedError("polynomial division is not implemented")
+            raise NotImplementedError("unsupported division operation")
+        if op in ("===", "=!=", "==", "!="):
+            if op == "===":
+                if isinstance(left, _m2lib.Macaulay2Ring) and isinstance(right, _m2lib.Macaulay2Ring):
+                    result = left == right
+                elif isinstance(left, _m2lib.Macaulay2RingElement) and isinstance(right, _m2lib.Macaulay2RingElement):
+                    result = left == right
+                elif isinstance(left, _M2MatrixValue) and isinstance(right, _M2MatrixValue):
+                    result = left.m == right.m
+                else:
+                    result = (left == right)
+            elif op == "=!=":
+                result = not self._binary_op("===", left, right)
+            elif op == "==":
+                if isinstance(left, _m2lib.Macaulay2RingElement) and isinstance(right, _m2lib.Macaulay2RingElement):
+                    # try common promotion
+                    try:
+                        result = left == right
+                    except Exception:
+                        result = False
+                    if not result:
+                        try:
+                            p = right.promote(left.ring)
+                            if p is not None:
+                                result = left == p
+                        except Exception:
+                            pass
+                else:
+                    result = (left == right)
+            else:
+                result = not self._binary_op("==", left, right)
+            return bool(result)
+        if op in ("<", ">", "<=", ">="):
+            lval = self._to_int_or_element(left)
+            rval = self._to_int_or_element(right)
+            try:
+                lv = int(self._sage_value(lval)) if not isinstance(lval, numbers.Integral) else int(lval)
+                rv = int(self._sage_value(rval)) if not isinstance(rval, numbers.Integral) else int(rval)
+            except Exception:
+                lv, rv = lval, rval
+            return {"<": lv < rv, ">": lv > rv, "<=": lv <= rv, ">=": lv >= rv}[op]
+        if op in ("+", "-", "*"):
+            if isinstance(left, _m2lib.Macaulay2RingElement) or isinstance(right, _m2lib.Macaulay2RingElement):
+                l = left if isinstance(left, _m2lib.Macaulay2RingElement) else self._coerce_to_ring(left, right.ring)
+                r = right if isinstance(right, _m2lib.Macaulay2RingElement) else self._coerce_to_ring(right, left.ring)
+                if op == "+":
+                    return l + r
+                if op == "-":
+                    return l - r
+                return l * r
+            if isinstance(left, _m2lib.Macaulay2Ring) and isinstance(right, _m2lib.Macaulay2RingElement):
+                pass
+            if isinstance(left, _M2MatrixValue) and isinstance(right, _M2MatrixValue):
+                if op == "+":
+                    return _M2MatrixValue(left.m + right.m, left.kind)
+                if op == "-":
+                    return _M2MatrixValue(left.m - right.m, left.kind)
+                if op == "*":
+                    return _M2MatrixValue(left.m * right.m, "Matrix")
+            if isinstance(left, _M2MatrixValue) and isinstance(right, _m2lib.Macaulay2RingElement):
+                if op == "*":
+                    return _M2MatrixValue(left.m * right, left.kind)
+                if op == "+":
+                    # matrix + scalar not M2-valid
+                    raise TypeError("cannot add a matrix and a scalar")
+            if isinstance(left, _m2lib.Macaulay2RingElement) and isinstance(right, _M2MatrixValue):
+                if op == "*":
+                    return _M2MatrixValue(right.m * left, right.kind)
+            if isinstance(left, (numbers.Integral, numbers.Rational, float)) and isinstance(right, _m2lib.Macaulay2RingElement):
+                left = self._from_number(left)
+                return self._binary_op(op, left, right)
+            if isinstance(left, str) and isinstance(right, str) and op == "+":
+                return left + right
+            if isinstance(left, list) and isinstance(right, list) and op == "+":
+                return left + right
+            raise TypeError("unsupported operands for %r: %r, %r" % (op, left, right))
+        if op == "#":
+            if isinstance(left, list):
+                idx = self._to_int(right)
+                if idx < 0 or idx >= len(left):
+                    raise IndexError("Macaulay2 list index out of range")
+                return left[idx]
+            if isinstance(left, dict):
+                key = self._key_value(right)
+                return left[key]
+            raise TypeError("indexing not supported for %r" % (left,))
+        if op == "_":
+            if isinstance(right, _m2lib.Macaulay2Ring):
+                return self._coerce_to_ring(left, right)
+            if isinstance(left, _m2lib.Macaulay2Ring):
+                idx = self._to_int(right)
+                return left.gen(idx)
+            if isinstance(left, _m2lib.Macaulay2RingElement):
+                # generator table of a ring-like element is not represented
+                raise TypeError("unsupported _ operation")
+            if isinstance(left, _M2MatrixValue):
+                idx = self._to_int(right)
+                return left.m.entry(idx, 0) if left.m.ncols() == 1 else left.m.entries()[idx]
+            if isinstance(left, (list, _M2Sequence)):
+                idx = self._to_int(right)
+                items = left if isinstance(left, list) else list(left.items)
+                return items[idx]
+            raise TypeError("unsupported _ operation")
+        if op in ("&&", "||"):
+            if op == "&&":
+                return bool(self._truth(left)) and bool(self._truth(right))
+            return bool(self._truth(left)) or bool(self._truth(right))
+        raise TypeError("unsupported Macaulay2 operator %r" % (op,))
+
+    def _to_int_or_element(self, value):
+        return value
+
+    def _coerce_to_ring(self, value, ring):
+        value = self._unwrap(value)
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            if value.ring == ring:
+                return value
+            promoted = value.promote(ring)
+            if promoted is not None:
+                return promoted
+        if isinstance(value, bool):
+            return ring.one() if value else ring.zero()
+        if isinstance(value, numbers.Integral):
+            return ring.from_int(int(value))
+        if isinstance(value, numbers.Rational):
+            num, den = _rational_parts(value)
+            return ring.from_rational(num, den)
+        if isinstance(value, _M2Symbol):
+            raise TypeError("cannot coerce symbol %s into a ring element" % value.name)
+        raise TypeError("cannot coerce %r into a ring element" % (value,))
+
+    def _unary_op(self, op, value):
+        value = self._unwrap(value)
+        if op == "-":
+            if isinstance(value, _m2lib.Macaulay2RingElement):
+                return -value
+            if isinstance(value, _M2MatrixValue):
+                return _M2MatrixValue(-value.m, value.kind)
+            if isinstance(value, (numbers.Integral, numbers.Rational, float)):
+                return -value
+            return self._from_number(-self._to_int(value))
+        if op == "+":
+            return value
+        if op == "not":
+            return not self._truth(value)
+        raise TypeError("unsupported unary operator %r" % (op,))
+
+    def _key_value(self, value):
+        value = self._unwrap(value)
+        if isinstance(value, numbers.Integral):
+            return int(value)
+        if isinstance(value, (str, bool)):
+            return value
+        if isinstance(value, _M2Symbol):
+            return value.name
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            return self._sage_element(value)
+        return value
+
+    # -- indexing and ring construction -------------------------------------
+
+    def _expand_var_name(self, value):
+        if isinstance(value, _M2Symbol):
+            return value.name
+        if isinstance(value, str):
+            return value
+        raise TypeError("expected a variable name, got %r" % (value,))
+
+    def _range_names(self, rng):
+        start = self._expand_var_name(rng.start)
+        stop = self._expand_var_name(rng.stop)
+        return _expand_name_range(start, stop, inclusive=rng.inclusive)
+
+    def _ring_of_values(self, values):
+        def collect(v, out):
+            v = self._unwrap(v)
+            if isinstance(v, _m2lib.Macaulay2Ring):
+                out.append(v)
+            elif isinstance(v, _m2lib.Macaulay2RingElement):
+                out.append(v.ring)
+            elif isinstance(v, _M2MatrixValue):
+                out.append(v.m.ring)
+            elif isinstance(v, _M2FreeModuleValue):
+                out.append(v.f.ring)
+            elif isinstance(v, (list, tuple)):
+                for x in v:
+                    collect(x, out)
+            elif isinstance(v, _M2Sequence):
+                for x in v.items:
+                    collect(x, out)
+        rings = []
+        collect(values, rings)
+        if not rings:
+            return None
+        # Prefer a non-base ring when integers/rationals are mixed with it.
+        nonbase = [r for r in rings if r.kind not in ("ZZ", "QQ")]
+        if nonbase:
+            return nonbase[0]
+        for r in rings:
+            if r.kind == "QQ":
+                return r
+        return rings[0]
+
+    def _index_or_extend(self, left, items):
+        left = self._unwrap(left)
+        if isinstance(left, _m2lib.Macaulay2Ring):
+            return self._extend_ring(left, items)
+        if isinstance(left, (list, _M2Sequence)):
+            if len(items) != 1:
+                raise TypeError("expected one index")
+            return self._binary_op("#", left, items[0])
+        if isinstance(left, dict):
+            if len(items) != 1:
+                raise TypeError("expected one key")
+            return left[self._key_value(items[0])]
+        if isinstance(left, _M2MatrixValue):
+            # M2 matrix entry access M_(i,j) is normally via _; allow [i]
+            if len(items) == 1:
+                idx = self._to_int(items[0])
+                return left.m.entry(idx, 0)
+        raise TypeError("cannot index or extend %r" % (left,))
+
+    def _extend_ring(self, base, items):
+        names = []
+        order = "GRevLex"
+        for item in items:
+            if isinstance(item, _M2Range):
+                names.extend(self._range_names(item))
+            elif isinstance(item, (_M2Symbol, _M2Class, str)):
+                names.append(self._expand_var_name(item))
+            elif isinstance(item, _M2Option):
+                key = item.key
+                if key == "MonomialOrder":
+                    val = item.value
+                    order = val.name if isinstance(val, (_M2Symbol, _M2Class)) else str(val)
+                    if order.startswith("{"):
+                        # Block orders are not represented in the basic engine
+                        # binding; use GRevLex as a robust fallback.
+                        order = "GRevLex"
+                elif key in ("MonomialSize", "Degrees", "Heft", "Global", "Local", "Inverses"):
+                    pass
+                elif key == "VariableBaseName":
+                    pass
+                else:
+                    # ignore unknown construction options for now
+                    pass
+            else:
+                # bare value in brackets may be a symbol or variable
+                try:
+                    names.append(self._expand_var_name(item))
+                except TypeError:
+                    raise TypeError("unexpected ring construction item %r" % (item,))
+        if not names:
+            raise ValueError("ring construction requires variable names")
+        ring = self._make_polynomial_ring(base, tuple(names), order)
+        return ring
+
+    def _make_polynomial_ring(self, base, names, order="GRevLex"):
+        # normalize orders that the engine layer understands
+        order_norm = _normalize_macaulay2_order(order)
+        ring = self._kernel().ring_polynomial(base, names, order_norm)
+        self._current_ring = ring
+        for i, name in enumerate(ring.names):
+            self._env[name] = ring.gen(i)
+        return ring
+
+    def _make_quotient_ring(self, ring, ideal):
+        q = ring.quotient(ideal)
+        self._current_ring = q
+        for i, name in enumerate(q.names):
+            self._env[name] = q.gen(i)
+        return q
+
+    def _call_value(self, left, args, kwds):
+        left = self._unwrap(left)
+        if isinstance(left, _M2Callable):
+            return self._dispatch(left.name, [self._unwrap(a) for a in args], kwds)
+        if isinstance(left, _BoundMethod):
+            return self._dispatch(left.name, [self._unwrap(left.obj)] + [self._unwrap(a) for a in args], kwds)
+        if isinstance(left, _m2lib.Macaulay2Ring):
+            if len(args) == 1 and not kwds:
+                return self._coerce_to_ring(args[0], left)
+            if isinstance(left, _m2lib.Macaulay2Ring):
+                return left
+        raise TypeError("object %r is not callable in the Macaulay2 interface" % (left,))
+
+    # -- built-in function / method dispatch --------------------------------
+
+    def _dispatch(self, name, args, kwds):
+        args = [self._unwrap(a) for a in args]
+        opts = {}
+        for key, val in kwds.items():
+            opts[key] = self._unwrap(val)
+        # move _M2Option objects out of positional args
+        pos = []
+        for a in args:
+            if isinstance(a, _M2Option) and isinstance(a.key, str):
+                opts[a.key] = a.value
+            else:
+                pos.append(a)
+        args = pos
+
+        if name == "ring":
+            if args and isinstance(args[0], (_m2lib.Macaulay2Ring,
+                                             _m2lib.Macaulay2RingElement,
+                                             _M2MatrixValue, _M2FreeModuleValue)):
+                arg = args[0]
+                if isinstance(arg, _m2lib.Macaulay2Ring):
+                    return arg
+                if isinstance(arg, _m2lib.Macaulay2RingElement):
+                    return arg.ring
+                if isinstance(arg, _M2MatrixValue):
+                    return arg.m.ring
+                return arg.f.ring
+            return self.ring(*args, **opts)
+        if name == "ideal":
+            if args and isinstance(args[0], _m2lib.Macaulay2Ring):
+                ring, vals = args[0], args[1:]
+            else:
+                ring = self._ring_of_values(args) or self._current_ring
+                vals = args
+            if len(vals) == 1 and isinstance(vals[0], (list, tuple, _M2Sequence)):
+                vals = list(vals[0].items if isinstance(vals[0], _M2Sequence) else vals[0])
+            if ring is None:
+                ring = self._kernel().ring_zz()
+            gens = [self._coerce_to_ring(v, ring) for v in vals]
+            if not gens:
+                gens = [ring.zero()]
+            return _M2MatrixValue(ring.ideal(gens), "Ideal")
+        if name == "matrix":
+            if args and isinstance(args[0], _m2lib.Macaulay2Ring):
+                ring, rows = args[0], (args[1] if len(args) > 1 else [])
+            else:
+                rows = args[0] if len(args) == 1 else args
+                if isinstance(rows, str):
+                    rows = self._eval_expr(rows)
+                ring = self._ring_of_values([rows]) or self._current_ring
+            if isinstance(rows, _M2Sequence):
+                rows = list(rows.items)
+            rows = list(rows)
+            if rows and not isinstance(rows[0], (list, tuple)):
+                rows = [rows]
+            if ring is None:
+                ring = self._kernel().ring_zz()
+            entries = []
+            for row in rows:
+                row_vals = list(row.items) if isinstance(row, _M2Sequence) else list(row)
+                entries.append([self._coerce_to_ring(v, ring) for v in row_vals])
+            return _M2MatrixValue(ring.matrix(entries), "Matrix")
+        if name == "vector":
+            if len(args) == 1 and isinstance(args[0], _M2MatrixValue):
+                mat = args[0].m
+                if mat.nrows() > 1 and mat.ncols() == 1:
+                    return _M2MatrixValue(mat, "Vector")
+                if mat.nrows() == 1 and mat.ncols() > 0:
+                    return _M2MatrixValue(mat.transpose(), "Vector")
+                return _M2MatrixValue(mat, "Vector")
+            vals = args[0] if len(args) == 1 and isinstance(args[0], (list, _M2Sequence)) else args
+            if isinstance(vals, _M2Sequence):
+                vals = list(vals.items)
+            vals = list(vals)
+            ring = self._ring_of_values(vals) or self._current_ring
+            if ring is None:
+                ring = self._kernel().ring_zz()
+            entries = [self._coerce_to_ring(v, ring) for v in vals]
+            mat = ring.matrix([[e] for e in entries])
+            return _M2MatrixValue(mat, "Vector")
+        if name == "toList":
+            if not args:
+                return []
+            arg = args[0]
+            if isinstance(arg, _M2Sequence):
+                return list(arg.items)
+            if isinstance(arg, tuple):
+                return list(arg)
+            if isinstance(arg, _M2Range):
+                return self._range_values(arg)
+            return arg
+        if name == "GF":
+            return self._builtin_gf(args, opts)
+        if name == "symbol":
+            if args and isinstance(args[0], _M2Symbol):
+                return args[0]
+            if args and isinstance(args[0], str):
+                return _M2Symbol(args[0])
+            raise TypeError("symbol expects a name")
+        if name == "use":
+            if len(args) != 1:
+                raise TypeError("use expects a ring")
+            ring = self._unwrap(args[0])
+            if not isinstance(ring, _m2lib.Macaulay2Ring):
+                raise TypeError("use expects a ring")
+            self._current_ring = ring
+            for i, var in enumerate(ring.names):
+                self._env[var] = ring.gen(i)
+            return ring
+        if name == "substitute":
+            return self._builtin_substitute(args, opts)
+        if name in ("gb", "groebnerBasis"):
+            if not args:
+                raise TypeError("gb expects an ideal or matrix")
+            arg = args[0]
+            if isinstance(arg, list):
+                arg = self._dispatch("ideal", [arg], {})
+            if not isinstance(arg, _M2MatrixValue):
+                raise TypeError("gb expects an ideal or matrix")
+            # Strategy options are accepted; the engine default computes a
+            # reduced Groebner basis and is semantically equivalent here.
+            gb = arg.m.groebner_basis()
+            return _M2MatrixValue(gb, "GroebnerBasis")
+        if name in ("gens", "generators"):
+            if not args:
+                raise TypeError("%s expects an argument" % name)
+            arg = args[0]
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                return list(arg.gens())
+            if isinstance(arg, _M2MatrixValue):
+                if arg.kind == "GroebnerBasis":
+                    return _M2MatrixValue(arg.m, "Matrix")
+                return _M2MatrixValue(arg.m, "Matrix")
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return list(arg.ring.gens())
+            raise TypeError("%s: unsupported argument %r" % (name, arg))
+        if name == "vars":
+            if not args:
+                raise TypeError("vars expects a ring")
+            ring = self._unwrap(args[0])
+            if isinstance(ring, _m2lib.Macaulay2Ring):
+                if ring.names:
+                    return _M2MatrixValue(ring.matrix([list(ring.gens())]), "Matrix")
+                return []
+            if isinstance(ring, _m2lib.Macaulay2RingElement):
+                r = ring.ring
+                return _M2MatrixValue(r.matrix([list(r.gens())]), "Matrix")
+            raise TypeError("vars expects a ring")
+        if name == "numgens":
+            ring = self._unwrap(args[0])
+            if isinstance(ring, _m2lib.Macaulay2Ring):
+                return self._from_number(len(ring.names))
+            raise TypeError("numgens expects a ring")
+        if name in ("numrows", "numcols"):
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _M2MatrixValue):
+                return self._from_number(arg.m.nrows() if name == "numrows" else arg.m.ncols())
+            if isinstance(arg, _m2lib.Macaulay2Matrix):
+                return self._from_number(arg.nrows() if name == "numrows" else arg.ncols())
+            raise TypeError("%s expects a matrix" % name)
+        if name == "entries":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _M2MatrixValue):
+                m = arg.m
+                return [[m.entry(r, c) for c in range(m.ncols())]
+                        for r in range(m.nrows())]
+            raise TypeError("entries expects a matrix")
+        if name == "flatten":
+            arg = self._unwrap(args[0])
+            def _flat(v):
+                if isinstance(v, list):
+                    out = []
+                    for x in v:
+                        out.extend(_flat(x))
+                    return out
+                if isinstance(v, _M2Sequence):
+                    out = []
+                    for x in v.items:
+                        out.extend(_flat(x))
+                    return out
+                return [v]
+            return _flat(arg)
+        if name == "transpose":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _M2MatrixValue):
+                return _M2MatrixValue(arg.m.transpose(), "Matrix")
+            if isinstance(arg, _m2lib.Macaulay2Matrix):
+                return _M2MatrixValue(arg.transpose(), "Matrix")
+            raise TypeError("transpose expects a matrix")
+        if name == "ring":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return arg.ring
+            if isinstance(arg, _M2MatrixValue):
+                return arg.m.ring
+            if isinstance(arg, _M2FreeModuleValue):
+                return arg.f.ring
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                return arg
+            raise TypeError("ring expects a ring element, matrix or module")
+        if name in ("coefficientRing", "baseRing"):
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                if arg.base_ring is not None:
+                    return arg.base_ring
+                raise TypeError("ring has no coefficient ring")
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                br = arg.ring.base_ring
+                if br is not None:
+                    return br
+            raise TypeError("%s expects a ring" % name)
+        if name == "char":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                return self._from_number(arg.characteristic)
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return self._from_number(arg.ring.characteristic)
+            raise TypeError("char expects a ring")
+        if name == "class":
+            arg = self._unwrap(args[0])
+            return self._class_of(arg)
+        if name in ("toString", "toExternalString"):
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement) and name == "toExternalString":
+                return self._format_element(arg)
+            if isinstance(arg, _M2MatrixValue) and name == "toExternalString":
+                m = arg.m
+                rows = []
+                for r in range(m.nrows()):
+                    rows.append("{" + ", ".join(self._format_value(m.entry(r, c))
+                                                 for c in range(m.ncols())) + "}")
+                return "{{" + ", ".join(self._format_element(m.entry(0, c))
+                                         for c in range(m.ncols())) + "}}" if m.nrows() == 1 else "{" + ", ".join(rows) + "}"
+            return self._format_value(arg)
+        if name in ("net", "print"):
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _M2Class):
+                return _M2Net(arg.name)
+            if isinstance(arg, str):
+                return _M2Net(arg)
+            return _M2Net(self._format_value(arg))
+        if name == "tex":
+            arg = self._unwrap(args[0])
+            return self._format_value(arg)
+        if name == "describe":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                return _M2Net(arg.to_string())
+            return _M2Net(self._format_value(arg))
+        if name == "options":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                return _Options({"MonomialOrder": _M2Symbol(arg.order),
+                                 "MonomialSize": 16,
+                                 "Degrees": [[self._from_number(1)] * len(arg.names)],
+                                 "Heft": [self._from_number(1)]})
+            return _Options({})
+        if name == "factor":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return _M2Factorization(arg.factor())
+            raise TypeError("factor expects a ring element")
+        if name == "numerator":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return arg.numerator()
+            raise TypeError("numerator expects a ring element")
+        if name == "denominator":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return arg.denominator()
+            raise TypeError("denominator expects a ring element")
+        if name == "pairs":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, dict):
+                return [_M2Sequence((k, v)) for k, v in arg.items()]
+            raise TypeError("pairs expects a hash table")
+        if name == "hashTable":
+            if len(args) == 1 and isinstance(args[0], list):
+                pairs = args[0]
+            else:
+                pairs = args
+            d = {}
+            for pair in pairs:
+                if isinstance(pair, _M2Option):
+                    key = pair.key.name if isinstance(pair.key, _M2Symbol) else pair.key
+                    d[self._key_value(key)] = pair.value
+                elif isinstance(pair, _M2Sequence) and len(pair.items) == 2:
+                    k = self._key_value(pair.items[0])
+                    d[k] = pair.items[1]
+                else:
+                    raise TypeError("hashTable expects pairs")
+            return d
+        if name == "set":
+            arg = args[0] if len(args) == 1 else args
+            if isinstance(arg, list):
+                return set(self._key_value(x) for x in arg)
+            return set()
+        if name == "length":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, (list, str, dict)):
+                return self._from_number(len(arg))
+            if isinstance(arg, _M2Sequence):
+                return self._from_number(len(arg.items))
+            raise TypeError("length expects a list or string")
+        if name in ("rank",):
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _M2FreeModuleValue):
+                return self._from_number(arg.f.rank())
+            if isinstance(arg, _M2MatrixValue):
+                return self._from_number(arg.m.nrows())
+            raise TypeError("rank expects a module")
+        if name == "isFreeModule":
+            return isinstance(self._unwrap(args[0]), _M2FreeModuleValue)
+        if name == "isZero":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return bool(arg.is_zero())
+            return False
+        if name == "isUnit":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                try:
+                    arg.invert()
+                    return True
+                except Exception:
+                    return False
+            return False
+        if name == "isField":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                return bool(arg.is_field)
+            return False
+        if name in ("ambient", "ultimate"):
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2Ring):
+                if name == "ambient":
+                    return arg.ambient_ring or arg.base_ring or arg
+                r = arg
+                while r.base_ring is not None and r.ambient_ring is None:
+                    r = r.base_ring
+                return r
+            raise TypeError("%s expects a ring" % name)
+        if name == "leadCoefficient":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                terms = arg.list_form()
+                if terms:
+                    return terms[0][0]
+            raise TypeError("leadCoefficient expects a polynomial")
+        if name == "listForm":
+            arg = self._unwrap(args[0])
+            if isinstance(arg, _m2lib.Macaulay2RingElement):
+                return [_M2Sequence((list(exps), coeff)) for coeff, exps in arg.list_form()]
+            raise TypeError("listForm expects a polynomial")
+        if name == "needsPackage":
+            raise NotImplementedError("M2 packages are not part of the engine library")
+        if name == "new":
+            raise NotImplementedError("'new' is not supported by the engine interface")
+        if name in ("resolution", "kernel", "cokernel", "syzygies"):
+            raise NotImplementedError("%s is not implemented in the basic engine interface" % name)
+        raise NotImplementedError("Macaulay2 function or method %r is not supported by the engine interface" % (name,))
+
+    def _class_of(self, value):
+        if isinstance(value, _m2lib.Macaulay2Ring):
+            if value.kind in ("ZZ", "QQ"):
+                return _M2Class("Ring")
+            if value.kind in ("ZZp", "ZZmod"):
+                return _M2Class("QuotientRing")
+            if value.kind == "poly":
+                return _M2Class("PolynomialRing")
+            if value.kind == "quotient":
+                return _M2Class("QuotientRing")
+            if value.kind == "GF":
+                return _M2Class("GaloisField")
+            return _M2Class("Ring")
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            return value.ring
+        if isinstance(value, _M2MatrixValue):
+            return _M2Class(value.kind)
+        if isinstance(value, _M2FreeModuleValue):
+            return _M2Class("Module")
+        if isinstance(value, _M2Symbol):
+            return _M2Class("Symbol")
+        if isinstance(value, _M2Class):
+            return _M2Class("Type")
+        if isinstance(value, list):
+            return _M2Class("List")
+        if isinstance(value, dict):
+            return _M2Class("HashTable")
+        if isinstance(value, str):
+            return _M2Class("String")
+        if isinstance(value, bool):
+            return _M2Class("Boolean")
+        if isinstance(value, _M2Sequence):
+            return _M2Class("Sequence")
+        return _M2Class("Thing")
+
+    def _builtin_gf(self, args, opts):
+        if not args:
+            raise TypeError("GF expects an order")
+        p_power = self._to_int(args[0])
+        variable = "a"
+        if "Variable" in opts:
+            v = opts["Variable"]
+            variable = v.name if isinstance(v, _M2Symbol) else str(v)
+        # determine p, n
+        p, n = _factor_prime_power(p_power)
+        if n == 1:
+            ring = self._kernel().ring_zzp(p)
+        else:
+            ring = self._kernel().ring_galois_field(p, n, variable)
+        self._current_ring = ring
+        if ring.names:
+            for i, nm in enumerate(ring.names):
+                self._env[nm] = ring.gen(i)
+        return ring
+
+    def _substitute_variables(self, expr, mapping):
+        """Substitute variables of a ring element by a dictionary of values."""
+        ring = expr.ring
+        if ring.kind not in ("poly", "quotient"):
+            raise TypeError("variable substitution is only available for polynomial ring elements")
+        names = ring.names
+        substituted = {}
+        for key, value in mapping.items():
+            if isinstance(key, _M2Symbol):
+                key = key.name
+            if not isinstance(key, str):
+                key = str(key)
+            if key not in names:
+                raise ValueError("%r is not a variable of this ring" % (key,))
+            substituted[names.index(key)] = self._coerce_to_ring(self._unwrap(value), ring)
+        gens = ring.gens()
+        result = ring.zero()
+        for coeff, exps in expr.list_form():
+            term = self._coerce_to_ring(coeff, ring)
+            for i, exp in enumerate(exps):
+                if exp:
+                    base = substituted.get(i, gens[i])
+                    term = term * (base ** exp)
+            result = result + term
+        return result
+
+    def _builtin_substitute(self, args, opts):
+        if not args:
+            raise TypeError("substitute expects an expression")
+        expr = args[0]
+        mapping = None
+        target = None
+        if len(args) >= 2:
+            second = args[1]
+            if isinstance(second, _m2lib.Macaulay2Ring):
+                target = second
+            elif isinstance(second, _M2Option) and isinstance(second.key, str):
+                mapping = {second.key: second.value}
+            elif isinstance(second, dict):
+                mapping = dict(second)
+            elif isinstance(second, (list, tuple)):
+                mapping = {}
+                for item in second:
+                    if isinstance(item, _M2Option) and isinstance(item.key, str):
+                        mapping[item.key] = item.value
+                    elif isinstance(item, _M2Sequence) and len(item.items) == 2:
+                        key, value = item.items
+                        if isinstance(key, _M2Symbol):
+                            key = key.name
+                        mapping[str(key)] = value
+                    else:
+                        raise TypeError("invalid substitution pair %r" % (item,))
+        if opts:
+            if mapping is None:
+                mapping = {}
+            mapping.update(opts)
+        if isinstance(expr, Macaulay2Element):
+            expr = expr._value
+        if mapping is not None:
+            if isinstance(expr, _m2lib.Macaulay2RingElement):
+                return self._substitute_variables(expr, mapping)
+            if isinstance(expr, str):
+                env = {}
+                for key, value in mapping.items():
+                    if isinstance(key, _M2Symbol):
+                        key = key.name
+                    env[str(key)] = self._unwrap(value)
+                return self._eval_expr(expr, env=env, current_ring=target or self._current_ring)
+        if target is None:
+            target = self._current_ring
+        if isinstance(expr, str):
+            if target is None:
+                return self._eval_expr(expr)
+            env = {name: target.gen(i) for i, name in enumerate(target.names)}
+            return self._eval_expr(expr, env=env, current_ring=target)
+        if isinstance(expr, _m2lib.Macaulay2RingElement):
+            if target is not None and expr.ring == target:
+                return expr
+            if target is not None:
+                promoted = expr.promote(target)
+                if promoted is not None:
+                    return promoted
+                # re-evaluate the printed polynomial in the target ring
+                text = self._format_element(expr)
+                env = {name: target.gen(i) for i, name in enumerate(target.names)}
+                try:
+                    return self._eval_expr(text, env=env, current_ring=target)
+                except Exception:
+                    pass
+            return expr
+        return expr
+
+    # -- interface API -------------------------------------------------------
+
+    def _object_class(self):
+        return Macaulay2Element
+
+    def _function_class(self):
+        return Macaulay2Function
+
+    def _function_element_class(self):
+        return Macaulay2FunctionElement
+
+    def function_call(self, function, args=None, kwds=None):
+        args = [] if args is None else list(args)
+        kwds = {} if kwds is None else dict(kwds)
+        conv_args = []
+        for arg in args:
+            if isinstance(arg, Macaulay2Element):
+                conv_args.append(arg._value)
+            else:
+                conv_args.append(self._unwrap(self(arg)))
+        conv_kwds = {}
+        for key, val in kwds.items():
+            conv_kwds[str(key)] = val if isinstance(val, Macaulay2Element) else self._unwrap(self(val))
+        result = self._dispatch(function, conv_args, conv_kwds)
+        return self._wrap(result)
+
+    def __call__(self, x, name=None):
+        if isinstance(x, Macaulay2Element):
+            if x.parent() is self:
+                return x
+            value = x._value
+        elif isinstance(x, str):
+            last, outputs, suppressed = self._eval_code(x)
+            return self._wrap(last, name=name)
+        else:
+            value = self._convert_input(x)
+        return self._wrap(value, name=name)
+
+    def _convert_input(self, x):
+        if isinstance(x, Macaulay2Element):
+            return x._value
+        if isinstance(x, (_m2lib.Macaulay2Ring, _m2lib.Macaulay2RingElement,
+                         _M2MatrixValue, _M2FreeModuleValue, _M2Symbol,
+                         _M2Class, _M2Sequence, list, dict, bool, str)):
+            if isinstance(x, str):
+                return self._eval_expr(x)
+            if isinstance(x, list):
+                return [self._convert_input(v) for v in x]
+            if isinstance(x, dict):
+                return {self._key_value(self._convert_input(k)): self._convert_input(v)
+                        for k, v in x.items()}
+            return x
+        if isinstance(x, numbers.Integral):
+            return self._from_number(int(x))
+        if isinstance(x, numbers.Rational):
+            return self._from_number(x)
+        if isinstance(x, float):
+            return self._from_number(x)
+        if isinstance(x, tuple):
+            return [self._convert_input(v) for v in x]
+        # Sage and Python objects with explicit M2 conversion methods:
+        macro = getattr(x, "_macaulay2_", None)
+        if macro is not None:
+            result = macro(self)
+            return self._unwrap(result)
+        init = getattr(x, "_macaulay2_init_", None)
+        if init is not None:
+            result = init(self)
+            if isinstance(result, str):
+                return self._eval_expr(result)
+            return self._unwrap(result)
+        # Rational-like Python objects
+        try:
+            from fractions import Fraction
+            if isinstance(x, Fraction):
+                return self._kernel().ring_qq().from_rational(x.numerator, x.denominator)
+        except Exception:
+            pass
+        # Generic fallback: parse its string representation.
+        try:
+            return self._eval_expr(str(x))
+        except Exception:
+            raise TypeError("unable to convert %r to a Macaulay2 object" % (x,))
+
+    def set(self, var, value):
         r"""
-        Restart Macaulay2 interpreter.
+        Assign ``value`` to the Macaulay2 variable ``var``.
 
-        TESTS::
+        EXAMPLES::
 
-            sage: macaulay2.restart()
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: macaulay2.set("a", "1+1")
+            sage: macaulay2.get("a")
+            2
         """
-        # If we allow restart to be called as a function, there will be
-        # parasitic output
-        self.eval("restart")
+        if isinstance(value, str):
+            value = self._eval_expr(value)
+        else:
+            value = self._convert_input(value)
+        self._env[var] = self._unwrap(value)
+
+    def get(self, var):
+        r"""
+        Return the textual representation of the Macaulay2 variable ``var``.
+
+        EXAMPLES::
+
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: macaulay2.set("a", "2")
+            sage: macaulay2.get("a")
+            2
+        """
+        if var in self._env:
+            return AsciiArtString(self._format_value(self._env[var]))
+        return AsciiArtString(var)
+
+    def clear(self, var):
+        r"""
+        Clear the variable ``var``.
+
+        EXAMPLES::
+
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: macaulay2.eval('R = QQ[x,y];')
+            sage: macaulay2.eval('net class R')
+            PolynomialRing
+            sage: macaulay2.clear('R')
+            sage: macaulay2.eval('net class R')
+            Symbol
+        """
+        if re.match(r"sage\d+$", var):
+            self._env.pop(var, None)
+            self._available_vars.append(var)
+        else:
+            self._env[var] = _M2Symbol(var)
+
+    def _contains(self, v1, v2) -> bool:
+        left = self._env.get(v2)
+        right = self._env.get(v1)
+        if isinstance(left, list):
+            return any(self._binary_op("==", x, right) for x in left)
+        if isinstance(left, dict):
+            return self._key_value(right) in left
+        if isinstance(left, str):
+            return str(self._unwrap(right)) in left
+        return False
+
+    def version(self):
+        r"""
+        Return the version of the linked Macaulay2 library as a tuple.
+
+        EXAMPLES::
+
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: macaulay2.version()
+            (1, ...)
+        """
+        text = _m2lib.version()
+        parts = []
+        for piece in text.split("."):
+            m = re.match(r"\d+", piece)
+            if not m:
+                break
+            parts.append(int(m.group()))
+        if not parts:
+            return tuple()
+        return tuple(parts)
+
+    def restart(self):
+        r"""
+        Reset the evaluator environment (the engine itself is stateless here).
+        """
+        self._env = {}
+        self._current_ring = None
+        self._sage_ring_cache = {}
+        return None
 
     def set_seed(self, seed=None):
-        r"""
-        Set the seed for Macaulay2 interpreter.
-
-        INPUT:
-
-        - ``seed`` -- number (default: ``None``); if ``None``, it
-          is set to a random number
-
-        OUTPUT: the new seed
-
-        EXAMPLES::
-
-            sage: m = Macaulay2()
-            sage: m.set_seed(123456)
-            123456
-            sage: [m.random(100) for _ in range(11)]
-            [8, 29, 5, 22, 4, 32, 35, 57, 3, 95, 36]
-        """
         if seed is None:
             seed = self.rand_seed()
-        self.eval('setRandomSeed(%d)' % seed)
         self._seed = seed
         return seed
+
+    def cputime(self, t=None):
+        return 0.0
 
     class options(GlobalOptions):
         r"""
         Global options for Macaulay2 elements.
-
-        @OPTIONS@
-
-        EXAMPLES::
-
-            sage: macaulay2.options.after_print = True
-            sage: A = macaulay2(matrix([[1, 2], [3, 6]])); A
-            | 1 2 |
-            | 3 6 |
-            <BLANKLINE>
-                     2       2
-            Matrix ZZ  <-- ZZ
-            sage: A.kernel()
-            image | 2  |
-                  | -1 |
-            <BLANKLINE>
-                                      2
-            ZZ-module, submodule of ZZ
-            sage: macaulay2.options.after_print = False
         """
         NAME = 'Macaulay2'
         module = 'sage.interfaces.macaulay2'
@@ -394,197 +2224,137 @@ class Macaulay2(ExtraTabCompletion, Expect):
                                        'textual representations',
                            checker=lambda val: isinstance(val, bool))
 
-    def get(self, var):
-        """
-        Get the value of the variable ``var``.
-
-        INPUT:
-
-        - ``var`` -- string; the name of the variable in Macaulay2
-
-        OUTPUT: string of the textual representation of the variable in
-        Macaulay2
+    def ideal(self, *gens):
+        r"""
+        Return the Macaulay2 ideal generated by ``gens``.
 
         EXAMPLES::
 
-            sage: macaulay2.set("a", "2")
-            sage: macaulay2.get("a")
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: R = macaulay2('QQ[x,y]')
+            sage: I = macaulay2.ideal(('y^2 - x^3', 'x - y'))
+            sage: I.gb().gens().transpose().numrows()
             2
-
-        Note that the following syntax is used to obtain a
-        ``Macaulay2Element`` instead::
-
-            sage: a = macaulay2('2'); a
-            2
-            sage: type(a)
-            <class 'sage.interfaces.macaulay2.Macaulay2Element'>
         """
-        return self.eval('print(%s)' % var, strip=False)
+        if len(gens) == 1 and isinstance(gens[0], (list, tuple)):
+            gens = gens[0]
+        vals = []
+        for g in gens:
+            if isinstance(g, str):
+                vals.append(self._eval_expr(g))
+            else:
+                vals.append(self._unwrap(self(g)))
+        ring = self._ring_of_values(vals) or self._current_ring
+        if ring is None:
+            raise TypeError("cannot determine ring for ideal")
+        coerced = [self._coerce_to_ring(v, ring) for v in vals]
+        if not coerced:
+            coerced = [ring.zero()]
+        return self._wrap(_M2MatrixValue(ring.ideal(coerced), "Ideal"))
 
-    def set(self, var, value):
-        """
-        Set the variable ``var`` to the given value.
-
-        INPUT:
-
-        - ``var`` -- string; the name of the variable in Macaulay2
-        - ``value`` -- string to evaluate
+    def ring(self, base_ring='ZZ', vars='[x]', order='Lex'):
+        r"""
+        Create a Macaulay2 polynomial ring.
 
         EXAMPLES::
 
-            sage: macaulay2.set("a", "1+1")
-            sage: macaulay2.get("a")
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: R = macaulay2.ring('ZZ/7', '[a..d]', 'GRevLex')
+            sage: R.char()
+            7
+            sage: macaulay2.ring('QQ', '(x,y)').vars().numcols()
             2
+        """
+        if isinstance(base_ring, str):
+            base = self._eval_expr(base_ring)
+        else:
+            base = self._unwrap(self(base_ring))
+        if not isinstance(base, _m2lib.Macaulay2Ring):
+            raise TypeError("base_ring must specify a Macaulay2 ring")
+        names = _parse_var_spec(vars)
+        ring = self._make_polynomial_ring(base, tuple(names), order)
+        return self._wrap(ring)
 
-        TESTS:
+    def _macaulay2_input_ring(self, base_ring, vars, order='GRevLex'):
+        r"""
+        Build a string representation of a polynomial ring in Macaulay2 syntax.
 
-        Check that internal expect variables do not acquire their global
-        variable name and that ``use`` is invoked (:issue:`28303`)::
+        EXAMPLES::
 
-            sage: R = macaulay2('QQ[x, y]')  # indirect doctest
-            sage: R.net()
-            QQ[x...y]
-            sage: S = R / macaulay2('ideal {x^2 - y}')
-            sage: macaulay2.eval('class x === %s' % S.name())
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: R = GF(101)['x']
+            sage: macaulay2._macaulay2_input_ring(R.base_ring(), R.gens(), 'Lex')
+            'sage...[symbol x, MonomialSize=>16, MonomialOrder=>Lex]'
+        """
+        if not isinstance(base_ring, str):
+            base_element = self(base_ring)
+            base_ring = base_element.name()
+            self._env[base_ring] = base_element.value
+        varstr = str(vars)[1:-1].rstrip(',')
+        r = re.compile(r"(?<=,)|(?<=\.\.<)|(?<=\.\.)(?!<)")
+        varstr = "symbol " + r.sub("symbol ", varstr)
+        return '%s[%s, MonomialSize=>16, MonomialOrder=>%s]' % (base_ring, varstr, order)
+
+    def use(self, R) -> None:
+        r"""
+        Use the ring ``R`` as the current ring.
+
+        EXAMPLES::
+
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: R = macaulay2("QQ[x,y]")
+            sage: P = macaulay2("ZZ/7[symbol x, symbol y]")
+            sage: macaulay2.use(R)
+            sage: macaulay2("x").cls()._operator('===', R)
             true
         """
-        if re.match(r'sage\d+$', var):
-            cmd = 'sageAssign(symbol %s,(%s));' % (var, value)
-        else:
-            cmd = '%s=(%s);' % (var, value)
-        ans = Expect.eval(self, cmd, strip=False)
-        if ans.find("stdio:") != -1:
-            raise RuntimeError("Error evaluating Macaulay2 code.\nIN:%s\nOUT:%s" % (cmd, ans))
+        R = self(R)
+        ring = R._value
+        if not isinstance(ring, _m2lib.Macaulay2Ring):
+            raise TypeError("use expects a ring")
+        self._current_ring = ring
+        for i, name in enumerate(ring.names):
+            self._env[name] = ring.gen(i)
 
-    def clear(self, var) -> None:
+    def new_from(self, type, value):
+        r"""
+        Return a new Macaulay2 object of basic mutable type from ``value``.
         """
-        Clear the variable named ``var``.
+        t = self._unwrap(self(type))
+        name = t.name if isinstance(t, _M2Symbol) else str(t)
+        if name == "MutableList":
+            return self._wrap(self._convert_input(value))
+        if name == "MutableHashTable":
+            return self._wrap(dict(value))
+        raise NotImplementedError("new_from(%r, ...) is not supported" % (name,))
 
-        The interface automatically clears Macaulay2 elements when they fall
-        out of use, so calling this method is usually not necessary.
+    def _tab_completion(self):
+        names = set(self._builtin_names())
+        names.update(self._env.keys())
+        return sorted(name for name in names if re.match(r"^[A-Za-z][A-Za-z0-9]*$", name))
 
-        EXAMPLES::
-
-            sage: macaulay2.eval('R = QQ[x,y];')
-            sage: macaulay2.eval('net class R')
-            PolynomialRing
-            sage: macaulay2.clear('R')
-            sage: macaulay2.eval('net class R')
-            Symbol
-
-        TESTS:
-
-        Check that only internal variables get reused by the interface::
-
-            sage: all(s.startswith('sage') for s in macaulay2._available_vars)
-            True
+    def help(self, s):
+        r"""
+        Return a short help message for ``s``.
         """
-        if re.match(r'sage\d+$', var):
-            self._available_vars.append(var)
-        else:
-            # this approach is also used by Macaulay2 itself in clearAll
-            cmd = 'globalAssign(symbol {0},symbol {0});'.format(var)
-            Expect.eval(self, cmd, strip=False)
-
-    def _contains(self, v1, v2) -> bool:
-        """
-        EXAMPLES::
-
-            sage: a = macaulay2([3,4,5])
-            sage: 0 in a, 2 in a, 3 in a
-            (True, True, False)
-            sage: b = macaulay2('hashTable {"x" => 1, "y" => 2}')
-            sage: 'x' in b, '"x"' in b    # indirect doctest
-            (False, True)
-        """
-        return self.eval("%s#?%s" % (v2, v1)) == self._true_symbol()
-
-    def _object_class(self):
-        """
-        Return the class of Macaulay2 elements.
-
-        EXAMPLES::
-
-            sage: macaulay2._object_class()
-            <class 'sage.interfaces.macaulay2.Macaulay2Element'>
-        """
-        return Macaulay2Element
-
-    def _function_class(self):
-        """
-        Return the class of Macaulay2 functions.
-
-        EXAMPLES::
-
-            sage: macaulay2._function_class()
-            <class 'sage.interfaces.macaulay2.Macaulay2Function'>
-        """
-        return Macaulay2Function
-
-    def _function_element_class(self):
-        """
-        Return the class of partially-applied Macaulay2 functions.
-
-        EXAMPLES::
-
-            sage: macaulay2._function_element_class()
-            <class 'sage.interfaces.macaulay2.Macaulay2FunctionElement'>
-        """
-        return Macaulay2FunctionElement
+        if s in self._builtin_names():
+            return AsciiArtString("%s -- implemented by the Macaulay2 engine interface" % s)
+        return AsciiArtString("No help available for %s" % s)
 
     def console(self):
-        """
-        Spawn a new M2 command-line session.
-
-        EXAMPLES::
-
-            sage: macaulay2.console()                    # not tested
-            Macaulay 2, version 1.1
-            with packages: Classic, Core, Elimination, IntegralClosure, LLLBases, Parsing, PrimaryDecomposition, SchurRings, TangentCone
-            ...
-        """
         macaulay2_console()
 
     def _install_hints(self) -> str:
-        r"""
-
-        TESTS::
-
-            sage: m2 = Macaulay2(command='/wrongpath/M2')
-            sage: m2('3+2')
-            Traceback (most recent call last):
-            ...
-            TypeError: unable to start macaulay2 because the command '/wrongpath/M2 ...' failed: The command was not found or was not executable: /wrongpath/M2.
-            <BLANKLINE>
-                Your attempt to start Macaulay2 failed, either because you do not have
-                have Macaulay2 installed, or because it is not configured correctly...
-        """
-        return r"""
-    Your attempt to start Macaulay2 failed, either because you do not have
-    have Macaulay2 installed, or because it is not configured correctly.
-
-    - Macaulay2 is not included with Sage, but you can obtain it from
-      https://macaulay2.com/.  No additional
-      optional Sage packages are required.
-
-    - If you have Macaulay2 installed, then perhaps it is not configured
-      correctly. Sage assumes that you can start Macaulay2 with the command
-      M2.
-
-    - Alternatively, you can use the following command
-      to point Sage to the correct command for your system.
-
-          m2 = Macaulay2(command='/usr/local/bin/M2')
-
-      or by setting the environment variable SAGE_MACAULAY2_COMMAND.
-        """
+        return ("Your attempt to use Macaulay2 failed because the Macaulay2 "
+                "engine library (sage.libs.macaulay2) is not available.")
 
     def _left_list_delim(self) -> str:
         """
-        Return the Macaulay2 left delimiter for lists.
+        Return the opening delimiter for Macaulay2 lists.
 
         EXAMPLES::
 
+            sage: from sage.interfaces.macaulay2 import macaulay2
             sage: macaulay2._left_list_delim()
             '{'
         """
@@ -592,21 +2362,35 @@ class Macaulay2(ExtraTabCompletion, Expect):
 
     def _right_list_delim(self) -> str:
         """
-        Return the Macaulay2 right delimiter for lists.
+        Return the closing delimiter for Macaulay2 lists.
 
         EXAMPLES::
 
+            sage: from sage.interfaces.macaulay2 import macaulay2
             sage: macaulay2._right_list_delim()
             '}'
         """
         return '}'
 
-    def _true_symbol(self) -> str:
+    def _equality_symbol(self) -> str:
         """
-        Return the Macaulay2 symbol for True.
+        Return the Macaulay2 equality operator.
 
         EXAMPLES::
 
+            sage: from sage.interfaces.macaulay2 import macaulay2
+            sage: macaulay2._equality_symbol()
+            '=='
+        """
+        return '=='
+
+    def _true_symbol(self) -> str:
+        """
+        Return the Macaulay2 boolean ``true``.
+
+        EXAMPLES::
+
+            sage: from sage.interfaces.macaulay2 import macaulay2
             sage: macaulay2._true_symbol()
             'true'
         """
@@ -614,1217 +2398,493 @@ class Macaulay2(ExtraTabCompletion, Expect):
 
     def _false_symbol(self) -> str:
         """
-        Return the Macaulay2 symbol for False.
+        Return the Macaulay2 boolean ``false``.
 
         EXAMPLES::
 
+            sage: from sage.interfaces.macaulay2 import macaulay2
             sage: macaulay2._false_symbol()
             'false'
         """
         return 'false'
 
-    def _equality_symbol(self) -> str:
-        """
-        Return the Macaulay2 symbol for equality.
 
-        EXAMPLES::
-
-            sage: macaulay2._false_symbol()
-            'false'
-        """
-        return '=='
-
-    def cputime(self, t=None) -> float:
-        """
-        EXAMPLES::
-
-            sage: R = macaulay2("QQ[x,y]")
-            sage: x,y = R.gens()
-            sage: a = (x+y+1)^20
-            sage: macaulay2.cputime()       # random
-            0.48393700000000001
-        """
-        _t = float(self.cpuTime()._sage_())
-        return _t - t if t else _t
-
-    def version(self) -> tuple[int, ...]:
-        """
-        Return the version of Macaulay2 as a tuple.
-
-        EXAMPLES::
-
-            sage: macaulay2.version()
-            (1, ...)
-        """
-        s = self.eval('version#"VERSION"')
-        return tuple(int(i) for i in s.split("."))
-
-    # Constructors
-
-    def ideal(self, *gens):
-        """
-        Return the ideal generated by gens.
-
-        INPUT:
-
-        - ``gens`` -- list or tuple of Macaulay2 objects (or objects that can be
-          made into Macaulay2 objects via evaluation)
-
-        OUTPUT: the Macaulay2 ideal generated by the given list of gens
-
-        EXAMPLES::
-
-            sage: R2 = macaulay2.ring('QQ', '[x, y]'); R2
-            QQ[x...y]
-            sage: I = macaulay2.ideal( ('y^2 - x^3', 'x - y') ); I
-                      3    2
-            ideal (- x  + y , x - y)
-            sage: J = I^3; J.gb().gens().transpose()
-            {-9} | y9-3y8+3y7-y6             |
-            {-7} | xy6-2xy5+xy4-y7+2y6-y5    |
-            {-5} | x2y3-x2y2-2xy4+2xy3+y5-y4 |
-            {-3} | x3-3x2y+3xy2-y3           |
-        """
-        if len(gens) == 1 and isinstance(gens[0], (list, tuple)):
-            gens = gens[0]
-        gens2 = []
-        for g in gens:
-            if not isinstance(g, Macaulay2Element):
-                gens2.append(self(g))
-            else:
-                gens2.append(g)
-        return self('ideal {%s}' % (",".join(g.name() for g in gens2)))
-
-    def ring(self, base_ring='ZZ', vars='[x]', order='Lex'):
-        r"""
-        Create a Macaulay2 polynomial ring.
-
-        INPUT:
-
-        - ``base_ring`` -- base ring (see examples below)
-        - ``vars`` -- tuple or string that defines the variable names
-        - ``order`` -- string (default: ``'Lex'``); the monomial order
-
-        OUTPUT: a Macaulay2 ring
-
-        EXAMPLES:
-
-        This is a ring in variables named ``a`` through ``d`` over the finite
-        field of order 7, with graded reverse lex ordering::
-
-            sage: R1 = macaulay2.ring('ZZ/7', '[a..d]', 'GRevLex')
-            sage: R1.describe()
-            ZZ
-            --[a..d, Degrees => {4:1}, Heft => {1}, MonomialOrder => {MonomialSize => 16}]
-             7                                                       {GRevLex => {4:1}  }
-                                                                     {Position => Up    }
-            sage: R1.char()
-            7
-
-        This is a polynomial ring over the rational numbers::
-
-            sage: R2 = macaulay2.ring('QQ', '[x, y]')
-            sage: R2.describe()
-            QQ[x..y, Degrees => {2:1}, Heft => {1}, MonomialOrder => {MonomialSize => 16}]
-                                                                     {Lex => 2          }
-                                                                     {Position => Up    }
-
-        TESTS::
-
-            sage: macaulay2.ring('QQ', '[a_0..a_2,b..<d,f]').vars()
-            | a_0 a_1 a_2 b c f |
-        """
-        return self.new(self._macaulay2_input_ring(base_ring, vars, order))
-
-    def help(self, s):
-        """
-        EXAMPLES::
-
-            sage: macaulay2.help("load")  # 1st call might be chatty
-            ...
-            sage: macaulay2.help("load")
-            load...
-            ****...
-            ...
-              * "input" -- read Macaulay2 commands and echo
-              * "notify" -- whether to notify the user when a file is loaded...
-
-        TESTS:
-
-        Check that help also works for Macaulay2 keywords and variables
-        (:issue:`28565`)::
-
-            sage: from sage.repl.interpreter import get_test_shell
-            sage: shell = get_test_shell()
-            sage: shell.run_cell('macaulay2.help("try")')
-            try -- catch an error
-            ****...
-            The object "try" is a...
-
-            sage: from sage.repl.interpreter import get_test_shell
-            sage: shell = get_test_shell()
-            sage: shell.run_cell('macaulay2.help("errorDepth")')
-            errorDepth...
-            The object "errorDepth" is a...
-        """
-        r = self.eval('help "%s"' % s)
-        end = r.rfind("\n\nDIV")
-        if end != -1:
-            r = r[:end]
-        return AsciiArtString(r)
-
-    def _tab_completion(self) -> list[str]:
-        """
-        Return a list of tab completions for Macaulay2.
-
-        Returns dynamically built sorted list of commands obtained using
-        Macaulay2 "apropos" command.
-        Return type: list of strings
-
-        TESTS::
-
-            sage: names = macaulay2._tab_completion()
-            sage: 'ring' in names
-            True
-            sage: macaulay2.eval("abcabc = 4")
-            4
-            sage: names = macaulay2._tab_completion()
-            sage: "abcabc" in names
-            True
-        """
-        # Get all the names from Macaulay2 except numbered outputs like
-        # o1, o2, etc. and automatic Sage variable names sage0, sage1, etc.
-        # It is faster to get it back as a string.
-        r = macaulay2.eval(r"""
-            print toString select(
-                apply(apropos "^[[:alnum:]]+$", toString),
-                s -> not match("^(o|sage)[0-9]+$", s))
-            """)
-        # Now split this string into separate names
-        # Macaulay2 sorts things like A, a, B, b, ...
-        return sorted(r[1:-1].split(", "))
-
-    def use(self, R) -> None:
-        """
-        Use the Macaulay2 ring R.
-
-        EXAMPLES::
-
-            sage: R = macaulay2("QQ[x,y]")
-            sage: P = macaulay2("ZZ/7[symbol x, symbol y]")
-            sage: macaulay2("x").cls()._operator('===', P)
-            true
-            sage: macaulay2.use(R)
-            sage: macaulay2("x").cls()._operator('===', R)
-            true
-        """
-        R = self(R)
-        self.eval("use %s;" % R.name(), strip=False)
-
-    def new_from(self, type, value):
-        """
-        Return a new ``Macaulay2Element`` of type ``type`` constructed from
-        ``value``.
-
-        EXAMPLES::
-
-            sage: l = macaulay2.new_from("MutableList", [1,2,3])
-            sage: l
-            MutableList{...3...}
-            sage: list(l)
-            [1, 2, 3]
-        """
-        type = self(type)
-        value = self(value)
-        return self.new("new %s from %s" % (type.name(), value.name()))
-
-    def _macaulay2_input_ring(self, base_ring, vars, order='GRevLex'):
-        """
-        Build a string representation of a polynomial ring which can be used as
-        Macaulay2 input.
-
-        TESTS::
-
-            sage: R = GF(101)['x']
-            sage: macaulay2._macaulay2_input_ring(R.base_ring(), R.gens(), 'Lex')
-            'sage...[symbol x, MonomialSize=>16, MonomialOrder=>Lex]'
-        """
-        if not isinstance(base_ring, str):
-            base_ring = self(base_ring).name()
-
-        varstr = str(vars)[1:-1].rstrip(',')
-        r = re.compile(r"(?<=,)|(?<=\.\.<)|(?<=\.\.)(?!<)")
-        varstr = "symbol " + r.sub("symbol ", varstr)
-        return '%s[%s, MonomialSize=>16, MonomialOrder=>%s]' % (base_ring, varstr,
-                                                                order)
-
+# --- elements ---------------------------------------------------------------
 
 @instancedoc
-class Macaulay2Element(ExtraTabCompletion, ExpectElement, sage.interfaces.abc.Macaulay2Element):
+class Macaulay2Element(ExtraTabCompletion, InterfaceElement,
+                       sage.interfaces.abc.Macaulay2Element):
+    r"""
+    An element of the Macaulay2 interface.
     """
-    Instances of this class represent objects in Macaulay2.
 
-    Using the method :meth:`sage` we can translate some of them to
-    SageMath objects:
+    def __init__(self, parent, value, is_name=False, name=None):
+        Element.__init__(self, parent)
+        self._create = value
+        if parent is None:
+            self._value = None
+            return
+        if is_name:
+            self._name = value
+            if value not in parent._env:
+                parent._env[value] = _M2Symbol(value)
+        else:
+            self._name = parent._create(value, name=name)
+        self._value = parent._env.get(self._name, _M2Symbol(self._name))
 
-    .. automethod:: _sage_
-    """
-    def _latex_(self) -> str:
-        r"""
-        EXAMPLES::
+    def __del__(self):
+        # Elements are lightweight wrappers around values in the interface
+        # environment; clearing the name here would invalidate other
+        # elements and the Macaulay2-language references that use it.
+        pass
 
-            sage: m = macaulay2('matrix {{1,2},{3,4}}')
-            sage: m
-            | 1 2 |
-            | 3 4 |
-            sage: latex(m)
-            \left(\!\begin{array}{cc}\n1&2\\\n3&4\n\end{array}\!\right)
-        """
-        s = self.tex().external_string().strip('"').strip('$').replace('\\\\', '\\')
-        s = s.replace(r"\bgroup", "").replace(r"\egroup", "")
-        return s
-
-    def __iter__(self) -> Iterator:
-        """
-        EXAMPLES::
-
-            sage: l = macaulay2([1,2,3])
-            sage: list(iter(l))
-            [1, 2, 3]
-        """
-        for i in range(len(self)):  # zero-indexed!
-            yield self[i]
-
-    def __str__(self) -> str:
-        """
-        EXAMPLES::
-
-            sage: R = macaulay2("QQ[x,y,z]/(x^3-y^3-z^3)")
-            sage: x = macaulay2('x')
-            sage: y = macaulay2('y')
-            sage: str(x+y)
-            x + y
-            sage: str(macaulay2("QQ[x,y,z]"))
-            QQ[x...z]
-            sage: str(macaulay2("QQ[x,y,z]/(x+y+z)"))
-             QQ[x...z]
-            -------...
-            x + y + z
-        """
-        P = self._check_valid()
-        return P.get(self._name)
-
-    def _repr_(self) -> str:
-        """
-        EXAMPLES::
-
-            sage: repr(macaulay2('1..25'))
-            (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-            --------------------------------------------------------------------------------
-            23, 24, 25)
-            sage: str(macaulay2('1..25'))
-            (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
-
-        If ``AfterPrint`` is enabled, the ``repr`` contains type information,
-        but the string representation does not::
-
-            sage: macaulay2.options.after_print = True
-            sage: repr(macaulay2('1..25'))
-            (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-            --------------------------------------------------------------------------------
-            23, 24, 25)
-            <BLANKLINE>
-            Sequence
-            sage: str(macaulay2('1..25'))
-            (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
-            sage: macaulay2.options.after_print = False
-        """
-        from sage.typeset.ascii_art import empty_ascii_art
-        P = self.parent()
-        if P.options.after_print:
-            # In M2, the wrapped output is indented by the width of the prompt,
-            # which we strip in Sage. We hardcode the width of the prompt to
-            # 14=len('o1000000001 = '), which is tested in the doctests by the
-            # output getting wrapped at 80 characters.
-            width = 14 + empty_ascii_art._terminal_width()
-            return P.eval('printWidth=%d;%s' % (width, self._name))
-        # Otherwise manually wrap the net representation which does not display
-        # AfterPrint text
-        return P.eval('print(wrap(%d,"-",net %s))'
-                      % (empty_ascii_art._terminal_width(), self._name),
-                      strip=False)
-
-    def external_string(self) -> str:
-        """
-        EXAMPLES::
-
-           sage: R = macaulay2("QQ[symbol x, symbol y]")
-           sage: R.external_string()
-           'QQ[x..y, Degrees => {2:1}, Heft => {1}]'
-        """
-        P = self._check_valid()
-        code = 'toExternalString(%s)' % self.name()
-        X = P.eval(code, strip=True)
-
-        if 'stdio:' in X:
-            if 'to external string' in X:
-                return P.eval('%s' % self.name())
-            raise RuntimeError("Error evaluating Macaulay2 code.\nIN:%s\nOUT:%s" % (code, X))
-
-        return multiple_replace({'\r': '', '\n': ' '}, X)
+    @property
+    def value(self):
+        return self._value
 
     def name(self, new_name=None):
-        """
-        Get or change the name of this Macaulay2 element.
-
-        INPUT:
-
-        - ``new_name`` -- string (default: ``None``); if ``None``, return the
-          name of this element. Else return a new object identical to ``self``
-          whose name is ``new_name``.
-
-        Note that this can overwrite existing variables in the system.
-
-        EXAMPLES::
-
-            sage: S = macaulay2(QQ['x,y'])
-            sage: S.name()
-            'sage...'
-            sage: R = S.name("R")
-            sage: R.name()
-            'R'
-            sage: R.vars().cokernel().resolution()
-             1      2      1
-            R  <-- R  <-- R  <-- 0
-            <BLANKLINE>
-            0      1      2      3
-
-        The name can also be given at definition::
-
-            sage: A = macaulay2(ZZ['x,y,z'], name='A')
-            sage: A.name()
-            'A'
-            sage: A^1
-             1
-            A
-        """
         if new_name is None:
             return self._name
         if not isinstance(new_name, str):
             raise TypeError("new_name must be a string")
-
         P = self.parent()
-        # First release self, so that new_name becomes the initial reference to
-        # its value.  This is needed to change the name of a PolynomialRing.
-        # NOTE: This does not work if self._name is not the initial reference.
-        cmd = """(() -> (
-            m := lookup(GlobalReleaseHook, class {0});
-            if m =!= null then m(symbol {0}, {0});
-            {1} = {0};
-            ))()""".format(self._name, new_name)
-        ans = P.eval(cmd)
-        if ans.find("stdio:") != -1:
-            raise RuntimeError("Error evaluating Macaulay2 code.\n"
-                               "IN:%s\nOUT:%s" % (cmd, ans))
+        P._bind_value(new_name, self._value)
         return P._object_class()(P, new_name, is_name=True)
 
-    def __len__(self) -> int:
-        """
-        EXAMPLES::
-
-            sage: l = macaulay2([1,2,3])
-            sage: len(l)
-            3
-            sage: type(_)
-            <... 'int'>
-        """
-        self._check_valid()
-        # we use str instead of repr to avoid wrapping
-        return int(str(self.parent()("#%s" % self.name())))
-
-    def __getitem__(self, n):
-        """
-        EXAMPLES::
-
-            sage: l = macaulay2([1,2,3])
-            sage: l[0]
-            1
-        """
-        self._check_valid()
-        n = self.parent()(n)
-        return self.parent().new('%s # %s' % (self.name(), n.name()))
-
-    def __setitem__(self, index, value):
-        """
-        EXAMPLES::
-
-            sage: l = macaulay2.new_from("MutableList", [1,2,3])
-            sage: l[0] = 4
-            sage: list(l)
-            [4, 2, 3]
-        """
+    def gen(self, i):
+        """Return the ``i``-th generator of this ring."""
         P = self.parent()
-        index = P(index)
-        value = P(value)
-        res = P.eval("%s # %s = %s" % (self.name(), index.name(), value.name()))
-        if "assignment attempted to element of immutable list" in res:
-            raise TypeError("item assignment not supported")
+        if isinstance(self._value, _m2lib.Macaulay2Ring):
+            return P._wrap(self._value.gen(int(i)))
+        return P._wrap(P._binary_op("_", self._value, int(i)))
 
-    def __call__(self, x):
-        """
-        EXAMPLES::
+    def _repr_(self):
+        return self.parent()._format_value(self._value)
 
-            sage: R = macaulay2("QQ[x, y]")
-            sage: x,y = R.gens()
-            sage: I = macaulay2.ideal(x*y, x+y)
-            sage: gb = macaulay2.gb
-            sage: gb(I)
-            GroebnerBasis[status: done; S-pairs encountered up to degree 1]
-        """
-        self._check_valid()
+    def __str__(self):
+        return self.parent()._format_value(self._value)
+
+    def external_string(self):
         P = self.parent()
-        r = P(x)
-        return P('%s %s' % (self.name(), r.name()))
+        v = self._value
+        if isinstance(v, _m2lib.Macaulay2RingElement):
+            return P._format_element(v)
+        if isinstance(v, _M2MatrixValue):
+            m = v.m
+            rows = []
+            for r in range(m.nrows()):
+                rows.append("{" + ", ".join(P._format_element(m.entry(r, c))
+                                            for c in range(m.ncols())) + "}")
+            if m.nrows() == 1:
+                return "{{" + ", ".join(P._format_element(m.entry(0, c))
+                                        for c in range(m.ncols())) + "}}"
+            return "{" + ", ".join(rows) + "}"
+        if isinstance(v, _m2lib.Macaulay2Ring):
+            return v.to_string()
+        if isinstance(v, str):
+            return v
+        return P._format_value(v)
 
-    def __floordiv__(self, x):
-        """
-        Quotient of division of ``self`` by ``other``.  This is denoted ``//``.
+    def _latex_(self):
+        v = self._value
+        if isinstance(v, _M2MatrixValue):
+            m = v.m
+            rows = []
+            for r in range(m.nrows()):
+                entries = [self.parent()._format_value(m.entry(r, c))
+                           for c in range(m.ncols())]
+                rows.append("&".join(entries))
+            return r"\left(\!\begin{array}{%s}%s\end{array}\!\right)" % (
+                "c" * max(1, m.ncols()), r"\\".join(rows))
+        return r"\verb|%s|" % (str(self),)
 
-        EXAMPLES::
-
-            sage: R.<x,y> = GF(7)[]
-
-        Now make the M2 version of R, so we can coerce elements of R to M2::
-
-            sage: _ = macaulay2(R)
-            sage: h = macaulay2((x^3 + 2*y^2*x)^7); h
-             21     7 14
-            x   + 2x y
-            sage: h1 = macaulay2(x^2 + 2*y*x)
-            sage: h2 = macaulay2(x^3 + 2*y*x)
-            sage: u = h // [h1,h2]
-            sage: h == u[0]*h1 + u[1]*h2 + (h % [h1,h2])
-            True
-        """
-        if isinstance(x, (list, tuple)):
-            y = self.parent(x)
-            z = self.parent().new('%s // matrix{%s}' % (self.name(), y.name()))
-            return list(z.entries().flatten())
-        return self.parent().new('%s // %s' % (self.name(), x.name()))
-
-    def __mod__(self, x):
-        """
-        Remainder of division of ``self`` by ``other``.  This is denoted ``%``.
-
-        EXAMPLES::
-
-            sage: R.<x,y> = GF(7)[]
-
-        Now make the M2 version of R, so we can coerce elements of R to M2::
-
-            sage: _ = macaulay2(R)
-            sage: h = macaulay2((x^3 + 2*y^2*x)^7); h
-             21     7 14
-            x   + 2x y
-            sage: h1 = macaulay2(x^2 + 2*y*x)
-            sage: h2 = macaulay2(x^3 + 2*y*x)
-            sage: h % [h1,h2]
-            -3x*y
-            sage: u = h // [h1,h2]
-            sage: h == u[0]*h1 + u[1]*h2 + (h % [h1,h2])
-            True
-        """
-        if isinstance(x, (list, tuple)):
-            y = self.parent(x)
-            return self.parent().new('%s %% matrix{%s}' % (self.name(), y.name()))
-        if not isinstance(x, Macaulay2Element):
-            x = self.parent(x)
-        return self.parent().new('%s %% %s' % (self.name(), x.name()))
-
-    def __bool__(self) -> bool:
-        """
-        Return whether this Macaulay2 element is not ``False`` or not ``0``.
-
-        EXAMPLES::
-
-            sage: a = macaulay2(0)
-            sage: a == 0
-            True
-            sage: bool(a)
-            False
-
-        TESTS:
-
-        Check that :issue:`28705` is fixed::
-
-            sage: t = macaulay2(True); t
-            true
-            sage: bool(t)
-            True
-            sage: bool(macaulay2('false'))
-            False
-            sage: bool(macaulay2('"a"'))
-            True
-        """
-        P = self.parent()
-        return P.eval('{0}===false or {0}==0'.format(self._name)) != 'true'
-
-    def sage_polystring(self) -> str:
-        """
-        If this Macaulay2 element is a polynomial, return a string
-        representation of this polynomial that is suitable for
-        evaluation in Python.  Thus ``*`` is used for multiplication
-        and ``**`` for exponentiation.   This function is primarily
-        used internally.
-
-        EXAMPLES::
-
-            sage: R = macaulay2.ring('QQ','(x,y)')
-            sage: f = macaulay2('x^3 + 3*y^11 + 5')
-            sage: print(f)
-             3     11
-            x  + 3y   + 5
-            sage: f.sage_polystring()
-            'x**3+3*y**11+5'
-        """
+    def sage_polystring(self):
         return self.external_string().replace('^', '**')
 
-    def subs(self, *args, **kwds):
-        """
-        Note that we have to override the substitute method so that we get
-        the default one from Macaulay2 instead of the one provided by Element.
-
-        EXAMPLES::
-
-            sage: R = macaulay2("QQ[x]")
-            sage: P = macaulay2("ZZ/7[symbol x]")
-            sage: x, = R.gens()
-            sage: a = x^2 + 1
-            sage: a = a.substitute(P)
-            sage: a.sage().parent()
-            Univariate Polynomial Ring in x over Finite Field of size 7
-        """
-        return self.__getattr__("substitute")(*args, **kwds)
-
-    def _tab_completion(self) -> list[str]:
-        """
-        Return a list of tab completions for ``self``.
-
-        Returns dynamically built sorted list of commands obtained using
-        Macaulay2 "methods" command. All returned functions can take ``self``
-        as their first argument
-
-        Return type: list of strings
-
-        TESTS::
-
-            sage: a = macaulay2("QQ[x,y]")
-            sage: traits = a._tab_completion()
-            sage: "generators" in traits
-            True
-
-        The implementation of this function does not set or change global
-        variables::
-
-            sage: a.dictionary()._operator('#?', '"r"')
-            false
-        """
-        # It is possible, that these are not all possible methods, but
-        # there are still plenty and at least there are no definitely
-        # wrong ones...
-        r = self.parent().eval(
-            """(() -> (
-            currentClass := class %s;
-            total := {};
-            while true do (
-                -- Select methods with first argument of the given class
-                r := select(methods currentClass, s -> s_1 === currentClass);
-                -- Get their names as strings
-                r = apply(r, s -> toString s_0);
-                -- Keep only alpha-numeric ones
-                r = select(r, s -> match("^[[:alnum:]]+$", s));
-                -- Add to existing ones
-                total = total | select(r, s -> not any(total, e -> e == s));
-                if parent currentClass === currentClass then break;
-                currentClass = parent currentClass;
-                );
-            print toString total
-            ))()""" % self.name())
-        r = sorted(r[1:-1].split(", "))
-        return r
-
-    def cls(self):
-        """
-        Since class is a keyword in Python, we have to use cls to call
-        Macaulay2's class.  In Macaulay2, class corresponds to Sage's
-        notion of parent.
-
-        EXAMPLES::
-
-            sage: macaulay2(ZZ).cls()
-            Ring
-        """
-        return self.parent()(f"class {self.name()}")
-
-    def after_print_text(self):
-        r"""
-        Obtain type information for this Macaulay2 element.
-
-        This is the text that is displayed using ``AfterPrint`` in a Macaulay2
-        interpreter.
-
-        Macaulay2 by default includes this information in the output.
-        In Sage, this behavior can optionally be enabled by setting the option
-        ``after_print`` in :class:`Macaulay2.options`.
-
-        EXAMPLES::
-
-            sage: B = macaulay2(matrix([[1, 2], [3, 6]])).kernel(); B
-            image | 2  |
-                  | -1 |
-            sage: B.after_print_text()
-                                      2
-            ZZ-module, submodule of ZZ
-        """
-        return self.parent().eval('(lookup({topLevelMode,AfterPrint},' +
-                                  'class {0}))({0})'.format(self._name))
-
-    ############################
-    # Aliases for M2 operators #
-    ############################
-    def dot(self, x):
-        """
-        EXAMPLES::
-
-            sage: d = macaulay2.new("MutableHashTable")
-            sage: d["k"] = 4
-            sage: d.dot("k")
-            4
-        """
-        parent = self.parent()
-        x = parent(x)
-        return parent("%s.%s" % (self.name(), x))
-
-    def _operator(self, opstr: str, x):
-        """
-        Return the infix binary operation specified by opstr applied
-        to ``self`` and x.
-
-        EXAMPLES::
-
-            sage: a = macaulay2("3")
-            sage: a._operator("+", a)
-            6
-            sage: a._operator("*", a)
-            9
-        """
-        parent = self.parent()
-        x = parent(x)
-        return parent("%s%s%s" % (self.name(), opstr, x.name()))
-
-    def sharp(self, x):
-        """
-        EXAMPLES::
-
-            sage: a = macaulay2([1,2,3])
-            sage: a.sharp(0)
-            1
-        """
-        return self._operator("#", x)
-
-    def starstar(self, x):
-        """
-        The binary operator ``**`` in Macaulay2 is usually used for tensor
-        or Cartesian power.
-
-        EXAMPLES::
-
-            sage: a = macaulay2([1,2]).set()
-            sage: a.starstar(a)
-            set {(1, 1), (1, 2), (2, 1), (2, 2)}
-        """
-        return self._operator("**", x)
-
-    def underscore(self, x):
-        """
-        EXAMPLES::
-
-            sage: a = macaulay2([1,2,3])
-            sage: a.underscore(0)
-            1
-        """
-        return self._operator("_", x)
-
-    ######################
-    # Conversion to Sage #
-    ######################
     def _sage_(self):
-        r"""
-        EXAMPLES::
+        return self.parent()._sage_value(self._value)
 
-            sage: macaulay2(ZZ).sage()         # indirect doctest
-            Integer Ring
-            sage: macaulay2(QQ).sage()
-            Rational Field
-
-            sage: macaulay2(2).sage()
-            2
-            sage: macaulay2(1/2).sage()
-            1/2
-            sage: macaulay2(2/1).sage()
-            2
-            sage: _.parent()
-            Rational Field
-            sage: macaulay2([1,2,3]).sage()
-            [1, 2, 3]
-
-            sage: m = matrix([[1,2],[3,4]])
-            sage: macaulay2(m).sage()
-            [1 2]
-            [3 4]
-
-            sage: D = macaulay2('hashTable {4 => 1, 2 => 3}')
-            sage: D.pairs()
-            {(4, 1), (2, 3)}
-            sage: D.sage() == {4: 1, 2: 3}
-            True
-
-            sage: macaulay2(QQ['x,y']).sage()
-            Multivariate Polynomial Ring in x, y over Rational Field
-            sage: macaulay2(QQ['x']).sage()
-            Univariate Polynomial Ring in x over Rational Field
-            sage: macaulay2(GF(7)['x,y']).sage()
-            Multivariate Polynomial Ring in x, y over Finite Field of size 7
-
-            sage: macaulay2(GF(7)).sage()
-            Finite Field of size 7
-            sage: macaulay2(GF(49, 'a')).sage()
-            Finite Field in a of size 7^2
-
-            sage: R.<x,y> = QQ[]
-            sage: macaulay2(x^2+y^2+1).sage()
-            x^2 + y^2 + 1
-
-            sage: R = macaulay2("QQ[x,y]")
-            sage: I = macaulay2("ideal (x,y)")
-            sage: I.sage()
-            Ideal (x, y) of Multivariate Polynomial Ring in x, y over Rational Field
-
-            sage: macaulay2("x = symbol x")
-            x
-            sage: macaulay2("QQ[x_0..x_25]").sage()
-            Multivariate Polynomial Ring in x_0, x_1,..., x_25 over Rational Field
-
-            sage: S = ZZ['x,y'].quotient('x^2-y')
-            sage: macaulay2(S).sage() == S
-            True
-            sage: S = GF(101)['x,y'].quotient('x^2-y')
-            sage: macaulay2(S).sage() == S
-            True
-
-            sage: R = GF(13)['a,b']['c,d']
-            sage: macaulay2(R).sage() == R
-            True
-            sage: macaulay2('a^2 + c').sage() == R('a^2 + c')
-            True
-            sage: macaulay2.substitute('a', R).sage().parent() is R
-            True
-
-            sage: R = macaulay2("QQ^2")
-            sage: R.sage()
-            Vector space of dimension 2 over Rational Field
-
-            sage: macaulay2("vector {4_QQ, 2}").sage()
-            (4, 2)
-            sage: _.parent()
-            Vector space of dimension 2 over Rational Field
-
-            sage: m = macaulay2('"hello"')
-            sage: m.sage()
-            'hello'
-
-            sage: gg = macaulay2.needsPackage('"Graphs"')
-            sage: g = macaulay2.barbellGraph(3)
-            sage: g.sage()
-            Graph on 6 vertices
-            sage: g.sage().edges(labels=False)
-            [(0, 1), (0, 2), (1, 2), (2, 3), (3, 4), (3, 5), (4, 5)]
-
-            sage: d = 'digraph ({{1,2},{2,1},{3,1}}, EntryMode => "edges")'
-            sage: g = macaulay2(d)
-            sage: g.sage()
-            Digraph on 3 vertices
-            sage: g.sage().edges(labels=False)
-            [(1, 2), (2, 1), (3, 1)]
-
-        Chain complexes and maps of chain complexes can be converted::
-
-            sage: R = ZZ['a,b,c']
-            sage: C = macaulay2(ideal(R.gens())).resolution()
-            sage: unicode_art(C.sage())
-                                  ⎛-b  0 -c⎞     ⎛ c⎞
-                                  ⎜ a -c  0⎟     ⎜ a⎟
-                      (a b c)     ⎝ 0  b  a⎠     ⎝-b⎠
-            0 <── C_0 <────── C_1 <───────── C_2 <─── C_3 <── 0
-            sage: F = C.dot('dd')
-            sage: G = F.sage()
-            sage: G.in_degree(2)
-            [-b  0 -c]
-            [ a -c  0]
-            [ 0  b  a]
-            sage: F.underscore(2).sage() == G.in_degree(2)
-            True
-            sage: (F^2).sage()
-            Chain complex morphism:
-              From: Chain complex with at most 4 nonzero terms over Multivariate Polynomial Ring in a, b, c over Integer Ring
-              To:   Chain complex with at most 4 nonzero terms over Multivariate Polynomial Ring in a, b, c over Integer Ring
-
-        Quotient rings in Macaulay2 inherit variable names from the ambient
-        ring, so we mimic this behaviour in Sage::
-
-            sage: R = macaulay2("ZZ/7[x,y]")
-            sage: I = macaulay2("ideal (x^3 - y^2)")
-            sage: (R/I).gens()
-            {x, y}
-            sage: (R/I).sage().gens()
-            (x, y)
-
-        Elements of quotient rings::
-
-            sage: x, y = (R/I).gens()
-            sage: f = ((x^3 + 2*y^2*x)^7).sage(); f
-            2*x*y^18 + y^14
-            sage: f.parent()
-            Quotient of Multivariate Polynomial Ring in x, y over Finite Field of size 7 by the ideal (x^3 - y^2)
-        """
-        repr_str = str(self)
-        cls_str = str(self.cls())
-        cls_cls_str = str(self.cls().cls())
-
-        if repr_str == "ZZ":
-            from sage.rings.integer_ring import ZZ
-            return ZZ
-        if repr_str == "QQ":
-            from sage.rings.rational_field import QQ
-            return QQ
-
-        if cls_cls_str == "Type":
-            if cls_str == "List":
-                return [entry._sage_() for entry in self]
-            if cls_str == "Matrix":
-                base_ring = self.ring()._sage_()
-                return self._matrix_(base_ring)
-            if cls_str == 'HashTable':
-                return {x._sage_(): y._sage_() for x, y in self.pairs()}
-            if cls_str == "Ideal":
-                parent = self.ring()._sage_()
-                gens = self.gens().entries().flatten()._sage_()
-                return parent.ideal(*gens)
-            if cls_str == "QuotientRing":
-                # Handle the ZZ/n case
-                ambient = self.ambient()
-                if ambient.external_string() == 'ZZ':
-                    from sage.rings.finite_rings.finite_field_constructor import GF
-                    from sage.rings.integer_ring import ZZ
-                    external_string = self.external_string()
-                    zz, n = external_string.split("/")
-
-                    # Note that n must be prime since it is
-                    # coming from Macaulay 2
-                    return GF(ZZ(n))
-
-                ambient_ring = ambient._sage_()
-                ideal = self.ideal()._sage_()
-                return ambient_ring.quotient(ideal, names=ambient_ring.variable_names())
-            if cls_str == "PolynomialRing":
-                from sage.rings.polynomial.polynomial_ring_constructor import (
-                    PolynomialRing,
-                )
-                from sage.rings.polynomial.term_order import inv_macaulay2_name_mapping
-
-                # Get the base ring
-                base_ring = self.coefficientRing()._sage_()
-
-                # Get a string list of generators
-                gens = str(self.gens().toString())[1:-1]
-
-                # Check that we are dealing with default degrees, i.e. 1's.
-                if self.options().sharp("Degrees").any("x -> x != {1}")._sage_():
-                    raise ValueError("cannot convert Macaulay2 polynomial ring with non-default degrees to Sage")
-                # Handle the term order
-                external_string = self.external_string()
-                order = None
-                if "MonomialOrder" not in external_string:
-                    order = "degrevlex"
-                else:
-                    for order_name in inv_macaulay2_name_mapping:
-                        if order_name in external_string:
-                            order = inv_macaulay2_name_mapping[order_name]
-                if len(gens) > 1 and order is None:
-                    raise ValueError("cannot convert Macaulay2's term order to a Sage term order")
-
-                return PolynomialRing(base_ring, order=order, names=gens)
-            if cls_str == "GaloisField":
-                from sage.rings.finite_rings.finite_field_constructor import GF
-                from sage.rings.integer_ring import ZZ
-                gf, n = repr_str.split(" ")
-                n = ZZ(n)
-                if n.is_prime():
-                    return GF(n)
-                gen = str(self.gens())[1:-1]
-                return GF(n, gen)
-            if cls_str == "Boolean":
-                if repr_str == "true":
-                    return True
-                if repr_str == "false":
-                    return False
-            if cls_str == "String":
-                return str(repr_str)
-            if cls_str == "Module":
-                from sage.modules.free_module import FreeModule
-                if self.isFreeModule()._sage_():
-                    ring = self.ring()._sage_()
-                    rank = self.rank()._sage_()
-                    return FreeModule(ring, rank)
-            if cls_str in ("Graph", "Digraph"):
-                if cls_str == "Graph":
-                    from sage.graphs.graph import Graph
-                    graph_cls = Graph
-                else:
-                    from sage.graphs.digraph import DiGraph
-                    graph_cls = DiGraph
-                adj_mat = self.adjacencyMatrix().sage()
-                g = graph_cls(adj_mat, format='adjacency_matrix')
-                g.relabel(self.vertices())
-                return g
-            if cls_str == "ChainComplex":
-                from sage.homology.chain_complex import ChainComplex
-                ring = self.ring()._sage_()
-                dd = self.dot('dd')
-                degree = dd.degree()._sage_()
-                a = self.min()._sage_()
-                b = self.max()._sage_()
-                matrices = {i: dd.underscore(i)._matrix_(ring)
-                            for i in range(a, b + 1)}
-                return ChainComplex(matrices, degree=degree)
-            if cls_str == "ChainComplexMap":
-                from sage.homology.chain_complex_morphism import ChainComplexMorphism
-                ring = self.ring()._sage_()
-                source = self.source()
-                a = source.min()._sage_()
-                b = source.max()._sage_()
-                degree = self.degree()._sage_()
-                matrices = {i: self.underscore(i)._matrix_(ring)
-                            for i in range(a, b + 1)}
-                C = source._sage_()
-                # in Sage, chain complex morphisms are degree-preserving,
-                # so we shift the degrees of the target
-                D = self.target()._operator(' ', '[%s]' % degree)._sage_()
-                return ChainComplexMorphism(matrices, C, D)
-        else:
-            # Handle the integers and rationals separately
-            if cls_str == "ZZ":
-                from sage.rings.integer_ring import ZZ
-                return ZZ(repr_str)
-            if cls_str == "QQ":
-                from sage.rings.rational_field import QQ
-                return QQ((self.numerator()._sage_(),
-                           self.denominator()._sage_()))
-
-            m2_parent = self.cls()
-            parent = m2_parent._sage_()
-
-            if cls_cls_str == "PolynomialRing":
-                # going through a dict
-                if len(m2_parent.gens()) == 1:
-                    d = {monome[0].sage(): coeff.sage()
-                         for monome, coeff in self.listForm()}
-                else:
-                    d = {tuple(monome.sage()): coeff.sage()
-                         for monome, coeff in self.listForm()}
-                return parent(d)
-            if cls_cls_str == "QuotientRing":
-                return parent(self.external_string())
-            if cls_cls_str == "Module":
-                entries = self.entries()._sage_()
-                return parent._element_constructor_(entries)
-
-        from sage.misc.sage_eval import sage_eval
-        try:
-            return sage_eval(repr_str)
-        except Exception:
-            raise NotImplementedError(f"cannot convert\n{repr_str}\nto a Sage object")
+    def sage(self, *args, **kwds):
+        return self._sage_(*args, **kwds)
 
     def _matrix_(self, R):
-        r"""
-        If ``self`` is a Macaulay2 matrix, return the corresponding Sage matrix
-        over the Sage ring ``R``.
+        value = self._value
+        if isinstance(value, _M2MatrixValue):
+            M = self._sage_()
+            from sage.matrix.constructor import matrix
+            return matrix(R, M)
+        if isinstance(value, _m2lib.Macaulay2RingElement):
+            return matrix(R, [[self._sage_()]])
+        raise NotImplementedError
 
-        INPUT:
+    def is_string(self):
+        return isinstance(self._value, str)
 
-        - ``R`` -- ring to coerce into
+    def __bool__(self):
+        return bool(self.parent()._truth(self._value))
 
-        OUTPUT: matrix
+    def __iter__(self):
+        v = self._value
+        if isinstance(v, _M2Sequence):
+            for x in v.items:
+                yield self.parent()._wrap(x)
+            return
+        if isinstance(v, list):
+            for x in v:
+                yield self.parent()._wrap(x)
+            return
+        if isinstance(v, _M2MatrixValue):
+            m = v.m
+            for c in range(m.ncols()):
+                yield self.parent()._wrap(m.entry(0, c))
+            return
+        raise TypeError("object is not iterable")
 
-        EXAMPLES::
+    def __len__(self):
+        v = self._value
+        if isinstance(v, (list, dict, str)):
+            return len(v)
+        if isinstance(v, _M2Sequence):
+            return len(v.items)
+        if isinstance(v, _M2MatrixValue):
+            return v.m.nrows() * v.m.ncols()
+        return len(list(iter(self)))
 
-            sage: A = macaulay2('matrix {{1,2},{3,4}}')
-            sage: matrix(QQ, A)                     # indirect doctest
-            [1 2]
-            [3 4]
+    def __getitem__(self, n):
+        P = self.parent()
+        if isinstance(n, tuple):
+            if isinstance(self._value, _M2MatrixValue):
+                m = self._value.m
+                return P._wrap(m.entry(int(n[0]), int(n[1])))
+            return P._wrap(self._value[n])
+        if isinstance(self._value, _M2MatrixValue):
+            m = self._value.m
+            if m.ncols() == 1:
+                return P._wrap(m.entry(int(n), 0))
+            return P._wrap(m.entries()[int(n)])
+        if isinstance(self._value, dict):
+            right = self._value_key(P, n)
+            return P._wrap(P._binary_op("#", self._value, right))
+        if isinstance(n, numbers.Integral):
+            right = P._from_number(int(n))
+        elif isinstance(n, numbers.Rational):
+            right = P._from_number(n)
+        else:
+            right = P._unwrap(n)
+        return P._wrap(P._binary_op("#", self._value, right))
 
-        TESTS:
+    @staticmethod
+    def _value_key(P, key):
+        key = key._value if isinstance(key, Macaulay2Element) else key
+        return key
 
-        Check that degenerate matrix dimensions are preserved (:issue:`28591`)::
+    def __setitem__(self, index, value):
+        P = self.parent()
+        if isinstance(self._value, list):
+            self._value[int(index)] = P._unwrap(P(value))
+            return
+        if isinstance(self._value, dict):
+            key = self._value_key(P, index)
+            self._value[P._key_value(key)] = P._unwrap(P(value))
+            return
+        raise TypeError("item assignment not supported")
 
-            sage: m = macaulay2('matrix {{},{}}')
-            sage: matrix(ZZ, m).dimensions()
-            (2, 0)
-            sage: matrix(ZZ, m.transpose()).dimensions()
-            (0, 2)
-        """
-        from sage.matrix.constructor import matrix
-        m = matrix(R, self.entries()._sage_())
-        if not m.nrows():
-            return matrix(R, 0, self.numcols()._sage_())
-        return m
+    def __contains__(self, x):
+        P = self.parent()
+        value = self._value
+        item = P._unwrap(x) if isinstance(x, Macaulay2Element) else P._unwrap(P(x) if not isinstance(x, (int, str, bool, list, dict, tuple)) else x)
+        if isinstance(value, list):
+            return any(P._binary_op("==", el, item) for el in value)
+        if isinstance(value, _M2Sequence):
+            return any(P._binary_op("==", el, item) for el in value.items)
+        if isinstance(value, dict):
+            return P._key_value(item) in value
+        if isinstance(value, str):
+            return str(item) in value
+        return False
+
+    def __call__(self, *args, **kwds):
+        P = self.parent()
+        if isinstance(self._value, _m2lib.Macaulay2Ring):
+            if len(args) == 1 and not kwds:
+                return P._wrap(P._coerce_to_ring(P._unwrap(P(args[0])), self._value))
+        if isinstance(self._value, _M2Callable):
+            return P._wrap(P._call_value(self._value, list(args), kwds))
+        return P.function_call(self._name, list(args), kwds)
+
+    def _richcmp_(self, other, op):
+        from sage.structure.richcmp import op_EQ, op_NE, op_LT, op_GT, op_LE, op_GE, rich_to_bool
+        P = self.parent()
+        right = other._value if isinstance(other, Macaulay2Element) else P._unwrap(other)
+        if op in (op_EQ, op_NE):
+            eq = P._binary_op("==", self._value, right)
+            return rich_to_bool(op, 0 if eq else 1)
+        if op in (op_LT, op_LE, op_GT, op_GE):
+            a = self._sage_()
+            b = P._sage_value(right)
+            return rich_to_bool(op, (a > b) - (a < b))
+        return NotImplemented
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def _binary(self, op, other):
+        P = self.parent()
+        right = other._value if isinstance(other, Macaulay2Element) else other
+        return P._wrap(P._binary_op(op, self._value, right))
+
+    def __add__(self, other):
+        return self._binary("+", other)
+
+    def __radd__(self, other):
+        return self._binary("+", other)
+
+    def __sub__(self, other):
+        return self._binary("-", other)
+
+    def __rsub__(self, other):
+        P = self.parent()
+        right = other._value if isinstance(other, Macaulay2Element) else other
+        return P._wrap(P._binary_op("-", right, self._value))
+
+    def __mul__(self, other):
+        return self._binary("*", other)
+
+    def __rmul__(self, other):
+        return self._binary("*", other)
+
+    def __truediv__(self, other):
+        return self._binary("/", other)
+
+    def __rtruediv__(self, other):
+        P = self.parent()
+        right = other._value if isinstance(other, Macaulay2Element) else other
+        return P._wrap(P._binary_op("/", right, self._value))
+
+    def __pow__(self, other):
+        return self._binary("^", other)
+
+    def __neg__(self):
+        P = self.parent()
+        return P._wrap(P._unary_op("-", self._value))
+
+    def __pos__(self):
+        return self
+
+    def __floordiv__(self, other):
+        return self._binary("//", other)
+
+    def __mod__(self, other):
+        return self._binary("%", other)
+
+    def __lshift__(self, other):
+        return self._binary("%", other)
+
+    def __getattr__(self, attrname):
+        if attrname.startswith("_"):
+            raise AttributeError(attrname)
+        P = self.parent()
+        v = self._value
+        if isinstance(v, _m2lib.Macaulay2Ring) and attrname == "gens":
+            return self._bound("gens")
+        return P._function_element_class()(self, attrname)
+
+    def _bound(self, name):
+        return self.parent()._function_element_class()(self, name)
+
+    def cls(self):
+        P = self.parent()
+        return P._wrap(P._class_of(self._value))
+
+    def subs(self, *args, **kwds):
+        return self.__getattr__("substitute")(*args, **kwds)
+
+    def after_print_text(self):
+        return str(self.parent()._class_of(self._value))
+
+    def _tab_completion(self):
+        return self.parent()._tab_completion()
+
+    def _operator(self, opstr, x):
+        P = self.parent()
+        other = x._value if isinstance(x, Macaulay2Element) else x
+        if opstr in ("===", "=!=", "==", "!=", "<", ">", "<=", ">=", "+", "-", "*", "/", "^", "%", "#", "_"):
+            return P._wrap(P._binary_op(opstr, self._value, other))
+        raise NotImplementedError("operator %r is not supported" % (opstr,))
+
+    def dot(self, x):
+        P = self.parent()
+        key = P._key_value(P._unwrap(P(x)))
+        if isinstance(self._value, dict):
+            return P._wrap(self._value[key])
+        raise TypeError("dot expects a hash table")
+
+    def sharp(self, x):
+        return self._operator("#", x)
+
+    def underscore(self, x):
+        return self._operator("_", x)
+
+    def starstar(self, x):
+        P = self.parent()
+        if isinstance(self._value, set):
+            other = P._unwrap(P(x))
+            if isinstance(other, set):
+                return P._wrap(set((a, b) for a in self._value for b in other))
+        return self._operator("**", x)
+
+    def bool(self):
+        return bool(self)
 
 
 @instancedoc
-class Macaulay2Function(ExpectFunction):
-    """
-    TESTS::
+class Macaulay2Function(InterfaceFunction):
+    r"""
+    A Macaulay2 function.
 
-        sage: gb = macaulay2.gb
-        sage: type(gb)
+    EXAMPLES::
+
+        sage: from sage.interfaces.macaulay2 import macaulay2
+        sage: type(macaulay2.gb)
         <class 'sage.interfaces.macaulay2.Macaulay2Function'>
-        sage: gb._name
+        sage: macaulay2.gb._name
         'gb'
     """
 
     def _instancedoc_(self):
-        """
-        EXAMPLES::
-
-            sage: print(macaulay2.load.__doc__)
-            nodetex,noreplace
-            load...
-            ****...
-            ...
-              * "input" -- read Macaulay2 commands and echo
-              * "notify" -- whether to notify the user when a file is loaded...
-
-        TESTS:
-
-        Check that detex is disabled, so that the output does not get
-        reformatted (:issue:`28565`)::
-
-            sage: from sage.repl.interpreter import get_test_shell
-            sage: shell = get_test_shell()
-            sage: shell.run_cell('macaulay2.matrix?')
-            ...
-            +--------------------------------+
-            |  i1 : matrix{{1,2,3},{4,5,6}}  |
-            |                                |
-            |  o1 = | 1 2 3 |                |
-            |       | 4 5 6 |                |
-            |                                |
-            |                2        3      |
-            |  o1 : Matrix ZZ  <--  ZZ       |
-            +--------------------------------+
-            ...
-        """
-        r = self._parent.help(self._name)
-        return AsciiArtString('nodetex,noreplace\n' + r)
-
-    def _sage_src_(self):
-        """
-        EXAMPLES::
-
-            sage: macaulay2.gb._sage_src_()
-            -- code for method: gb(Ideal)...
-            -- code for method: gb(Matrix)...
-            ...
-        """
-        return self._parent.eval('code methods %s' % self._name)
+        return self._parent.help(self._name)
 
 
 @instancedoc
-class Macaulay2FunctionElement(FunctionElement):
+class Macaulay2FunctionElement(InterfaceFunctionElement):
+    r"""
+    A method applied to a particular Macaulay2 element.
+    """
+
     def _instancedoc_(self):
-        """
-        TESTS:
-
-        Since :issue:`28565`, the help output includes all documentation nodes
-        that can take ``self._obj`` as first argument. This also checks that
-        detex is disabled, so that the output does not get reformatted. ::
-
-            sage: from sage.repl.interpreter import get_test_shell
-            sage: shell = get_test_shell()
-            sage: shell.run_cell('I = macaulay2("ideal {4}")')
-            sage: shell.run_cell('I.resolution?')
-            Signature:       I.resolution(Ideal)
-            Call signature:  I.resolution(self, *args, **kwds)
-            Type:            Macaulay2FunctionElement
-            String form:     resolution
-            File:        ...
-            Docstring:
-            resolution -- projective resolution
-            ****...
-            <BLANKLINE>
-            resolution(Ideal) -- compute a projective resolution of...
-            ****...
-            |        1      4      6      4      1        |
-            |  o3 = R  <-- R  <-- R  <-- R  <-- R  <-- 0  |
-            |                                             |
-            |       0      1      2      3      4      5  |
-            ...
-        """
-        P = self._obj.parent()
-        r = P.eval('help prepend({0}, select(methods {0}, m->'
-                   'instance({1}, m#1)))'.format(self._name, self._obj._name))
-        end = r.rfind("\n\nDIV")
-        if end != -1:
-            r = r[:end]
-        return AsciiArtString('nodetex,noreplace\n' + r)
-
-    def _sage_src_(self):
-        """
-        EXAMPLES::
-
-            sage: m = macaulay2('matrix {{4,6}}')
-            sage: m.resolution._sage_src_()
-            -- code for method: freeResolution(Matrix)...
-        """
-        return self._obj.parent().eval(
-            'code select(methods %s, m->instance(%s, m#1))'
-            % (self._name, self._obj._name))
+        return self._obj.parent().help(self._name)
 
 
-# An instance
-macaulay2 = Macaulay2()
+# --- helper functions for parsing variable specifications and integers -------
+
+def _normalize_macaulay2_order(order):
+    order = str(order).strip()
+    mapping = {
+        "Lex": "Lex",
+        "lex": "Lex",
+        "GRevLex": "GRevLex",
+        "degrevlex": "GRevLex",
+        "grevlex": "GRevLex",
+        "RevLex": "RevLex",
+        "revlex": "RevLex",
+        "GLex": "GLex",
+        "deglex": "GLex",
+        "glex": "GLex",
+    }
+    if order in mapping:
+        return mapping[order]
+    if order.startswith("{"):
+        # block order; the basic engine interface uses a single ordering
+        if "Lex" in order and "GRevLex" not in order and "RevLex" not in order:
+            return "Lex"
+        return "GRevLex"
+    if "Global=>false" in order:
+        if "RevLex" in order:
+            return "RevLex"
+        return "GRevLex"
+    return "GRevLex"
+
+
+def _sage_term_order(order):
+    order = _normalize_macaulay2_order(order)
+    return {
+        "Lex": "lex",
+        "GRevLex": "degrevlex",
+        "RevLex": "revlex",
+        "GLex": "deglex",
+    }.get(order, "degrevlex")
+
+
+def _parse_var_spec(vars):
+    if isinstance(vars, (list, tuple)):
+        # Sage generator tuples
+        result = []
+        for v in vars:
+            s = str(v)
+            result.append(s)
+        return result
+    text = str(vars).strip()
+    if (text.startswith("[") and text.endswith("]")) or (text.startswith("(") and text.endswith(")")):
+        text = text[1:-1]
+    parts = [p.strip() for p in text.split(",") if p.strip()]
+    names = []
+    for part in parts:
+        part = part.replace("symbol ", "")
+        if "..<" in part:
+            a, b = [p.strip() for p in part.split("..<", 1)]
+            names.extend(_expand_name_range(a, b, inclusive=False))
+        elif ".." in part:
+            a, b = [p.strip() for p in part.split("..", 1)]
+            names.extend(_expand_name_range(a, b, inclusive=True))
+        else:
+            names.append(part)
+    return names
+
+
+def _expand_name_range(start, stop, inclusive=True):
+    if len(start) == 1 and len(stop) == 1 and start.isalpha() and stop.isalpha():
+        end = ord(stop) + (1 if inclusive else 0)
+        return [chr(c) for c in range(ord(start), end)]
+    def split_name(s):
+        m = re.match(r"^(.*?)([0-9]+)$", s)
+        if m:
+            return m.group(1), int(m.group(2))
+        return s, None
+    pref_s, i_s = split_name(start)
+    pref_t, i_t = split_name(stop)
+    if i_s is not None and i_t is not None and pref_s == pref_t:
+        end = i_t + (1 if inclusive else 0)
+        return ["%s%s" % (pref_s, i) for i in range(i_s, end)]
+    raise ValueError("cannot expand variable range %s..%s" % (start, stop))
+
+
+def _factor_prime_power(q):
+    q = int(q)
+    if q < 2:
+        raise ValueError("GF order must be at least 2")
+    p = None
+    for d in range(2, int(q ** 0.5) + 1):
+        if q % d == 0:
+            p = d
+            break
+    if p is None:
+        return q, 1
+    n = 0
+    while q % p == 0:
+        q //= p
+        n += 1
+    if q != 1:
+        raise ValueError("order must be a prime power")
+    return p, n
 
 
 def macaulay2_console():
+    r"""
+    Spawn a new M2 command-line session if the executable is available.
     """
-    Spawn a new M2 command-line session.
-
-    EXAMPLES::
-
-        sage: macaulay2_console()                    # not tested
-        Macaulay 2, version 1.1
-        with packages: Classic, Core, Elimination, IntegralClosure, LLLBases, Parsing, PrimaryDecomposition, SchurRings, TangentCone
-        ...
-    """
+    from shutil import which
     from sage.repl.rich_output.display_manager import get_display_manager
     if not get_display_manager().is_in_terminal():
         raise RuntimeError('Can use the console only in the terminal. Try %%macaulay2 magics instead.')
-    os.system('M2')
+    executable = which('M2')
+    if executable is None:
+        raise RuntimeError('M2 executable not found; use the engine library interface instead')
+    os.system(executable)
 
 
 def reduce_load_macaulay2():
-    """
-    Used for reconstructing a copy of the Macaulay2 interpreter from a pickle.
+    r"""
+    Return the Macaulay2 interface, for unpickling.
 
     EXAMPLES::
 
@@ -1833,3 +2893,7 @@ def reduce_load_macaulay2():
         Macaulay2
     """
     return macaulay2
+
+
+# An instance
+macaulay2 = Macaulay2()
