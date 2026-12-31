@@ -1229,12 +1229,12 @@ def matching(G, value_only=False, algorithm='Edmonds',
     both algorithms find it::
 
         sage: G = Graph([(0, 1, 3), (0, 1, 1), (1, 2, 2)], multiedges=True)
-        sage: G.matching(by_weight=True)                                            # needs sage.networkx
+        sage: G.matching(use_edge_labels=True)                                      # needs networkx
         [(0, 1, 3)]
-        sage: G.matching(by_weight=True, algorithm='LP')                            # needs sage.numerical.mip
+        sage: G.matching(use_edge_labels=True, algorithm='LP')                      # needs sage.numerical.mip
         [(0, 1, 3)]
         sage: G = Graph([(0, 1), (0, 1), (2, 3), (2, 3)], multiedges=True)
-        sage: G.matching(value_only=True)                                           # needs sage.networkx
+        sage: G.matching(value_only=True)                                           # needs networkx
         2
         sage: G.matching(value_only=True, algorithm='LP')                           # needs sage.numerical.mip
         2
