@@ -4355,8 +4355,9 @@ class MPolynomialIdeal(MPolynomialIdeal_singular_repr,
             :ref:`optional package msolve <spkg_msolve>` (degrevlex order)
 
         ``'mathilda'``
-            Mathilda's ``GroebnerBasis`` command over `\QQ` (lex, degree lex,
-            and degree reverse lexicographic orders)
+            :mathilda:`GroebnerBasis <algebra/GroebnerBasis>`
+            command over `\QQ` (lex, degree lex, and degree reverse
+            lexicographic orders)
 
         ``'grobx'``
             :ref:`optional package grobx_sage <spkg_grobx_sage>` (over `\QQ` and `\GF{p}`)

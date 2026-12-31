@@ -12,10 +12,11 @@ Features for testing the presence of ``cython``
 #                  https://www.gnu.org/licenses/
 # *****************************************************************************
 
-from . import CythonFeature
+from . import CythonFeature, PythonModule
+from .join_feature import JoinFeature
 
 
-class sage__misc__cython(CythonFeature):
+class sage__misc__cython(JoinFeature):
     r"""
     A :class:`~sage.features.Feature` which describes whether :mod:`sage.misc.cython`
     is available and functional.
@@ -24,14 +25,18 @@ class sage__misc__cython(CythonFeature):
         r"""
         TESTS::
 
-            sage: from sage.features import CythonFeature
             sage: from sage.features.cython import sage__misc__cython
-            sage: isinstance(sage__misc__cython(), CythonFeature)
+            sage: isinstance(sage__misc__cython(), sage__misc__cython)
             True
         """
         # It suffices to use a trivial CythonFeature because CythonFeature
         # is implemented via sage.misc.cython.
-        CythonFeature.__init__(self, "sage.misc.cython", test_code="")
+        JoinFeature.__init__(self, "sage.misc.cython", [
+            PythonModule("pkgconfig",
+                         spkg="pkgconfig", type="standard"),
+            CythonFeature("sage.misc.cython", test_code="",
+                          spkg="cython", type="standard")
+        ], spkg="cython", type="standard")
 
 
 def all_features():

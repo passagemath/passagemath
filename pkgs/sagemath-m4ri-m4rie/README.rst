@@ -88,3 +88,12 @@ What is included
 - `Dense matrices over GF(2**e) for e from 2 to 16 using the M4RIE library <https://passagemath.org/docs/latest/html/en/reference/matrices/sage/matrix/matrix_gf2e_dense.html>`__
 
 - `Vectors with elements in GF(2) <https://passagemath.org/docs/latest/html/en/reference/modules/sage/modules/vector_mod2_dense.html>`__
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-m4ri-m4rie.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-m4ri-m4rie demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-m4ri-m4rie.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

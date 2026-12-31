@@ -109,3 +109,12 @@ Development
     passagemath $ python3 -m venv flint-venv
     passagemath $ source flint-venv/bin/activate
     (flint-venv) passagemath $ pip install -v -e pkgs/sagemath-flint
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-flint.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-flint demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-flint.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

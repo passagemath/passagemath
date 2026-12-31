@@ -241,6 +241,10 @@ by Sage, you can link toward it without specifying its full path:
      - ``:giac_us:`Unary-functions```
      - :giac_us:`Unary-functions`
 
+   * - :ref:`Mathilda <spkg_mathilda>`
+     - ``:mathilda:`Apart <algebra/Apart>```
+     - :mathilda:`Apart <algebra/Apart>`
+
    * - :ref:`Maxima <spkg_maxima>`
      - ``:maxima:`struve_h <index-struve_005fh>```
      - :maxima:`struve_h <index-struve_005fh>`

@@ -100,13 +100,16 @@ if _RepliteIframe is not None:
 
         All example blocks of a function, method, class or module are passed as
         separate ``code`` query parameters to one REPLite console, so they run
-        as separate cells in the same kernel and share state.  The iframe is
-        positioned over the placeholder in the currently shown tab by
-        ``jupyterlite-tabs.js``.
+        as separate cells in the same kernel and share state.  Consecutive
+        example blocks are separated by an empty cell.  The iframe is
+        positioned over the placeholder in the currently shown tab, and
+        ``jupyterlite-tabs.js`` scrolls the console to the first cell of the
+        block of the clicked tab.
         """
         def html(self):
             return (f'<div class="jupyterlite-shared-iframe-container"'
-                    f' data-jupyterlite-group="{self["group"]}">'
+                    f' data-jupyterlite-group="{self["group"]}"'
+                    f' data-jupyterlite-cell-count="{self["cell_count"]}">'
                     + super().html() + '</div>')
 else:
     _RepliteIframeLazy = None
@@ -191,6 +194,37 @@ for _name in sorted(m.name for m in pkgutil.iter_modules() if m.name.startswith(
         pass
 """
 
+# An error in a cell makes the kernel send an error reply, and JupyterLite
+# then cancels all queued execution requests of the kernel, so one doctest
+# example that raises an exception would prevent the remaining examples of
+# the documented object from running.  The xeus-python kernel reports an
+# error through the IPython shell's ``_showtraceback``, which stores the
+# error in ``shell.last_error``; other IPython-based kernels, such as the
+# one of Pyodide, report it through the error fields of the
+# ``ExecutionResult`` of ``run_cell_async``.  Print the traceback instead
+# and clear the error fields: JupyterLite shows the traceback in the REPL,
+# but the execution reply is successful and the remaining examples still
+# run.
+JUPYTERLITE_TRACEBACK_PATCH = """\
+try:
+    _jupyterlite_shell = __import__('IPython').get_ipython()
+    _jupyterlite_shell._showtraceback = lambda etype, evalue, stb, _shell=_jupyterlite_shell: print(
+        _shell.InteractiveTB.stb2text(stb))
+    if not hasattr(_jupyterlite_shell, 'last_error'):
+        import functools as _functools
+        _jupyterlite_run_cell_async = _jupyterlite_shell.run_cell_async
+        @_functools.wraps(_jupyterlite_run_cell_async)
+        async def _jupyterlite_run_cell_async_patched(*args, **kwargs):
+            _result = await _jupyterlite_run_cell_async(*args, **kwargs)
+            if _result is not None:
+                _result.error_before_exec = None
+                _result.error_in_exec = None
+            return _result
+        _jupyterlite_shell.run_cell_async = _jupyterlite_run_cell_async_patched
+except Exception:
+    pass
+"""
+
 _passagemath_top_level_cache = {}
 
 
@@ -252,8 +286,9 @@ def _jupyterlite_preamble_for_docname(docname):
     """
     top_level = _passagemath_top_level_for_docname(docname)
     if top_level is not None:
-        return f"from {top_level} import *\n"
-    return JUPYTERLITE_PREAMBLE
+        return (JUPYTERLITE_TRACEBACK_PATCH
+                + f"from {top_level} import *\n")
+    return JUPYTERLITE_TRACEBACK_PATCH + JUPYTERLITE_PREAMBLE
 
 
 # This code is executed before each ".. PLOT::" directive in the Sphinx
@@ -637,6 +672,7 @@ html_css_files = [
 
 html_js_files = [
     'jupyter-sphinx-furo.js',
+    'custom-tabs.js',
     'jupyterlite-tabs.js',
 ]
 
@@ -1072,6 +1108,34 @@ def skip_member(app, what, name, obj, skip, options):
     return skip
 
 
+def _collapse_whitespace_before_tag_comments(code):
+    r"""
+    Collapse the whitespace before ``# needs`` and ``# optional`` comments in
+    ``code`` to two spaces.
+
+    Doctest comments are aligned to columns, which is not wanted in the
+    JupyterLite REPL cells.  String literals and indentation before a
+    comment-only line are left alone.
+    """
+    from sage.repl.preparse import strip_string_literals
+    safe, literals, _ = strip_string_literals(code)
+    for label in set(re.findall(r'#%\((L\d+)\)s', safe)):
+        literals[label] = re.sub(
+            r'(?<=\S)[ \t]+(?=#\s*(?:needs|optional)\b)',
+            '  ', literals[label], flags=re.IGNORECASE)
+
+    def collapse_before_comment(match):
+        label = match.group(2)
+        if re.match(r'[ \t]*(?:needs|optional)\b', literals[label],
+                    re.IGNORECASE):
+            return '  ' + match.group(1)
+        return match.group(0)
+
+    safe = re.sub(r'(?<=\S)[ \t]+(#%\((L\d+)\)s)',
+                  collapse_before_comment, safe)
+    return safe % literals
+
+
 class SagecodeTransform(SphinxTransform):
     """
     Transform a code block to a live code block enabled by jupyter-sphinx.
@@ -1113,7 +1177,8 @@ class SagecodeTransform(SphinxTransform):
                 self.env.docname)
             jupyterlite_preamble = (
                 _jupyterlite_preamble_for_docname(self.env.docname)
-                if jupyterlite_enabled else JUPYTERLITE_PREAMBLE)
+                if jupyterlite_enabled
+                else JUPYTERLITE_TRACEBACK_PATCH + JUPYTERLITE_PREAMBLE)
             jupyterlite_groups = {}
             jupyterlite_node_groups = {}
             module = self.env.docname.replace('/', '.')
@@ -1126,12 +1191,33 @@ class SagecodeTransform(SphinxTransform):
                 next_group_id = 0
                 for node in self.document.findall(nodes.literal_block):
                     if node.get('language') is None and node.astext().startswith('sage:'):
-                        lines = []
+                        raw_chunks = []
                         for line in node.rawsource.splitlines():
                             newline = line.lstrip()
-                            if newline.startswith('sage: ') or newline.startswith('....: '):
-                                lines.append(newline[6:])
-                        preparsed = preparse('\n'.join(lines))
+                            if newline.startswith('sage: '):
+                                raw_chunks.append([newline[6:]])
+                            elif (newline.startswith('....: ')
+                                  and raw_chunks):
+                                raw_chunks[-1].append(newline[6:])
+                        cells = []
+                        pending = []
+                        for raw_chunk in raw_chunks:
+                            preparsed = preparse('\n'.join(raw_chunk))
+                            preparsed = _collapse_whitespace_before_tag_comments(
+                                preparsed)
+                            if not any(line.strip()
+                                       and not line.lstrip().startswith('#')
+                                       for line in preparsed.splitlines()):
+                                # Keep comment-only examples such as
+                                # `# needs ...` with the next statement.
+                                pending.append(preparsed)
+                                continue
+                            if pending:
+                                preparsed = '\n'.join(pending + [preparsed])
+                                pending = []
+                            cells.append(preparsed)
+                        if pending and '\n'.join(pending).strip():
+                            cells.append('\n'.join(pending))
                         enclosing = node.parent
                         while (enclosing is not None
                                and not isinstance(enclosing, addnodes.desc)):
@@ -1149,8 +1235,9 @@ class SagecodeTransform(SphinxTransform):
                             group = {'id': next_group_id, 'blocks': []}
                             next_group_id += 1
                             jupyterlite_groups[key] = group
-                        group['blocks'].append(preparsed)
-                        jupyterlite_node_groups[id(node)] = group
+                        block_index = len(group['blocks'])
+                        group['blocks'].append(cells)
+                        jupyterlite_node_groups[id(node)] = (group, block_index)
             jupyterlite_iframes = {}
             for node in list(self.document.findall(nodes.literal_block)):
                 if node.get('language') is None and node.astext().startswith('sage:'):
@@ -1257,7 +1344,7 @@ class SagecodeTransform(SphinxTransform):
                             prev_node['classes'].append('with-sage-live-tab')
                         if jupyterlite_enabled:
                             # Tab for serverless execution in the browser
-                            group = jupyterlite_node_groups[id(node)]
+                            group, block_index = jupyterlite_node_groups[id(node)]
                             group_id = group['id']
                             shared_iframe = jupyterlite_iframes.get(group_id)
                             new_shared_iframe = shared_iframe is None
@@ -1268,8 +1355,7 @@ class SagecodeTransform(SphinxTransform):
                                     prefix=JUPYTERLITE_URL,
                                     width="100%",
                                     height="100%",
-                                    content=(jupyterlite_preamble
-                                             + blocks[0]).splitlines(),
+                                    content=jupyterlite_preamble.splitlines(),
                                     lite_options={
                                         'kernel': JUPYTERLITE_KERNEL,
                                         'execute': '1',
@@ -1281,19 +1367,34 @@ class SagecodeTransform(SphinxTransform):
                                     },
                                 )
                                 shared_iframe["group"] = str(group_id)
-                                for block in blocks[1:]:
-                                    shared_iframe["iframe_src"] += (
-                                        "&code=" + quote(block))
+                                cell_count = 1  # the preamble cell
+                                block_starts = []
+                                for block_number, block_cells in enumerate(blocks):
+                                    if block_number > 0:
+                                        # Separate the cells of different
+                                        # example blocks by an empty cell.
+                                        shared_iframe["iframe_src"] += "&code="
+                                        cell_count += 1
+                                    block_starts.append(cell_count)
+                                    for cell in block_cells:
+                                        shared_iframe["iframe_src"] += (
+                                            "&code=" + quote(cell))
+                                        cell_count += 1
+                                shared_iframe["cell_count"] = str(cell_count)
+                                group['block_starts'] = block_starts
                                 jupyterlite_iframes[group_id] = shared_iframe
                             container = TabContainer("", type="tab", new_set=False)
                             textnodes = [Text('JupyterLite')]
                             label = Label("", "", *textnodes)
                             container += label
                             content = Container("", is_div=True, classes=["tab-content"])
+                            block_start = group['block_starts'][block_index]
                             content += nodes.raw(
                                 "",
                                 f'<div class="jupyterlite-iframe-placeholder"'
-                                f' data-jupyterlite-group="{group_id}"></div>',
+                                f' data-jupyterlite-group="{group_id}"'
+                                f' data-jupyterlite-block-start="{block_start}">'
+                                f'</div>',
                                 format="html")
                             container += content
                             parent.insert(index, container)

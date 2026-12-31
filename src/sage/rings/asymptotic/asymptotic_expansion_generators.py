@@ -520,9 +520,9 @@ class AsymptoticExpansionGenerators(SageObject):
 
         TESTS::
 
-            sage: expansion = asymptotic_expansions.Binomial_kn_over_n('n', k=7/5, precision=3)     # needs sage.libs.maxima
-            sage: n = expansion.parent().gen()                                          # needs sage.libs.maxima
-            sage: expansion.compare_with_values(n, lambda x: binomial(7/5*x, x), [5, 10, 20])  # rel tol 1e-6           # needs sage.libs.maxima
+            sage: expansion = asymptotic_expansions.Binomial_kn_over_n('n', k=7/5, precision=3)     # needs sage.calculus
+            sage: n = expansion.parent().gen()                                          # needs sage.calculus
+            sage: expansion.compare_with_values(n, lambda x: binomial(7/5*x, x), [5, 10, 20])  # rel tol 1e-6           # needs sage.calculus
             [(5, -0.0287383845047?), (10, -0.030845971026?), (20, -0.03162833549?)]
             sage: asymptotic_expansions.Binomial_kn_over_n(
             ....:     'n', k=5, precision=3, skip_constant_factor=True)
@@ -1112,7 +1112,7 @@ class AsymptoticExpansionGenerators(SageObject):
             Traceback (most recent call last):
             ...
             ZeroDivisionError: symbolic division by zero
-            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + 2*u + u^2, tau=3, precision=5)         # needs sage.libs.maxima
+            sage: asymptotic_expansions.ImplicitExpansion('Z', phi=lambda u: 1 + 2*u + u^2, tau=3, precision=5)         # needs sage.calculus
             3 - 4*I*sqrt(3)*Z^(-1/2) + 6*I*sqrt(3)*Z^(-3/2) + O(Z^(-2))
 
         .. SEEALSO::
@@ -1243,7 +1243,7 @@ class AsymptoticExpansionGenerators(SageObject):
         explicitly we have `g(z) = \frac{1 - \sqrt{1 - 4z}}{2z}`. We
         compare the corresponding expansions::
 
-            sage: asymptotic_expansions.ImplicitExpansionPeriodicPart('Z', phi=lambda u: 1 + u^2,   # needs sage.libs.maxima
+            sage: asymptotic_expansions.ImplicitExpansionPeriodicPart('Z', phi=lambda u: 1 + u^2,   # needs sage.calculus
             ....:                                                     period=2, precision=7)
             doctest:warning
             ...
@@ -1322,13 +1322,13 @@ class AsymptoticExpansionGenerators(SageObject):
         `C_n` and obtained via the analysis of `B(z)`::
 
             sage: assume(SR.an_element() > 0)
-            sage: A.<n> = AsymptoticRing('QQ^n * n^QQ', SR)                             # needs sage.libs.maxima
-            sage: binomial_expansion = asymptotic_expansions.Binomial_kn_over_n(n, k=2, precision=3)                    # needs sage.libs.maxima
-            sage: catalan_expansion = binomial_expansion / (n+1)                        # needs sage.libs.maxima
-            sage: catalan_expansion.subs(n=(n-1)/2)                                     # needs sage.libs.maxima
+            sage: A.<n> = AsymptoticRing('QQ^n * n^QQ', SR)                             # needs sage.calculus
+            sage: binomial_expansion = asymptotic_expansions.Binomial_kn_over_n(n, k=2, precision=3)                    # needs sage.calculus
+            sage: catalan_expansion = binomial_expansion / (n+1)                        # needs sage.calculus
+            sage: catalan_expansion.subs(n=(n-1)/2)                                     # needs sage.calculus
             2*sqrt(1/2)/sqrt(pi)*2^n*n^(-3/2) - 3/2*sqrt(1/2)/sqrt(pi)*2^n*n^(-5/2)
             + 25/16*sqrt(1/2)/sqrt(pi)*2^n*n^(-7/2) + O(2^n*n^(-9/2))
-            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + u^2, period=2,                     # needs sage.libs.maxima
+            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + u^2, period=2,                     # needs sage.calculus
             ....:                                               tau=1, precision=8)
             2*sqrt(1/2)/sqrt(pi)*2^n*n^(-3/2) - 3/2*sqrt(1/2)/sqrt(pi)*2^n*n^(-5/2)
             + 25/16*sqrt(1/2)/sqrt(pi)*2^n*n^(-7/2) + O(2^n*n^(-9/2))
@@ -1339,10 +1339,10 @@ class AsymptoticExpansionGenerators(SageObject):
         binary trees with `n` internal nodes. The corresponding generating function
         satisfies `B(z) = z (1 + 2B(z) + B(z)^2)`::
 
-            sage: catalan_expansion                                                     # needs sage.libs.maxima
+            sage: catalan_expansion                                                     # needs sage.calculus
             1/sqrt(pi)*4^n*n^(-3/2) - 9/8/sqrt(pi)*4^n*n^(-5/2)
             + 145/128/sqrt(pi)*4^n*n^(-7/2) + O(4^n*n^(-9/2))
-            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + 2*u + u^2,     # needs sage.libs.maxima
+            sage: asymptotic_expansions.InverseFunctionAnalysis(n, phi=lambda u: 1 + 2*u + u^2,     # needs sage.calculus
             ....:                                               tau=1, precision=8)
             1/sqrt(pi)*4^n*n^(-3/2) - 9/8/sqrt(pi)*4^n*n^(-5/2)
             + 145/128/sqrt(pi)*4^n*n^(-7/2) + O(4^n*n^(-9/2))
@@ -1362,7 +1362,7 @@ class AsymptoticExpansionGenerators(SageObject):
         in an earlier version of the code)::
 
             sage: set_series_precision(int(5))
-            sage: asymptotic_expansions.InverseFunctionAnalysis('n', phi=lambda u: 1 + 2*u + u^2,   # needs sage.libs.maxima
+            sage: asymptotic_expansions.InverseFunctionAnalysis('n', phi=lambda u: 1 + 2*u + u^2,   # needs sage.calculus
             ....:                                               tau=1)
             1/sqrt(pi)*4^n*n^(-3/2) - 9/8/sqrt(pi)*4^n*n^(-5/2) + O(4^n*n^(-3))
         """

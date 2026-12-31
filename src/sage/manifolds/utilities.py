@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Utilities for Calculus
 
@@ -61,6 +61,7 @@ class SimplifySqrtReal(ExpressionTreeWalker):
     The method :meth:`~sage.symbolic.expression.Expression.simplify_full()`
     is ineffective on such an expression::
 
+        sage: # needs sage.libs.maxima
         sage: a.simplify_full()
         sqrt(x^2 - 2*x + 1)
 
@@ -98,9 +99,9 @@ class SimplifySqrtReal(ExpressionTreeWalker):
     fail::
 
         sage: b = sqrt((x-1)/(x-2))*sqrt(1-x)
-        sage: b.simplify_full()  # does not simplify
+        sage: b.simplify_full()  # does not simplify  # needs sage.libs.maxima
         sqrt(-x + 1)*sqrt((x - 1)/(x - 2))
-        sage: b.canonicalize_radical()  # wrong output, given that x<1
+        sage: b.canonicalize_radical()  # wrong output, given that x<1  # needs sage.libs.maxima
         (I*x - I)/sqrt(x - 2)
         sage: SimplifySqrtReal(b)()  # OK, given that x<1
         -(x - 1)/sqrt(-x + 2)
@@ -113,7 +114,7 @@ class SimplifySqrtReal(ExpressionTreeWalker):
 
         sage: SimplifySqrtReal(1/sqrt(x^2-4*x+4))()
         -1/(x - 2)
-        sage: SimplifySqrtReal(sqrt((x-2)/((x-3)*(x^2-2*x+1))))()
+        sage: SimplifySqrtReal(sqrt((x-2)/((x-3)*(x^2-2*x+1))))()  # needs sage.libs.maxima
         -sqrt(-x + 2)/((x - 1)*sqrt(-x + 3))
         sage: forget()  # for doctests below
 
@@ -189,14 +190,15 @@ class SimplifySqrtReal(ExpressionTreeWalker):
                         ex = sqrt(argum)
                 else:
                     ex = sqrt(argum)
-                simpl = SR(ex._maxima_().radcan())
+                simpl = ex.canonicalize_radical()
                 if (not simpl.match(sqrt_pattern) and
                     not simpl.match(inv_sqrt_pattern) and
                     not simpl.match(sqrt_ratio_pattern1) and
                     not simpl.match(sqrt_ratio_pattern2)):
-                    # radcan transformed substantially the expression,
+                    # canonicalize_radical transformed substantially the
+                    # expression,
                     # possibly getting rid of some sqrt; in order to ensure a
-                    # positive result, the absolute value of radcan's output
+                    # positive result, the absolute value of its output
                     # is taken, the call to simplify() taking care of possible
                     # assumptions regarding signs of subexpression of simpl:
                     simpl = abs(simpl).simplify()
@@ -371,9 +373,9 @@ def simplify_sqrt_real(expr):
         sage: assume(x<0)
         sage: sqrt(x^2).canonicalize_radical()
         -x
-        sage: sqrt(x^2-2*x+1).canonicalize_radical() # wrong output
+        sage: sqrt(x^2-2*x+1).canonicalize_radical() # wrong output  # needs sage.libs.maxima
         x - 1
-        sage: ( sqrt(x^2) + sqrt(x^2-2*x+1) ).canonicalize_radical() # wrong output
+        sage: ( sqrt(x^2) + sqrt(x^2-2*x+1) ).canonicalize_radical() # wrong output  # needs sage.libs.maxima
         -1
 
     Simplification of nested ``sqrt``'s::
@@ -390,6 +392,7 @@ def simplify_sqrt_real(expr):
     Again, :meth:`~sage.symbolic.expression.Expression.canonicalize_radical`
     fails on the last one::
 
+        sage: # needs sage.libs.maxima
         sage: (sqrt(x^2 + sqrt(4*x^2) + 1)).canonicalize_radical()
         x - 1
 
@@ -401,7 +404,7 @@ def simplify_sqrt_real(expr):
         sage: simplify_sqrt_real( diff(f(x), x)/sqrt(x^2-2*x+1) )  # x<0 => x-1<0
         -diff(f(x), x)/(x - 1)
         sage: g = function('g')
-        sage: simplify_sqrt_real( sqrt(x^3*diff(f(g(x)), x)^2) )  # x<0
+        sage: simplify_sqrt_real( sqrt(x^3*diff(f(g(x)), x)^2) )  # x<0  # needs sage.libs.maxima
         (-x)^(3/2)*abs(D[0](f)(g(x)))*abs(diff(g(x), x))
         sage: forget()  # for doctests below
     """
@@ -437,9 +440,9 @@ def simplify_abs_trig(expr):
     works in this case::
 
         sage: s = abs(sin(x)) + abs(sin(y)) + abs(sin(3*z))
-        sage: s.simplify_trig()
+        sage: s.simplify_trig()                                                     # needs sage.libs.maxima
         -4*sin(-z)^3 + abs(sin(x)) + sin(y) + 3*sin(-z)
-        sage: s.simplify_full()
+        sage: s.simplify_full()                                                     # needs sage.libs.maxima
         -4*sin(-z)^3 + abs(sin(x)) + sin(y) + 3*sin(-z)
 
     despite the following assumptions hold::
@@ -500,6 +503,146 @@ def simplify_abs_trig(expr):
     return expr
 
 
+def simplify_chain_mathilda(expr):
+    r"""
+    Simplify a symbolic expression with Mathilda.
+
+    This is the simplification function associated with the ``SR:mathilda``
+    calculus method of coordinate charts on manifolds.  It calls
+    :func:`~sage.calculus.functional.simplify` with
+    ``algorithm='mathilda'``, which passes Sage's assumptions on the
+    variables of ``expr`` to
+    :mathilda:`Simplify <simplification/Simplify>`, expands products
+    of trigonometric functions and rewrites the result in the layout
+    that Maxima's ``ratsimp`` produces, so that coordinate expressions
+    display the same way with either simplification backend.
+
+    EXAMPLES:
+
+    We consider variables that are coordinates of a chart on a real
+    manifold::
+
+        sage: M = Manifold(2, 'M', structure='topological')
+        sage: X.<x,y> = M.chart('x:(0,1) y')
+
+    The following assumptions then hold::
+
+        sage: assumptions()
+        [x is real, x > 0, x < 1, y is real]
+
+    and we have::
+
+        sage: from sage.manifolds.utilities import simplify_chain_mathilda
+        sage: s = sqrt(x^2-2*x+1)
+        sage: simplify_chain_mathilda(s)                                            # needs sage.libs.mathilda
+        -x + 1
+
+    Other simplifications::
+
+        sage: s = cos(y)^2 + sin(y)^2
+        sage: simplify_chain_mathilda(s)                                            # needs sage.libs.mathilda
+        1
+
+    TESTS::
+
+        sage: forget()  # for doctests below
+    """
+    if not isinstance(expr, Expression):
+        return expr
+    if expr.number_of_operands() == 0:
+        return expr
+    import re
+    if any(not re.match(r'^[A-Za-z$][A-Za-z0-9$]*$', str(v))
+           for v in expr.variables()):
+        return expr
+    from sage.functions.hyperbolic import cosh, sinh, tanh
+    from sage.functions.trig import cot, csc, sec, tan
+    from sage.interfaces.mathilda import (
+        _mathilda_command,
+        _same_expression,
+        _same_tuple,
+        mathilda_simplify,
+    )
+
+    expr = mathilda_simplify(expr)
+    trig_functions = ((sin, 'Sin'), (cos, 'Cos'), (tan, 'Tan'),
+                      (cot, 'Cot'), (sec, 'Sec'), (csc, 'Csc'),
+                      (sinh, 'Sinh'), (cosh, 'Cosh'), (tanh, 'Tanh'))
+
+    def normalize_trig_arguments(expression, inside):
+        pattern = SR.wild(0)
+        for function, name in trig_functions:
+            if expression.has(function(pattern)):
+                expression = _mathilda_command(
+                    expression,
+                    "ReplaceAll[%%s, %s[mRatArg_] :> %s[%s[mRatArg]]]"
+                    % (name, name, inside))
+        return expression
+
+    expr = normalize_trig_arguments(expr, "Together")
+    expr = normalize_trig_arguments(expr, "Expand")
+    # Hide tangent, cotangent, secant, cosecant and hyperbolic tangent
+    # behind generic functions while Mathilda's TrigExpand runs, since it
+    # rewrites sin/cos quotients back to tan.
+    from sage.symbolic.function_factory import function as symbolic_function
+    w = SR.wild()
+    holders = []
+    for holder_name, lhs, rhs in (
+            ('mdt', tan(w), sin(w)/cos(w)),
+            ('mdcot', cot(w), cos(w)/sin(w)),
+            ('mdsec', sec(w), 1/cos(w)),
+            ('mdcsc', csc(w), 1/sin(w)),
+            ('mdtanh', tanh(w), sinh(w)/cosh(w))):
+        holder = symbolic_function(holder_name)
+        holders.append((holder, rhs))
+        expr = expr.subs({lhs: holder(w)})
+    expr = _mathilda_command(expr, "TrigExpand[%s]")
+    for holder, rhs in holders:
+        expr = expr.subs({holder(w): rhs})
+    # Like Maxima's trigsimp, rewrite sin(x)^2 in terms of cos(x)^2 when
+    # both appear, so that only one trigonometric function remains.
+    expanded = expr.expand()
+    for argument in expr.variables():
+        if (expanded.has(sin(argument)**2)
+                and expanded.has(cos(argument)**2)):
+            def rewrite(expression, argument=argument):
+                if not isinstance(expression, Expression):
+                    return expression
+                try:
+                    operands = expression.operands()
+                except AttributeError:
+                    return expression
+                operator = expression.operator()
+                if operator is _pow and len(operands) == 2:
+                    base, exponent = operands
+                    if (_same_expression(base, sin(argument))
+                        and exponent.is_numeric()
+                        and exponent.is_integer()
+                        and int(exponent) % 2 == 0):
+                        k = int(exponent) // 2
+                        return (1 - cos(argument)**2)**k
+                if not operands:
+                    return expression
+                new_operands = tuple(rewrite(op) for op in operands)
+                if not _same_tuple(new_operands, operands):
+                    try:
+                        return operator(*new_operands)
+                    except Exception:
+                        return expression
+                return expression
+            expr = rewrite(expr)
+    # Protect logarithms from the log expansion of canonicalize_radical;
+    # like Maxima's
+    # simplification chain, the chain keeps them in their combined form.
+    from sage.functions.log import log
+    mdlog = symbolic_function('mdlog')
+    expr = expr.subs({log(w): mdlog(w)})
+    expr = expr.canonicalize_radical(algorithm='mathilda')
+    expr = expr.subs({mdlog(w): log(w)})
+    expr = expr.simplify_rational(algorithm='mathilda')
+    return simplify_abs_trig(expr)
+
+
 def simplify_chain_real(expr):
     r"""
     Apply a chain of simplifications to a symbolic expression, assuming the
@@ -526,16 +669,19 @@ def simplify_chain_real(expr):
 
     We consider variables that are coordinates of a chart on a real manifold::
 
+        sage: # needs sage.calculus
         sage: M = Manifold(2, 'M', structure='topological')
         sage: X.<x,y> = M.chart('x:(0,1) y')
 
     The following assumptions then hold::
 
+        sage: # needs sage.calculus
         sage: assumptions()
         [x is real, x > 0, x < 1, y is real]
 
     and we have::
 
+        sage: # needs sage.libs.maxima
         sage: from sage.manifolds.utilities import simplify_chain_real
         sage: s = sqrt(y^2)
         sage: simplify_chain_real(s)
@@ -544,6 +690,7 @@ def simplify_chain_real(expr):
     The above result is correct since ``y`` is real. It is obtained by
     :meth:`~sage.symbolic.expression.Expression.simplify_real` as well::
 
+        sage: # needs sage.libs.maxima
         sage: s.simplify_real()
         abs(y)
         sage: s.simplify_full()
@@ -551,6 +698,7 @@ def simplify_chain_real(expr):
 
     Furthermore, we have::
 
+        sage: # needs sage.libs.maxima
         sage: s = sqrt(x^2-2*x+1)
         sage: simplify_chain_real(s)
         -x + 1
@@ -561,6 +709,7 @@ def simplify_chain_real(expr):
     nor :meth:`~sage.symbolic.expression.Expression.canonicalize_radical`
     give satisfactory results::
 
+        sage: # needs sage.libs.maxima
         sage: s.simplify_real()  # unsimplified output
         sqrt(x^2 - 2*x + 1)
         sage: s.simplify_full()  # unsimplified output
@@ -570,6 +719,7 @@ def simplify_chain_real(expr):
 
     Other simplifications::
 
+        sage: # needs sage.libs.maxima
         sage: s = abs(sin(pi*x))
         sage: simplify_chain_real(s)  # correct output since x in (0,1)
         sin(pi*x)
@@ -580,6 +730,7 @@ def simplify_chain_real(expr):
 
     ::
 
+        sage: # needs sage.libs.maxima
         sage: s = cos(y)^2 + sin(y)^2
         sage: simplify_chain_real(s)
         1
@@ -590,6 +741,7 @@ def simplify_chain_real(expr):
 
     TESTS::
 
+        sage: # needs sage.calculus
         sage: forget()  # for doctests below
     """
     if expr.number_of_operands() == 0:
@@ -631,17 +783,20 @@ def simplify_chain_generic(expr):
     We consider variables that are coordinates of a chart on a complex
     manifold::
 
+        sage: # needs sage.calculus
         sage: M = Manifold(2, 'M', structure='topological', field='complex')
         sage: X.<x,y> = M.chart()
 
     Then neither ``x`` nor ``y`` is assumed to be real::
 
+        sage: # needs sage.calculus
         sage: assumptions()
         []
 
     Accordingly, ``simplify_chain_generic`` does not simplify
     ``sqrt(x^2)`` to ``abs(x)``::
 
+        sage: # needs sage.libs.maxima
         sage: from sage.manifolds.utilities import simplify_chain_generic
         sage: s = sqrt(x^2)
         sage: simplify_chain_generic(s)
@@ -652,6 +807,7 @@ def simplify_chain_generic(expr):
 
     Other simplifications::
 
+        sage: # needs sage.libs.maxima
         sage: s = (x+y)^2 - x^2 -2*x*y - y^2
         sage: simplify_chain_generic(s)
         0
@@ -664,6 +820,7 @@ def simplify_chain_generic(expr):
 
     TESTS::
 
+        sage: # needs sage.calculus
         sage: forget()  # for doctests below
     """
     if expr.number_of_operands() == 0:

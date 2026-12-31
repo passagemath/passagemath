@@ -179,7 +179,7 @@ We illustrate finding multiplicities of solutions::
 
 We can also solve many inequalities::
 
-    sage: solve(1/(x-1) <= 8, x)                                                        # needs sage.libs.maxima
+    sage: solve(1/(x-1) <= 8, x)                                                        # needs sage.calculus
     [[x < 1], [x >= (9/8)]]
 
 We can numerically find roots of equations::
@@ -323,7 +323,7 @@ More Examples
 
     sage: x,y,a = var('x,y,a')
     sage: f = x^2 + y^2 == 1
-    sage: f.solve(x)                                                                    # needs sage.libs.maxima
+    sage: f.solve(x)                                                                    # needs sage.calculus
     [x == -sqrt(-y^2 + 1), x == sqrt(-y^2 + 1)]
 
 ::
@@ -388,7 +388,7 @@ def check_relation_maxima(relation):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: from sage.symbolic.relation import check_relation_maxima
         sage: k = var('k')
         sage: pol = 1/(k-1) - 1/k -1/k/(k-1)
@@ -447,7 +447,7 @@ def check_relation_maxima(relation):
 
     Here is an example that illustrates that ``False`` may mean inconclusive::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: x = SR.var('x')
         sage: assume(x, 'integer')
         sage: check_relation_maxima( x == 1 )
@@ -470,7 +470,7 @@ def check_relation_maxima(relation):
         sage: f = log(x*y) - (log(x) + log(y))
         sage: f(x=-1, y=i)
         -2*I*pi
-        sage: check_relation_maxima(f == 0)                                             # needs sage.libs.maxima
+        sage: check_relation_maxima(f == 0)                                             # needs sage.calculus
         False
         sage: forget()
 
@@ -479,7 +479,7 @@ def check_relation_maxima(relation):
 
         sage: assume(x, 'complex')
         sage: f = sqrt(x^2) - abs(x)
-        sage: check_relation_maxima(f == 0)                                             # needs sage.libs.maxima
+        sage: check_relation_maxima(f == 0)                                             # needs sage.calculus
         False
         sage: forget()
 
@@ -488,7 +488,7 @@ def check_relation_maxima(relation):
         sage: assume(x, 'real')
         sage: f1 = ( e^(I*x) - e^(-I*x) ) / ( I*e^(I*x) + I*e^(-I*x) )
         sage: f2 = sin(x)/cos(x)
-        sage: check_relation_maxima(f1 - f2 == 0)                                       # needs sage.libs.maxima
+        sage: check_relation_maxima(f1 - f2 == 0)                                       # needs sage.calculus
         True
         sage: forget()
 
@@ -508,7 +508,7 @@ def check_relation_maxima(relation):
         sage: assume(k, 'integer')
         sage: f1 = factorial(n+1)/factorial(n)
         sage: f2 = n + 1
-        sage: check_relation_maxima(f1 - f2 == 0)                                       # needs sage.libs.maxima
+        sage: check_relation_maxima(f1 - f2 == 0)                                       # needs sage.calculus
         True
         sage: forget()
 
@@ -524,14 +524,19 @@ def check_relation_maxima(relation):
 
     Check that boolean values are handled correctly::
 
-        sage: check_relation_maxima(2 == 2)                                             # needs sage.libs.maxima
+        sage: check_relation_maxima(2 == 2)                                             # needs sage.calculus
         True
-        sage: check_relation_maxima(2 == 3)                                             # needs sage.libs.maxima
+        sage: check_relation_maxima(2 == 3)                                             # needs sage.calculus
         False
     """
     # Handle boolean values directly (e.g., when comparing Python integers)
     if isinstance(relation, bool):
         return relation
+
+    from sage.calculus.calculus import automatic_algorithm
+    if automatic_algorithm() == 'mathilda':
+        from sage.interfaces.mathilda import check_relation_mathilda
+        return check_relation_mathilda(relation)
 
     from sage.interfaces.maxima_lib import test_max_equal, test_max_notequal, test_max_relation
 
@@ -588,7 +593,7 @@ def check_relation_maxima_neq_as_not_eq(relation):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: from sage.symbolic.relation import check_relation_maxima_neq_as_not_eq
         sage: x = var('x')
         sage: check_relation_maxima_neq_as_not_eq(x != x)
@@ -603,6 +608,10 @@ def check_relation_maxima_neq_as_not_eq(relation):
     # For inequality (!=), check equality and return the opposite.
     # This ensures bool(x != y) == not bool(x == y) for semantic consistency.
     if relation.operator() == operator.ne:
+        from sage.calculus.calculus import automatic_algorithm
+        if automatic_algorithm() == 'mathilda':
+            from sage.interfaces.mathilda import check_relation_mathilda
+            return not check_relation_mathilda(relation.lhs() == relation.rhs())
         from sage.interfaces.maxima_lib import test_max_equal
         return test_max_equal(relation.lhs(), relation.rhs()) is not True
 
@@ -622,7 +631,7 @@ def string_to_list_of_solutions(s):
 
         sage: var('x,a,b')
         (x, a, b)
-        sage: solve(x^2 + a*x + b == 0, x)                                              # needs sage.libs.maxima
+        sage: solve(x^2 + a*x + b == 0, x)                                              # needs sage.calculus
         [x == -1/2*a - 1/2*sqrt(a^2 - 4*b), x == -1/2*a + 1/2*sqrt(a^2 - 4*b)]
 
     Behind the scenes when the above is evaluated the function
@@ -779,9 +788,10 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
       solvers set this to 'sympy'. Note that SymPy is always used
       for diophantine equations. Another choice, if it is installed,
       is 'giac' or 'mathilda'. Mathilda solves inequalities with its
-      ``Reduce``; it does not support ``multiplicities`` or
-      ``to_poly_solve``.  ``None`` selects Maxima, or Mathilda when Maxima
-      is not available; an explicitly given algorithm is used as given.
+      :mathilda:`Reduce <solutions-of-equations/Reduce>`; it does not support
+      ``multiplicities`` or ``to_poly_solve``.  ``None`` selects Maxima, or
+      Mathilda when Maxima is not available; an explicitly given algorithm is
+      used as given.
 
     - ``domain`` -- string (default: ``'complex'``); setting this to 'real'
       changes the way SymPy solves single equations; inequalities
@@ -849,7 +859,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         [x == 1/4*pi + pi*z...]
 
         sage: from sage.symbolic.expression import Expression
-        sage: Expression.solve(x^2==1, x)                                               # needs sage.libs.maxima
+        sage: Expression.solve(x^2==1, x)                                               # needs sage.calculus
         [x == -1, x == 1]
 
     We must solve with respect to actual variables::
@@ -918,7 +928,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     Here, the first equation evaluates to ``False``, so
     there are no solutions::
 
-        sage: solve([1==3, 1.00000000000000*x^3 == 0], x)                               # needs sage.libs.maxima
+        sage: solve([1==3, 1.00000000000000*x^3 == 0], x)                               # needs sage.calculus
         []
 
     Completely symbolic solutions are supported::
@@ -935,7 +945,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         [[s == 1, j == 0], [s == g/b, j == (b - g)*m/(b*g)]]
 
         sage: z = var('z')
-        sage: solve((x-z)^2 == 2, x)                                                    # needs sage.libs.maxima
+        sage: solve((x-z)^2 == 2, x)                                                    # needs sage.calculus
         [x == z - sqrt(2), x == z + sqrt(2)]
 
     Inequalities can be also solved::
@@ -1040,7 +1050,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     We use ``use_grobner`` in Maxima if no solution is obtained from
     Maxima's ``to_poly_solve``::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: x,y = var('x y')
         sage: c1(x,y) = (x-5)^2 + y^2 - 16
         sage: c2(x,y) = (y-3)^2 + x^2 - 9
@@ -1172,7 +1182,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
     Test if the empty list is returned, too, when (a list of)
     dictionaries (is) are requested (:issue:`8553`)::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: solve([SR(0) == 1], x)
         []
         sage: solve([SR(0) == 1], x, solution_dict=True)
@@ -1186,7 +1196,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
 
     Relaxed form, suggested by Mike Hansen (:issue:`8553`)::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: solve([x^2 - 1], x, solution_dict=-1)
         [{x: -1}, {x: 1}]
         sage: solve([x^2 - 1], x, solution_dict=1)
@@ -1198,12 +1208,12 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
 
     This inequality holds for any real ``x`` (:issue:`8078`)::
 
-        sage: solve(x^4 + 2 > 0, x)                                                     # needs sage.libs.maxima
+        sage: solve(x^4 + 2 > 0, x)                                                     # needs sage.calculus
         [x < +Infinity]
 
     Test for user friendly input handling :issue:`13645`::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: poly.<a,b> = PolynomialRing(RR)
         sage: solve([a + b + a*b == 1], a)
         Traceback (most recent call last):
@@ -1240,7 +1250,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
 
     :issue:`13286` fixed::
 
-        sage: solve([x - 4], [x])                                                       # needs sage.libs.maxima
+        sage: solve([x - 4], [x])                                                       # needs sage.calculus
         [x == 4]
 
     Test for a list of non-symbolic expressions as first argument
@@ -1253,7 +1263,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
 
     Automatic computation of the variables to solve for::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: var("x y")
         (x, y)
         sage: solve(x == 1)
@@ -1268,12 +1278,12 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
 
     Special case::
 
-        sage: solve([], [])                                                             # needs sage.libs.maxima
+        sage: solve([], [])                                                             # needs sage.calculus
         [[]]
 
     Coverage test::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: y = function('y')(x)
         sage: solve([diff(y) == x, diff(y) == x], y)
         Traceback (most recent call last):
@@ -1379,7 +1389,7 @@ def solve(f, *args, explicit_solutions=None, multiplicities=None, to_poly_solve=
         return _giac_solver(f, x, solution_dict)
 
     if algorithm == 'mathilda':
-        return _mathilda_solver(f, x, solution_dict)
+        return _mathilda_solver(f, x, solution_dict, domain=domain)
 
     from sage.calculus.calculus import maxima
     m = maxima(f)
@@ -1438,7 +1448,7 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
 
     :issue:`7325` (solving inequalities)::
 
-        sage: (x^2>1).solve(x)                                                          # needs sage.libs.maxima
+        sage: (x^2>1).solve(x)                                                          # needs sage.calculus
         [[x < -1], [x > 1]]
 
     Maxima 5.49 no longer raises an error for these inputs::
@@ -1488,7 +1498,7 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
 
     :issue:`17128`: fixed::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: var('x,y')
         (x, y)
         sage: f = x + y
@@ -1509,7 +1519,7 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
 
     :issue:`31452` fixed::
 
-        sage: solve([x==3], [x], solution_dict=True)                                    # needs sage.libs.maxima
+        sage: solve([x==3], [x], solution_dict=True)                                    # needs sage.calculus
         [{x: 3}]
         sage: solve([x==3], [x], solution_dict=True, algorithm='sympy')
         [{x: 3}]
@@ -1749,8 +1759,9 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
     - ``domain`` -- string (default: ``None``); ``'real'`` asks Mathilda for
       real solutions only
 
-    Mathilda's ``Solve`` answers with a list of replacement rules, so the
-    solution values are read off by applying the rules to the variables.
+    :mathilda:`Solve <solutions-of-equations/Solve>` answers with a list of
+    replacement rules, so the solution values are read off by applying the
+    rules to the variables.
 
     EXAMPLES::
 
@@ -1802,9 +1813,14 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
     solved = str(mathilda("Quiet[Solve[%s, %s%s]]"
                           % (equations_str, variables_str, domain_str))).strip()
     if 'ConditionalExpression' in solved:
-        raise NotImplementedError("Mathilda describes these solutions as "
-                                  "conditional expressions, which cannot be "
-                                  "converted to Sage")
+        if 'C[' in solved or 'Integers' in solved:
+            raise NotImplementedError("Mathilda describes these solutions as "
+                                      "conditional expressions, which cannot be "
+                                      "converted to Sage")
+        stripped = str(mathilda("Quiet[ReplaceAll[%s, "
+                                "ConditionalExpression[v_, c_] :> v]]" % solved)).strip()
+        if 'ConditionalExpression' not in stripped:
+            solved = stripped
     if 'Solve' in solved or solved == '{}':
         # Mathilda could not solve it; the other backends report no solutions
         return []
@@ -1826,7 +1842,8 @@ def _mathilda_solver(f, x, solution_dict=False, domain=None):
 
 def _mathilda_inequality_solver(f, x, solution_dict=False):
     r"""
-    Solve an inequality over the reals using Mathilda's ``Reduce``.
+    Solve an inequality over the reals using
+    :mathilda:`Reduce <solutions-of-equations/Reduce>`.
 
     INPUT:
 
@@ -1836,8 +1853,9 @@ def _mathilda_inequality_solver(f, x, solution_dict=False):
       report
 
     Mathilda answers with a logical combination of comparisons. The answer is
-    read as alternatives (Mathilda's ``Or``) of conditions (Mathilda's
-    ``And``), which is the form :func:`solve` reports for inequalities, and a
+    read as alternatives (:mathilda:`Or <control-flow/Or>`) of conditions
+    (:mathilda:`And <control-flow/And>`), which is the
+    form :func:`solve` reports for inequalities, and a
     chained comparison such as ``-1 < x < 1`` is split into its two
     comparisons.
 
@@ -1859,8 +1877,9 @@ def _mathilda_inequality_solver(f, x, solution_dict=False):
         sage: _mathilda_inequality_solver(x^2 + 1 < 0, x)                          # needs sage.libs.mathilda
         []
 
-    Mathilda's ``Reduce`` deals with polynomial, rational, logarithmic and
-    exponential inequalities, but not with trigonometric ones::
+    :mathilda:`Reduce <solutions-of-equations/Reduce>` deals with polynomial,
+    rational, logarithmic and exponential inequalities, but not with
+    trigonometric ones::
 
         sage: _mathilda_inequality_solver(sin(x) > 0, x)                           # needs sage.libs.mathilda
         Traceback (most recent call last):

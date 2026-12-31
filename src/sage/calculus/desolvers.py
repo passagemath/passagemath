@@ -120,9 +120,52 @@ def fricas_desolve(de, dvar, ics, ivar):
     return y
 
 
+def _mathilda_safe_identifiers(names):
+    r"""
+    Return a mapping from names to Mathilda-safe identifiers.
+
+    Mathilda reads an underscore as a pattern blank, so symbols such as
+    ``x1_0`` cannot be passed to :mathilda:`DSolve <calculus/DSolve>` as they
+    are; they are replaced by names without underscores.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.desolvers import _mathilda_safe_identifiers
+        sage: _mathilda_safe_identifiers(['t', 'x1_0'])
+        {'x1_0': 'x1U0'}
+    """
+    aliases = {}
+    used = set(names)
+    for name in sorted(names):
+        if '_' in name:
+            alias = name.replace('_', 'U')
+            while alias in used:
+                alias += 'U'
+            aliases[name] = alias
+            used.add(alias)
+    return aliases
+
+
+def _mathilda_replace_names(text, aliases):
+    r"""
+    Replace the identifiers in ``text`` according to ``aliases``.
+
+    EXAMPLES::
+
+        sage: from sage.calculus.desolvers import _mathilda_replace_names
+        sage: _mathilda_replace_names("x1_0 == t", {'x1_0': 'x1U0'})
+        'x1U0 == t'
+    """
+    import re
+    for name, alias in aliases.items():
+        text = re.sub(r'(?<![A-Za-z0-9_$])%s(?![A-Za-z0-9_$])'
+                      % re.escape(name), alias, text)
+    return text
+
+
 def _mathilda_dsolve(de, dvar, ics, ivar):
     r"""
-    Solve an ODE, IVP or BVP using Mathilda's ``DSolve``.
+    Solve an ODE, IVP or BVP using :mathilda:`DSolve <calculus/DSolve>`.
 
     INPUT:
 
@@ -178,12 +221,22 @@ def _mathilda_dsolve(de, dvar, ics, ivar):
             raise ValueError("initial conditions must be [x0, y0], "
                              "[x0, y0, dy0] or [x0, y0, x1, y1], not %s"
                              % (ics,))
+    names = set(str(v) for v in de.variables())
+    names.update(str(v) for v in dvar.variables())
+    names.update(str(v) for v in ivar.variables())
+    if ics is not None:
+        for value in ics[1:]:
+            if isinstance(value, Expression):
+                names.update(str(v) for v in value.variables())
+    aliases = _mathilda_safe_identifiers(names)
+    equations = [_mathilda_replace_names(eq, aliases) for eq in equations]
     if len(equations) == 1:
         system = equations[0]
     else:
         system = "{%s}" % ", ".join(equations)
-    dvar_str = dvar._mathilda_init_()
-    code = "DSolve[%s, %s, %s]" % (system, dvar_str, ivar._mathilda_init_())
+    dvar_str = _mathilda_replace_names(dvar._mathilda_init_(), aliases)
+    ivar_str = _mathilda_replace_names(ivar._mathilda_init_(), aliases)
+    code = "DSolve[%s, %s, %s]" % (system, dvar_str, ivar_str)
     solved = str(mathilda("Quiet[%s]" % code)).strip()
     if 'DSolve' in solved or solved == '{}':
         raise NotImplementedError("Mathilda was unable to solve this ODE.")
@@ -197,6 +250,7 @@ def _mathilda_dsolve(de, dvar, ics, ivar):
     value, constants = _mathilda_rename_constants(value)
     bound = {str(v): SR(v) for v in de.variables()}
     bound.update({str(v): SR(v) for v in dvar.variables()})
+    bound.update({alias: SR(name) for name, alias in aliases.items()})
     bound.update(constants)
     return mathilda(value).sage(locals=bound)
 
@@ -311,18 +365,36 @@ def mathilda_desolve_system(des, dvars, ics, ivar):
     from sage.structure.element import Expression
     from sage.symbolic.ring import SR
 
+    names = set()
+    for de in des:
+        names.update(str(v) for v in de.variables())
+    for dvar in dvars:
+        names.update(str(v) for v in dvar.variables())
+    names.update(str(v) for v in SR(ivar).variables())
+    if ics is not None:
+        for value in ics[1:]:
+            if isinstance(value, Expression):
+                names.update(str(v) for v in value.variables())
+    aliases = _mathilda_safe_identifiers(names)
     equations = []
     for de in des:
         if not (isinstance(de, Expression) and de.is_relational()):
             de = de == 0
-        equations.append(str(de._mathilda_init_()))
+        equations.append(_mathilda_replace_names(str(de._mathilda_init_()),
+                                                aliases))
     if ics is not None:
         t0 = ics[0]
         for dvar, value in zip(dvars, ics[1:]):
-            equations.append(str((dvar.subs({ivar: t0}) == value)._mathilda_init_()))
+            equations.append(_mathilda_replace_names(
+                str((dvar.subs({ivar: t0}) == value)._mathilda_init_()),
+                aliases))
     system = "{%s}" % ", ".join(equations)
-    unknowns = "{%s}" % ", ".join(dvar._mathilda_init_() for dvar in dvars)
-    code = "DSolve[%s, %s, %s]" % (system, unknowns, SR(ivar)._mathilda_init_())
+    unknowns = "{%s}" % ", ".join(
+        _mathilda_replace_names(dvar._mathilda_init_(), aliases)
+        for dvar in dvars)
+    code = "DSolve[%s, %s, %s]" % (
+        system, unknowns,
+        _mathilda_replace_names(SR(ivar)._mathilda_init_(), aliases))
     solved = str(mathilda("Quiet[%s]" % code)).strip()
     if 'DSolve' in solved or solved == '{}':
         raise NotImplementedError("Mathilda was unable to solve this system.")
@@ -332,6 +404,7 @@ def mathilda_desolve_system(des, dvars, ics, ivar):
     values, constants = _mathilda_rename_constants(values)
     bound = {str(v): SR(v) for de in des for v in de.variables()}
     bound.update({str(v): SR(v) for dvar in dvars for v in dvar.variables()})
+    bound.update({alias: SR(name) for name, alias in aliases.items()})
     bound.update(constants)
     values = mathilda(values).sage(locals=bound)
     if not isinstance(values, (list, tuple)):

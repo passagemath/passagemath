@@ -98,3 +98,12 @@ Examples
 
    In [3]: C = graphs.PetersenGraph(); max_clique(C)
    Out[3]: [7, 9]
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-cliquer.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-cliquer demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-cliquer.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

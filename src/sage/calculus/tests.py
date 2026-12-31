@@ -31,7 +31,7 @@ Compute the Christoffel symbol.
     sage: X = christoffel(1,1,1,[t,r,theta,phi],m)
     sage: X
     1/2/(r^2*(1/r - 1))
-    sage: X.rational_simplify()                                                         # needs sage.libs.maxima
+    sage: X.rational_simplify()                                                         # needs sage.calculus
      -1/2/(r^2 - r)
 
 Some basic things::
@@ -184,16 +184,16 @@ Maple documentation::
     (x, y, z)
     sage: diff(g(x,y,z), x,z,z)
     diff(g(x, y, z), x, z, z)
-    sage: integrate(sin(x), x)                                                          # needs sage.libs.maxima
+    sage: integrate(sin(x), x)                                                          # needs sage.calculus
     -cos(x)
-    sage: integrate(sin(x), x, 0, pi)                                                   # needs sage.libs.maxima
+    sage: integrate(sin(x), x, 0, pi)                                                   # needs sage.calculus
     2
 
 ::
 
     sage: var('a b')
     (a, b)
-    sage: integrate(sin(x), x, a, b)                                                    # needs sage.libs.maxima
+    sage: integrate(sin(x), x, a, b)                                                    # needs sage.calculus
     cos(a) - cos(b)
 
 ::

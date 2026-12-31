@@ -115,3 +115,12 @@ Use with `sage.game_theory <https://passagemath.org/docs/latest/html/en/referenc
 
     In [4]: matching_pennies.obtain_nash(algorithm='lrs')
     Out[4]: [[(1/2, 1/2), (1/2, 1/2)]]
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

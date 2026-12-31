@@ -341,9 +341,9 @@ class Function_gamma_inc(BuiltinFunction):
             0.0404276819945128
 
             sage: x, y = var('x,y')                                                     # needs sage.symbolic
-            sage: gamma_inc(x,y).diff(x)                                                # needs sage.symbolic sage.libs.maxima
+            sage: gamma_inc(x,y).diff(x)                                                # needs sage.symbolic sage.calculus
             diff(gamma(x, y), x)
-            sage: (gamma_inc(x, x + 1).diff(x)).simplify()                              # needs sage.symbolic sage.libs.maxima
+            sage: (gamma_inc(x, x + 1).diff(x)).simplify()                              # needs sage.symbolic sage.calculus
             -(x + 1)^(x - 1)*e^(-x - 1) + D[0](gamma)(x, x + 1)
 
         TESTS:
@@ -625,9 +625,9 @@ class Function_gamma_inc_lower(BuiltinFunction):
         EXAMPLES::
 
             sage: x, y = var('x,y')                                                     # needs sage.symbolic
-            sage: gamma_inc_lower(x, y).diff(y)                                         # needs sage.symbolic sage.libs.maxima
+            sage: gamma_inc_lower(x, y).diff(y)                                         # needs sage.symbolic sage.calculus
             y^(x - 1)*e^(-y)
-            sage: gamma_inc_lower(x, y).diff(x)                                         # needs sage.symbolic sage.libs.maxima
+            sage: gamma_inc_lower(x, y).diff(x)                                         # needs sage.symbolic sage.calculus
             Traceback (most recent call last):
             ...
             NotImplementedError: cannot differentiate gamma_inc_lower in the first parameter

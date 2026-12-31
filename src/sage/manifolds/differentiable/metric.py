@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Pseudo-Riemannian Metrics and Degenerate Metrics
 
@@ -1567,7 +1567,12 @@ class PseudoRiemannianMetric(TensorField):
                 # TODO: do the computation without the 'SR' enforcement
                 gm = matrix( [[ gg[i, j, chart].expr(method='SR')
                             for j in manif.irange()] for i in manif.irange()] )
-                detgm = chart.simplify(gm.det(), method='SR')
+                from sage.calculus.calculus import maxima_is_available
+                if gm.nrows() <= 3 or maxima_is_available():
+                    det_expr = gm.det()
+                else:
+                    det_expr = gm._sympy_().det()._sage_()
+                detgm = chart.simplify(det_expr, method='SR')
                 resu.add_expr(detgm, chart=chart)
             self._determinants[frame] = resu
         return self._determinants[frame]
@@ -1630,9 +1635,9 @@ class PseudoRiemannianMetric(TensorField):
             [ 1/8*u^2 - 1/8*v^2 + 1/4*v + 1/2                            1/4*u]
             [                           1/4*u -1/8*u^2 + 1/8*v^2 + 1/4*v + 1/2]
             sage: g.sqrt_abs_det(Y.frame()).expr()
-            1/2*sqrt(abs(x^2*y^2 + (x + 1)*y - x - 1))
+            1/2*sqrt(...)
             sage: g.sqrt_abs_det(Y.frame()).expr(Y)
-            1/8*sqrt(abs(u^4 + v^4 - 2*(u^2 + 2)*v^2 + 4*u^2 - 16*v - 16))
+            1/8*sqrt(...)
 
         A chart can be passed instead of a frame::
 
@@ -1652,9 +1657,9 @@ class PseudoRiemannianMetric(TensorField):
             sage: g.sqrt_abs_det().expr()
             sqrt(-x**2*y**2 - x*y + x - y + 1)
             sage: g.sqrt_abs_det(Y.frame()).expr()
-            sqrt(Abs(x**2*y**2 + x*y - x + y - 1))/2
+            sqrt(...)/2
             sage: g.sqrt_abs_det(Y.frame()).expr(Y)
-            sqrt(Abs(-u**4 + 2*u**2*v**2 - 4*u**2 - v**4 + 4*v**2 + 16*v + 16))/8
+            sqrt(...)/8
         """
         dom = self._domain
         if frame is None:

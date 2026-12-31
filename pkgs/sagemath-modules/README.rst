@@ -188,3 +188,12 @@ Development
     passagemath $ python3 -m venv modules-venv
     passagemath $ source modules-venv/bin/activate
     (modules-venv) passagemath $ pip install -v -e pkgs/sagemath-modules
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-modules.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-modules demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-modules.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.
