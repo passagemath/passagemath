@@ -112,3 +112,12 @@ Using the Python interface::
 
     In [3]: gen = graphs.fullerenes(60, ipr=True); next(gen)
     Out[3]: Graph on 60 vertices
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

@@ -77,3 +77,12 @@ About this pip-installable distribution package
 This pip-installable distribution ``passagemath-standard-no-symbolics`` is a distribution of a part of the Sage Library.
 
 Its main purpose is as a technical tool for the modularization project, to test that large parts of the Sage library are independent of the symbolics subsystem.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

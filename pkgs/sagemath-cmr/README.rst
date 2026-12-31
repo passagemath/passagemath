@@ -160,3 +160,12 @@ For full functionality of Sage::
     sage: matroids.Uniform(3, 4)
     U(3, 4): Matroid of rank 3 on 4 elements with circuit-closures
     {3: {{0, 1, 2, 3}}}
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-cmr.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-cmr demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-cmr.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

@@ -139,3 +139,12 @@ Using ``sage.combinat.root_system``::
     >>> from passagemath_gap3 import *
     >>> W = ReflectionGroup(['H',4]); W
     Irreducible real reflection group of rank 4 and type H4
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

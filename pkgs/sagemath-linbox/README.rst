@@ -77,3 +77,12 @@ About this pip-installable distribution package
 This pip-installable distribution ``passagemath-linbox``
 provides modules that depend on the `LinBox suite <https://linalg.org/>`_
 (Givaro, fflas-ffpack, LinBox).
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-linbox.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-linbox demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-linbox.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

@@ -146,18 +146,18 @@ def derivative(f, *args, **kwds):
         sage: M = Manifold(2, 'M')
         sage: X.<x,y> = M.chart()
         sage: f = M.scalar_field(x^2*y, name='f')
-        sage: derivative(f)                                                             # needs sage.libs.maxima
+        sage: derivative(f)                                                             # needs sage.calculus
         1-form df on the 2-dimensional differentiable manifold M
-        sage: derivative(f).display()                                                   # needs sage.libs.maxima
+        sage: derivative(f).display()                                                   # needs sage.calculus
         df = 2*x*y dx + x^2 dy
 
     We differentiate a differentiable form, getting its exterior derivative::
 
-        sage: a = M.one_form(-y, x, name='a'); a.display()                              # needs sage.libs.maxima
+        sage: a = M.one_form(-y, x, name='a'); a.display()                              # needs sage.calculus
         a = -y dx + x dy
-        sage: derivative(a)                                                             # needs sage.libs.maxima
+        sage: derivative(a)                                                             # needs sage.calculus
         2-form da on the 2-dimensional differentiable manifold M
-        sage: derivative(a).display()                                                   # needs sage.libs.maxima
+        sage: derivative(a).display()                                                   # needs sage.calculus
         da = 2 dx∧dy
     """
     try:
@@ -306,7 +306,7 @@ def integral(f, *args, **kwds):
          -6.9388939039072284e-17]
         sage: h.factor()                                                                # needs sage.calculus sage.libs.maxima
         0
-        sage: bool(h == 0)                                                              # needs sage.calculus sage.libs.maxima
+        sage: bool(h == 0)                                                              # needs sage.calculus sage.calculus
         True
     """
     try:

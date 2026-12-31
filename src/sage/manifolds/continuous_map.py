@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Continuous Maps Between Topological Manifolds
 
@@ -1580,7 +1580,7 @@ class ContinuousMap(Morphism):
             sage: ch_spher_cart.set_inverse(sqrt(x^2+y^2), atan2(y,x))
             Check of the inverse coordinate transformation:
               r == r  *passed*
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              ph == ...  **failed**
               x == x  *passed*
               y == y  *passed*
             NB: a failed report can reflect a mere lack of simplification.
@@ -1629,7 +1629,7 @@ class ContinuousMap(Morphism):
               x == x  *passed*
               y == y  *passed*
               r == r  *passed*
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              ph == ...  **failed**
             NB: a failed report can reflect a mere lack of simplification.
             sage: rot = U.continuous_map(U, ((x - sqrt(3)*y)/2, (sqrt(3)*x + y)/2),
             ....:                        name='R')
@@ -1683,7 +1683,7 @@ class ContinuousMap(Morphism):
               x == x  *passed*
               y == y  *passed*
               r == r  *passed*
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              ph == ...  **failed**
             NB: a failed report can reflect a mere lack of simplification.
             sage: rot = U.continuous_map(U, ((x - sqrt(3)*y)/2, (sqrt(3)*x + y)/2),
             ....:                        name='R')
@@ -1772,7 +1772,7 @@ class ContinuousMap(Morphism):
               x == x  *passed*
               y == y  *passed*
               r == r  *passed*
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              ph == ...  **failed**
             NB: a failed report can reflect a mere lack of simplification.
             sage: rot = U.continuous_map(U, ((x - sqrt(3)*y)/2, (sqrt(3)*x + y)/2),
             ....:                        name='R')
@@ -1786,7 +1786,7 @@ class ContinuousMap(Morphism):
 
             sage: rot.display(c_spher, c_spher)
             R: U → U
-               (r, ph) ↦ (r, arctan2(...sqrt(3)*cos(ph) + ...sin(ph), -...sqrt(3)*sin(ph) + ...cos(ph)))
+               (r, ph) ↦ (r, arctan2(...))
 
         Therefore, we use the method :meth:`add_expr` to set the
         spherical-coordinate expression by hand::
@@ -2146,7 +2146,10 @@ class ContinuousMap(Morphism):
             #  correct solution even when chart2 = chart1):
             x2 = SR.temp_var(n=n2)
             equations = [x2[i] == coord_map._functions[i].expr() for i in range(n2)]
-            solutions = solve(equations, chart1._xx, solution_dict=True)
+            solve_kwds = {'solution_dict': True}
+            if chart1.domain().base_field_type() == 'real':
+                solve_kwds['domain'] = 'real'
+            solutions = solve(equations, chart1._xx, **solve_kwds)
             if not solutions:
                 raise ValueError("no solution found")
             if len(solutions) > 1:

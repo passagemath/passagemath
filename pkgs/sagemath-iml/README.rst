@@ -77,3 +77,12 @@ About this pip-installable distribution package
 This pip-installable distribution ``passagemath-iml``
 provides modules that depend on the library
 `IML <https://cs.uwaterloo.ca/~astorjoh/iml.html>`_.
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-iml.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-iml demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-iml.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

@@ -19,7 +19,7 @@ EXAMPLES::
     (cos(x)^2 + sin(x)^2, log(3*y) + log(2*y))
     sage: type(u)
     <class 'sage.modules.free_module.FreeModule_ambient_field_with_category.element_class'>
-    sage: u.simplify_full()                                                             # needs sage.libs.maxima
+    sage: u.simplify_full()                                                             # needs sage.calculus
     (1, log(3*y) + log(2*y))
 
 TESTS:

@@ -148,7 +148,7 @@ class sage__calculus(JoinFeature):
     output is the same whichever of the two computes it::
 
         sage: from sage.features.sagemath import sage__calculus
-        sage: sage__calculus().is_present()                                             # needs sage.libs.maxima
+        sage: sage__calculus().is_present()                                             # needs sage.calculus
         FeatureTestResult('sage.calculus', True)
 
     Such an example can be tagged ``# needs sage.calculus`` rather than

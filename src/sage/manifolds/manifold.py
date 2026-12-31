@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Topological Manifolds
 
@@ -608,9 +608,10 @@ class TopologicalManifold(ManifoldSubset):
         self._zero_scalar_field = self._scalar_field_algebra.zero()
         # The unit scalar field:
         self._one_scalar_field = self._scalar_field_algebra.one()
-        # The current calculus method on the manifold
+        # Current calculus method on the manifold
         #   (to be changed by set_calculus_method)
-        self._calculus_method = 'SR'
+        from sage.manifolds.calculus_method import CalculusMethod
+        self._calculus_method = CalculusMethod.default_method()
 
     def _repr_(self):
         r"""
@@ -2546,8 +2547,9 @@ class TopologicalManifold(ManifoldSubset):
             sage: Y.<u,v> = M.chart()  # a new chart
             sage: Y.calculus_method()
             Available calculus methods (* = current):
-             - SR (default)
-             - sympy (*)
+             - SR...
+             - sympy...
+             - SR:mathilda...
 
         .. SEEALSO::
 
@@ -2594,6 +2596,7 @@ class TopologicalManifold(ManifoldSubset):
 
             sage: M = Manifold(2, 'M', structure='topological')
             sage: X.<x,y> = M.chart()
+            sage: X.calculus_method().set('SR')
             sage: f = M.scalar_field((x+y)^2 + cos(x)^2)
             sage: g = M.scalar_field(-x^2-2*x*y-y^2 + sin(x)^2)
             sage: f.expr()
@@ -2616,15 +2619,15 @@ class TopologicalManifold(ManifoldSubset):
             ....: sage.manifolds.utilities.simplify_chain_real
             True
 
-        Let us change it to the generic Sage function
-        :func:`~sage.calculus.functional.simplify`::
+        Let us change it to a function that does no simplification at all::
 
-            sage: M.set_simplify_function(simplify)
-            sage: X.calculus_method().simplify_function() is simplify
+            sage: def no_simplification(expr):
+            ....:     return expr
+            sage: M.set_simplify_function(no_simplification)
+            sage: X.calculus_method().simplify_function() is no_simplification
             True
 
-        :func:`~sage.calculus.functional.simplify` is faster, but it does not
-        do much::
+        The expression is then left as it is::
 
             sage: s = f + g
             sage: s.expr()

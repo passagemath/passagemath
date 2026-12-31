@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Curves in Manifolds
 
@@ -468,7 +468,7 @@ class DifferentiableCurve(DiffMap):
               x == x  *passed*
               y == y  *passed*
               r == r  *passed*
-              ph == -2*pi*ceil(-1/2*(pi - ph)/pi) + ph  **failed**
+              ph == ...  **failed**
             NB: a failed report can reflect a mere lack of simplification.
             sage: R.<t> = manifolds.RealLine()
             sage: c = U.curve({c_spher: (1,t)}, (t, 0, 2*pi), name='c')

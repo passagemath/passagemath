@@ -1,0 +1,158 @@
+Backport support for Docutils 0.23 to Sphinx 8.2.3.
+
+Upstream changes:
+- Support Docutils 0.22 / 0.23: adjust dependency bounds (#13786, #14767).
+- Use Docutils normalize_options() instead of deprecated set_classes() (#13844).
+- Update tests for Docutils 0.22+: directive state and LaTeX label IDs (#13883, #13610).
+
+diff -ruN a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml	2026-12-29 22:18:01.805198147 +0000
++++ b/pyproject.toml	2026-12-29 22:18:01.805902010 +0000
+@@ -75,7 +75,7 @@
+     "sphinxcontrib-serializinghtml>=1.1.9",
+     "Jinja2>=3.1",
+     "Pygments>=2.17",
+-    "docutils>=0.20,<0.22",
++    "docutils>=0.20,<0.24",
+     "snowballstemmer>=2.2",
+     "babel>=2.13",
+     "alabaster>=0.7.14",
+diff -ruN a/sphinx/directives/patches.py b/sphinx/directives/patches.py
+--- a/sphinx/directives/patches.py	2026-12-29 22:18:01.810546371 +0000
++++ b/sphinx/directives/patches.py	2026-12-29 22:18:01.811204449 +0000
+@@ -9,12 +9,11 @@
+ from docutils.parsers.rst import directives
+ from docutils.parsers.rst.directives import images, tables
+ from docutils.parsers.rst.directives.misc import Meta
+-from docutils.parsers.rst.roles import set_classes
+ 
+ from sphinx.directives import optional_int
+ from sphinx.locale import __
+ from sphinx.util import logging
+-from sphinx.util.docutils import SphinxDirective
++from sphinx.util.docutils import SphinxDirective, _normalize_options
+ from sphinx.util.nodes import set_source_info
+ from sphinx.util.osutil import SEP, relpath
+ 
+@@ -100,7 +99,7 @@
+     def run(self) -> list[Node]:
+         self.assert_has_content()
+ 
+-        set_classes(self.options)
++        self.options = _normalize_options(self.options)
+         code = '\n'.join(self.content)
+         node = nodes.literal_block(
+             code,
+@@ -213,7 +212,7 @@
+     }
+ 
+     def run(self) -> list[nodes.rubric | nodes.system_message]:
+-        set_classes(self.options)
++        self.options = _normalize_options(self.options)
+         rubric_text = self.arguments[0]
+         textnodes, messages = self.parse_inline(rubric_text, lineno=self.lineno)
+         if 'heading-level' in self.options:
+diff -ruN a/sphinx/roles.py b/sphinx/roles.py
+--- a/sphinx/roles.py	2026-12-29 22:18:01.815800682 +0000
++++ b/sphinx/roles.py	2026-12-29 22:18:01.816433040 +0000
+@@ -6,14 +6,13 @@
+ from typing import TYPE_CHECKING
+ 
+ import docutils.parsers.rst.directives
+-import docutils.parsers.rst.roles
+ import docutils.parsers.rst.states
+ from docutils import nodes, utils
+ 
+ from sphinx import addnodes
+ from sphinx.locale import _, __
+ from sphinx.util import ws_re
+-from sphinx.util.docutils import ReferenceRole, SphinxRole
++from sphinx.util.docutils import ReferenceRole, SphinxRole, _normalize_options
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Sequence
+@@ -584,10 +583,7 @@
+     options: dict[str, Any] | None = None,
+     content: Sequence[str] = (),
+ ) -> tuple[list[Node], list[system_message]]:
+-    if options is None:
+-        options = {}
+-    options = options.copy()
+-    docutils.parsers.rst.roles.set_classes(options)
++    options = _normalize_options(options)
+     language = options.get('language', '')
+     classes = ['code']
+     if language:
+diff -ruN a/sphinx/util/docutils.py b/sphinx/util/docutils.py
+--- a/sphinx/util/docutils.py	2026-12-29 22:18:01.821058127 +0000
++++ b/sphinx/util/docutils.py	2026-12-29 22:18:01.821692348 +0000
+@@ -816,3 +816,19 @@
+     document = nodes.document(settings, reporter, source=source_path)
+     document.note_source(source_path, -1)
+     return document
++
++
++if docutils.__version_info__[:2] < (0, 22):
++    from docutils.parsers.rst.roles import set_classes
++
++    def _normalize_options(options: dict[str, Any] | None) -> dict[str, Any]:
++        if options is None:
++            return {}
++        n_options = options.copy()
++        set_classes(n_options)
++        return n_options
++
++else:
++    from docutils.parsers.rst.roles import (  # type: ignore[attr-defined, no-redef]
++        normalize_options as _normalize_options,  # NoQA: F401
++    )
+diff -ruN a/tests/test_builders/test_build_latex.py b/tests/test_builders/test_build_latex.py
+--- a/tests/test_builders/test_build_latex.py	2026-12-29 22:18:01.832190156 +0000
++++ b/tests/test_builders/test_build_latex.py	2026-12-29 22:18:01.832902976 +0000
+@@ -12,6 +12,7 @@
+ from subprocess import CalledProcessError
+ from typing import TYPE_CHECKING
+ 
++import docutils
+ import pygments
+ import pytest
+ 
+@@ -1948,10 +1949,16 @@
+ 
+     result = (app.outdir / 'projectnamenotset.tex').read_text(encoding='utf8')
+ 
++    # ref: docutils r10151
++    if docutils.__version_info__[:2] < (0, 22):
++        figure_id, table_id = 'id1', 'id2'
++    else:
++        figure_id, table_id = 'id2', 'id3'
++
+     # figures
+     assert (
+         r'\caption{labeled figure}'
+-        r'\label{\detokenize{index:id1}}'
++        r'\label{\detokenize{index:' + figure_id + '}}'
+         r'\label{\detokenize{index:figure2}}'
+         r'\label{\detokenize{index:figure1}}'
+         r'\end{figure}'
+@@ -1977,7 +1984,7 @@
+     # tables
+     assert (
+         r'\sphinxcaption{table caption}'
+-        r'\label{\detokenize{index:id2}}'
++        r'\label{\detokenize{index:' + table_id + '}}'
+         r'\label{\detokenize{index:table2}}'
+         r'\label{\detokenize{index:table1}}'
+     ) in result
+diff -ruN a/tests/test_util/test_util_docutils_sphinx_directive.py b/tests/test_util/test_util_docutils_sphinx_directive.py
+--- a/tests/test_util/test_util_docutils_sphinx_directive.py	2026-12-29 22:18:01.826906091 +0000
++++ b/tests/test_util/test_util_docutils_sphinx_directive.py	2026-12-29 22:18:01.827557316 +0000
+@@ -38,7 +38,7 @@
+     inliner = Inliner()
+     inliner.init_customizations(state.document.settings)
+     state.inliner = inliner
+-    state.parent = None
++    state.parent = state.document
+     state.memo = SimpleNamespace(
+         document=state.document,
+         language=english,

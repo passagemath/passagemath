@@ -115,3 +115,12 @@ you can install it, for example, by using
     Out[3]:
                                4      3    2  2    3      4
                    - (y - x) (y  + x y  + x  y  + x  y + x )
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/
+   :alt: Try it live in JupyterLite
+
+Interactive example notebooks are available in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

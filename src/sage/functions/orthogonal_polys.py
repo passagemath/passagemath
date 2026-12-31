@@ -1666,7 +1666,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
     Here are some other random values with floating numbers::
 
-        sage: # needs sage.symbolic sage.libs.maxima
+        sage: # needs sage.symbolic sage.calculus
         sage: m = var('m'); assume(m, 'integer')
         sage: gen_legendre_P(m, m, .2)
         0.960000000000000^(1/2*m)*(-1)^m*factorial(2*m)/(2^m*factorial(m))
@@ -1773,7 +1773,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
         Case `m = n` for integers::
 
-            sage: # needs sage.symbolic sage.libs.maxima
+            sage: # needs sage.symbolic sage.calculus
             sage: m = var('m')
             sage: assume(m, 'integer')
             sage: gen_legendre_P(m, m, x)
@@ -1893,7 +1893,7 @@ class Func_assoc_legendre_P(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic sage.libs.maxima
+            sage: # needs sage.symbolic sage.calculus
             sage: m, n = var('m,n')
             sage: derivative(gen_legendre_P(n,m,x), x)
             -((n + 1)*x*gen_legendre_P(n, m, x)
@@ -1957,7 +1957,7 @@ class Func_assoc_legendre_Q(BuiltinFunction):
         EXAMPLES::
 
             sage: n, m = var('n m')                                                     # needs sage.symbolic
-            sage: gen_legendre_Q(n, m, 0)                                               # needs sage.symbolic sage.libs.maxima
+            sage: gen_legendre_Q(n, m, 0)                                               # needs sage.symbolic sage.calculus
             -sqrt(pi)*2^(m - 1)*gamma(1/2*m + 1/2*n + 1/2)*sin(1/2*pi*m + 1/2*pi*n)/gamma(-1/2*m + 1/2*n + 1)
         """
         if m == 0:
@@ -2025,7 +2025,7 @@ class Func_assoc_legendre_Q(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic sage.libs.maxima
+            sage: # needs sage.symbolic sage.calculus
             sage: m, n = var('m,n')
             sage: derivative(gen_legendre_Q(n,m,x), x)
             -((n + 1)*x*gen_legendre_Q(n, m, x)
@@ -2746,7 +2746,7 @@ class Func_krawtchouk(OrthogonalFunction):
     We verify the relationship between the Krawtchouk implementations::
 
         sage: q = SR.var('q')                                                           # needs sage.symbolic
-        sage: all(codes.bounds.krawtchouk(n, 1/q, j, x)*(-q)^j                          # needs sage.symbolic sage.libs.maxima
+        sage: all(codes.bounds.krawtchouk(n, 1/q, j, x)*(-q)^j                          # needs sage.symbolic sage.calculus
         ....:     == krawtchouk(j, x, n, 1-q) for j in range(n+1))
         True
     """

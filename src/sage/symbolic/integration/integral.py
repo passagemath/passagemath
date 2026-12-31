@@ -89,7 +89,7 @@ class IndefiniteIntegral(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: from sage.symbolic.integration.integral import indefinite_integral
             sage: indefinite_integral(log(x), x)  # indirect doctest
             x*log(x) - x
@@ -122,9 +122,9 @@ class IndefiniteIntegral(BuiltinFunction):
         After :issue:`25119` we can integrate the following function,
         although giac and sympy give different-looking answers::
 
-            sage: result = integrate(sqrt(x^2)/x,x)                                     # needs sage.libs.maxima
+            sage: result = integrate(sqrt(x^2)/x,x)                                     # needs sage.calculus
             ...
-            sage: result in [x*sgn(x), sqrt(x^2)]                                       # needs sage.libs.maxima
+            sage: result in [x*sgn(x), sqrt(x^2)]                                       # needs sage.calculus
             True
         """
         # The automatic evaluation routine will try these integrators
@@ -146,7 +146,7 @@ class IndefiniteIntegral(BuiltinFunction):
         """
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: from sage.symbolic.integration.integral import indefinite_integral
             sage: indefinite_integral(exp(x), x)  # indirect doctest
             e^x
@@ -157,7 +157,7 @@ class IndefiniteIntegral(BuiltinFunction):
 
         Check that :issue:`28842` is fixed::
 
-            sage: integrate(1/(x^4 + x^3 + 1), x)                                       # needs sage.libs.maxima
+            sage: integrate(1/(x^4 + x^3 + 1), x)                                       # needs sage.calculus
             integrate(1/(x^4 + x^3 + 1), x)
 
         Check that :issue:`32002` is fixed. This needs giac since only
@@ -202,7 +202,7 @@ class IndefiniteIntegral(BuiltinFunction):
         """
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: from sage.symbolic.integration.integral import indefinite_integral
             sage: f = function('f'); a,b=var('a,b')
             sage: h = indefinite_integral(f(x), x)
@@ -227,7 +227,7 @@ class IndefiniteIntegral(BuiltinFunction):
             sage: f = function('f')
             sage: print_latex(f(x),x)
             '\\int f\\left(x\\right)\\,{d x}'
-            sage: latex(integrate(tan(x)/x, x))                                         # needs sage.libs.maxima
+            sage: latex(integrate(tan(x)/x, x))                                         # needs sage.calculus
             \int \frac{\tan\left(x\right)}{x}\,{d x}
         """
         from sage.misc.latex import latex
@@ -250,7 +250,7 @@ class DefiniteIntegral(BuiltinFunction):
         EXAMPLES::
 
             sage: from sage.symbolic.integration.integral import definite_integral
-            sage: definite_integral(sin(x), x, 0, pi)                                   # needs sage.libs.maxima
+            sage: definite_integral(sin(x), x, 0, pi)                                   # needs sage.calculus
             2
 
         TESTS:
@@ -284,14 +284,14 @@ class DefiniteIntegral(BuiltinFunction):
         EXAMPLES::
 
             sage: from sage.symbolic.integration.integral import definite_integral
-            sage: definite_integral(exp(x), x, 0, 1) # indirect doctest                 # needs sage.libs.maxima
+            sage: definite_integral(exp(x), x, 0, 1) # indirect doctest                 # needs sage.calculus
             e - 1
 
         TESTS:
 
         Check that :issue:`32002` is fixed::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: result = integral(2*min_symbolic(x,2*x), x, -1, 1)
             ...
             sage: result
@@ -359,7 +359,7 @@ class DefiniteIntegral(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.maxima
+            sage: # needs sage.calculus
             sage: from sage.symbolic.integration.integral import definite_integral
             sage: f = function('f'); a, b = var('a,b')
             sage: h = definite_integral(f(x), x,a,b)
@@ -377,8 +377,8 @@ class DefiniteIntegral(BuiltinFunction):
 
             sage: t = var("t")
             sage: f = function("f")
-            sage: F(x) = integrate(f(t),t,0,x)                                          # needs sage.libs.maxima
-            sage: F(x).diff(x)                                                          # needs sage.libs.maxima
+            sage: F(x) = integrate(f(t),t,0,x)                                          # needs sage.calculus
+            sage: F(x).diff(x)                                                          # needs sage.calculus
             f(x)
         """
         if not x.has(diff_param):
@@ -405,7 +405,7 @@ class DefiniteIntegral(BuiltinFunction):
             sage: f = function('f')
             sage: print_latex(f(x),x,0,1)
             '\\int_{0}^{1} f\\left(x\\right)\\,{d x}'
-            sage: latex(integrate(tan(x)/x, x, 0, 1))                                   # needs sage.libs.maxima
+            sage: latex(integrate(tan(x)/x, x, 0, 1))                                   # needs sage.calculus
             \int_{0}^{1} \frac{\tan\left(x\right)}{x}\,{d x}
         """
         from sage.misc.latex import latex
@@ -564,20 +564,20 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     ::
 
         sage: f = x*cos(x^2)
-        sage: f.integral(x, 0, sqrt(pi))                                                # needs sage.libs.maxima
+        sage: f.integral(x, 0, sqrt(pi))                                                # needs sage.calculus
         0
-        sage: f.integral(x, a=-pi, b=pi)                                                # needs sage.libs.maxima
+        sage: f.integral(x, a=-pi, b=pi)                                                # needs sage.calculus
         0
 
     ::
 
         sage: f(x) = sin(x)
-        sage: f.integral(x, 0, pi/2)                                                    # needs sage.libs.maxima
+        sage: f.integral(x, 0, pi/2)                                                    # needs sage.calculus
         1
 
     The variable is required, but the endpoints are optional::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: y = var('y')
         sage: integral(sin(x), x)
         -cos(x)
@@ -595,11 +595,11 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     Using the ``hold`` parameter it is possible to prevent automatic
     evaluation, which can then be evaluated via :meth:`simplify`::
 
-        sage: integral(x^2, x, 0, 3)                                                    # needs sage.libs.maxima
+        sage: integral(x^2, x, 0, 3)                                                    # needs sage.calculus
         9
         sage: a = integral(x^2, x, 0, 3, hold=True); a
         integrate(x^2, x, 0, 3)
-        sage: a.simplify()                                                              # needs sage.libs.maxima
+        sage: a.simplify()                                                              # needs sage.calculus
         9
 
     Constraints are sometimes needed::
@@ -643,7 +643,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     But Sage can calculate the convergent improper integral of
     this function::
 
-        sage: integrate(1/x^3, x, 1, infinity)                                          # needs sage.libs.maxima
+        sage: integrate(1/x^3, x, 1, infinity)                                          # needs sage.calculus
         1/2
 
     The examples in the Maxima documentation::
@@ -700,7 +700,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     We can also use Sympy::
 
-        sage: integrate(x*sin(log(x)), x)                                               # needs sage.libs.maxima
+        sage: integrate(x*sin(log(x)), x)                                               # needs sage.calculus
         -1/5*x^2*(cos(log(x)) - 2*sin(log(x)))
         sage: integrate(x*sin(log(x)), x, algorithm='sympy')                            # needs sympy
         -1/5*x^2*cos(log(x)) + 2/5*x^2*sin(log(x))
@@ -721,7 +721,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     that the answer comes back as an expression that contains an
     integral itself. ::
 
-        sage: A = integral(1 / ((x-4) * (x^4+x+1)), x); A                               # needs sage.libs.maxima
+        sage: A = integral(1 / ((x-4) * (x^4+x+1)), x); A                               # needs sage.calculus
         integrate(1/((x^4 + x + 1)*(x - 4)), x)
 
     Sometimes, in this situation, using the algorithm "maxima"
@@ -802,7 +802,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
         sage: result
         4
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: result = integrate(abs(cos(x)), x, 0, 2*pi)
         ...
         sage: result
@@ -850,9 +850,9 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
         ...
         TypeError: unable to convert sin to a symbolic expression
 
-        sage: integrate(sin(x), x)                                                      # needs sage.libs.maxima
+        sage: integrate(sin(x), x)                                                      # needs sage.calculus
         -cos(x)
-        sage: integrate(sin(x), x, 0, 1)                                                # needs sage.libs.maxima
+        sage: integrate(sin(x), x, 0, 1)                                                # needs sage.calculus
         -cos(1) + 1
 
     Check if :issue:`780` is fixed::
@@ -918,12 +918,12 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     This was broken before Maxima 5.20::
 
-        sage: exp(-x*i).integral(x,0,1)                                                 # needs sage.libs.maxima
+        sage: exp(-x*i).integral(x,0,1)                                                 # needs sage.calculus
         I*e^(-I) - I
 
     Test that :issue:`8729` is fixed::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: t = var('t')
         sage: a = sqrt((sin(t))^2 + (cos(t))^2)
         sage: integrate(a, t, 0, 2*pi)
@@ -935,7 +935,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     integrate certain convergent integrals.  Here we test
     that this does not raise an error message (see :issue:`11987`)::
 
-        sage: integrate(sin(x)*sin(x/3)/x^2, x, 0, oo)                                  # needs sage.libs.maxima
+        sage: integrate(sin(x)*sin(x/3)/x^2, x, 0, oo)                                  # needs sage.calculus
         1/6*pi
 
     Maxima returned a negative value for this integral prior to
@@ -954,7 +954,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     We will get a correct answer here, which is better than
     the previous (wrong) answer of zero. See :issue:`10914`::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: f = abs(sin(x))
         sage: result = integrate(f, x, 0, 2*pi)
         ...
@@ -964,7 +964,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
     Another incorrect integral fixed upstream in Maxima, from
     :issue:`11233`::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: a,t = var('a,t')
         sage: assume(a > 0)
         sage: assume(x > 0)
@@ -989,7 +989,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     Check that :issue:`14209` is fixed::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: integral(e^(-abs(x))/cosh(x), x, -infinity, infinity)
         2*log(2)
         sage: integral(e^(-abs(x))/cosh(x), x, -infinity, infinity)
@@ -1017,7 +1017,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     Check that :issue:`12628` is fixed::
 
-        sage: integrate(1/(sqrt(x)*((1+sqrt(x))^2)), x, 1, 9)                           # needs sage.libs.maxima
+        sage: integrate(1/(sqrt(x)*((1+sqrt(x))^2)), x, 1, 9)                           # needs sage.calculus
         1/2
 
     Check that :issue:`8728` is fixed::
@@ -1040,7 +1040,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     Check that :issue:`17968` is fixed::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: a = N(integrate(exp(x^3), (x, 1, 2)), prec=54)
         sage: a.real_part()    # abs tol 1e-13
         275.510983763312
@@ -1061,7 +1061,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     Some integrals are now working (:issue:`27958`, using giac or sympy)::
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: result = integrate(abs(x^2 - 1), x, -2, 2)
         ...
         sage: result
@@ -1079,7 +1079,7 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
         sage: result
         log(11) + log(2)
 
-        sage: # needs sage.libs.maxima
+        sage: # needs sage.calculus
         sage: result = integrate(abs(x^2 - 1), x, -2, 2)
         ...
         sage: result
@@ -1107,9 +1107,9 @@ def integrate(expression, v=None, a=None, b=None, algorithm=None, hold=False):
 
     Some tests for :issue:`17468`::
 
-        sage: integral(log(abs(2*sin(x))), x, 0, pi/3)                                  # needs sage.libs.maxima
+        sage: integral(log(abs(2*sin(x))), x, 0, pi/3)                                  # needs sage.calculus
         1/36*I*pi^2 + I*dilog(1/2*I*sqrt(3) + 1/2) + I*dilog(-1/2*I*sqrt(3) - 1/2)
-        sage: integral(log(abs(sin(x))), x, 0, pi/2)                                    # needs sage.libs.maxima
+        sage: integral(log(abs(sin(x))), x, 0, pi/2)                                    # needs sage.calculus
         -1/2*pi*log(2)
 
     Check that :issue:`25823` is fixed::

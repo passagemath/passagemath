@@ -1,5 +1,5 @@
 # sage_setup: distribution = sagemath-symbolics
-# sage.doctest: needs sage.libs.maxima
+# sage.doctest: needs sage.calculus
 r"""
 Integrated Curves and Geodesics in Manifolds
 
@@ -852,8 +852,8 @@ class IntegratedCurve(DifferentiableCurve):
             d(Dx2)/dt = -B_0*Dx1*q/m
             d(Dx3)/dt = 0
             <BLANKLINE>
-            sage: sol = c.solve_analytical()
-            sage: c.expr()
+            sage: sol = c.solve_analytical()                                    # needs sage.calculus
+            sage: c.expr()                                                      # needs sage.libs.maxima
             ((B_0*q*x1_0 - Dx2_0*m*cos(B_0*q*t/m) +
                Dx1_0*m*sin(B_0*q*t/m) + Dx2_0*m)/(B_0*q),
              (B_0*q*x2_0 + Dx1_0*m*cos(B_0*q*t/m) +

@@ -99,3 +99,12 @@ What is included
 * `sage.misc.temporary_file <https://passagemath.org/docs/latest/html/en/reference/misc/sage/misc/temporary_file.html>`_
 
 * `sage.misc.viewer <https://passagemath.org/docs/latest/html/en/reference/misc/sage/misc/viewer.html>`_
+
+JupyterLite demo
+----------------
+
+.. image:: https://jupyterlite.rtfd.io/en/latest/_static/badge.svg
+   :target: http://passagemath.org/passagemath-jupyterlite-demo/notebooks/?path=passagemath-environment.ipynb
+   :alt: Try it live in JupyterLite
+
+Try the `passagemath-environment demo notebook <https://github.com/passagemath/passagemath-jupyterlite-demo/blob/main/content/passagemath-environment.ipynb>`_ in your browser in the `passagemath JupyterLite demo <http://passagemath.org/passagemath-jupyterlite-demo/>`_.

@@ -11,5 +11,4 @@ sage_setup(['sagemath-primesieve-primecount'],
            recurse_packages=('sage', 'passagemath_primesieve_primecount', 'primecountpy'),
            required_modules=('primecount', 'primesieve'),
            spkgs=['primecount', 'primesieve'],
-           package_data={'primecountpy': ['*.pxd']},
-           py_limited_api=True)
+           package_data={'primecountpy': ['*.pxd']})
