@@ -387,14 +387,30 @@ def dominating_sets(g, k=1, independent=False, total=False, connected=False,
         sage: L = list(G.dominating_sets())                                             # needs sage.numerical.mip
         sage: len(L)                                                                    # needs sage.numerical.mip
         6
+
+    The empty graph has just one dominating set, also when connectivity
+    is required::
+
+        sage: list(Graph().dominating_sets())
+        [[]]
+        sage: list(Graph().dominating_sets(connected=True))
+        [[]]
+        sage: Graph().dominating_set(connected=True, value_only=True)
+        0
+
+    A loop cannot be part of the spanning tree of a connected dominating set::
+
+        sage: G = Graph([(0, 1), (1, 1), (1, 2), (2, 3)], loops=True)
+        sage: list(G.dominating_sets(connected=True))                                   # needs sage.numerical.mip
+        [[1, 2]]
     """
     g._scream_if_not_simple(allow_multiple_edges=True, allow_loops=not total)
 
-    if not k:
-        yield list(g)
-        return
     if k < 0:
         raise ValueError("the domination distance must be a nonnegative integer")
+    if not k or not g:
+        yield list(g)
+        return
 
     from sage.numerical.mip import MixedIntegerLinearProgram
     from sage.numerical.mip import MIPSolverException
@@ -431,7 +447,8 @@ def dominating_sets(g, k=1, independent=False, total=False, connected=False,
             p.add_constraint(b[u] + b[v], max=1)
 
     if connected:
-        E = set(frozenset(e) for e in g.edge_iterator(labels=False))
+        # Loops cannot connect distinct vertices in the spanning tree.
+        E = {frozenset((u, v)) for u, v in g.edge_iterator(labels=False) if u != v}
         # edges used in the spanning tree
         edge = p.new_variable(binary=True, name='e')
         # relaxed edges to test for acyclicity
@@ -454,7 +471,8 @@ def dominating_sets(g, k=1, independent=False, total=False, connected=False,
 
         eps = 1 / (5 * Integer(g.order()))
         for v in g:
-            p.add_constraint(p.sum(r_edge[u, v] for u in g.neighbor_iterator(v)), max=1 - eps)
+            p.add_constraint(p.sum(r_edge[u, v] for u in g.neighbor_iterator(v) if u != v),
+                             max=1 - eps)
 
     # Minimizes the number of vertices used
     p.set_objective(p.sum(b[v] for v in g))
