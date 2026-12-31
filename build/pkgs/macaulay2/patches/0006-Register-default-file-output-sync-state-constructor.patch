@@ -1,0 +1,107 @@
+From 74d681dd597fdd39fcd0ef85018aeb73aabc5f53 Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Wed, 30 Dec 2026 17:36:23 +0000
+Subject: [PATCH] M2/Macaulay2/system: Let the interpreter register the default
+ file output sync state constructor
+
+M2File_GetState in m2file.cpp called stdio0_newDefaultFileOutputSyncState,
+which is generated from Macaulay2/d/stdio0.d and thus belongs to the
+interpreter.  This made M2-supervisor depend on M2-interpreter, preventing
+libM2-supervisor and libM2-engine from being linked as shared libraries
+with all symbols resolved, as required on macOS.
+
+Add a setter on M2File for the constructor and register it from main()
+before any threads are started.
+---
+ M2/Macaulay2/bin/main.cpp             |  5 +++++
+ M2/Macaulay2/system/m2file.cpp        | 14 ++++++++++++--
+ M2/Macaulay2/system/m2fileinterface.h |  8 ++++++++
+ 3 files changed, 25 insertions(+), 2 deletions(-)
+
+diff --git a/M2/Macaulay2/bin/main.cpp b/M2/Macaulay2/bin/main.cpp
+index de65b481d..1a4a3a60a 100644
+--- a/M2/Macaulay2/bin/main.cpp
++++ b/M2/Macaulay2/bin/main.cpp
+@@ -9,6 +9,9 @@
+ 
+ #include <engine.h> /* to get IM2_initialize() : */
+ #include "supervisorinterface.h"
++#include "m2fileinterface.h"
++
++extern "C" struct stdio0_fileOutputSyncState_struct *stdio0_newDefaultFileOutputSyncState();
+ 
+ #include <gdbm.h>
+ #include <mpfr.h>
+@@ -75,6 +78,8 @@ int main(/* const */ int argc, /* const */ char *argv[], /* const */ char *env[]
+ 
+   IM2_initialize();
+ 
++  M2File_SetNewDefaultFileOutputSyncState(stdio0_newDefaultFileOutputSyncState);
++
+ #ifndef NDEBUG
+   trap(); /* we call trap() once so variables (such as trapset) can be set */
+ #endif
+diff --git a/M2/Macaulay2/system/m2file.cpp b/M2/Macaulay2/system/m2file.cpp
+index 9f72f50b8..be6e67c31 100644
+--- a/M2/Macaulay2/system/m2file.cpp
++++ b/M2/Macaulay2/system/m2file.cpp
+@@ -6,7 +6,12 @@ using std::lock_guard;
+ 
+ extern "C"
+ {
+-extern stdio0_fileOutputSyncState stdio0_newDefaultFileOutputSyncState();
++static stdio0_fileOutputSyncState (*newDefaultFileOutputSyncState)() = NULL;
++
++void M2File_SetNewDefaultFileOutputSyncState(stdio0_fileOutputSyncState (*func)())
++{
++  newDefaultFileOutputSyncState = func;
++}
+ };
+ 
+ M2File::M2File(stdio0_fileOutputSyncState fileUnsyncState):
+@@ -163,7 +168,12 @@ extern "C"
+ 	  {
+ 	    //thread has not used this file yet.
+ 	    //create a new state.
+-	    foss = stdio0_newDefaultFileOutputSyncState();
++	    if(newDefaultFileOutputSyncState == NULL)
++	      {
++		std::cerr << "M2File_GetState: no default file output sync state constructor registered" << std::endl;
++		abort();
++	      }
++	    foss = newDefaultFileOutputSyncState();
+ 	    struct M2FileThreadState* state = new (GC) M2FileThreadState();
+ 	    state->syncState = foss;
+ 	    file->threadStates[localId]=state;
+diff --git a/M2/Macaulay2/system/m2fileinterface.h b/M2/Macaulay2/system/m2fileinterface.h
+index 3f48b550c..700bdfeb0 100644
+--- a/M2/Macaulay2/system/m2fileinterface.h
++++ b/M2/Macaulay2/system/m2fileinterface.h
+@@ -1,5 +1,8 @@
+ 
++#ifndef _system_m2fileinterface_h_
++#define _system_m2fileinterface_h_
+ 
++struct stdio0_fileOutputSyncState_struct;
+ 
+ #ifdef __cplusplus
+ extern "C" {
+@@ -8,6 +11,9 @@ extern "C" {
+ 
+   struct M2File;
+ 
++  void M2File_SetNewDefaultFileOutputSyncState(
++    struct stdio0_fileOutputSyncState_struct *(*func)());
++
+   int M2File_GetThreadMode(struct M2File* file);
+ 
+   void M2File_SetThreadMode(struct M2File* file, int threadMode);
+@@ -25,3 +31,5 @@ extern "C" {
+ #ifdef __cplusplus
+ };
+ #endif
++
++#endif
+-- 
+2.53.0
+

@@ -1,0 +1,485 @@
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Wed, 30 Dec 2026 19:20:00 +0000
+Subject: [PATCH] M2/Macaulay2/e: Rename the engine error() function to M2_error()
+
+Macaulay2/e/error.h declares a C function named error().  In a process
+that already has glibc loaded (such as a Python interpreter that loads
+libM2-engine.so for the Cython interface), the dynamic linker resolves
+references to error to glibc's unrelated error(int, int, const char *, ...)
+even inside libM2-engine.so.  Engine error checks then call glibc's
+function with wrong arguments and crash.
+
+Rename the engine function to M2_error() and update its call sites.
+
+diff --git a/M2/Macaulay2/d/engine.dd b/M2/Macaulay2/d/engine.dd
+index 63d30f0ac..730ec1a42 100644
+--- a/M2/Macaulay2/d/engine.dd
++++ b/M2/Macaulay2/d/engine.dd
+@@ -128,7 +128,7 @@ export (a:RawRingElement) // (b:RawRingElement) : RawRingElementOrNull := Ccode(
+ 	       ERROR(\"ring division requires both elements to have the same base ring\");
+ 	       return 0; }
+ 	   ring_elem result = R->quotient(a->get_value(), b->get_value());
+-	   if (error()) return 0;
++	   if (M2_error()) return 0;
+ 	   return RingElement::make_raw(R, result);
+      } catch (const exc::engine_error& e) { ERROR(e.what()); return NULL; } ");
+ export (a:RawRingElement) % (b:RawRingElement) : RawRingElementOrNull := Ccode(returns, "
+@@ -137,11 +137,11 @@ export (a:RawRingElement) % (b:RawRingElement) : RawRingElementOrNull := Ccode(r
+ 	      ERROR(\"ring remainder requires both elements to have the same base ring\");
+ 	      return 0; }
+ 	  ring_elem result = R->remainder(a->get_value(), b->get_value());
+-	  if (error()) return 0;
++	  if (M2_error()) return 0;
+ 	  return RingElement::make_raw(R, result); }
+      catch (const exc::engine_error& e) { ERROR(e.what()); return NULL; } ");
+ export (a:RawRingElement) ^ (n:ZZ) : RawRingElementOrNull := Ccode(returns, "
+-     try { RingElement *z = a->power(n); return error() ? NULL : z; }
++     try { RingElement *z = a->power(n); return M2_error() ? NULL : z; }
+      catch (const exc::engine_error& e) { ERROR(e.what()); return NULL; } ");
+ export (M:RawMatrix) + (N:RawMatrix) : RawMatrixOrNull := Ccode(returns, "
+      try { return *M + *N; }
+diff --git a/M2/Macaulay2/e/basic-rings/aring-CC.hpp b/M2/Macaulay2/e/basic-rings/aring-CC.hpp
+index c3cc3ab88..86ef1e02a 100644
+--- a/M2/Macaulay2/e/basic-rings/aring-CC.hpp
++++ b/M2/Macaulay2/e/basic-rings/aring-CC.hpp
+@@ -388,7 +388,7 @@ class ARingCC : public SimpleARing<ARingCC>
+     if (!map->get_ring()->from_complex_double(f.re, f.im, result))
+       {
+         result = map->get_ring()->from_long(0);
+-        if (not error()) ERROR("cannot coerce CC value to ring type");
++        if (not M2_error()) ERROR("cannot coerce CC value to ring type");
+       }
+   }
+ 
+diff --git a/M2/Macaulay2/e/error.c b/M2/Macaulay2/e/error.c
+index cf41c6f3a..f0b1735d7 100644
+--- a/M2/Macaulay2/e/error.c
++++ b/M2/Macaulay2/e/error.c
+@@ -45,7 +45,7 @@ void INTERNAL_ERROR(const char *s, ...)
+   abort(); /* we should exit after an internal error, to avoid crashing */
+ }
+ 
+-int error() { return iserror; }
++int M2_error() { return iserror; }
+ const char *error_message()
+ {
+   if (iserror == 0) return "";
+diff --git a/M2/Macaulay2/e/error.h b/M2/Macaulay2/e/error.h
+index d236bf443..88d7ef1dd 100644
+--- a/M2/Macaulay2/e/error.h
++++ b/M2/Macaulay2/e/error.h
+@@ -12,7 +12,7 @@ extern "C" {
+ 
+   void ERROR(const char *s,...);
+   void INTERNAL_ERROR(const char *s, ...); /* Exits the program with an error code */
+-  int error(); /* returns 0 for false, 1 for true */
++  int M2_error(); /* returns 0 for false, 1 for true */
+   const char *error_message();
+ 
+ #if defined(__cplusplus)
+diff --git a/M2/Macaulay2/e/f4/f4.cpp b/M2/Macaulay2/e/f4/f4.cpp
+index 3038190e2..58ef74c80 100644
+--- a/M2/Macaulay2/e/f4/f4.cpp
++++ b/M2/Macaulay2/e/f4/f4.cpp
+@@ -1170,7 +1170,7 @@ enum ComputationStatusCode F4GB::start_computation(StopConditions &stop_)
+         {
+           if (!hilbert->setDegree(this_degree))
+             {
+-              if (error())
++              if (M2_error())
+                 is_done = COMP_ERROR;
+               else
+                 is_done = COMP_INTERRUPTED;
+diff --git a/M2/Macaulay2/e/f4/hilb-fcn.cpp b/M2/Macaulay2/e/f4/hilb-fcn.cpp
+index c011e0167..8bea6f768 100644
+--- a/M2/Macaulay2/e/f4/hilb-fcn.cpp
++++ b/M2/Macaulay2/e/f4/hilb-fcn.cpp
+@@ -48,7 +48,7 @@ bool HilbertController::setDegree(int this_degree)
+   // (by expecting a negative number of elements).
+   if (!recomputeHilbertFunction()) return false;
+   hilb_n_in_degree = hilb_comp::coeff_of(hf_diff, this_degree);
+-  if (error()) return false;
++  if (M2_error()) return false;
+   return true;
+ }
+ 
+diff --git a/M2/Macaulay2/e/groebner-computations/gb-default.cpp b/M2/Macaulay2/e/groebner-computations/gb-default.cpp
+index c648ff9f3..03bce63e3 100644
+--- a/M2/Macaulay2/e/groebner-computations/gb-default.cpp
++++ b/M2/Macaulay2/e/groebner-computations/gb-default.cpp
+@@ -2486,7 +2486,7 @@ void gbA::do_computation()
+                   {
+                     hilb_n_in_degree =
+                         hilb_comp::coeff_of(hf_diff, this_degree);
+-                    if (error())
++                    if (M2_error())
+                       {
+                         // The previous line can give an error, which means that
+                         // the Hilbert
+diff --git a/M2/Macaulay2/e/groebner-computations/gb-homog2.cpp b/M2/Macaulay2/e/groebner-computations/gb-homog2.cpp
+index 0ef164b12..458435bab 100644
+--- a/M2/Macaulay2/e/groebner-computations/gb-homog2.cpp
++++ b/M2/Macaulay2/e/groebner-computations/gb-homog2.cpp
+@@ -840,7 +840,7 @@ void GB_comp::start_computation()
+                     _hilb_new_elems = false;
+                   }
+                 _hilb_n_in_degree = hilb_comp::coeff_of(_hf_diff, _this_degree);
+-                if (error())
++                if (M2_error())
+                   {
+                     is_done = COMP_ERROR;
+                     break;
+diff --git a/M2/Macaulay2/e/groebner-computations/gb-sugarless.cpp b/M2/Macaulay2/e/groebner-computations/gb-sugarless.cpp
+index 21aacdb8b..d4a899e52 100644
+--- a/M2/Macaulay2/e/groebner-computations/gb-sugarless.cpp
++++ b/M2/Macaulay2/e/groebner-computations/gb-sugarless.cpp
+@@ -784,7 +784,7 @@ void GBinhom_comp::start_computation()
+       is_done = computation_complete();
+       if (is_done != COMP_COMPUTING) break;
+ 
+-      if (error())
++      if (M2_error())
+         {
+           is_done = COMP_ERROR;
+           break;
+diff --git a/M2/Macaulay2/e/interface/factory.cpp b/M2/Macaulay2/e/interface/factory.cpp
+index 5e35357a3..0eb71d461 100644
+--- a/M2/Macaulay2/e/interface/factory.cpp
++++ b/M2/Macaulay2/e/interface/factory.cpp
+@@ -252,7 +252,7 @@ static const RingElement *convertToM2(const PolynomialRing *R, CanonicalForm h)
+           for (int j = h.taildegree(); j <= h.degree(); j++)
+             {
+               const RingElement *r = convertToM2(R, h[j]);
+-              if (error()) return RingElement::make_raw(R, R->one());
++              if (M2_error()) return RingElement::make_raw(R, R->one());
+               ring_elem r1 = r->get_value();
+               ring_elem v = algebraicElement_M2->get_value();
+               v = R->power(v, j);
+@@ -271,7 +271,7 @@ static const RingElement *convertToM2(const PolynomialRing *R, CanonicalForm h)
+   for (int j = h.taildegree(); j <= h.degree(); j++)
+     {
+       const RingElement *r = convertToM2(R, h[j]);
+-      if (error()) return RingElement::make_raw(R, R->one());
++      if (M2_error()) return RingElement::make_raw(R, R->one());
+       ring_elem r1 = r->get_value();
+       int var =
+ #if REVERSE_VARIABLES
+@@ -535,7 +535,7 @@ const RingElement /* or null */ *rawGCDRingElement(const RingElement *f,
+                                           // one in factory
+       }
+     ret = convertToM2(P, h);
+-    if (error())
++    if (M2_error())
+       {
+         algebraicElement_M2 = nullptr;
+         return nullptr;
+@@ -602,19 +602,19 @@ const RingElement /* or null */ *rawExtendedGCDRingElement(
+   CanonicalForm a, b;
+   CanonicalForm h = extgcd(p, q, a, b);
+   ret = convertToM2(P, h);
+-  if (error())
++  if (M2_error())
+     {
+       algebraicElement_M2 = nullptr;
+       return nullptr;
+     }
+   *A = convertToM2(P, a);
+-  if (error())
++  if (M2_error())
+     {
+       algebraicElement_M2 = nullptr;
+       return nullptr;
+     }
+   *B = convertToM2(P, b);
+-  if (error())
++  if (M2_error())
+     {
+       algebraicElement_M2 = nullptr;
+       return nullptr;
+@@ -650,7 +650,7 @@ const RingElement /* or null */ *rawPseudoRemainder(const RingElement *f,
+   CanonicalForm q = convertToFactory(*g, inExtension);
+   CanonicalForm h = Prem(p, q);
+   const RingElement *r = convertToM2(P, h);
+-  if (error())
++  if (M2_error())
+     {
+       algebraicElement_M2 = nullptr;
+       return nullptr;
+@@ -727,7 +727,7 @@ void rawFactorBase(const RingElement *g,
+           (*result_powers)->array[next++] = i.getItem().exp();
+         }
+       algebraicElement_M2 = nullptr;
+-      if (error()) *result_factors = nullptr, *result_powers = nullptr;
++      if (M2_error()) *result_factors = nullptr, *result_powers = nullptr;
+   } catch (const exc::engine_error& e)
+     {
+       ERROR(e.what());
+@@ -860,7 +860,7 @@ engine_RawMatrixArrayOrNull rawCharSeries(const Matrix *M)
+           for (ListIterator<CanonicalForm> j = u; j.hasItem(); j++)
+             {
+               result1->array[next1++] = convertToM2(P, j.getItem());
+-              if (error()) return nullptr;
++              if (M2_error()) return nullptr;
+             }
+           result->array[next++] =
+               IM2_Matrix_make1(M->rows(), u.length(), result1, false);
+diff --git a/M2/Macaulay2/e/interface/groebner.cpp b/M2/Macaulay2/e/interface/groebner.cpp
+index 08a69bcb2..372833a7d 100644
+--- a/M2/Macaulay2/e/interface/groebner.cpp
++++ b/M2/Macaulay2/e/interface/groebner.cpp
+@@ -306,7 +306,7 @@ Computation /* or null */ *rawStartComputation(Computation *C)
+             }
+         }
+ 
+-      return error() ? nullptr : C;
++      return M2_error() ? nullptr : C;
+   } catch (const std::runtime_error& e)
+     {
+       ERROR(e.what());
+diff --git a/M2/Macaulay2/e/interface/ringelement.cpp b/M2/Macaulay2/e/interface/ringelement.cpp
+index 9d1bf034e..0f2c9b41b 100644
+--- a/M2/Macaulay2/e/interface/ringelement.cpp
++++ b/M2/Macaulay2/e/interface/ringelement.cpp
+@@ -323,7 +323,7 @@ const RingElement /* or null */ *IM2_RingElement_make_var(const Ring *R, int v)
+   try
+     {
+       ring_elem a = R->var(v);
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return RingElement::make_raw(R, a);
+   } catch (const exc::engine_error& e)
+     {
+@@ -360,7 +360,7 @@ engine_RawRingElementPair IM2_RingElement_divmod(const RingElement *a,
+       ring_elem fquot;
+       ring_elem frem =
+           R->remainderAndQuotient(a->get_value(), b->get_value(), fquot);
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+ 
+       engine_RawRingElementPair result = new engine_RawRingElementPair_struct;
+       result->a = RingElement::make_raw(R, fquot);
+@@ -481,7 +481,7 @@ gmp_ZZpairOrNull rawWeightRange(M2_arrayint wts, const RingElement *a)
+     {
+       int lo, hi;
+       a->degree_weights(M2_arrayint_to_stdvector<int>(wts), lo, hi);
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       gmp_ZZpair p = new gmp_ZZpair_struct;
+       p->a = newitem(__mpz_struct);
+       p->b = newitem(__mpz_struct);
+@@ -931,7 +931,7 @@ const RingElement /* or null */ *IM2_RingElement_fraction(const Ring *R,
+   try
+     {
+       const RingElement *f = a->fraction(R, b);
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return f;
+   } catch (const exc::engine_error& e)
+     {
+diff --git a/M2/Macaulay2/e/monomials/monomial.cpp b/M2/Macaulay2/e/monomials/monomial.cpp
+index 87c114d12..f597b753b 100644
+--- a/M2/Macaulay2/e/monomials/monomial.cpp
++++ b/M2/Macaulay2/e/monomials/monomial.cpp
+@@ -26,7 +26,7 @@ EngineMonomial::EngineMonomial(M2_arrayint m) { varpower::from_arrayint(m, val);
+ EngineMonomial *EngineMonomial::make(int v, int e)
+ {
+   EngineMonomial *result = new EngineMonomial(v, e);
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+@@ -44,14 +44,14 @@ EngineMonomial *EngineMonomial::make(M2_arrayint m)
+         return nullptr;
+       }
+   EngineMonomial *result = new EngineMonomial(m);
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+ EngineMonomial *EngineMonomial::make(const int *vp)
+ {
+   EngineMonomial *result = new EngineMonomial(vp);
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+@@ -123,7 +123,7 @@ EngineMonomial *EngineMonomial::operator*(const EngineMonomial &b) const
+ {
+   EngineMonomial *result = new EngineMonomial;
+   varpower::mult(ints(), b.ints(), result->val);
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+@@ -145,7 +145,7 @@ EngineMonomial *EngineMonomial::power(int n) const
+ {
+   EngineMonomial *result = new EngineMonomial;
+   varpower::power(ints(), n, result->val);
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+diff --git a/M2/Macaulay2/e/resolutions/res-a2-gb.cpp b/M2/Macaulay2/e/resolutions/res-a2-gb.cpp
+index 3cd3afb27..62eb50627 100644
+--- a/M2/Macaulay2/e/resolutions/res-a2-gb.cpp
++++ b/M2/Macaulay2/e/resolutions/res-a2-gb.cpp
+@@ -737,7 +737,7 @@ enum ComputationStatusCode gb2_comp::calc_gb(int deg)
+             }
+ 
+           n_gb_syz = hilb_comp::coeff_of(h, this_degree);
+-          if (error()) return COMP_ERROR;
++          if (M2_error()) return COMP_ERROR;
+         }
+ 
+       // Compute new s-pairs
+diff --git a/M2/Macaulay2/e/ring-elements/ring-element.cpp b/M2/Macaulay2/e/ring-elements/ring-element.cpp
+index aab510daf..0140582f1 100644
+--- a/M2/Macaulay2/e/ring-elements/ring-element.cpp
++++ b/M2/Macaulay2/e/ring-elements/ring-element.cpp
+@@ -72,7 +72,7 @@ RingElement /* or null */ *RingElement::operator+(const RingElement &b) const
+   try
+     {
+       ring_elem result = R->add(get_value(), b.get_value());
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return new RingElement(R, result);
+     }
+   catch (const exc::engine_error &e)
+@@ -93,7 +93,7 @@ RingElement /* or null */ *RingElement::operator-(const RingElement &b) const
+   try
+     {
+       ring_elem result = R->subtract(get_value(), b.get_value());
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return new RingElement(R, result);
+     }
+   catch (const exc::engine_error &e)
+@@ -115,7 +115,7 @@ RingElement /* or null */ *RingElement::operator*(const RingElement &b) const
+   try
+     {
+       ring_elem result = R->mult(get_value(), b.get_value());
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return new RingElement(R, result);
+     }
+   catch (const exc::engine_error &e)
+@@ -157,7 +157,7 @@ RingElement /* or null */ *RingElement::operator/(const RingElement &b) const
+   try
+     {
+       ring_elem result = R->divide(get_value(), b.get_value());
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return new RingElement(R, result);
+     }
+   catch (const exc::engine_error &e)
+@@ -173,7 +173,7 @@ RingElement /* or null */ *RingElement::power(int n) const
+     {
+       // n negative is handled.
+       ring_elem f = R->power(val, n);
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return new RingElement(R, f);
+     }
+   catch (const exc::engine_error &e)
+@@ -188,7 +188,7 @@ RingElement /* or null */ *RingElement::power(mpz_srcptr n) const
+   try
+     {
+       ring_elem f = R->power(val, n);
+-      if (error()) return nullptr;
++      if (M2_error()) return nullptr;
+       return new RingElement(R, f);
+     }
+   catch (const exc::engine_error &e)
+@@ -331,7 +331,7 @@ RingElement *RingElement::homogenize(int v, const std::vector<int> &wts) const
+     }
+ 
+   RingElement *result = new RingElement(P, P->homogenize(val, v, wts));
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+@@ -362,7 +362,7 @@ RingElement *RingElement::homogenize(int v,
+     }
+ 
+   RingElement *result = new RingElement(R, P->homogenize(val, v, deg, wts));
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+diff --git a/M2/Macaulay2/e/ringmap.cpp b/M2/Macaulay2/e/ringmap.cpp
+index a5dafeb7f..daf25ac35 100644
+--- a/M2/Macaulay2/e/ringmap.cpp
++++ b/M2/Macaulay2/e/ringmap.cpp
+@@ -245,7 +245,7 @@ RingElement /* or null */ *RingMap::eval(const RingElement *r) const
+ {
+   RingElement *result = RingElement::make_raw(
+       get_ring(), r->get_ring()->eval(this, r->get_value(), 0));
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return result;
+ }
+ 
+@@ -254,7 +254,7 @@ Matrix /* or null */ *RingMap::eval(const FreeModule *F, const Matrix *m) const
+   MatrixConstructor mat(F, 0);
+   for (int i = 0; i < m->n_cols(); i++)
+     mat.append(m->get_ring()->vec_eval(this, F, m->elem(i)));
+-  if (error()) return nullptr;
++  if (M2_error()) return nullptr;
+   return mat.to_matrix();
+ }
+ 
+diff --git a/M2/Macaulay2/e/unit-tests/LatticePointsTest.cpp b/M2/Macaulay2/e/unit-tests/LatticePointsTest.cpp
+index c7950d13d..3f59690de 100644
+--- a/M2/Macaulay2/e/unit-tests/LatticePointsTest.cpp
++++ b/M2/Macaulay2/e/unit-tests/LatticePointsTest.cpp
+@@ -284,7 +284,7 @@ std::set<std::vector<int>> bruteForceAxLeqB(
+ // (and "" if no error was set).
+ std::string consumeEngineError()
+ {
+-  if (!error()) return "";
++  if (!M2_error()) return "";
+   return std::string(error_message());  // also clears the flag
+ }
+ 
+diff --git a/M2/Macaulay2/e/unit-tests/NCGroebnerTest.cpp b/M2/Macaulay2/e/unit-tests/NCGroebnerTest.cpp
+index cdd66cdcb..39bb9d0db 100644
+--- a/M2/Macaulay2/e/unit-tests/NCGroebnerTest.cpp
++++ b/M2/Macaulay2/e/unit-tests/NCGroebnerTest.cpp
+@@ -237,7 +237,7 @@ TEST(MonomialOrdering, create)
+ 
+ TEST(FreeAlgebra, create)
+ {
+-  if (degreeRing(1) == nullptr or error())
++  if (degreeRing(1) == nullptr or M2_error())
+     {
+       std::cout << "Error: " << error_message() << std::endl;
+       EXPECT_TRUE(false);
+diff --git a/M2/Macaulay2/e/unit-tests/PolyRingTest.cpp b/M2/Macaulay2/e/unit-tests/PolyRingTest.cpp
+index b5d87148b..b226a218f 100644
+--- a/M2/Macaulay2/e/unit-tests/PolyRingTest.cpp
++++ b/M2/Macaulay2/e/unit-tests/PolyRingTest.cpp
+@@ -21,7 +21,7 @@
+ TEST(PolyRing, createDegreesRing)
+ {
+   const Ring* DR = degreeRing(1);
+-  EXPECT_FALSE(error());
++  EXPECT_FALSE(M2_error());
+   EXPECT_TRUE(DR != nullptr);
+ 
+   buffer o;
+@@ -32,7 +32,7 @@ TEST(PolyRing, createDegreesRing)
+ TEST(PolyRing, createDegreesRing2)
+ {
+   const Ring* DR = degreeRing({"t1", "t2"});
+-  EXPECT_FALSE(error());
++  EXPECT_FALSE(M2_error());
+   EXPECT_TRUE(DR != nullptr);
+ 
+   buffer o;

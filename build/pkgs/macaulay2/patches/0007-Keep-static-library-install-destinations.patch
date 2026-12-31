@@ -1,0 +1,42 @@
+From 7ef8a41d9f73746fe9092cb88fa34288affb23bc Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Wed, 30 Dec 2026 17:36:23 +0000
+Subject: [PATCH] M2/Macaulay2: Keep static library install destinations
+
+Making M2-supervisor a regular library and changing M2-engine's install
+rule from ARCHIVE to LIBRARY dropped the install rules for the static
+build (BUILD_SHARED_LIBS=OFF).  Give both artifact kinds a destination,
+keeping the previous location of the archives.
+---
+ M2/Macaulay2/e/CMakeLists.txt      | 1 +
+ M2/Macaulay2/system/CMakeLists.txt | 5 ++++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/M2/Macaulay2/e/CMakeLists.txt b/M2/Macaulay2/e/CMakeLists.txt
+index 8e5ed6d06..679390c28 100644
+--- a/M2/Macaulay2/e/CMakeLists.txt
++++ b/M2/Macaulay2/e/CMakeLists.txt
+@@ -420,6 +420,7 @@ target_compile_options(M2-engine PRIVATE
+ ## Export the target
+ 
+ install(TARGETS M2-engine mathicgb mathic memtailor EXPORT Macaulay2
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}/Macaulay2/lib
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   COMPONENT devel EXCLUDE_FROM_ALL
+   PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Macaulay2
+diff --git a/M2/Macaulay2/system/CMakeLists.txt b/M2/Macaulay2/system/CMakeLists.txt
+index cbff0fe7d..f1e657a84 100644
+--- a/M2/Macaulay2/system/CMakeLists.txt
++++ b/M2/Macaulay2/system/CMakeLists.txt
+@@ -32,4 +32,7 @@ endif()
+ target_compile_options(M2-supervisor PRIVATE -Wcast-qual -Wno-unused)
+ 
+ # Export the target
+-install(TARGETS M2-supervisor EXPORT Macaulay2 COMPONENT devel EXCLUDE_FROM_ALL)
++install(TARGETS M2-supervisor EXPORT Macaulay2
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}/Macaulay2/lib
++  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++  COMPONENT devel EXCLUDE_FROM_ALL)
+-- 
+2.53.0
+

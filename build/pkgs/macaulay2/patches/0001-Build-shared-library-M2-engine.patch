@@ -1,0 +1,29 @@
+From 47cb9b28057e2505643e20dd92ea6f96940764cf Mon Sep 17 00:00:00 2001
+From: Matthias Koeppe <mkoeppe@math.ucdavis.edu>
+Date: Mon, 18 May 2026 08:48:54 -0700
+Subject: [PATCH] M2/Macaulay2/e/CMakeLists.txt: Build shared library
+ libM2-engine.dylib
+
+---
+ M2/Macaulay2/e/CMakeLists.txt | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/M2/Macaulay2/e/CMakeLists.txt b/M2/Macaulay2/e/CMakeLists.txt
+index 518692406..20b2d81f6 100644
+--- a/M2/Macaulay2/e/CMakeLists.txt
++++ b/M2/Macaulay2/e/CMakeLists.txt
+@@ -360,9 +360,8 @@ endif()
+ ## Compile the engine
+ # TODO: enable INTERPROCEDURAL_OPTIMIZATION?
+ 
+-# TODO: remove STATIC once M2-engine can be used independently, then we can
+-# set -DBUILD_SHARED_LIBS=ON to generate a shared library
+-add_library(M2-engine STATIC ${SOURCES} ${HEADERS} ${TAGS})
++# Set -DBUILD_SHARED_LIBS=ON to generate a shared library
++add_library(M2-engine ${SOURCES} ${HEADERS} ${TAGS})
+ 
+ # TODO: Which headers should be included in the development build?
+ set_target_properties(M2-engine PROPERTIES PUBLIC_HEADER "${HEADERS}")
+-- 
+2.53.0
+

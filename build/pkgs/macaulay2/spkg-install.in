@@ -8,11 +8,11 @@ set -e
 # Place the submodules, since the tarfile doesn't include them
 git clone https://github.com/Macaulay2/M2-emacs.git M2/Macaulay2/editors/emacs
 git clone https://github.com/Macaulay2/memtailor.git M2/submodules/memtailor
-(cd M2/submodules/memtailor && git checkout 07c84a6)
+(cd M2/submodules/memtailor && git checkout 6d7da631b50eeb20218d701f5ebad7bbeb54e71a)
 git clone https://github.com/Macaulay2/mathic.git M2/submodules/mathic
-(cd M2/submodules/mathic && git checkout 7abf77e)
+(cd M2/submodules/mathic && git checkout 62fe3187b25d3d9bfcf54530c74797db8d2c238a)
 git clone https://github.com/Macaulay2/mathicgb.git M2/submodules/mathicgb
-(cd M2/submodules/mathicgb && git checkout de13956)
+(cd M2/submodules/mathicgb && git checkout 31cec23f892389bcbb8c15b821764b8b61963824)
 
 BUILD_OPTIONS=$SAGE_MACAULAY2_BUILD_OPTIONS
 
@@ -61,4 +61,21 @@ if [ -n "$SAGE_MACAULAY2_TARGETS" ]; then
 fi
 # Add 'install-packages' to build documentation
 cmake --build . --target M2-core M2-emacs -- -v
-cmake --install .
+DESTDIR="$SAGE_DESTDIR" cmake --install .
+DESTDIR="$SAGE_DESTDIR" cmake --install . --component devel
+
+# pkg-config file for the shared engine library, used by sage.libs.macaulay2
+M2_VERSION=$(cat ../../VERSION)
+mkdir -p "${SAGE_DESTDIR_LOCAL}/lib/pkgconfig"
+cat > "${SAGE_DESTDIR_LOCAL}/lib/pkgconfig/macaulay2.pc" <<EOF
+prefix=${SAGE_INST_LOCAL}
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: Macaulay2
+Description: Macaulay2 engine library
+Version: ${M2_VERSION}
+Libs: -L\${libdir} -lM2-engine -lM2-supervisor -lgmp -lgc
+Cflags: -std=c++17 -DM2_LIBRARY_VERSION=${M2_VERSION} -I\${includedir} -I\${includedir}/Macaulay2
+EOF
