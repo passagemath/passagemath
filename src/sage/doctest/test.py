@@ -11,8 +11,8 @@ EXAMPLES::
     sage: import subprocess
     sage: import time
     sage: import os
-    sage: from sage.env import SAGE_SRC
-    sage: tests_dir = os.path.join(SAGE_SRC, 'sage', 'doctest', 'tests')
+    sage: import sage.doctest
+    sage: tests_dir = os.path.join(os.path.dirname(sage.doctest.__file__), 'tests')
     sage: tests_env = dict(os.environ)
 
 Unset :envvar:`TERM` when running doctests, see :issue:`14370`::

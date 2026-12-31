@@ -162,8 +162,8 @@ class DocTestReporter(SageObject):
         When latex is available, doctests marked with optional tag
         ``latex`` are run by default since :issue:`32174`::
 
-            sage: # needs SAGE_SRC
-            sage: filename = os.path.join(SAGE_SRC, 'sage', 'misc', 'latex.py')
+            sage: import sage.misc.latex
+            sage: filename = sage.misc.latex.__file__
             sage: DC = DocTestController(DocTestDefaults(), [filename])
             sage: DTR = DocTestReporter(DC)
             sage: DTR.were_doctests_with_optional_tag_run('latex')   # optional - latex
@@ -253,9 +253,8 @@ class DocTestReporter(SageObject):
             sage: from sage.doctest.reporting import DocTestReporter
             sage: from sage.doctest.control import DocTestController, DocTestDefaults
             sage: from sage.doctest.sources import FileDocTestSource
-            sage: from sage.env import SAGE_SRC
             sage: import os
-            sage: filename = os.path.join(SAGE_SRC, 'sage', 'doctest', 'reporting.py')
+            sage: filename = sage.doctest.reporting.__file__
             sage: DD = DocTestDefaults()
             sage: FDS = FileDocTestSource(filename, DD)
             sage: DC = DocTestController(DD,[filename])
