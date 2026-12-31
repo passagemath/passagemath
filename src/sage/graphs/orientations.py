@@ -20,7 +20,7 @@ etc.). It also implements some iterators over all these orientations.
     :meth:`strong_orientations_iterator` | Return an iterator over all strong orientations of a graph `G`
     :meth:`random_orientation` | Return a random orientation of a graph `G`
     :meth:`minimum_outdegree_orientation` | Return an orientation of `G` with the smallest possible maximum outdegree.
-    :meth:`bounded_outdegree_orientation` | Return an orientation of `G` such that every vertex `v` has out-degree less than `b(v)`.
+    :meth:`bounded_outdegree_orientation` | Return an orientation of `G` such that every vertex `v` has out-degree at most `b(v)`.
     :meth:`eulerian_orientation` | Return an Eulerian orientation of the graph `G`.
 
 Authors
@@ -1218,8 +1218,8 @@ def minimum_outdegree_orientation(G, use_edge_labels=False, solver=None, verbose
 def bounded_outdegree_orientation(G, bound, solver=None, verbose=False,
                                   *, integrality_tolerance=1e-3):
     r"""
-    Return an orientation of `G` such that every vertex `v` has out-degree less
-    than `b(v)`.
+    Return an orientation of `G` such that every vertex `v` has out-degree
+    at most `b(v)`.
 
     INPUT:
 
@@ -1229,7 +1229,7 @@ def bounded_outdegree_orientation(G, bound, solver=None, verbose=False,
       different types :
 
       * An integer `k`. In this case, computes an orientation whose maximum
-        out-degree is less than `k`.
+        out-degree is at most `k`.
 
       * A dictionary associating to each vertex its associated maximum
         out-degree.
@@ -1333,12 +1333,30 @@ def bounded_outdegree_orientation(G, bound, solver=None, verbose=False,
 
         sage: Graph().bounded_outdegree_orientation(b)
         Digraph on 0 vertices
+
+    An edgeless graph keeps its isolated vertices::
+
+        sage: G = Graph(3, immutable=True)
+        sage: D = G.bounded_outdegree_orientation(0)
+        sage: D.order(), D.size(), D.is_immutable()
+        (3, 0, True)
+
+    A negative bound is infeasible even at an isolated vertex::
+
+        sage: G.bounded_outdegree_orientation({0: 1, 1: -1, 2: 0})
+        Traceback (most recent call last):
+        ...
+        ValueError: No orientation exists for the given bound
+
+    Reversing an edge preserves its label::
+
+        sage: G = Graph([(0, 1, 7)], weighted=True)
+        sage: D = G.bounded_outdegree_orientation({0: 0, 1: 1})
+        sage: D.edges(sort=False)
+        [(1, 0, 7)]
     """
     G._scream_if_not_simple()
     n = G.order()
-
-    if not n:
-        return DiGraph()
 
     vertices = list(G)
     vertices_id = {y: x for x, y in enumerate(vertices)}
@@ -1353,6 +1371,11 @@ def bounded_outdegree_orientation(G, bound, solver=None, verbose=False,
             b = dict(zip(vertices, map(bound, vertices)))
         except TypeError:
             b = dict(zip(vertices, [bound]*n))
+
+    if any(b[v] < 0 for v in vertices):
+        raise ValueError("No orientation exists for the given bound")
+    if not G.size():
+        return _initialize_digraph(G, [])
 
     d = DiGraph()
 
@@ -1383,7 +1406,7 @@ def bounded_outdegree_orientation(G, bound, solver=None, verbose=False,
              for u in range(n) if u in flow
              for uu, vv in flow.neighbors_out(u))
 
-    return _initialize_digraph(G, edges)
+    return _initialize_digraph(G, ((u, v, G.edge_label(u, v)) for u, v in edges))
 
 
 def eulerian_orientation(G):
