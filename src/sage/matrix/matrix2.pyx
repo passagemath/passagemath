@@ -4414,6 +4414,7 @@ cdef class Matrix(Matrix1):
             sage: set_verbose(0)
             sage: D == S
             True
+            sage: # needs sage.libs.linbox
             sage: K = B.right_kernel_matrix(algorithm='linbox', basis='computed'); K
             [ 1 -2  2  1  0]
             [-1 -2  0  0  1]
