@@ -944,7 +944,7 @@ class EllipticCurveHom_composite(EllipticCurveHom):
 
             sage: E.<P, Q> = EllipticCurve(GF(5^2), [1, 2, 3, 3, 1])
             sage: f = E.isogeny([P*3, Q*3])
-            sage: assert f == f._rest * f._phis[0]
+            sage: assert f == f._rest * f._phis[0]                                      # needs sage.symbolic
         """
         return EllipticCurveHom_composite.from_factors(self._phis[1:], strict=False)
 
