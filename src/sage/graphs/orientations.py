@@ -735,7 +735,7 @@ def strong_orientation(G):
 
     .. NOTE::
 
-        - This method assumes that the input the graph is connected.
+        - The edges of each connected component are oriented independently.
         - The time complexity is `O(n+m)` for ``SparseGraph`` and `O(n^2)` for
           ``DenseGraph`` .
 
@@ -772,8 +772,44 @@ def strong_orientation(G):
     A multigraph also has a strong orientation::
 
         sage: g = Graph([(0, 1), (0, 2), (1, 2)] * 2, multiedges=True)
-        sage: g.strong_orientation()
+        sage: d = g.strong_orientation()
+        sage: d
         Multi-digraph on 3 vertices
+        sage: d.size() == g.size()
+        True
+        sage: d.is_strongly_connected()
+        True
+
+    The empty graph has an empty orientation::
+
+        sage: Graph().strong_orientation()
+        Digraph on 0 vertices
+
+    Loops are preserved::
+
+        sage: g = Graph([(0, 0), (0, 1), (1, 1)], loops=True)
+        sage: sorted(g.strong_orientation().edges(labels=False))
+        [(0, 0), (0, 1), (1, 1)]
+
+    A disconnected graph is oriented component by component::
+
+        sage: g = Graph([(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)])
+        sage: d = g.strong_orientation()
+        sage: d.size()
+        6
+        sage: len(d.strongly_connected_components())
+        2
+
+    TESTS::
+
+        sage: g = Graph([(0, 1, 'a'), (0, 1, 'b')], multiedges=True)
+        sage: d = g.strong_orientation()
+        sage: d.size()
+        2
+        sage: d.is_strongly_connected()
+        True
+        sage: sorted(d.edge_labels(), key=str)
+        ['a', 'b']
     """
     from sage.graphs.base.dense_graph import DenseGraphBackend
     if isinstance(G._backend, DenseGraphBackend):
@@ -782,57 +818,63 @@ def strong_orientation(G):
         data_structure = "sparse"
     d = _initialize_digraph(G, [], data_structure=data_structure)
 
-    i = 0
-
     # The algorithm works through a depth-first search. Any edge used in the
     # depth-first search is oriented in the direction in which it has been
-    # used. All the other edges are oriented backward
+    # used. All the other edges are oriented backward. Edges are identified by
+    # their index in the edge iterator so that parallel edges are processed
+    # independently.
 
-    v = next(G.vertex_iterator())
-    seen = {}
-    i = 1
+    edges = list(G.edge_iterator())
+    incident = {v: [] for v in G.vertex_iterator()}
+    for idx, (u, v, label) in enumerate(edges):
+        incident[u].append(idx)
+        if u != v:
+            incident[v].append(idx)
+    used = [False] * len(edges)
 
     # Time at which the vertices have been discovered
-    seen[v] = i
+    seen = {}
+    i = 0
 
-    # indicates the stack of edges to explore
-    next_ = G.edges_incident(v)
-
-    while next_:
-        e = next_.pop()
-
-        # Ignore loops
-        if e[0] == e[1]:
+    # Run a depth-first search in each connected component
+    for start in G.vertex_iterator():
+        if start in seen:
             continue
+        i += 1
+        seen[start] = i
 
-        # We assume e[0] to be a `seen` vertex
-        e = e if seen.get(e[0], False) is not False else (e[1], e[0], e[2])
+        # indicates the stack of edges to explore
+        next_ = list(incident[start])
 
-        # If we discovered a new vertex
-        if seen.get(e[1], False) is False:
-            d.add_edge(e)
-            next_.extend(ee for ee in G.edges_incident(e[1])
-                         if ((e[0], e[1]) != (ee[0], ee[1])) and ((e[0], e[1]) != (ee[1], ee[0])))
-            i += 1
-            seen[e[1]] = i
+        while next_:
+            idx = next_.pop()
+            if used[idx]:
+                continue
+            used[idx] = True
+            u, v, label = edges[idx]
 
-        # Else, we orient the edges backward
-        else:
-            if seen[e[0]] < seen[e[1]]:
-                d.add_edge(e[1], e[0], e[2])
+            # A loop remains a loop
+            if u == v:
+                d.add_edge(u, u, label)
+                continue
+
+            # We assume u to be a `seen` vertex
+            if seen.get(u, False) is False:
+                u, v = v, u
+
+            # If we discovered a new vertex
+            if seen.get(v, False) is False:
+                d.add_edge(u, v, label)
+                next_.extend(incident[v])
+                i += 1
+                seen[v] = i
+
+            # Else, we orient the edges backward
             else:
-                d.add_edge(e)
-
-    # Case of multiple edges. If another edge has already been inserted, we add
-    # the new one in the opposite direction.
-    tmp = None
-    for e in G.multiple_edges():
-        if tmp == (e[0], e[1]):
-            if d.has_edge(e[0], e[1]):
-                d.add_edge(e[1], e[0], e[2])
-            else:
-                d.add_edge(e)
-        tmp = (e[0], e[1])
+                if seen[u] < seen[v]:
+                    d.add_edge(v, u, label)
+                else:
+                    d.add_edge(u, v, label)
 
     return d
 
