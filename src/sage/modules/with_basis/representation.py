@@ -57,6 +57,7 @@ class Representation_abstract:
 
         Verify that the dynamic mixin classes work::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 3)
             sage: S21 = SGA.specht_module([2,1])
             sage: T = tensor([S21, S21])
@@ -98,6 +99,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = SymmetricGroup(4)
             sage: M = CombinatorialFreeModule(QQ, ['v'])
             sage: on_basis = lambda g,m: M.term(m, g.sign())
@@ -113,6 +115,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = SymmetricGroup(4)
             sage: M = CombinatorialFreeModule(QQ, ['v'])
             sage: on_basis = lambda g,m: M.term(m, g.sign())
@@ -174,6 +177,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: M = S3.regular_representation()
             sage: I = M.invariant_module()
@@ -183,6 +187,7 @@ class Representation_abstract:
         We build the `D_4`-invariant representation inside of the regular
         representation of `S_4`::
 
+            sage: # needs sage.combinat
             sage: D4 = groups.permutation.Dihedral(4)
             sage: S4 = SymmetricGroup(4)
             sage: R = S4.regular_representation()
@@ -222,6 +227,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = SymmetricGroup(3)
             sage: R = G.regular_representation(QQ)
             sage: T = R.twisted_invariant_module([2,0,-1])
@@ -232,6 +238,7 @@ class Representation_abstract:
 
         We check the different inputs work::
 
+            sage: # needs sage.combinat
             sage: R.twisted_invariant_module([2,0,-1], G) is T
             True
             sage: R.twisted_invariant_module(G, [2,0,-1]) is T
@@ -254,6 +261,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: g = S3.an_element(); g
             (2,3)
@@ -284,6 +292,7 @@ class Representation_abstract:
 
         We verify tensor products agree::
 
+            sage: # needs sage.combinat
             sage: T = tensor([L, R])
             sage: for g in S3:
             ....:     gL = L.representation_matrix(g, side='left')
@@ -293,6 +302,7 @@ class Representation_abstract:
 
         Some examples with Specht modules::
 
+            sage: # needs sage.combinat
             sage: SM = Partition([3,1,1]).specht_module(QQ)
             sage: SM.representation_matrix(Permutation([2,1,3,5,4]))
             [-1  0  1  0  1  0]
@@ -302,6 +312,7 @@ class Representation_abstract:
             [ 0  0  1  0  0  0]
             [ 0  0  0  0  0 -1]
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 5)
             sage: SM = SGA.specht_module([(0,0), (0,1), (0,2), (1,0), (2,0)])
             sage: SM.representation_matrix(Permutation([2,1,3,5,4]))
@@ -319,12 +330,14 @@ class Representation_abstract:
             [ 0  0  0  1  1  1]
             [-1 -1  0 -1  0  0]
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 4)
             sage: SM = SGA.specht_module([3, 1])
             sage: all(SM.representation_matrix(g) * b.to_vector() == (g * b).to_vector()
             ....:     for b in SM.basis() for g in SGA.group())
             True
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, SymmetricGroup(4))
             sage: SM = SGA.specht_module([3, 1])
             sage: all(SM.representation_matrix(g) * b.to_vector() == (g * b).to_vector()
@@ -363,6 +376,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 5)
             sage: SM = SGA.specht_module([3,2])
             sage: SM.character()
@@ -376,6 +390,7 @@ class Representation_abstract:
             [ 4 -2  0  1  1  0 -1]
             [ 1 -1  1  1 -1 -1  1]
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, SymmetricGroup(5))
             sage: SM = SGA.specht_module([3,2])
             sage: SM.character()
@@ -415,13 +430,13 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(GF(2), 5)
             sage: SM = SGA.specht_module([3, 2])
             sage: SM.brauer_character()
             (5, -1, 0)
             sage: SM.simple_module().brauer_character()
             (4, -2, -1)
-
             sage: T = SM.subrepresentation([])
             sage: T.brauer_character()
             (0, 0, 0)
@@ -574,6 +589,7 @@ class Representation_abstract:
             sage: E12.is_irreducible()
             True
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(GF(2), 5)
             sage: SGA.specht_module([3, 2]).is_irreducible()
             False
@@ -589,6 +605,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(GF(2), 5)
             sage: SM = SGA.specht_module([3, 2])
             sage: U = SM.find_subrepresentation()
@@ -680,6 +697,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(GF(2), 5)
             sage: SM = SGA.specht_module([3, 2])
             sage: B = next(iter(SM.basis()))
@@ -713,6 +731,7 @@ class Representation_abstract:
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(GF(2), 5)
             sage: SM = SGA.specht_module([3, 2])
             sage: v = sum(list(SM.basis())[1:])
@@ -899,6 +918,7 @@ class Representation_abstract:
         The algorithm used here uses random elements, so we set the seed
         for testing purposes::
 
+            sage: # needs sage.combinat
             sage: set_random_seed(0)
             sage: SGA = SymmetricGroupAlgebra(GF(3), 6)
             sage: SM = SGA.specht_module([4, 1, 1])
@@ -918,6 +938,7 @@ class Representation_abstract:
 
         We reproduce the decomposition matrix for `S_5` over `\GF{2}`::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(GF(2), 5)
             sage: simples = [SGA.simple_module(la).brauer_character()
             ....:            for la in SGA.simple_module_parameterization()]
@@ -1101,6 +1122,7 @@ class Representation(Representation_abstract, CombinatorialFreeModule):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = SymmetricGroup(4)
             sage: M = CombinatorialFreeModule(QQ, ['v'])
             sage: def on_basis(g, m):
@@ -1130,6 +1152,7 @@ class Representation(Representation_abstract, CombinatorialFreeModule):
             sage: g^2*r
             1 + 3*x0 - x0*x2 + 2*x2
 
+            sage: # needs sage.combinat
             sage: G = SymmetricGroup(4)
             sage: A = SymmetricGroup(4).algebra(QQ)
             sage: def action(g, x):
@@ -1207,6 +1230,7 @@ class Representation(Representation_abstract, CombinatorialFreeModule):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: P = Permutations(4)
             sage: M = CombinatorialFreeModule(QQ, ['v'])
             sage: on_basis = lambda g,m: M.term(m, g.sign())
@@ -1223,6 +1247,7 @@ class Representation(Representation_abstract, CombinatorialFreeModule):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 3)
             sage: R = SGA.regular_representation()
             sage: all(R._repr_term(b) == SGA._repr_term(b) for b in SGA.basis().keys())
@@ -1236,6 +1261,7 @@ class Representation(Representation_abstract, CombinatorialFreeModule):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 3)
             sage: R = SGA.regular_representation()
             sage: all(R._latex_term(b) == SGA._latex_term(b) for b in SGA.basis().keys())
@@ -1459,6 +1485,7 @@ class Representation_Tensor(Representation_abstract, CombinatorialFreeModule_Ten
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: L = S3.regular_representation(side='left')
             sage: S = S3.sign_representation()
@@ -1471,6 +1498,7 @@ class Representation_Tensor(Representation_abstract, CombinatorialFreeModule_Ten
         Check that the tensor product with more general modules
         can be constructed::
 
+            sage: # needs sage.combinat
             sage: C = CombinatorialFreeModule(ZZ, ['a','b'])
             sage: T = tensor([C, R])
             sage: type(T)
@@ -1523,6 +1551,7 @@ class Representation_Tensor(Representation_abstract, CombinatorialFreeModule_Ten
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: L = S3.regular_representation(side='left')
             sage: R = S3.regular_representation(side='right')
@@ -1768,6 +1797,7 @@ class Representation_Exterior(Representation_abstract, CombinatorialFreeModule):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: g = S3.an_element(); g
             (2,3)
@@ -1832,6 +1862,7 @@ class Representation_ExteriorAlgebra(Representation_Exterior):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: L = S3.regular_representation(side='left')
             sage: E = L.exterior_power()
@@ -1849,6 +1880,7 @@ class Representation_ExteriorAlgebra(Representation_Exterior):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: L = S3.regular_representation(side='left')
             sage: E = L.exterior_power()
@@ -2098,6 +2130,7 @@ class Representation_Symmetric(Representation_abstract, CombinatorialFreeModule)
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: S3 = SymmetricGroup(3)
             sage: g = S3.an_element(); g
             (2,3)
@@ -2266,6 +2299,7 @@ class TrivialRepresentation(Representation_abstract, CombinatorialFreeModule):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: SGA = SymmetricGroupAlgebra(QQ, 4)
             sage: V = SGA.trivial_representation()
             sage: x = V.an_element()
@@ -2281,6 +2315,7 @@ class TrivialRepresentation(Representation_abstract, CombinatorialFreeModule):
 
             EXAMPLES::
 
+                sage: # needs sage.combinat
                 sage: SGA = SymmetricGroupAlgebra(QQ, 3)
                 sage: V = SGA.trivial_representation()
                 sage: x = V.an_element()
@@ -2427,6 +2462,7 @@ class SignRepresentation_abstract(Representation_abstract, CombinatorialFreeModu
             sage: (c-s)*x
             4*B['v']
 
+            sage: # needs sage.combinat
             sage: H = groups.permutation.Dihedral(4)
             sage: G = SymmetricGroup(4)
             sage: G.has_coerce_map_from(H)
@@ -2434,7 +2470,6 @@ class SignRepresentation_abstract(Representation_abstract, CombinatorialFreeModu
             sage: R = G.sign_representation()
             sage: H.an_element() * R.an_element()
             -2*B['v']
-
             sage: AG = G.algebra(ZZ)
             sage: AH = H.algebra(ZZ)
             sage: AG.has_coerce_map_from(AH)
@@ -2761,6 +2796,7 @@ class SchurFunctorRepresentation(Subrepresentation):
 
     EXAMPLES::
 
+        sage: # needs sage.combinat
         sage: G = groups.permutation.Dihedral(3)
         sage: V = G.regular_representation()
         sage: S21V = V.schur_functor([2, 1])
@@ -2782,7 +2818,7 @@ class SchurFunctorRepresentation(Subrepresentation):
         11 [1, 1, 1]
         24 [2, 0, -1]
 
-        sage: # long time
+        sage: # needs sage.combinat, long time
         sage: S211V = V.schur_functor([2, 1, 1])
         sage: S211V.dimension()
         105
@@ -2800,6 +2836,7 @@ class SchurFunctorRepresentation(Subrepresentation):
 
     An example with the cyclic group::
 
+        sage: # needs sage.combinat
         sage: C3 = groups.permutation.Cyclic(3)
         sage: V3 = C3.regular_representation()
         sage: S31V3 = V3.schur_functor([3, 1])
@@ -2850,6 +2887,7 @@ class SchurFunctorRepresentation(Subrepresentation):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: from sage.modules.with_basis.representation import SchurFunctorRepresentation
             sage: G = groups.permutation.Cyclic(3)
             sage: V = G.regular_representation()
@@ -2872,6 +2910,7 @@ class SchurFunctorRepresentation(Subrepresentation):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = groups.permutation.Dihedral(3)
             sage: V = G.regular_representation()
             sage: S = V.schur_functor([2, 1])
@@ -2882,6 +2921,7 @@ class SchurFunctorRepresentation(Subrepresentation):
             sage: S = R.schur_functor([3, 2, 1])
             sage: TestSuite(S).run()
 
+            sage: # needs sage.combinat
             sage: G = groups.matrix.GL(3, 2)
             sage: N = G.natural_representation()
             sage: S = N.schur_functor([2, 1])
@@ -2920,6 +2960,7 @@ class SchurFunctorRepresentation(Subrepresentation):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = groups.matrix.GL(4, 2)
             sage: N = G.natural_representation()
             sage: N.schur_functor([2, 1])
@@ -2934,6 +2975,7 @@ class SchurFunctorRepresentation(Subrepresentation):
 
         EXAMPLES::
 
+            sage: # needs sage.combinat
             sage: G = groups.matrix.GL(4, 2)
             sage: N = G.natural_representation()
             sage: latex(N.schur_functor([2, 1]))

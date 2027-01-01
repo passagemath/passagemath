@@ -30,6 +30,7 @@ content-type = "text/x-rst"
 [project.optional-dependencies]
 test = [
     "passagemath-repl",
+    "passagemath-graphs",
 ]
 
 [tool.cibuildwheel.linux]

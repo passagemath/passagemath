@@ -414,7 +414,19 @@ class sage__groups(JoinFeature):
             True
         """
         JoinFeature.__init__(self, 'sage.groups',
-                             [PythonModule('sage.groups.perm_gps.permgroup')],
+                             [PythonModule('sage.groups.perm_gps.permgroup'),
+                              PythonModule('sage.groups.finitely_presented'),
+                              PythonModule('sage.groups.matrix_gps.finitely_generated_gap'),
+                              PythonModule('sage.groups.matrix_gps.group_element_gap'),
+                              PythonModule('sage.groups.matrix_gps.heisenberg'),
+                              PythonModule('sage.groups.matrix_gps.isometries'),
+                              PythonModule('sage.groups.matrix_gps.linear_gap'),
+                              PythonModule('sage.groups.matrix_gps.matrix_group_gap'),
+                              PythonModule('sage.groups.matrix_gps.named_group_gap'),
+                              PythonModule('sage.groups.matrix_gps.orthogonal_gap'),
+                              PythonModule('sage.groups.matrix_gps.symplectic_gap'),
+                              PythonModule('sage.groups.matrix_gps.unitary_gap'),
+                              PythonModule('sage.matrix.matrix_gap')],
                              spkg='sagemath_groups', type='standard')
 
 
@@ -548,18 +560,7 @@ class sage__libs__gap(JoinFeature):
         """
         JoinFeature.__init__(self, 'sage.libs.gap',
                              [PythonModule('sage.libs.gap.libgap'),
-                              PythonModule('sage.interfaces.gap'),
-                              PythonModule('sage.groups.matrix_gps.finitely_generated_gap'),
-                              PythonModule('sage.groups.matrix_gps.group_element_gap'),
-                              PythonModule('sage.groups.matrix_gps.heisenberg'),
-                              PythonModule('sage.groups.matrix_gps.isometries'),
-                              PythonModule('sage.groups.matrix_gps.linear_gap'),
-                              PythonModule('sage.groups.matrix_gps.matrix_group_gap'),
-                              PythonModule('sage.groups.matrix_gps.named_group_gap'),
-                              PythonModule('sage.groups.matrix_gps.orthogonal_gap'),
-                              PythonModule('sage.groups.matrix_gps.symplectic_gap'),
-                              PythonModule('sage.groups.matrix_gps.unitary_gap'),
-                              PythonModule('sage.matrix.matrix_gap')])
+                              PythonModule('sage.interfaces.gap')])
 
 
 class sage__libs__giac(JoinFeature):
