@@ -2835,7 +2835,7 @@ class Graph(GenericGraph):
 
         The empty graph is vertex transitive, so it is not semi-symmetric::
 
-            sage: Graph().is_semi_symmetric()
+            sage: Graph().is_semi_symmetric()                                           # needs networkx sage.libs.gap
             False
         """
         # A semi-symmetric graph is always bipartite
