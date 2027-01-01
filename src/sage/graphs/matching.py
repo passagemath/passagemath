@@ -1320,8 +1320,10 @@ def perfect_matchings(G, labels=False):
 
     ALGORITHM:
 
-    Choose a vertex `v`, then recurse through all edges incident to `v`,
-    removing one edge at a time whenever an edge is added to a matching.
+    Pair the first unmatched vertex with each of its unmatched neighbors
+    in turn. Use a stack to backtrack without modifying the graph. Treat
+    parallel edges as a single choice during the search and expand them
+    only when a perfect matching is found.
 
     INPUT:
 
@@ -1373,55 +1375,78 @@ def perfect_matchings(G, labels=False):
         sage: G = graphs.CompleteGraph(5)
         sage: list(G.perfect_matchings())
         []
+
+    TESTS:
+
+    A long path has a unique perfect matching. Enumerating it should not
+    depend on the Python recursion limit::
+
+        sage: G = graphs.PathGraph(2200)
+        sage: [len(m) for m in G.perfect_matchings()]
+        [1100]
+
+    Ignore loops and count parallel edges separately, even when labels
+    are omitted::
+
+        sage: G = Graph([(0, 0, 'loop'), (0, 1, 'a'), (0, 1, 'b'),
+        ....:            (2, 3, 'c'), (2, 3, 'd')], loops=True, multiedges=True)
+        sage: len(list(G.perfect_matchings()))
+        4
+        sage: sorted(sorted(e[2] for e in m) for m in G.perfect_matchings(labels=True))
+        [['a', 'c'], ['a', 'd'], ['b', 'c'], ['b', 'd']]
     """
-    if not G:
+    n = G.order()
+    if not n:
         yield []
         return
-    if G.order() % 2 or any(len(cc) % 2 for cc in G.connected_components(sort=False)):
+    if n % 2 or any(len(cc) % 2 for cc in G.connected_components(sort=False)):
         return
 
-    def rec(G):
-        """
-        Iterator over all perfect matchings of a simple graph `G`.
-        """
-        if not G:
-            yield []
-            return
-        if G.order() % 2 == 0:
-            v = next(G.vertex_iterator())
-            Nv = list(G.neighbor_iterator(v))
-            G.delete_vertex(v)
-            for u in Nv:
-                Nu = list(G.neighbor_iterator(u))
-                G.delete_vertex(u)
-                for partial_matching in rec(G):
-                    partial_matching.append((u, v))
-                    yield partial_matching
-                G.add_vertex(u)
-                G.add_edges((u, nu) for nu in Nu)
-            G.add_vertex(v)
-            G.add_edges((v, nv) for nv in Nv)
+    # At the first unmatched vertex, only neighbors with a higher index
+    # can be free. Keep the original edges for the final Cartesian product.
+    index = {v: i for i, v in enumerate(G)}
+    adj = [{} for _ in range(n)]
+    for e in G.edge_iterator(labels=labels):
+        i, j = index[e[0]], index[e[1]]
+        if i == j:
+            continue
+        if i > j:
+            i, j = j, i
+        adj[i].setdefault(j, []).append(e)
 
-    # We create a mutable copy of the graph and remove its loops, if any
-    G_copy = G.copy(immutable=False)
-    G_copy.allow_loops(False)
+    # The smaller endpoints increase along a search path, so we only
+    # need to mark the larger endpoints as used.
+    used = [False] * n
+    matching = []
+    stack = []
+    v = 0
+    neighbors = iter(adj[v].items())
+    while True:
+        candidate = next(neighbors, None)
+        if candidate is None:
+            if not stack:
+                return
+            # Undo the last pair and resume its suspended iterator.
+            v, u, neighbors = stack.pop()
+            used[u] = False
+            matching.pop()
+            continue
 
-    # We create a mapping from frozen unlabeled edges to (labeled) edges.
-    # This ease for instance the manipulation of multiedges (if any)
-    edges = {}
-    for e in G_copy.edges(sort=False, labels=labels):
-        f = frozenset(e[:2])
-        if f in edges:
-            edges[f].append(e)
-        else:
-            edges[f] = [e]
+        u, edges = candidate
+        if used[u]:
+            continue
+        matching.append(edges)
+        if 2 * len(matching) == n:
+            yield from itertools.product(*reversed(matching))
+            matching.pop()
+            continue
 
-    # We now get rid of multiple edges, if any
-    G_copy.allow_multiple_edges(False)
-
-    # For each unlabeled matching, we yield all its possible labelings
-    for m in rec(G_copy):
-        yield from itertools.product(*[edges[frozenset(e)] for e in m])
+        stack.append((v, u, neighbors))
+        used[u] = True
+        v += 1
+        while used[v]:
+            v += 1
+        neighbors = iter(adj[v].items())
 
 
 def M_alternating_even_mark(G, vertex, matching):
