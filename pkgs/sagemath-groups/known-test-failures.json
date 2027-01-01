@@ -1,12 +1,12 @@
 {
     "sage.algebras.clifford_algebra": {
-        "ntests": 616
+        "ntests": 556
     },
     "sage.algebras.clifford_algebra_element": {
-        "ntests": 148
+        "ntests": 147
     },
     "sage.algebras.exterior_algebra_groebner": {
-        "ntests": 67
+        "ntests": 59
     },
     "sage.algebras.finite_dimensional_algebras.finite_dimensional_algebra": {
         "ntests": 186
@@ -54,7 +54,7 @@
     },
     "sage.arith.misc": {
         "failed": true,
-        "ntests": 622
+        "ntests": 633
     },
     "sage.arith.numerical_approx": {
         "ntests": 3
@@ -70,22 +70,6 @@
     },
     "sage.arith.srange": {
         "ntests": 77
-    },
-    "sage.calculus.interpolation": {
-        "ntests": 66
-    },
-    "sage.calculus.ode": {
-        "ntests": 34
-    },
-    "sage.calculus.transforms.dft": {
-        "ntests": 100
-    },
-    "sage.calculus.transforms.dwt": {
-        "ntests": 9
-    },
-    "sage.calculus.transforms.fft": {
-        "failed": true,
-        "ntests": 61
     },
     "sage.categories.action": {
         "ntests": 91
@@ -135,10 +119,10 @@
         "ntests": 15
     },
     "sage.categories.cartesian_product": {
-        "ntests": 42
+        "ntests": 43
     },
     "sage.categories.category": {
-        "ntests": 438
+        "ntests": 436
     },
     "sage.categories.category_cy_helper": {
         "ntests": 27
@@ -153,7 +137,7 @@
         "ntests": 330
     },
     "sage.categories.chain_complexes": {
-        "ntests": 12
+        "ntests": 14
     },
     "sage.categories.coalgebras_with_basis": {
         "ntests": 19
@@ -180,7 +164,7 @@
         "ntests": 7
     },
     "sage.categories.commutative_rings": {
-        "ntests": 74
+        "ntests": 96
     },
     "sage.categories.complete_discrete_valuation": {
         "ntests": 8
@@ -192,11 +176,10 @@
         "ntests": 72
     },
     "sage.categories.covariant_functorial_construction": {
-        "failed": true,
-        "ntests": 65
+        "ntests": 66
     },
     "sage.categories.coxeter_groups": {
-        "ntests": 194
+        "ntests": 187
     },
     "sage.categories.cw_complexes": {
         "ntests": 36
@@ -220,7 +203,7 @@
         "ntests": 1
     },
     "sage.categories.enumerated_sets": {
-        "ntests": 134
+        "ntests": 133
     },
     "sage.categories.euclidean_domains": {
         "ntests": 22
@@ -319,7 +302,7 @@
         "ntests": 36
     },
     "sage.categories.finite_dimensional_algebras_with_basis": {
-        "ntests": 35
+        "ntests": 36
     },
     "sage.categories.finite_dimensional_bialgebras_with_basis": {
         "ntests": 4
@@ -338,7 +321,7 @@
     },
     "sage.categories.finite_dimensional_modules_with_basis": {
         "failed": true,
-        "ntests": 138
+        "ntests": 176
     },
     "sage.categories.finite_dimensional_nilpotent_lie_algebras_with_basis": {
         "ntests": 12
@@ -347,7 +330,7 @@
         "ntests": 5
     },
     "sage.categories.finite_enumerated_sets": {
-        "ntests": 123
+        "ntests": 124
     },
     "sage.categories.finite_fields": {
         "ntests": 13
@@ -356,7 +339,7 @@
         "ntests": 34
     },
     "sage.categories.finite_lattice_posets": {
-        "ntests": 7
+        "ntests": 8
     },
     "sage.categories.finite_monoids": {
         "ntests": 21
@@ -368,7 +351,7 @@
         "ntests": 11
     },
     "sage.categories.finite_sets": {
-        "ntests": 14
+        "ntests": 16
     },
     "sage.categories.finite_weyl_groups": {
         "ntests": 6
@@ -386,7 +369,7 @@
         "ntests": 8
     },
     "sage.categories.functor": {
-        "ntests": 126
+        "ntests": 120
     },
     "sage.categories.g_sets": {
         "ntests": 7
@@ -456,13 +439,13 @@
         "ntests": 15
     },
     "sage.categories.homset": {
-        "ntests": 230
+        "ntests": 222
     },
     "sage.categories.homsets": {
         "ntests": 57
     },
     "sage.categories.hopf_algebras": {
-        "ntests": 16
+        "ntests": 18
     },
     "sage.categories.hopf_algebras_with_basis": {
         "ntests": 39
@@ -471,7 +454,7 @@
         "ntests": 13
     },
     "sage.categories.integral_domains": {
-        "ntests": 27
+        "ntests": 30
     },
     "sage.categories.isomorphic_objects": {
         "ntests": 2
@@ -491,9 +474,6 @@
     "sage.categories.lambda_bracket_algebras": {
         "ntests": 7
     },
-    "sage.categories.lattice_posets": {
-        "ntests": 6
-    },
     "sage.categories.left_modules": {
         "ntests": 4
     },
@@ -501,7 +481,7 @@
         "ntests": 22
     },
     "sage.categories.lie_algebras_with_basis": {
-        "ntests": 8
+        "ntests": 10
     },
     "sage.categories.lie_conformal_algebras": {
         "ntests": 9
@@ -510,7 +490,7 @@
         "ntests": 9
     },
     "sage.categories.magmas": {
-        "ntests": 149
+        "ntests": 148
     },
     "sage.categories.magmas_and_additive_magmas": {
         "ntests": 21
@@ -522,7 +502,7 @@
         "ntests": 55
     },
     "sage.categories.map": {
-        "ntests": 361
+        "ntests": 360
     },
     "sage.categories.matrix_algebras": {
         "ntests": 3
@@ -534,10 +514,10 @@
         "ntests": 8
     },
     "sage.categories.modules": {
-        "ntests": 132
+        "ntests": 134
     },
     "sage.categories.modules_with_basis": {
-        "ntests": 469
+        "ntests": 524
     },
     "sage.categories.monoid_algebras": {
         "ntests": 4
@@ -549,7 +529,7 @@
         "ntests": 126
     },
     "sage.categories.noetherian_rings": {
-        "ntests": 16
+        "ntests": 18
     },
     "sage.categories.number_fields": {
         "ntests": 15
@@ -576,7 +556,7 @@
         "ntests": 58
     },
     "sage.categories.primer": {
-        "ntests": 146
+        "ntests": 143
     },
     "sage.categories.principal_ideal_domains": {
         "ntests": 27
@@ -589,7 +569,7 @@
         "ntests": 10
     },
     "sage.categories.quotient_fields": {
-        "ntests": 53
+        "ntests": 54
     },
     "sage.categories.quotients": {
         "ntests": 2
@@ -607,8 +587,7 @@
         "ntests": 9
     },
     "sage.categories.rings": {
-        "failed": true,
-        "ntests": 190
+        "ntests": 195
     },
     "sage.categories.rngs": {
         "ntests": 22
@@ -626,10 +605,10 @@
         "ntests": 12
     },
     "sage.categories.sets_cat": {
-        "ntests": 418
+        "ntests": 437
     },
     "sage.categories.sets_with_grading": {
-        "ntests": 22
+        "ntests": 23
     },
     "sage.categories.sets_with_partial_maps": {
         "ntests": 4
@@ -656,7 +635,7 @@
         "ntests": 22
     },
     "sage.categories.super_hopf_algebras_with_basis": {
-        "ntests": 6
+        "ntests": 9
     },
     "sage.categories.super_lie_conformal_algebras": {
         "ntests": 3
@@ -701,7 +680,7 @@
         "ntests": 1
     },
     "sage.coding.code_bounds": {
-        "ntests": 20
+        "ntests": 15
     },
     "sage.coding.codes_catalog": {
         "ntests": 1
@@ -719,38 +698,38 @@
         "ntests": 59
     },
     "sage.combinat.backtrack": {
-        "ntests": 27
+        "ntests": 24
     },
     "sage.combinat.cartesian_product": {
         "ntests": 68
     },
     "sage.combinat.combinat": {
         "failed": true,
-        "ntests": 220
+        "ntests": 222
     },
     "sage.combinat.combinat_cython": {
         "ntests": 21
     },
     "sage.combinat.combination": {
-        "ntests": 107
+        "ntests": 108
     },
     "sage.combinat.combinatorial_map": {
         "ntests": 73
     },
     "sage.combinat.composition": {
-        "ntests": 272
+        "ntests": 276
     },
     "sage.combinat.dlx": {
         "ntests": 65
     },
     "sage.combinat.free_module": {
-        "ntests": 358
+        "ntests": 368
     },
     "sage.combinat.integer_lists.base": {
-        "ntests": 118
+        "ntests": 120
     },
     "sage.combinat.integer_lists.invlex": {
-        "ntests": 303
+        "ntests": 304
     },
     "sage.combinat.integer_lists.lists": {
         "ntests": 56
@@ -759,7 +738,7 @@
         "ntests": 5
     },
     "sage.combinat.integer_vector": {
-        "ntests": 241
+        "ntests": 274
     },
     "sage.combinat.integer_vector_weighted": {
         "ntests": 43
@@ -771,14 +750,13 @@
         "ntests": 13
     },
     "sage.combinat.partition": {
-        "failed": true,
-        "ntests": 1218
+        "ntests": 1251
     },
     "sage.combinat.partitions": {
         "ntests": 69
     },
     "sage.combinat.permutation": {
-        "ntests": 1044
+        "ntests": 1063
     },
     "sage.combinat.permutation_cython": {
         "ntests": 39
@@ -800,21 +778,17 @@
         "ntests": 22
     },
     "sage.combinat.root_system.cartan_type": {
-        "failed": true,
-        "ntests": 324
+        "ntests": 316
     },
     "sage.combinat.root_system.coxeter_type": {
         "ntests": 75
-    },
-    "sage.combinat.root_system.reflection_group_element": {
-        "ntests": 1
     },
     "sage.combinat.root_system.root_lattice_realization_algebras": {
         "failed": true,
         "ntests": 253
     },
     "sage.combinat.root_system.root_lattice_realizations": {
-        "ntests": 279
+        "ntests": 277
     },
     "sage.combinat.root_system.root_space": {
         "ntests": 53
@@ -901,8 +875,7 @@
         "ntests": 113
     },
     "sage.combinat.root_system.weight_lattice_realizations": {
-        "failed": true,
-        "ntests": 101
+        "ntests": 93
     },
     "sage.combinat.root_system.weight_space": {
         "ntests": 76
@@ -920,7 +893,7 @@
         "ntests": 2
     },
     "sage.combinat.tuple": {
-        "ntests": 66
+        "ntests": 83
     },
     "sage.cpython.atexit": {
         "ntests": 19
@@ -941,7 +914,7 @@
         "ntests": 7
     },
     "sage.crypto.boolean_function": {
-        "ntests": 172
+        "ntests": 173
     },
     "sage.crypto.key_exchange.catalog": {
         "ntests": 1
@@ -966,16 +939,16 @@
         "ntests": 61
     },
     "sage.data_structures.list_of_pairs": {
-        "ntests": 14
+        "ntests": 13
     },
     "sage.data_structures.mutable_poset": {
-        "ntests": 441
+        "ntests": 437
     },
     "sage.data_structures.pairing_heap": {
         "ntests": 281
     },
     "sage.data_structures.stream": {
-        "ntests": 1126
+        "ntests": 1119
     },
     "sage.databases.sql_db": {
         "ntests": 230
@@ -984,49 +957,51 @@
         "ntests": 9
     },
     "sage.doctest.external": {
-        "ntests": 40
+        "ntests": 39
     },
     "sage.doctest.fixtures": {
         "ntests": 55
     },
     "sage.doctest.forker": {
         "failed": true,
-        "ntests": 268
+        "ntests": 266
     },
     "sage.doctest.marked_output": {
         "ntests": 21
     },
     "sage.doctest.parsing": {
         "failed": true,
-        "ntests": 225
+        "ntests": 227
     },
     "sage.doctest.reporting": {
-        "ntests": 126
+        "ntests": 128
     },
     "sage.doctest.sources": {
-        "ntests": 343
+        "ntests": 327
     },
     "sage.doctest.test": {
-        "ntests": 23
+        "ntests": 24
     },
     "sage.doctest.util": {
         "ntests": 173
     },
     "sage.env": {
-        "ntests": 40
+        "ntests": 47
     },
     "sage.ext.fast_callable": {
-        "failed": true,
         "ntests": 235
     },
     "sage.ext.fast_eval": {
         "ntests": 1
     },
     "sage.features": {
-        "ntests": 137
+        "ntests": 135
     },
     "sage.features.all": {
         "ntests": 8
+    },
+    "sage.features.bitness": {
+        "ntests": 5
     },
     "sage.features.bliss": {
         "ntests": 6
@@ -1038,16 +1013,16 @@
         "ntests": 3
     },
     "sage.features.csdp": {
-        "ntests": 4
+        "ntests": 6
     },
     "sage.features.cython": {
-        "ntests": 3
+        "ntests": 2
     },
     "sage.features.databases": {
-        "ntests": 36
+        "ntests": 33
     },
     "sage.features.dot2tex": {
-        "ntests": 3
+        "ntests": 4
     },
     "sage.features.dvipng": {
         "ntests": 4
@@ -1064,6 +1039,9 @@
     "sage.features.ffmpeg": {
         "ntests": 4
     },
+    "sage.features.flatter": {
+        "ntests": 3
+    },
     "sage.features.four_ti_2": {
         "ntests": 5
     },
@@ -1074,7 +1052,10 @@
         "ntests": 3
     },
     "sage.features.gap": {
-        "ntests": 6
+        "ntests": 5
+    },
+    "sage.features.gap3": {
+        "ntests": 9
     },
     "sage.features.gfan": {
         "ntests": 2
@@ -1086,7 +1067,10 @@
         "ntests": 12
     },
     "sage.features.graphviz": {
-        "ntests": 16
+        "ntests": 24
+    },
+    "sage.features.grobx": {
+        "ntests": 6
     },
     "sage.features.igraph": {
         "ntests": 3
@@ -1098,13 +1082,13 @@
         "ntests": 4
     },
     "sage.features.interfaces": {
-        "ntests": 33
+        "ntests": 39
     },
     "sage.features.internet": {
         "ntests": 5
     },
     "sage.features.jmol": {
-        "ntests": 4
+        "ntests": 3
     },
     "sage.features.join_feature": {
         "ntests": 22
@@ -1112,11 +1096,20 @@
     "sage.features.kenzo": {
         "ntests": 4
     },
+    "sage.features.khoca": {
+        "ntests": 3
+    },
     "sage.features.latex": {
         "ntests": 30
     },
     "sage.features.latte": {
         "ntests": 7
+    },
+    "sage.features.lcalc": {
+        "ntests": 3
+    },
+    "sage.features.lie": {
+        "ntests": 4
     },
     "sage.features.lrs": {
         "ntests": 16
@@ -1129,6 +1122,9 @@
     },
     "sage.features.meataxe": {
         "ntests": 3
+    },
+    "sage.features.meet_feature": {
+        "ntests": 27
     },
     "sage.features.meson_editable": {
         "ntests": 6
@@ -1155,7 +1151,7 @@
         "ntests": 5
     },
     "sage.features.pdf2svg": {
-        "ntests": 4
+        "ntests": 3
     },
     "sage.features.phitigra": {
         "ntests": 3
@@ -1163,23 +1159,32 @@
     "sage.features.pkg_systems": {
         "ntests": 23
     },
+    "sage.features.planarity": {
+        "ntests": 3
+    },
     "sage.features.polymake": {
         "ntests": 3
     },
     "sage.features.poppler": {
-        "ntests": 4
+        "ntests": 3
+    },
+    "sage.features.primesieve": {
+        "ntests": 3
     },
     "sage.features.qepcad": {
         "ntests": 3
+    },
+    "sage.features.rankwidth": {
+        "ntests": 4
     },
     "sage.features.rubiks": {
         "ntests": 21
     },
     "sage.features.sagemath": {
-        "ntests": 138
+        "ntests": 154
     },
     "sage.features.sat": {
-        "ntests": 13
+        "ntests": 12
     },
     "sage.features.singular": {
         "ntests": 4
@@ -1191,7 +1196,7 @@
         "ntests": 5
     },
     "sage.features.sphinx": {
-        "ntests": 6
+        "ntests": 9
     },
     "sage.features.symengine_py": {
         "ntests": 3
@@ -1206,7 +1211,10 @@
         "ntests": 2
     },
     "sage.features.threejs": {
-        "ntests": 5
+        "ntests": 6
+    },
+    "sage.features.tides": {
+        "ntests": 4
     },
     "sage.features.topcom": {
         "ntests": 8
@@ -1227,7 +1235,7 @@
         "ntests": 59
     },
     "sage.functions.gamma": {
-        "ntests": 31
+        "ntests": 32
     },
     "sage.functions.generalized": {
         "ntests": 14
@@ -1237,7 +1245,7 @@
     },
     "sage.functions.hypergeometric": {
         "failed": true,
-        "ntests": 10
+        "ntests": 12
     },
     "sage.functions.jacobi": {
         "failed": true,
@@ -1245,17 +1253,14 @@
     },
     "sage.functions.log": {
         "failed": true,
-        "ntests": 29
-    },
-    "sage.functions.min_max": {
-        "ntests": 3
+        "ntests": 32
     },
     "sage.functions.orthogonal_polys": {
         "failed": true,
         "ntests": 90
     },
     "sage.functions.other": {
-        "ntests": 83
+        "ntests": 86
     },
     "sage.functions.special": {
         "ntests": 26
@@ -1264,8 +1269,7 @@
         "ntests": 24
     },
     "sage.functions.transcendental": {
-        "failed": true,
-        "ntests": 14
+        "ntests": 13
     },
     "sage.functions.trig": {
         "failed": true,
@@ -1282,27 +1286,26 @@
     },
     "sage.geometry.toric_lattice": {
         "failed": true,
-        "ntests": 254
+        "ntests": 242
     },
     "sage.geometry.toric_lattice_element": {
         "ntests": 79
     },
     "sage.groups.abelian_gps.abelian_aut": {
         "failed": true,
-        "ntests": 123
+        "ntests": 121
     },
     "sage.groups.abelian_gps.abelian_group": {
-        "failed": true,
-        "ntests": 341
+        "ntests": 187
     },
     "sage.groups.abelian_gps.abelian_group_element": {
-        "ntests": 32
+        "ntests": 28
     },
     "sage.groups.abelian_gps.abelian_group_gap": {
-        "ntests": 261
+        "ntests": 234
     },
     "sage.groups.abelian_gps.abelian_group_morphism": {
-        "ntests": 44
+        "ntests": 27
     },
     "sage.groups.abelian_gps.element_base": {
         "ntests": 44
@@ -1317,7 +1320,7 @@
         "ntests": 73
     },
     "sage.groups.affine_gps.affine_group": {
-        "ntests": 59
+        "ntests": 61
     },
     "sage.groups.affine_gps.euclidean_group": {
         "ntests": 31
@@ -1326,18 +1329,16 @@
         "ntests": 108
     },
     "sage.groups.artin": {
-        "failed": true,
-        "ntests": 44
+        "ntests": 5
     },
     "sage.groups.braid": {
-        "failed": true,
-        "ntests": 280
+        "ntests": 268
     },
     "sage.groups.conjugacy_classes": {
-        "ntests": 120
+        "ntests": 126
     },
     "sage.groups.finitely_presented": {
-        "ntests": 371
+        "ntests": 373
     },
     "sage.groups.finitely_presented_named": {
         "failed": true,
@@ -1348,7 +1349,7 @@
         "ntests": 85
     },
     "sage.groups.free_group": {
-        "ntests": 186
+        "ntests": 189
     },
     "sage.groups.galois_group": {
         "ntests": 15
@@ -1357,10 +1358,10 @@
         "ntests": 5
     },
     "sage.groups.generic": {
-        "ntests": 85
+        "ntests": 86
     },
     "sage.groups.group": {
-        "ntests": 52
+        "ntests": 50
     },
     "sage.groups.group_exp": {
         "ntests": 73
@@ -1390,8 +1391,7 @@
         "ntests": 79
     },
     "sage.groups.matrix_gps.heisenberg": {
-        "failed": true,
-        "ntests": 36
+        "ntests": 33
     },
     "sage.groups.matrix_gps.isometries": {
         "failed": true,
@@ -1404,7 +1404,7 @@
         "ntests": 3
     },
     "sage.groups.matrix_gps.matrix_group": {
-        "ntests": 66
+        "ntests": 61
     },
     "sage.groups.matrix_gps.matrix_group_gap": {
         "ntests": 35
@@ -1422,7 +1422,7 @@
         "ntests": 19
     },
     "sage.groups.matrix_gps.symplectic": {
-        "ntests": 29
+        "ntests": 30
     },
     "sage.groups.matrix_gps.symplectic_gap": {
         "ntests": 5
@@ -1473,23 +1473,22 @@
         "ntests": 39
     },
     "sage.groups.perm_gps.permgroup": {
-        "ntests": 911
+        "ntests": 881
     },
     "sage.groups.perm_gps.permgroup_element": {
-        "ntests": 386
+        "ntests": 390
     },
     "sage.groups.perm_gps.permgroup_morphism": {
-        "ntests": 82
+        "ntests": 77
     },
     "sage.groups.perm_gps.permgroup_named": {
-        "ntests": 489
+        "ntests": 483
     },
     "sage.groups.perm_gps.symgp_conjugacy_class": {
         "ntests": 20
     },
     "sage.homology.chain_complex": {
-        "failed": true,
-        "ntests": 215
+        "ntests": 231
     },
     "sage.homology.chain_complex_morphism": {
         "ntests": 37
@@ -1504,20 +1503,20 @@
         "ntests": 23
     },
     "sage.homology.matrix_utils": {
-        "ntests": 3
+        "ntests": 5
     },
     "sage.interfaces.abc": {
-        "ntests": 8
+        "ntests": 9
     },
     "sage.interfaces.gap": {
-        "ntests": 189
-    },
-    "sage.interfaces.gap3": {
-        "ntests": 8
+        "ntests": 187
     },
     "sage.interfaces.gap_workspace": {
         "failed": true,
         "ntests": 15
+    },
+    "sage.interfaces.khoca": {
+        "ntests": 5
     },
     "sage.interfaces.process": {
         "ntests": 39
@@ -1556,17 +1555,15 @@
     "sage.libs.gap.util": {
         "ntests": 19
     },
-    "sage.libs.gsl.array": {
-        "ntests": 22
-    },
     "sage.libs.mpmath.utils": {
         "ntests": 36
     },
     "sage.matrix.action": {
-        "ntests": 100
+        "failed": true,
+        "ntests": 116
     },
     "sage.matrix.args": {
-        "ntests": 158
+        "ntests": 169
     },
     "sage.matrix.berlekamp_massey": {
         "ntests": 6
@@ -1582,14 +1579,14 @@
     },
     "sage.matrix.matrix0": {
         "failed": true,
-        "ntests": 778
+        "ntests": 771
     },
     "sage.matrix.matrix1": {
-        "ntests": 371
+        "ntests": 369
     },
     "sage.matrix.matrix2": {
         "failed": true,
-        "ntests": 1667
+        "ntests": 1838
     },
     "sage.matrix.matrix_cdv": {
         "ntests": 3
@@ -1602,10 +1599,10 @@
     },
     "sage.matrix.matrix_gap": {
         "failed": true,
-        "ntests": 101
+        "ntests": 122
     },
     "sage.matrix.matrix_generic_dense": {
-        "ntests": 51
+        "ntests": 61
     },
     "sage.matrix.matrix_generic_sparse": {
         "ntests": 90
@@ -1617,13 +1614,15 @@
     "sage.matrix.matrix_misc": {
         "ntests": 22
     },
+    "sage.matrix.matrix_modn_sparse": {
+        "ntests": 87
+    },
     "sage.matrix.matrix_polynomial_dense": {
         "failed": true,
-        "ntests": 646
+        "ntests": 649
     },
     "sage.matrix.matrix_space": {
-        "failed": true,
-        "ntests": 394
+        "ntests": 382
     },
     "sage.matrix.matrix_sparse": {
         "ntests": 158
@@ -1633,18 +1632,18 @@
         "ntests": 7
     },
     "sage.matrix.operation_table": {
-        "ntests": 183
+        "ntests": 185
     },
     "sage.matrix.special": {
         "failed": true,
-        "ntests": 408
+        "ntests": 318
     },
     "sage.matrix.strassen": {
         "failed": true,
         "ntests": 69
     },
     "sage.matrix.symplectic_basis": {
-        "ntests": 44
+        "ntests": 46
     },
     "sage.matrix.tests": {
         "ntests": 13
@@ -1677,10 +1676,10 @@
         "ntests": 48
     },
     "sage.matroids.linear_matroid": {
-        "ntests": 552
+        "ntests": 587
     },
     "sage.matroids.matroid": {
-        "ntests": 840
+        "ntests": 844
     },
     "sage.matroids.minor_matroid": {
         "ntests": 73
@@ -1720,7 +1719,7 @@
     },
     "sage.misc.cachefunc": {
         "failed": true,
-        "ntests": 666
+        "ntests": 673
     },
     "sage.misc.call": {
         "ntests": 26
@@ -1794,7 +1793,7 @@
         "ntests": 63
     },
     "sage.misc.latex": {
-        "ntests": 220
+        "ntests": 233
     },
     "sage.misc.latex_macros": {
         "ntests": 11
@@ -1809,13 +1808,13 @@
         "ntests": 23
     },
     "sage.misc.lazy_import": {
-        "ntests": 268
+        "ntests": 280
     },
     "sage.misc.lazy_import_cache": {
         "ntests": 8
     },
     "sage.misc.lazy_list": {
-        "ntests": 208
+        "ntests": 207
     },
     "sage.misc.lazy_string": {
         "ntests": 129
@@ -1830,7 +1829,7 @@
         "ntests": 13
     },
     "sage.misc.misc": {
-        "ntests": 155
+        "ntests": 142
     },
     "sage.misc.misc_c": {
         "ntests": 121
@@ -1854,13 +1853,13 @@
         "ntests": 41
     },
     "sage.misc.package_dir": {
-        "ntests": 30
+        "ntests": 33
     },
     "sage.misc.parser": {
         "ntests": 103
     },
     "sage.misc.persist": {
-        "ntests": 133
+        "ntests": 139
     },
     "sage.misc.prandom": {
         "ntests": 70
@@ -1907,17 +1906,17 @@
     },
     "sage.misc.sagedoc": {
         "failed": true,
-        "ntests": 87
+        "ntests": 86
     },
     "sage.misc.sageinspect": {
-        "ntests": 325
+        "ntests": 327
     },
     "sage.misc.search": {
         "ntests": 4
     },
     "sage.misc.session": {
         "failed": true,
-        "ntests": 59
+        "ntests": 58
     },
     "sage.misc.sh": {
         "ntests": 1
@@ -1926,7 +1925,7 @@
         "ntests": 11
     },
     "sage.misc.superseded": {
-        "ntests": 55
+        "ntests": 52
     },
     "sage.misc.table": {
         "ntests": 58
@@ -1956,10 +1955,10 @@
         "ntests": 49
     },
     "sage.misc.weak_dict": {
-        "ntests": 247
+        "ntests": 237
     },
     "sage.modules.filtered_vector_space": {
-        "ntests": 161
+        "ntests": 157
     },
     "sage.modules.fp_graded.free_element": {
         "ntests": 10
@@ -1974,26 +1973,26 @@
         "ntests": 35
     },
     "sage.modules.fp_graded.steenrod.profile": {
-        "ntests": 25
+        "ntests": 27
     },
     "sage.modules.free_module": {
         "failed": true,
-        "ntests": 1397
+        "ntests": 1408
     },
     "sage.modules.free_module_element": {
         "failed": true,
-        "ntests": 739
+        "ntests": 749
     },
     "sage.modules.free_module_homspace": {
-        "ntests": 60
+        "ntests": 47
     },
     "sage.modules.free_module_morphism": {
         "failed": true,
-        "ntests": 153
+        "ntests": 150
     },
     "sage.modules.free_quadratic_module": {
         "failed": true,
-        "ntests": 304
+        "ntests": 288
     },
     "sage.modules.free_quadratic_module_integer_symmetric": {
         "failed": true,
@@ -2001,14 +2000,14 @@
     },
     "sage.modules.matrix_morphism": {
         "failed": true,
-        "ntests": 383
+        "ntests": 362
     },
     "sage.modules.misc": {
         "ntests": 20
     },
     "sage.modules.module": {
         "failed": true,
-        "ntests": 41
+        "ntests": 42
     },
     "sage.modules.module_functors": {
         "ntests": 51
@@ -2017,7 +2016,7 @@
         "ntests": 122
     },
     "sage.modules.ore_module_element": {
-        "ntests": 41
+        "ntests": 52
     },
     "sage.modules.quotient_module": {
         "ntests": 124
@@ -2026,8 +2025,10 @@
         "ntests": 2
     },
     "sage.modules.submodule": {
-        "failed": true,
-        "ntests": 48
+        "ntests": 47
+    },
+    "sage.modules.submodule_helper": {
+        "ntests": 56
     },
     "sage.modules.tensor_operations": {
         "ntests": 91
@@ -2045,24 +2046,24 @@
         "ntests": 45
     },
     "sage.modules.vector_space_homspace": {
-        "ntests": 78
+        "ntests": 68
     },
     "sage.modules.vector_space_morphism": {
-        "ntests": 138
+        "ntests": 135
     },
     "sage.modules.with_basis.indexed_element": {
         "ntests": 150
     },
     "sage.modules.with_basis.invariant": {
         "failed": true,
-        "ntests": 298
+        "ntests": 162
     },
     "sage.modules.with_basis.morphism": {
         "ntests": 353
     },
     "sage.modules.with_basis.representation": {
         "failed": true,
-        "ntests": 665
+        "ntests": 623
     },
     "sage.modules.with_basis.subquotient": {
         "ntests": 149
@@ -2090,17 +2091,10 @@
     },
     "sage.parallel.use_fork": {
         "failed": true,
-        "ntests": 28
-    },
-    "sage.probability.probability_distribution": {
-        "failed": true,
-        "ntests": 239
-    },
-    "sage.probability.random_variable": {
-        "ntests": 17
+        "ntests": 38
     },
     "sage.quadratic_forms.binary_qf": {
-        "ntests": 249
+        "ntests": 242
     },
     "sage.quadratic_forms.constructions": {
         "ntests": 4
@@ -2112,7 +2106,7 @@
         "ntests": 14
     },
     "sage.quadratic_forms.quadratic_form": {
-        "ntests": 175
+        "ntests": 201
     },
     "sage.quadratic_forms.quadratic_form__count_local_2": {
         "ntests": 19
@@ -2143,7 +2137,7 @@
         "ntests": 13
     },
     "sage.quadratic_forms.quadratic_form__variable_substitutions": {
-        "ntests": 23
+        "ntests": 27
     },
     "sage.quadratic_forms.random_quadraticform": {
         "ntests": 13
@@ -2165,7 +2159,7 @@
     },
     "sage.repl.display.formatter": {
         "failed": true,
-        "ntests": 52
+        "ntests": 86
     },
     "sage.repl.display.jsmol_iframe": {
         "ntests": 24
@@ -2184,11 +2178,11 @@
     },
     "sage.repl.interpreter": {
         "failed": true,
-        "ntests": 107
+        "ntests": 109
     },
     "sage.repl.ipython_extension": {
         "failed": true,
-        "ntests": 70
+        "ntests": 72
     },
     "sage.repl.ipython_kernel.install": {
         "ntests": 35
@@ -2212,10 +2206,10 @@
     },
     "sage.repl.load": {
         "failed": true,
-        "ntests": 39
+        "ntests": 38
     },
     "sage.repl.preparse": {
-        "ntests": 347
+        "ntests": 352
     },
     "sage.repl.rich_output.backend_base": {
         "ntests": 96
@@ -2227,10 +2221,10 @@
         "ntests": 15
     },
     "sage.repl.rich_output.backend_ipython": {
-        "ntests": 73
+        "ntests": 72
     },
     "sage.repl.rich_output.buffer": {
-        "ntests": 49
+        "ntests": 57
     },
     "sage.repl.rich_output.display_manager": {
         "ntests": 84
@@ -2270,7 +2264,7 @@
         "ntests": 129
     },
     "sage.rings.big_oh": {
-        "ntests": 14
+        "ntests": 16
     },
     "sage.rings.cfinite_sequence": {
         "ntests": 147
@@ -2289,8 +2283,7 @@
         "ntests": 404
     },
     "sage.rings.continued_fraction": {
-        "failed": true,
-        "ntests": 164
+        "ntests": 165
     },
     "sage.rings.continued_fraction_gosper": {
         "ntests": 21
@@ -2314,8 +2307,7 @@
         "ntests": 489
     },
     "sage.rings.finite_rings.integer_mod_ring": {
-        "failed": true,
-        "ntests": 289
+        "ntests": 284
     },
     "sage.rings.finite_rings.residue_field": {
         "ntests": 12
@@ -2339,6 +2331,9 @@
     "sage.rings.function_field.differential": {
         "ntests": 51
     },
+    "sage.rings.function_field.drinfeld_modules.carlitz_module": {
+        "ntests": 25
+    },
     "sage.rings.function_field.element": {
         "ntests": 99
     },
@@ -2352,7 +2347,7 @@
         "ntests": 75
     },
     "sage.rings.function_field.function_field_rational": {
-        "ntests": 104
+        "ntests": 102
     },
     "sage.rings.function_field.hermite_form_polynomial": {
         "ntests": 21
@@ -2385,7 +2380,7 @@
         "ntests": 26
     },
     "sage.rings.ideal": {
-        "ntests": 293
+        "ntests": 289
     },
     "sage.rings.ideal_monoid": {
         "failed": true,
@@ -2393,31 +2388,31 @@
     },
     "sage.rings.infinity": {
         "failed": true,
-        "ntests": 272
+        "ntests": 266
     },
     "sage.rings.integer": {
         "failed": true,
-        "ntests": 981
+        "ntests": 982
     },
     "sage.rings.integer_ring": {
         "ntests": 189
     },
     "sage.rings.invariants.invariant_theory": {
         "failed": true,
-        "ntests": 877
+        "ntests": 812
     },
     "sage.rings.invariants.reconstruction": {
         "ntests": 58
     },
     "sage.rings.laurent_series_ring": {
-        "ntests": 144
+        "ntests": 150
     },
     "sage.rings.laurent_series_ring_element": {
-        "ntests": 330
+        "ntests": 337
     },
     "sage.rings.lazy_series": {
         "failed": true,
-        "ntests": 1367
+        "ntests": 1365
     },
     "sage.rings.lazy_series_ring": {
         "failed": true,
@@ -2457,8 +2452,7 @@
         "ntests": 22
     },
     "sage.rings.polynomial.flatten": {
-        "failed": true,
-        "ntests": 130
+        "ntests": 129
     },
     "sage.rings.polynomial.ideal": {
         "ntests": 12
@@ -2468,39 +2462,39 @@
         "ntests": 0
     },
     "sage.rings.polynomial.infinite_polynomial_ring": {
-        "ntests": 274
+        "ntests": 282
     },
     "sage.rings.polynomial.integer_valued_polynomials": {
-        "ntests": 229
+        "ntests": 231
     },
     "sage.rings.polynomial.laurent_polynomial": {
         "failed": true,
-        "ntests": 423
+        "ntests": 428
     },
     "sage.rings.polynomial.laurent_polynomial_mpair": {
         "failed": true,
-        "ntests": 362
+        "ntests": 404
     },
     "sage.rings.polynomial.laurent_polynomial_ring": {
         "failed": true,
-        "ntests": 155
+        "ntests": 150
     },
     "sage.rings.polynomial.laurent_polynomial_ring_base": {
-        "ntests": 112
+        "ntests": 114
     },
     "sage.rings.polynomial.multi_polynomial": {
         "failed": true,
-        "ntests": 486
+        "ntests": 455
     },
     "sage.rings.polynomial.multi_polynomial_element": {
-        "ntests": 160
+        "ntests": 175
     },
     "sage.rings.polynomial.multi_polynomial_ring": {
         "ntests": 131
     },
     "sage.rings.polynomial.multi_polynomial_ring_base": {
         "failed": true,
-        "ntests": 237
+        "ntests": 256
     },
     "sage.rings.polynomial.multi_polynomial_sequence": {
         "ntests": 86
@@ -2510,14 +2504,14 @@
     },
     "sage.rings.polynomial.ore_function_field": {
         "failed": true,
-        "ntests": 52
+        "ntests": 59
     },
     "sage.rings.polynomial.polydict": {
         "ntests": 381
     },
     "sage.rings.polynomial.polynomial_element": {
         "failed": true,
-        "ntests": 1610
+        "ntests": 1615
     },
     "sage.rings.polynomial.polynomial_element_generic": {
         "ntests": 181
@@ -2565,7 +2559,7 @@
         "ntests": 229
     },
     "sage.rings.power_series_ring_element": {
-        "ntests": 455
+        "ntests": 461
     },
     "sage.rings.puiseux_series_ring": {
         "ntests": 61
@@ -2582,7 +2576,7 @@
     },
     "sage.rings.rational": {
         "failed": true,
-        "ntests": 493
+        "ntests": 494
     },
     "sage.rings.rational_field": {
         "failed": true,
@@ -2590,7 +2584,7 @@
     },
     "sage.rings.real_double": {
         "failed": true,
-        "ntests": 265
+        "ntests": 267
     },
     "sage.rings.real_double_element_gsl": {
         "failed": true,
@@ -2601,10 +2595,10 @@
     },
     "sage.rings.real_mpfr": {
         "failed": true,
-        "ntests": 904
+        "ntests": 907
     },
     "sage.rings.ring": {
-        "ntests": 82
+        "ntests": 72
     },
     "sage.rings.ring_extension": {
         "ntests": 97
@@ -2642,33 +2636,32 @@
         "ntests": 24
     },
     "sage.schemes.affine.affine_space": {
-        "ntests": 147
+        "ntests": 144
     },
     "sage.schemes.affine.affine_subscheme": {
         "ntests": 51
     },
     "sage.schemes.generic.algebraic_scheme": {
         "failed": true,
-        "ntests": 273
+        "ntests": 258
     },
     "sage.schemes.generic.ambient_space": {
-        "ntests": 59
+        "ntests": 54
     },
     "sage.schemes.generic.divisor_group": {
-        "ntests": 36
+        "ntests": 32
     },
     "sage.schemes.generic.homset": {
-        "ntests": 109
+        "ntests": 104
     },
     "sage.schemes.generic.morphism": {
-        "failed": true,
         "ntests": 377
     },
     "sage.schemes.generic.point": {
         "ntests": 35
     },
     "sage.schemes.generic.scheme": {
-        "ntests": 156
+        "ntests": 148
     },
     "sage.schemes.generic.spec": {
         "ntests": 29
@@ -2709,13 +2702,22 @@
     },
     "sage.schemes.projective.projective_space": {
         "failed": true,
-        "ntests": 343
+        "ntests": 340
     },
     "sage.schemes.projective.projective_subscheme": {
         "ntests": 190
     },
+    "sage.schemes.weighted_projective.weighted_projective_homset": {
+        "ntests": 3
+    },
+    "sage.schemes.weighted_projective.weighted_projective_point": {
+        "ntests": 35
+    },
+    "sage.schemes.weighted_projective.weighted_projective_space": {
+        "ntests": 26
+    },
     "sage.sets.cartesian_product": {
-        "ntests": 54
+        "ntests": 55
     },
     "sage.sets.condition_set": {
         "ntests": 33
@@ -2724,7 +2726,7 @@
         "ntests": 261
     },
     "sage.sets.disjoint_union_enumerated_sets": {
-        "ntests": 53
+        "ntests": 70
     },
     "sage.sets.family": {
         "ntests": 377
@@ -2750,20 +2752,17 @@
     "sage.sets.positive_integers": {
         "ntests": 13
     },
-    "sage.sets.primes": {
-        "ntests": 32
-    },
     "sage.sets.pythonclass": {
         "ntests": 55
     },
     "sage.sets.recursively_enumerated_set": {
-        "ntests": 332
+        "ntests": 340
     },
     "sage.sets.set": {
-        "ntests": 333
+        "ntests": 345
     },
     "sage.sets.set_from_iterator": {
-        "ntests": 150
+        "ntests": 151
     },
     "sage.sets.totally_ordered_finite_set": {
         "ntests": 67
@@ -2782,7 +2781,7 @@
     },
     "sage.structure.category_object": {
         "failed": true,
-        "ntests": 146
+        "ntests": 147
     },
     "sage.structure.coerce": {
         "ntests": 303
@@ -2791,10 +2790,10 @@
         "ntests": 132
     },
     "sage.structure.coerce_dict": {
-        "ntests": 289
+        "ntests": 286
     },
     "sage.structure.coerce_maps": {
-        "ntests": 83
+        "ntests": 85
     },
     "sage.structure.debug_options": {
         "ntests": 5
@@ -2804,7 +2803,7 @@
     },
     "sage.structure.element": {
         "failed": true,
-        "ntests": 604
+        "ntests": 592
     },
     "sage.structure.element.pxd": {
         "ntests": 23
@@ -2814,19 +2813,19 @@
     },
     "sage.structure.factorization": {
         "failed": true,
-        "ntests": 157
+        "ntests": 164
     },
     "sage.structure.factorization_integer": {
-        "ntests": 6
+        "ntests": 9
     },
     "sage.structure.factory": {
-        "ntests": 96
+        "ntests": 91
     },
     "sage.structure.formal_sum": {
         "ntests": 69
     },
     "sage.structure.global_options": {
-        "ntests": 132
+        "ntests": 128
     },
     "sage.structure.indexed_generators": {
         "ntests": 112
@@ -2856,7 +2855,6 @@
         "ntests": 29
     },
     "sage.structure.parent_old": {
-        "failed": true,
         "ntests": 6
     },
     "sage.structure.proof.all": {
@@ -2872,7 +2870,7 @@
         "ntests": 23
     },
     "sage.structure.sage_object": {
-        "ntests": 74
+        "ntests": 92
     },
     "sage.structure.sequence": {
         "ntests": 191
@@ -2890,11 +2888,11 @@
         "ntests": 6
     },
     "sage.structure.unique_representation": {
-        "ntests": 230
+        "ntests": 252
     },
     "sage.symbolic.function": {
         "failed": true,
-        "ntests": 108
+        "ntests": 118
     },
     "sage.symbolic.symbols": {
         "ntests": 1
@@ -2912,7 +2910,7 @@
         "ntests": 676
     },
     "sage.tensor.modules.format_utilities": {
-        "ntests": 64
+        "ntests": 67
     },
     "sage.tensor.modules.free_module_alt_form": {
         "ntests": 170
@@ -2975,10 +2973,13 @@
         "ntests": 5
     },
     "sage.tests.cmdline": {
-        "ntests": 102
+        "ntests": 100
     },
     "sage.tests.cython": {
         "ntests": 3
+    },
+    "sage.tests.fixtures": {
+        "ntests": 6
     },
     "sage.tests.functools_partial_src": {
         "ntests": 3
@@ -2996,10 +2997,10 @@
         "ntests": 4
     },
     "sage.typeset.ascii_art": {
-        "ntests": 11
+        "ntests": 13
     },
     "sage.typeset.character_art": {
-        "ntests": 106
+        "ntests": 101
     },
     "sage.typeset.character_art_factory": {
         "ntests": 36
