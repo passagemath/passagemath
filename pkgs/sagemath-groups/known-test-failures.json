@@ -2055,15 +2055,14 @@
         "ntests": 150
     },
     "sage.modules.with_basis.invariant": {
-        "failed": true,
-        "ntests": 162
+        "ntests": 151
     },
     "sage.modules.with_basis.morphism": {
         "ntests": 353
     },
     "sage.modules.with_basis.representation": {
         "failed": true,
-        "ntests": 623
+        "ntests": 387
     },
     "sage.modules.with_basis.subquotient": {
         "ntests": 149
@@ -2106,7 +2105,7 @@
         "ntests": 14
     },
     "sage.quadratic_forms.quadratic_form": {
-        "ntests": 201
+        "ntests": 197
     },
     "sage.quadratic_forms.quadratic_form__count_local_2": {
         "ntests": 19
