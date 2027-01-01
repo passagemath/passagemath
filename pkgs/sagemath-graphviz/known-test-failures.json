@@ -1,0 +1,129 @@
+{
+    "sage.categories.classical_crystals": {
+        "ntests": 4
+    },
+    "sage.categories.crystals": {
+        "ntests": 3
+    },
+    "sage.categories.loop_crystals": {
+        "ntests": 1
+    },
+    "sage.combinat.posets.cartesian_product": {
+        "ntests": 75
+    },
+    "sage.combinat.posets.hasse_cython": {
+        "ntests": 27
+    },
+    "sage.combinat.posets.hasse_diagram": {
+        "ntests": 515
+    },
+    "sage.combinat.posets.lattices": {
+        "ntests": 49
+    },
+    "sage.combinat.posets.linear_extension_iterator": {
+        "ntests": 13
+    },
+    "sage.combinat.posets.linear_extensions": {
+        "ntests": 163
+    },
+    "sage.combinat.posets.mobile": {
+        "ntests": 36
+    },
+    "sage.combinat.posets.poset_examples": {
+        "ntests": 12
+    },
+    "sage.combinat.posets.posets": {
+        "ntests": 84
+    },
+    "sage.combinat.posets.sashes": {
+        "ntests": 20
+    },
+    "sage.graphs.all": {
+        "ntests": 3
+    },
+    "sage.graphs.bipartite_graph": {
+        "ntests": 390
+    },
+    "sage.graphs.cycle_enumeration": {
+        "ntests": 104
+    },
+    "sage.graphs.digraph": {
+        "ntests": 516
+    },
+    "sage.graphs.digraph_generators": {
+        "ntests": 137
+    },
+    "sage.graphs.domination": {
+        "ntests": 154
+    },
+    "sage.graphs.dot2tex_utils": {
+        "ntests": 6
+    },
+    "sage.graphs.generic_graph": {
+        "failed": true,
+        "ntests": 3811
+    },
+    "sage.graphs.graph": {
+        "ntests": 1080
+    },
+    "sage.graphs.graph_database": {
+        "ntests": 66
+    },
+    "sage.graphs.graph_editor": {
+        "ntests": 8
+    },
+    "sage.graphs.graph_generators": {
+        "ntests": 184
+    },
+    "sage.graphs.graph_input": {
+        "ntests": 61
+    },
+    "sage.graphs.graph_latex": {
+        "ntests": 7
+    },
+    "sage.graphs.graph_list": {
+        "ntests": 66
+    },
+    "sage.graphs.graph_plot": {
+        "ntests": 1
+    },
+    "sage.graphs.hypergraph_generators": {
+        "ntests": 22
+    },
+    "sage.graphs.isgci": {
+        "ntests": 83
+    },
+    "sage.graphs.lovasz_theta": {
+        "ntests": 5
+    },
+    "sage.graphs.matching": {
+        "ntests": 177
+    },
+    "sage.graphs.matching_covered_graph": {
+        "ntests": 1
+    },
+    "sage.graphs.morphisms": {
+        "ntests": 73
+    },
+    "sage.graphs.orientations": {
+        "ntests": 170
+    },
+    "sage.graphs.partial_cube": {
+        "ntests": 14
+    },
+    "sage.graphs.pq_trees": {
+        "ntests": 90
+    },
+    "sage.graphs.print_graphs": {
+        "ntests": 12
+    },
+    "sage.graphs.schnyder": {
+        "ntests": 1
+    },
+    "sage.graphs.tutte_polynomial": {
+        "ntests": 109
+    },
+    "sage.misc.latex_standalone": {
+        "ntests": 234
+    }
+}
