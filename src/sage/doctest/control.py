@@ -1031,7 +1031,7 @@ class DocTestController(SageObject):
         but the files should still be tested when that directory is
         explicitly given (as opposed to being recursed into)::
 
-            sage: DC = DocTestController(DD, [os.path.join(dirname, 'tests')])
+            sage: DC = DocTestController(DD, [os.path.join(os.path.dirname(sage.doctest.__file__), 'tests')])
             sage: DC.expand_files_into_sources()
             sage: len(DC.sources) >= 10
             True

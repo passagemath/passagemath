@@ -56,7 +56,7 @@ Check slow doctest warnings are correctly raised::
     Doctesting 1 file.
     ... --warn-long --random-seed=0 sleep2.rst
     **********************************************************************
-    File "sleep2.rst", line 4, in sage.doctest.tests.sleep2
+    File "sleep2.rst", line 4, in ...sleep2
     Warning: slow doctest:
         while walltime(t) < 2: pass
     Test ran for ...s cpu, ...s wall
@@ -92,7 +92,7 @@ Check handling of tolerances::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 tolerance.rst
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print(":-(")    # abs tol 0.1
     Expected:
@@ -100,7 +100,7 @@ Check handling of tolerances::
     Got:
         :-(
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print("1.0 2.0 3.0")  # abs tol 0.1
     Expected:
@@ -108,7 +108,7 @@ Check handling of tolerances::
     Got:
         1.0 2.0 3.0
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print("Hello")  # abs tol 0.1
     Expected:
@@ -116,7 +116,7 @@ Check handling of tolerances::
     Got:
         Hello
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print("1.0")  # abs tol 0.1
     Expected:
@@ -124,7 +124,7 @@ Check handling of tolerances::
     Got:
         1.0
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print("Hello 1.1")  # abs tol 0.1
     Expected:
@@ -132,7 +132,7 @@ Check handling of tolerances::
     Got:
         Hello 1.1
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print("Hello 1.0")  # rel tol 1e-6
     Expected:
@@ -142,7 +142,7 @@ Check handling of tolerances::
     Tolerance exceeded:
         0.999999 vs 1.0, tolerance 2e-6 > 1e-6
     **********************************************************************
-    File "tolerance.rst", line ..., in sage.doctest.tests.tolerance
+    File "tolerance.rst", line ..., in ...tolerance
     Failed example:
         print("Hello 1.0")  # rel tol 1e-6
     Expected:
@@ -162,7 +162,7 @@ Test the ``--initial`` option::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 initial.rst
     **********************************************************************
-    File "initial.rst", line 4, in sage.doctest.tests.initial
+    File "initial.rst", line 4, in ...initial
     Failed example:
         a = binomiak(10,5)  # random to test that we still get the exception
     Exception raised:
@@ -170,7 +170,7 @@ Test the ``--initial`` option::
         ...
         NameError: name 'binomiak' is not defined
     **********************************************************************
-    File "initial.rst", line 14, in sage.doctest.tests.initial
+    File "initial.rst", line 14, in ...initial
     Failed example:
         binomial(10,5)
     Expected:
@@ -193,7 +193,7 @@ Test the ``--exitfirst`` option::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 initial.rst
     **********************************************************************
-    File "initial.rst", line 4, in sage.doctest.tests.initial
+    File "initial.rst", line 4, in ...initial
     Failed example:
         a = binomiak(10,5)  # random to test that we still get the exception
     Exception raised:
@@ -238,7 +238,7 @@ Test handling of ``KeyboardInterrupt`` in doctests::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 keyboardinterrupt.rst
     **********************************************************************
-    File "keyboardinterrupt.rst", line 11, in sage.doctest.tests.keyboardinterrupt
+    File "keyboardinterrupt.rst", line 11, in ...keyboardinterrupt
     Failed example:
         raise KeyboardInterrupt
     Exception raised:
@@ -345,7 +345,7 @@ represented by ``<DOTSCOLON>`` below)::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 fail_and_die.rst
     **********************************************************************
-    File "fail_and_die.rst", line 8, in sage.doctest.tests.fail_and_die
+    File "fail_and_die.rst", line 8, in ...fail_and_die
     Failed example:
         this_gives_a_NameError
     Exception raised:
@@ -377,7 +377,7 @@ Test that ``sig_on_count`` is checked correctly::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 sig_on.rst
     **********************************************************************
-    File "sig_on.rst", line 6, in sage.doctest.tests.sig_on
+    File "sig_on.rst", line 6, in ...sig_on
     Failed example:
         sig_on_count() # check sig_on/off pairings (virtual doctest)
     Expected:
@@ -386,7 +386,7 @@ Test that ``sig_on_count`` is checked correctly::
         1
     **********************************************************************
     1 item had failures:
-       1 of   5 in sage.doctest.tests.sig_on
+       1 of   5 in ...sig_on
         [3 tests, 1 failure, ...]
     ----------------------------------------------------------------------
     ... --warn-long 0.0 --random-seed=0 sig_on.rst  # 1 doctest failed
@@ -406,7 +406,7 @@ Test logfiles in serial and parallel mode (see :issue:`19271`)::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 simple_failure.rst
     **********************************************************************
-    File "simple_failure.rst", line 7, in sage.doctest.tests.simple_failure
+    File "simple_failure.rst", line 7, in ...simple_failure
     Failed example:
         a * b
     Expected:
@@ -415,7 +415,7 @@ Test logfiles in serial and parallel mode (see :issue:`19271`)::
         15
     **********************************************************************
     1 item had failures:
-       1 of   5 in sage.doctest.tests.simple_failure
+       1 of   5 in ...simple_failure
         [4 tests, 1 failure, ...]
     ----------------------------------------------------------------------
     ... --warn-long 0.0 --random-seed=0 simple_failure.rst  # 1 doctest failed
@@ -431,7 +431,7 @@ Test logfiles in serial and parallel mode (see :issue:`19271`)::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 simple_failure.rst
     **********************************************************************
-    File "simple_failure.rst", line 7, in sage.doctest.tests.simple_failure
+    File "simple_failure.rst", line 7, in ...simple_failure
     Failed example:
         a * b
     Expected:
@@ -440,7 +440,7 @@ Test logfiles in serial and parallel mode (see :issue:`19271`)::
         15
     **********************************************************************
     1 item had failures:
-       1 of   5 in sage.doctest.tests.simple_failure
+       1 of   5 in ...simple_failure
         [4 tests, 1 failure, ...]
     ----------------------------------------------------------------------
     ... --warn-long 0.0 --random-seed=0 simple_failure.rst  # 1 doctest failed
@@ -456,7 +456,7 @@ Test the ``--debug`` option::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 simple_failure.rst
     **********************************************************************
-    File "simple_failure.rst", line 7, in sage.doctest.tests.simple_failure
+    File "simple_failure.rst", line 7, in ...simple_failure
     Failed example:
         a * b
     Expected:
@@ -474,7 +474,7 @@ Test the ``--debug`` option::
     Returning to doctests...
     **********************************************************************
     1 item had failures:
-       1 of   5 in sage.doctest.tests.simple_failure
+       1 of   5 in ...simple_failure
         [4 tests, 1 failure, ...]
     ----------------------------------------------------------------------
     ... --warn-long 0.0 --random-seed=0 simple_failure.rst  # 1 doctest failed
@@ -603,7 +603,7 @@ Test that random tests are reproducible::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 random_seed.rst
     **********************************************************************
-    File "random_seed.rst", line 3, in sage.doctest.tests.random_seed
+    File "random_seed.rst", line 3, in ...random_seed
     Failed example:
         randint(5, 10)
     Expected:
@@ -612,7 +612,7 @@ Test that random tests are reproducible::
         5
     **********************************************************************
     1 item had failures:
-       1 of   2 in sage.doctest.tests.random_seed
+       1 of   2 in ...random_seed
         [1 test, 1 failure, ...s wall]
     ----------------------------------------------------------------------
     ... --warn-long 0.0 --random-seed=0 random_seed.rst  # 1 doctest failed
@@ -639,23 +639,23 @@ Test the warnings for using ``_`` after an example with tags::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 underscore.rst
     **********************************************************************
-    File "underscore.rst", line 12, in sage.doctest.tests.underscore
+    File "underscore.rst", line 12, in ...underscore
     Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
         _ + 1
     **********************************************************************
-    File "underscore.rst", line 21, in sage.doctest.tests.underscore
+    File "underscore.rst", line 21, in ...underscore
     Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
         _ + 1
     **********************************************************************
-    File "underscore.rst", line 31, in sage.doctest.tests.underscore
+    File "underscore.rst", line 31, in ...underscore
     Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
         _
     **********************************************************************
-    File "underscore.rst", line 66, in sage.doctest.tests.underscore
+    File "underscore.rst", line 66, in ...underscore
     Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
         _ + 1; 30
     **********************************************************************
-    File "underscore.rst", line 74, in sage.doctest.tests.underscore
+    File "underscore.rst", line 74, in ...underscore
     Warning: Variable '_' referenced here was set only in doctest marked '# optional - foo'
         _ + 1
         [27 tests, ...s wall]
@@ -673,7 +673,7 @@ Without the feature, the examples with these warnings are the ones that fail::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 underscore.rst
     **********************************************************************
-    File "underscore.rst", line 12, in sage.doctest.tests.underscore
+    File "underscore.rst", line 12, in ...underscore
     Failed example:
         _ + 1
     Expected:
@@ -681,7 +681,7 @@ Without the feature, the examples with these warnings are the ones that fail::
     Got:
         ...
     **********************************************************************
-    File "underscore.rst", line 21, in sage.doctest.tests.underscore
+    File "underscore.rst", line 21, in ...underscore
     Failed example:
         _ + 1
     Expected:
@@ -689,7 +689,7 @@ Without the feature, the examples with these warnings are the ones that fail::
     Got:
         ...
     **********************************************************************
-    File "underscore.rst", line 66, in sage.doctest.tests.underscore
+    File "underscore.rst", line 66, in ...underscore
     Failed example:
         _ + 1; 30
     Expected:
@@ -698,7 +698,7 @@ Without the feature, the examples with these warnings are the ones that fail::
     Got:
         ...
     **********************************************************************
-    File "underscore.rst", line 74, in sage.doctest.tests.underscore
+    File "underscore.rst", line 74, in ...underscore
     Failed example:
         _ + 1
     Expected:
@@ -707,7 +707,7 @@ Without the feature, the examples with these warnings are the ones that fail::
         ...
     **********************************************************************
     1 item had failures:
-       4 of  22 in sage.doctest.tests.underscore
+       4 of  22 in ...underscore
         [15 tests, 4 failures, ...s wall]
     ----------------------------------------------------------------------
     ... --warn-long 0.0 --random-seed=0 underscore.rst  # 4 doctests failed
@@ -724,27 +724,27 @@ With ``--probe``, ``_`` is treated like any other variable::
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 underscore_probe.rst
     **********************************************************************
-    File "underscore_probe.rst", line 17, in sage.doctest.tests.underscore_probe
+    File "underscore_probe.rst", line 17, in ...underscore_probe
     Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
         b + 1  # optional - bar
     **********************************************************************
-    File "underscore_probe.rst", line 21, in sage.doctest.tests.underscore_probe
+    File "underscore_probe.rst", line 21, in ...underscore_probe
     Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
         _ + 1  # optional - bar
     **********************************************************************
-    File "underscore_probe.rst", line 26, in sage.doctest.tests.underscore_probe
+    File "underscore_probe.rst", line 26, in ...underscore_probe
     Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
         c = 7  # optional - bar
     **********************************************************************
-    File "underscore_probe.rst", line 27, in sage.doctest.tests.underscore_probe
+    File "underscore_probe.rst", line 27, in ...underscore_probe
     Warning: Variable 'c' referenced here was set only in doctest marked '# optional - bar'
         c + 1
     **********************************************************************
-    File "underscore_probe.rst", line 29, in sage.doctest.tests.underscore_probe
+    File "underscore_probe.rst", line 29, in ...underscore_probe
     Warning: The tag '# optional - bar' may no longer be needed; these features are not present, but we ran the doctest anyway as requested by --probe, and it succeeded.
         7  # optional - bar
     **********************************************************************
-    File "underscore_probe.rst", line 31, in sage.doctest.tests.underscore_probe
+    File "underscore_probe.rst", line 31, in ...underscore_probe
     Warning: Variable '_' referenced here was set only in doctest marked '# optional - bar'
         _ + 1
         [12 tests, ...s wall]
