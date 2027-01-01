@@ -446,9 +446,33 @@ cdef class HiGHSBackend(GenericBackend):
             sage: p.objective_coefficient(0,1)    
             sage: p.solve()                       
             0
+
+        With no variables, every constraint still has to admit zero::
+
+            sage: p = get_solver(solver='HiGHS')
+            sage: p.add_linear_constraint([], 0, 1)
+            sage: p.solve()
+            0
+            sage: p.add_linear_constraint([], 1, None)
+            sage: p.solve()
+            Traceback (most recent call last):
+            ...
+            MIPSolverException: HiGHS: Problem is infeasible
+            sage: q = get_solver(solver='HiGHS')
+            sage: q.add_linear_constraint([], None, -1e-6)
+            sage: q.solver_parameter('primal_feasibility_tolerance', 1e-5)
+            sage: q.solve()
+            0
+            sage: q.solver_parameter('primal_feasibility_tolerance', 1e-7)
+            sage: q.solve()
+            Traceback (most recent call last):
+            ...
+            MIPSolverException: HiGHS: Problem is infeasible
         """
         cdef HighsInt status
         cdef HighsInt model_status
+        cdef int row
+        cdef double lb, ub, tolerance
         
         # Pure C API call between sig_on/sig_off - no Python objects touched!
         sig_on()
@@ -464,7 +488,14 @@ cdef class HiGHSBackend(GenericBackend):
         if model_status == kHighsModelStatusOptimal:
             return 0  # Success
         elif model_status == kHighsModelStatusModelEmpty:
-            return 0  # Empty model is trivially optimal
+            # HiGHS returns ModelEmpty before checking row bounds when
+            # there are no columns. Every row then has activity zero.
+            tolerance = self.solver_parameter("primal_feasibility_tolerance")
+            for row in range(self.nrows()):
+                self._get_row_bounds(row, &lb, &ub)
+                if lb > tolerance or ub < -tolerance:
+                    raise MIPSolverException("HiGHS: Problem is infeasible")
+            return 0
         elif model_status == kHighsModelStatusInfeasible:
             raise MIPSolverException("HiGHS: Problem is infeasible")
         elif model_status == kHighsModelStatusUnbounded:
