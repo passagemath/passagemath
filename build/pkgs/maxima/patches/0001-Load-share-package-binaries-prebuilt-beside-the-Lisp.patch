@@ -1,8 +1,7 @@
-From eabe3e2d8fae67829999947ed690e4de47384a29 Mon Sep 17 00:00:00 2001
+From ada8128765a2136b1f113e2b31fa70c5eabdcac7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Sep 2026 06:43:25 +0000
-Subject: [PATCH 1/2] Load share package binaries prebuilt beside the Lisp
- image
+Subject: [PATCH 1/2] Load share package binaries prebuilt beside the Lisp image
 
 Share packages built with MK:DEFSYSTEM (draw, lapack, linearalgebra,
 ...) compile their Lisp files into each user's maxima_objdir when first
@@ -19,6 +18,14 @@ into its own binary root as before.  COMPONENT-FULL-PATHNAME maps the
 root.  LOAD-FILE-OPERATION recompiles a prebuilt binary that fails to
 load into the binary root instead of deleting it.
 
+"make share-binaries" also writes a manifest of the POSIX Cksum and
+size of every share source, which "make install" installs beside the
+prebuilt binaries.  When such a manifest is present, a source counts as
+changed only when its contents differ from what the manifest records,
+not when its modification time is newer: installing a prebuilt tree as
+a wheel does not preserve the relative modification times of its files.
+WITHOUT a manifest, the modification-time comparison is used as before.
+
 src/init-cl.lisp: MAXIMA-OBJDIR returns the same subdirectory of
 *MAXIMA-PREBUILT-OBJDIR*, the image directory, as its second value, so
 no .system file or share loader changes.  maxima -d prints it.
@@ -33,18 +40,17 @@ share/lapack/load-lapack.lisp: no heap warning when a prebuilt dgesvd
 binary exists.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_013Nbcx71VaDbQhYD8Wy7rNY
 ---
- ChangeLog                 |  9 ++++
- Makefile.am               | 32 ++++++++++++++
- lisp-utils/defsystem.lisp | 92 ++++++++++++++++++++++++++++++++++++---
- src/Makefile.am           | 43 ++++++++++++++++++
- src/globals.lisp          |  1 +
- src/init-cl.lisp          | 16 +++++--
- 6 files changed, 183 insertions(+), 10 deletions(-)
+ ChangeLog                 |   9 ++
+ Makefile.am               |  37 +++++++
+ lisp-utils/defsystem.lisp | 215 ++++++++++++++++++++++++++++++++++++--
+ src/Makefile.am           |  50 +++++++++
+ src/globals.lisp          |   1 +
+ src/init-cl.lisp          |  16 ++-
+ 6 files changed, 316 insertions(+), 12 deletions(-)
 
 diff --git a/ChangeLog b/ChangeLog
-index 7fcfd0953..cdf6ab0b0 100644
+index 7fcfd09..cdf6ab0 100644
 --- a/ChangeLog
 +++ b/ChangeLog
 @@ -1,3 +1,12 @@
@@ -61,10 +67,10 @@ index 7fcfd0953..cdf6ab0b0 100644
 +  sources is newer; then it compiles the package into maxima_objdir as
 +  before
 diff --git a/Makefile.am b/Makefile.am
-index 0111c6855..289f61b8a 100755
+index 0111c68..1dac132 100755
 --- a/Makefile.am
 +++ b/Makefile.am
-@@ -162,4 +162,36 @@ clean-local:
+@@ -162,4 +162,41 @@ clean-local:
  	rm -rf bin
  	rm -rf binary
  
@@ -73,10 +79,10 @@ index 0111c6855..289f61b8a 100755
 +	cd src && $(MAKE) $(AM_MAKEFLAGS) share-binaries
 +
 +## Install the share package binaries from "make share-binaries" beside
-+## each image.  This directory is installed after share/, so that no
-+## binary is older than the installed source it was compiled from.
-+## Installing resets modification times, so refuse binaries that are
-+## older than a share source: Maxima would take them to be current.
++## each image, together with the manifest of the Cksum and size of the
++## share sources they were compiled from (see NEEDS-COMPILATION in
++## defsystem.lisp).  Refuse binaries if a share source changed after
++## "make share-binaries".
 +install-data-hook:
 +	@for l in $(lisps_enabled); do \
 +	  test -d src/binary-$$l/share || continue; \
@@ -93,16 +99,21 @@ index 0111c6855..289f61b8a 100755
 +	    d="$(DESTDIR)$(verpkglibdir)/binary-$$l/`dirname $$f`"; \
 +	    $(MKDIR_P) "$$d" && $(INSTALL_DATA) "src/binary-$$l/$$f" "$$d" || exit 1; \
 +	  done; \
++	  if test -f src/binary-$$l/share-manifest; then \
++	    $(INSTALL_DATA) "src/binary-$$l/share-manifest" \
++	      "$(DESTDIR)$(verpkglibdir)/binary-$$l/share-manifest" || exit 1; \
++	  fi; \
 +	done
 +
 +uninstall-hook:
 +	for l in $(lisps_enabled); do \
 +	  rm -rf "$(DESTDIR)$(verpkglibdir)/binary-$$l/share"; \
++	  rm -f "$(DESTDIR)$(verpkglibdir)/binary-$$l/share-manifest"; \
 +	done
 +
  check-local: all
 diff --git a/lisp-utils/defsystem.lisp b/lisp-utils/defsystem.lisp
-index 9bde83f80..51645db5b 100644
+index 9bde83f..1f22dd4 100644
 --- a/lisp-utils/defsystem.lisp
 +++ b/lisp-utils/defsystem.lisp
 @@ -2303,6 +2303,10 @@ D
@@ -231,7 +242,148 @@ index 9bde83f80..51645db5b 100644
  
  (defun compile-system (name &key force
  			    (version *version*)
-@@ -4838,6 +4902,20 @@ or does not contain valid compiled code."
+@@ -4710,10 +4774,124 @@ or does not contain valid compiled code."
+                 (null (nth-value 1 (ignore-errors (eval form))))))))
+   #-clisp t))
+ 
++;;; "make share-binaries" writes a manifest of the Cksum and size of
++;;; every share source beside the prebuilt binaries, and "make
++;;; install" installs it; FIND-PREBUILT-SHARE-MANIFEST finds it.  Installing a
++;;; prebuilt tree as, e.g., a wheel does not preserve the relative
++;;; modification times of its files, so a source there can be newer
++;;; than its prebuilt binary although its contents are those from which
++;;; the binary was compiled.  With the manifest, a source counts as
++;;; changed when its Cksum and size differ from those recorded, not when
++;;; its modification time is newer.
++
++(defvar *prebuilt-share-manifest-cache* (make-hash-table :test #'equal))
++
++(defun find-prebuilt-share-manifest (directory)
++  "The share-manifest file in DIRECTORY or one of its parents, or NIL."
++  (let ((dir (string-right-trim "/" (namestring (pathname directory)))))
++    (loop repeat 8
++          for manifest = (probe-file (concatenate 'string dir "/share-manifest"))
++          when manifest return manifest
++          do (let ((slash (position #\/ dir :from-end t)))
++               (when (or (null slash) (zerop slash))
++                 (return nil))
++               (setf dir (subseq dir 0 slash))))))
++
++(defun read-prebuilt-share-manifest (file)
++  "Read FILE, lines of Cksum, size and path, into a hash table."
++  (let ((table (make-hash-table :test #'equal)))
++    (with-open-file (in file :direction :input :if-does-not-exist nil)
++      (when in
++        (loop for line = (read-line in nil nil)
++              while line
++              do (let* ((i (position #\Space line))
++                        (j (and i (position #\Space line :start (1+ i)))))
++                   (when (and i j (< (1+ j) (length line)))
++                     (setf (gethash (subseq line (1+ j)) table)
++                           (subseq line 0 j)))))))
++    table))
++
++(defun prebuilt-share-manifest (prebuilt)
++  "The manifest of source contents for the prebuilt directory PREBUILT."
++  (let ((file (find-prebuilt-share-manifest prebuilt)))
++    (when file
++      (let ((key (namestring file)))
++        (or (gethash key *prebuilt-share-manifest-cache*)
++            (setf (gethash key *prebuilt-share-manifest-cache*)
++                  (read-prebuilt-share-manifest file)))))))
++
++(defun source-share-key (source-pname)
++  "The path of SOURCE-PNAME below the last \"share\" directory in it,
++   with any \"..\" components resolved (hompack uses \"../lapack/blas\")."
++  (let* ((name (substitute #\/ #\\
++                           (namestring (or (ignore-errors (truename source-pname))
++                                           (pathname source-pname)))))
++         (marker "/share/")
++         (start 0)
++         (last nil))
++    (loop for pos = (search marker name :start2 start)
++          while pos do (setf last pos start (1+ pos)))
++    (and last (subseq name (+ last (length marker))))))
++
++(defvar *cksum-table*
++  (let ((table (make-array 256)))
++    (loop for i below 256
++          do (let ((c (ash i 24)))
++               (loop repeat 8
++                     do (setf c (if (logbitp 31 c)
++                                    (logxor (ash c 1) #x04C11DB7)
++                                    (ash c 1))
++                              c (logand c #xFFFFFFFF)))
++               (setf (aref table i) c)))
++    table))
++
++(defun file-cksum (pathname)
++  "The POSIX Cksum checksum and size of the contents of PATHNAME, as
++   the string \"CRC SIZE\" that CKSUM(1) and the manifest use, or NIL."
++  (handler-case
++      (with-open-file (in pathname :direction :input
++                          :element-type '(unsigned-byte 8)
++                          :if-does-not-exist nil)
++        (when in
++          (let ((crc 0)
++                (length 0)
++                (buffer (make-array 8192 :element-type '(unsigned-byte 8))))
++            (loop for n = (read-sequence buffer in)
++                  while (> n 0)
++                  do (incf length n)
++                     (loop for i below n
++                           do (setf crc
++                                    (logxor (logand (ash crc 8) #xFFFFFFFF)
++                                            (aref *cksum-table*
++                                                  (logand (logxor (ash crc -24)
++                                                                  (aref buffer i))
++                                                          #xFF))))))
++            (let ((n length))
++              (loop while (> n 0)
++                    do (setf crc
++                             (logxor (logand (ash crc 8) #xFFFFFFFF)
++                                     (aref *cksum-table*
++                                           (logand (logxor (ash crc -24)
++                                                           (logand n #xFF))
++                                                   #xFF)))
++                             n (ash n -8))))
++            (format nil "~D ~D" (logand (lognot crc) #xFFFFFFFF) length))))
++    (error () nil)))
++
++(defun prebuilt-source-current-p (source-pname manifest)
++  "True if SOURCE-PNAME has the contents recorded for it in MANIFEST."
++  (let ((key (source-share-key source-pname)))
++    (and key
++         (let ((recorded (gethash key manifest))
++               (actual (file-cksum source-pname)))
++           (and recorded actual (string= recorded actual))))))
++
+ (defun needs-compilation (component force)
+   ;; If there is no binary, or it is older than the source
+   ;; file, then the component needs to be compiled.
+   ;; Otherwise we only need to recompile if it depends on a file that changed.
++  ;; For a prebuilt binary whose source manifest is installed, the
++  ;; contents of the source, not its modification time, decide.
+   (declare (ignore force))
+   (let ((source-pname (component-full-pathname component :source))
+         (binary-pname (component-full-pathname component :binary)))
+@@ -4726,8 +4904,13 @@ or does not contain valid compiled code."
+       ;; no binary
+       (null (probe-file binary-pname))
+       ;; old binary
+-      (< (file-write-date binary-pname)
+-         (file-write-date source-pname))
++      (let ((manifest (and (component-prebuilt-root component)
++                           (prebuilt-share-manifest
++                            (component-prebuilt-root component)))))
++        (if manifest
++            (not (prebuilt-source-current-p source-pname manifest))
++            (< (file-write-date binary-pname)
++               (file-write-date source-pname))))
+       ;; invalid binary
+       #+clisp (not (compiled-file-p binary-pname))))))
+ 
+@@ -4838,6 +5021,20 @@ or does not contain valid compiled code."
                       (setf (component-load-time component)
                             (file-write-date binary-pname)))
                     (error (condition)
@@ -253,10 +405,10 @@ index 9bde83f80..51645db5b 100644
                               "MK:DEFSYSTEM: Error loading ~A: ~A~%; Deleting binary and recompiling...~%"
                               binary-pname condition)
 diff --git a/src/Makefile.am b/src/Makefile.am
-index a03076cb0..fd0433bfd 100644
+index a03076c..c94ecd4 100644
 --- a/src/Makefile.am
 +++ b/src/Makefile.am
-@@ -78,6 +78,49 @@ lisps_enabled = @lisps_enabled@
+@@ -78,6 +78,56 @@ lisps_enabled = @lisps_enabled@
  bd:
  	for l in $(lisps_enabled); do for d in $(binary_subdirs); do $(MKDIR_P) binary-$$l$$d; done; done
  
@@ -264,11 +416,15 @@ index a03076cb0..fd0433bfd 100644
 +## first loaded.  "make share-binaries" compiles each of them, in a
 +## fresh Maxima, into binary-<lispname>/share/, which "make install"
 +## installs beside the image.  Maxima loads a package from there unless
-+## one of its sources is newer, and else compiles it into maxima_objdir
++## one of its sources changed, and else compiles it into maxima_objdir
 +## as before (see MAXIMA-OBJDIR in init-cl.lisp).  Keep lapack before
 +## hompack and fmin_cobyla before bf_fmin_cobyla: they share binaries.
-+## The last loop checks that loading each package now compiles nothing;
-+## share.stamp then records when the binaries were complete.
++## A manifest of the Cksum and size of every share source is installed
++## beside the binaries, so that Maxima recognizes the sources of an
++## installed tree even when their modification times were not preserved
++## (see NEEDS-COMPILATION in defsystem.lisp).  The last loop checks that
++## loading each package now compiles nothing; share.stamp then records
++## when the binaries were complete.
 +SHARE_BINARY_PACKAGES = draw graphs numericalio nelder_mead linearalgebra \
 +  lapack minpack hompack colnew fmin_cobyla bf_fmin_cobyla fftpack5 \
 +  dlsode fft decfp gentran affine
@@ -292,6 +448,9 @@ index a03076cb0..fd0433bfd 100644
 +	      exit 1; \
 +	    fi; \
 +	  done; \
++	  (cd $(top_srcdir)/share && \
++	   find . -type f \( -name '*.lisp' -o -name '*.system' -o -name '*.cmn' \) | \
++	     sed 's|^\./||' | LC_ALL=C sort | xargs cksum) > $$dir/share-manifest; \
 +	  for p in $(SHARE_BINARY_PACKAGES); do \
 +	    $(top_builddir)/maxima-local -l $$l --no-init -q --quit-on-error \
 +	      --batch-string="maxima_objdir: \"$$dir/share-check\"\$$ load($$p)\$$" \
@@ -307,7 +466,7 @@ index a03076cb0..fd0433bfd 100644
  ##
  ## *MAXIMA-BINARY-DIRECTORY* tells maxima.system (for the lisps that
 diff --git a/src/globals.lisp b/src/globals.lisp
-index a85841443..0d3554d3b 100644
+index a858414..0d3554d 100644
 --- a/src/globals.lisp
 +++ b/src/globals.lisp
 @@ -1601,6 +1601,7 @@
@@ -319,7 +478,7 @@ index a85841443..0d3554d3b 100644
  (defvar *maxima-prefix*)
  (defvar *maxima-infodir*)
 diff --git a/src/init-cl.lisp b/src/init-cl.lisp
-index fcc2bbe56..8a59635cb 100644
+index fcc2bbe..8a59635 100644
 --- a/src/init-cl.lisp
 +++ b/src/init-cl.lisp
 @@ -57,7 +57,8 @@ maxima [options] --batch-string='batch_answers_from_file:false; ...'
@@ -360,5 +519,5 @@ index fcc2bbe56..8a59635cb 100644
  (defun maxima-objdir-base ()
    "Return the Maxima object directory stripped of the subdirectories
 -- 
-2.55.0
+2.53.0
 
