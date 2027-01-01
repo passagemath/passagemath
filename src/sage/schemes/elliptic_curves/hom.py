@@ -1485,7 +1485,7 @@ class EllipticCurveHom(Morphism):
             sage: h_psi = phi.codomain().kernel_polynomial_from_divisor(g_psi, psi.degree())
             sage: psi_pushed = phi.codomain().isogeny(h_psi); psi_pushed
             Isogeny of degree 17 from Elliptic Curve defined by y^2 = x^3 + x over Finite Field in z2 of size 127^2 to Elliptic Curve defined by y^2 = x^3 + (16*z2+26)*x over Finite Field in z2 of size 127^2
-            sage: any(iso * psi_pushed * phi == phi_pushed * psi
+            sage: any(iso * psi_pushed * phi == phi_pushed * psi                        # needs sage.symbolic
             ....:     for iso in psi_pushed.codomain().isomorphisms(phi_pushed.codomain()))
             True
 

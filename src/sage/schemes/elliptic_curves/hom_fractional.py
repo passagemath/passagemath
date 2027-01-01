@@ -57,7 +57,7 @@ Right division of isogenies::
       From: Elliptic Curve defined by y^2 = x^3 + 285*x + 87 over Finite Field of size 419
       To:   Elliptic Curve defined by y^2 = x^3 + 289*x + 323 over Finite Field of size 419
       Denominator: 7
-    sage: phi == chi * psi
+    sage: phi == chi * psi                                                              # needs sage.symbolic
     True
 
 Left division of isogenies::
@@ -79,7 +79,7 @@ Left division of isogenies::
       From: Elliptic Curve defined by y^2 = x^3 + x over Finite Field of size 419
       To:   Elliptic Curve defined by y^2 = x^3 + 269*x + 82 over Finite Field of size 419
       Denominator: 7
-    sage: phi == psi * chi
+    sage: phi == psi * chi                                                              # needs sage.symbolic
     True
 
 AUTHORS:
@@ -293,7 +293,7 @@ class EllipticCurveHom_fractional(EllipticCurveHom):
             Composite morphism of degree 105 = 1*3*5*7:
               From: Elliptic Curve defined by y^2 = x^3 + x over Finite Field in z2 of size 419^2
               To:   Elliptic Curve defined by y^2 = x^3 + x over Finite Field in z2 of size 419^2
-            sage: endo.to_isogeny_chain() == endo
+            sage: endo.to_isogeny_chain() == endo                                       # needs sage.symbolic
             True
         """
         E = self._domain
@@ -400,7 +400,7 @@ class EllipticCurveHom_fractional(EllipticCurveHom):
             sage: E = EllipticCurve(GF(419), [-1,0])
             sage: pi = E.frobenius_isogeny()
             sage: endo = (1 + pi) / 2
-            sage: 2 * endo - 1 == pi
+            sage: 2 * endo - 1 == pi                                                    # needs sage.symbolic
             True
             sage: 1 - 2 * endo == pi
             False
@@ -467,7 +467,7 @@ class EllipticCurveHom_fractional(EllipticCurveHom):
 
             sage: E = EllipticCurve(GF(419), [1,0])
             sage: phi = E.isogeny(E(185, 73))
-            sage: ((phi + phi) / 2).dual() == phi.dual()
+            sage: ((phi + phi) / 2).dual() == phi.dual()                                # needs sage.symbolic
             True
         """
         psi = EllipticCurveHom_fractional(self._phi.dual(), self._d)
