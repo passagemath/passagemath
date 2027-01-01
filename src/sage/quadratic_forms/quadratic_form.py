@@ -548,6 +548,7 @@ class QuadraticForm(SageObject):
         External initializations are also recorded for forms defined by a
         matrix::
 
+            sage: # needs sage.libs.pari
             sage: Q = QuadraticForm(matrix(ZZ, [[2, 0], [0, 2]]))
             sage: Q.list_external_initializations()
             []
