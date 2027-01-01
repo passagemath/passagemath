@@ -347,8 +347,8 @@ def has_homomorphism_to(G, H, core=False, solver=None, verbose=0,
     OUTPUT:
 
     This method returns ``False`` when the homomorphism does not exist, and
-    returns the homomorphism otherwise as a dictionary associating a vertex of
-    `H` to a vertex of `G`.
+    otherwise returns a dictionary mapping each vertex of `G` to a vertex of
+    `H`.
 
     EXAMPLES:
 
@@ -412,10 +412,25 @@ def has_homomorphism_to(G, H, core=False, solver=None, verbose=0,
 
         sage: Graph(1).has_homomorphism_to(DiGraph(1))
         False
+
+    Only the empty graph admits a homomorphism to the empty graph::
+
+        sage: Graph(1).has_homomorphism_to(Graph())
+        False
+        sage: DiGraph(1).has_homomorphism_to(DiGraph(), core=True)
+        False
+        sage: Graph().has_homomorphism_to(Graph())
+        {}
+        sage: DiGraph().has_homomorphism_to(DiGraph(1), core=True)
+        {}
     """
     G._scream_if_not_simple()
     H._scream_if_not_simple()
     if G.is_directed() is not H.is_directed():
+        return False
+    if not G:
+        return {}
+    if not H:
         return False
     undirected = not G.is_directed()
 
