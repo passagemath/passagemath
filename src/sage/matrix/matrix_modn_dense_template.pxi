@@ -1,4 +1,5 @@
 # sage_setup: distribution = sagemath-ntl
+# sage.doctest: needs sage.libs.linbox
 r"""
 Dense matrices over `\ZZ/n\ZZ` for `n` small using the LinBox library (FFLAS/FFPACK)
 

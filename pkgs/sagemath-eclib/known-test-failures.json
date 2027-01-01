@@ -21,11 +21,10 @@
         "ntests": 93
     },
     "sage.modular.pollack_stevens.space": {
-        "failed": true,
         "ntests": 182
     },
     "sage.schemes.elliptic_curves.BSD": {
-        "ntests": 50
+        "ntests": 45
     },
     "sage.schemes.elliptic_curves.Qcurves": {
         "ntests": 62
@@ -40,7 +39,7 @@
         "ntests": 92
     },
     "sage.schemes.elliptic_curves.constructor": {
-        "ntests": 222
+        "ntests": 224
     },
     "sage.schemes.elliptic_curves.descent_two_isogeny": {
         "ntests": 34
@@ -55,13 +54,13 @@
         "ntests": 24
     },
     "sage.schemes.elliptic_curves.ell_field": {
-        "ntests": 433
+        "ntests": 443
     },
     "sage.schemes.elliptic_curves.ell_finite_field": {
-        "ntests": 538
+        "ntests": 514
     },
     "sage.schemes.elliptic_curves.ell_generic": {
-        "ntests": 565
+        "ntests": 560
     },
     "sage.schemes.elliptic_curves.ell_local_data": {
         "ntests": 167
@@ -76,10 +75,10 @@
         "ntests": 13
     },
     "sage.schemes.elliptic_curves.ell_point": {
-        "ntests": 995
+        "ntests": 1033
     },
     "sage.schemes.elliptic_curves.ell_rational_field": {
-        "ntests": 813
+        "ntests": 781
     },
     "sage.schemes.elliptic_curves.ell_tate_curve": {
         "ntests": 64
@@ -103,17 +102,19 @@
         "ntests": 13
     },
     "sage.schemes.elliptic_curves.heegner": {
-        "failed": true,
         "ntests": 1078
     },
     "sage.schemes.elliptic_curves.height": {
         "ntests": 303
     },
     "sage.schemes.elliptic_curves.hom": {
-        "ntests": 336
+        "ntests": 411
     },
     "sage.schemes.elliptic_curves.hom_composite": {
-        "ntests": 184
+        "ntests": 215
+    },
+    "sage.schemes.elliptic_curves.hom_fractional": {
+        "ntests": 81
     },
     "sage.schemes.elliptic_curves.hom_frobenius": {
         "ntests": 104
@@ -131,13 +132,13 @@
         "ntests": 57
     },
     "sage.schemes.elliptic_curves.isogeny_class": {
-        "ntests": 141
+        "ntests": 139
     },
     "sage.schemes.elliptic_curves.isogeny_small_degree": {
-        "ntests": 291
+        "ntests": 294
     },
     "sage.schemes.elliptic_curves.jacobian": {
-        "ntests": 35
+        "ntests": 36
     },
     "sage.schemes.elliptic_curves.kodaira_symbol": {
         "ntests": 29
@@ -146,6 +147,7 @@
         "ntests": 138
     },
     "sage.schemes.elliptic_curves.lseries_ell": {
+        "failed": true,
         "ntests": 50
     },
     "sage.schemes.elliptic_curves.mod5family": {

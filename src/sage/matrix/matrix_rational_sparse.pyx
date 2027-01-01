@@ -803,6 +803,7 @@ cdef class Matrix_rational_sparse(Matrix_sparse):
             sage: X = result[1].transpose()
             sage: A*X == zero_matrix(QQ, 4, 2)
             True
+            sage: # needs sage.libs.linbox
             sage: result = A._right_kernel_matrix(algorithm='linbox')
             sage: result[0]
             'computed-linbox-rational'

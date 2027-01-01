@@ -7596,7 +7596,7 @@ class GenericGraph(GenericGraph_pyx):
         complete directed graphs of order 3 is fixed::
 
             sage: clique = digraphs.Complete
-            sage: [len(clique(k).edge_disjoint_spanning_trees(k - 1, algorithm='MILP'))
+            sage: [len(clique(k).edge_disjoint_spanning_trees(k - 1, algorithm='MILP'))     # needs sage.numerical.mip
             ....:  for k in range(1, 8)]
             [0, 1, 2, 3, 4, 5, 6]
         """
