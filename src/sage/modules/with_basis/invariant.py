@@ -718,6 +718,7 @@ class FiniteDimensionalTwistedInvariantModule(SubmoduleWithBasis):
     the exterior algebra. While `S_3` acts by automorphisms, the twisted
     invariants do not form an algebra in this case::
 
+        sage: # needs sage.combinat
         sage: G = SymmetricGroup(3); G.rename('S3')
         sage: E = algebras.Exterior(QQ, 'x', 3); E.rename('E')
         sage: def action(g, m): return E.prod([E.monomial(FrozenBitset([g(j+1)-1])) for j in m])
@@ -730,17 +731,17 @@ class FiniteDimensionalTwistedInvariantModule(SubmoduleWithBasis):
     We can still get meaningful information about the product
     by taking the product in the ambient space::
 
-        sage: T.lift(t) * T.lift(t)
+        sage: T.lift(t) * T.lift(t)                                                     # needs sage.combinat
         -36*x0*x1*x2
 
     We can see this does not lie in this twisted invariant algebra::
 
-        sage: T.retract(T.lift(t) * T.lift(t))
+        sage: T.retract(T.lift(t) * T.lift(t))                                          # needs sage.combinat
         Traceback (most recent call last):
         ...
         ValueError: -36*x0*x1*x2 is not in the image
 
-        sage: [T.lift(b) for b in T.basis()]
+        sage: [T.lift(b) for b in T.basis()]                                            # needs sage.combinat
         [x0 - x2, x1 - x2, x0*x1 - x1*x2, x0*x2 + x1*x2]
 
     It happens to be in the trivial isotypic component (equivalently in
@@ -748,7 +749,7 @@ class FiniteDimensionalTwistedInvariantModule(SubmoduleWithBasis):
 
     ::
 
-        sage: G.rename(); E.rename()  # reset the names
+        sage: G.rename(); E.rename()  # reset the names                                 # needs sage.combinat
 
     .. TODO::
 
