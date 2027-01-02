@@ -69,6 +69,7 @@ explicit calls to Maxima or other systems.
     sage: bool(a == b)                                                                  # needs sage.libs.pari
     True
     sage: # We can, of course, do this in a quadratic field
+    sage: # needs sage.rings.number_field
     sage: k.<sqrt3> = QuadraticField(3)
     sage: asqr = 2*sqrt3 + 4
     sage: b = 1+sqrt3

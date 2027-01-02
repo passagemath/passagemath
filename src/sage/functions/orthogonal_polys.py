@@ -681,9 +681,9 @@ class Func_chebyshev_T(ChebyshevFunction):
             x
             sage: chebyshev_T(x, x)._sympy_()                                           # needs sympy
             chebyshevt(x, x)
-            sage: maxima(chebyshev_T(1, x, hold=True))
+            sage: maxima(chebyshev_T(1, x, hold=True))                                  # needs sage.libs.maxima
             _SAGE_VAR_x
-            sage: maxima(chebyshev_T(n, chebyshev_T(n, x)))
+            sage: maxima(chebyshev_T(n, chebyshev_T(n, x)))                             # needs sage.libs.maxima
             chebyshev_t(_SAGE_VAR_n,chebyshev_t(_SAGE_VAR_n,_SAGE_VAR_x))
         """
         ChebyshevFunction.__init__(self, 'chebyshev_T', nargs=2,
@@ -1001,9 +1001,9 @@ class Func_chebyshev_U(ChebyshevFunction):
             2*x
             sage: chebyshev_U(x, x)._sympy_()                                           # needs sympy
             chebyshevu(x, x)
-            sage: maxima(chebyshev_U(2,x, hold=True))
+            sage: maxima(chebyshev_U(2,x, hold=True))                                   # needs sage.libs.maxima
             3*(...-...(8*(1-_SAGE_VAR_x))/3)+(4*(1-_SAGE_VAR_x)^2)/3+1)
-            sage: maxima(chebyshev_U(n,x, hold=True))
+            sage: maxima(chebyshev_U(n,x, hold=True))                                   # needs sage.libs.maxima
             chebyshev_u(_SAGE_VAR_n,_SAGE_VAR_x)
         """
         ChebyshevFunction.__init__(self, 'chebyshev_U', nargs=2,
@@ -2413,9 +2413,9 @@ class Func_laguerre(OrthogonalFunction):
             sage: n, x = var('n,x')
             sage: laguerre(x, x)._sympy_()                                              # needs sympy
             laguerre(x, x)
-            sage: maxima(laguerre(1, x, hold=True))
+            sage: maxima(laguerre(1, x, hold=True))                                     # needs sage.libs.maxima
             1-_SAGE_VAR_x
-            sage: maxima(laguerre(n, laguerre(n, x)))
+            sage: maxima(laguerre(n, laguerre(n, x)))                                   # needs sage.libs.maxima
             laguerre(_SAGE_VAR_n,laguerre(_SAGE_VAR_n,_SAGE_VAR_x))
 
         TESTS::

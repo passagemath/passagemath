@@ -990,11 +990,11 @@ class Function_arg(BuiltinFunction):
             sage: # needs sage.symbolic
             sage: latex(arg(x))
             {\rm arg}\left(x\right)
-            sage: maxima(arg(x))
+            sage: maxima(arg(x))                                                        # needs sage.libs.maxima
             atan2(0,_SAGE_VAR_x)
-            sage: maxima(arg(2+i))
+            sage: maxima(arg(2+i))                                                      # needs sage.libs.maxima
             atan(1/2)
-            sage: maxima(arg(sqrt(2)+i))
+            sage: maxima(arg(sqrt(2)+i))                                                # needs sage.libs.maxima
             atan(1/sqrt(2))
             sage: arg(x)._sympy_()                                                      # needs sympy
             arg(x)
@@ -1447,7 +1447,7 @@ class Function_factorial(GinacFunction):
             sage: z = var('z')
             sage: factorial._maxima_init_()
             'factorial'
-            sage: maxima(factorial(z))
+            sage: maxima(factorial(z))                                                  # needs sage.libs.maxima
             factorial(_SAGE_VAR_z)
             sage: _.sage()
             factorial(z)
