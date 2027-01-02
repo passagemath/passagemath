@@ -800,6 +800,13 @@ def strong_orientation(G):
         sage: len(d.strongly_connected_components())
         2
 
+    Two parallel pairs joined by a bridge::
+
+        sage: g = Graph([(0, 1), (0, 1), (1, 2), (2, 3), (2, 3)], multiedges=True)
+        sage: d = g.strong_orientation()
+        sage: sorted(sorted(c) for c in d.strongly_connected_components())
+        [[0, 1], [2, 3]]
+
     TESTS::
 
         sage: g = Graph([(0, 1, 'a'), (0, 1, 'b')], multiedges=True)
