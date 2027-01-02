@@ -809,6 +809,106 @@ class FiniteDimensionalModulesWithBasis(CategoryWithAxiom_over_base_ring):
 
             return UnicodeArt(repr(self).splitlines())
 
+        def _latex_matrix(self, *, row_order=None, column_order=None):
+            r"""
+            Return a LaTeX representation of this morphism (as a matrix
+            with row and column labels).
+
+            This is the typeset analogue of :meth:`_unicode_art_matrix`:
+            the basis elements indexing the rows and columns are shown
+            as labels, in the style of plain TeX's ``\bordermatrix``.
+            A single ``array`` environment is used so that the labels
+            stay aligned with the entries and the result also renders
+            with MathJax, which does not provide ``\bordermatrix``.
+
+            String labels are used verbatim, so that a basis indexed by
+            ``'a'``, ``'b'``, ... is labelled ``a``, ``b``, ..., and
+            math-style labels such as ``'x_1'`` keep working; only
+            ``&``, ``%``, ``#`` and ``$`` are escaped, as they would
+            otherwise break the ``array`` or comment out the rest of
+            the line. Other labels and the matrix entries are
+            converted with :func:`sage.misc.latex.latex`.
+
+            If the matrix is too large to display with labels (see
+            :meth:`_unicode_art_matrix`), the LaTeX representation of
+            the unlabeled matrix is returned instead.
+
+            EXAMPLES::
+
+                sage: # needs sage.modules
+                sage: M = matrix(ZZ, [[1, 0, 0], [0, 1, 0]],
+                ....:            column_keys=['a', 'b', 'c'],
+                ....:            row_keys=['v', 'w'])
+                sage: print(M._latex_matrix())
+                \begin{array}{r|rrr}
+                 & a & b & c \\
+                \hline
+                v & 1 & 0 & 0 \\
+                w & 0 & 1 & 0
+                \end{array}
+                sage: print(M._latex_matrix(row_order='wv', column_order='cb'))
+                \begin{array}{r|rr}
+                 & c & b \\
+                \hline
+                w & 0 & 1 \\
+                v & 0 & 0
+                \end{array}
+                sage: M._latex_ = M._latex_matrix
+                sage: latex(M)                                      # indirect doctest
+                \begin{array}{r|rrr}
+                 & a & b & c \\
+                \hline
+                v & 1 & 0 & 0 \\
+                w & 0 & 1 & 0
+                \end{array}
+
+            String labels containing ``&``, ``%``, ``#`` or ``$`` are
+            escaped, so that they cannot break the array::
+
+                sage: M = matrix(ZZ, [[7]], column_keys=['a&b%c'],
+                ....:            row_keys=['r#s$t'])
+                sage: print(M._latex_matrix())
+                \begin{array}{r|r}
+                 & a\&b\%c \\
+                \hline
+                r\#s\$t & 7
+                \end{array}
+            """
+            matrix, _, _, _, row_order, column_order = self._matrix_side_bases_orders(
+                row_order=row_order, column_order=column_order)
+
+            from sage.matrix.constructor import options
+
+            if (matrix.nrows() > options.max_rows()
+                    or matrix.ncols() > options.max_cols()
+                    or matrix.nrows() == 0 or matrix.ncols() == 0):
+                return matrix._latex_()
+
+            from sage.misc.latex import latex
+
+            def label(key):
+                if isinstance(key, str):
+                    # Escape the characters that would break the array
+                    # (& starts a new cell, % comments out the rest of
+                    # the line, # and $ are not valid here); leave the
+                    # rest verbatim so math-style labels such as 'x_1'
+                    # or r'\alpha' keep working.
+                    return (key.replace("&", r"\&")
+                               .replace("%", r"\%")
+                               .replace("#", r"\#")
+                               .replace("$", r"\$"))
+                return str(latex(key))
+
+            align = latex.matrix_column_alignment()
+            lines = [r"\begin{array}{r|" + align * matrix.ncols() + "}",
+                     " & " + " & ".join(label(key) for key in column_order) + r" \\",
+                     r"\hline"]
+            for i, key in enumerate(row_order):
+                entries = " & ".join(str(latex(entry)) for entry in matrix.row(i))
+                lines.append(f"{label(key)} & {entries}" + (r" \\" if i < matrix.nrows() - 1 else ""))
+            lines.append(r"\end{array}")
+            return "\n".join(lines)
+
         disp = display = _unicode_art_matrix
 
         def __invert__(self):
