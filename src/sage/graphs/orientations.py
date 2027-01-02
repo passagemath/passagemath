@@ -917,6 +917,24 @@ def strong_orientations_iterator(G):
         sage: b
         True
 
+    Both tree and non-tree edges keep their labels throughout enumeration::
+
+        sage: g = graphs.CompleteGraph(4)
+        sage: for i, (u, v) in enumerate(g.edges(sort=False, labels=False)):
+        ....:     g.set_edge_label(u, v, i)
+        sage: digraphs = list(g.strong_orientations_iterator())
+        sage: len(digraphs)
+        12
+        sage: all(label == g.edge_label(u, v) for d in digraphs
+        ....:     for u, v, label in d.edge_iterator())
+        True
+
+    Labels need not be hashable::
+
+        sage: g = Graph([(0, 1, [1]), (1, 2, [2]), (2, 0, [3])])
+        sage: sorted(next(g.strong_orientations_iterator()).edge_labels())
+        [[1], [2], [3]]
+
     The total number of strong orientations of a graph can be counted using
     the Tutte polynomial evaluated at points (0,2)::
 
@@ -933,10 +951,11 @@ def strong_orientations_iterator(G):
 
     V = list(G)
 
-    # compute an arbitrary spanning tree of the undirected graph
-    T = G.subgraph(vertices=G, edges=G.min_spanning_tree(), inplace=False)
-    treeEdges = list(T.edges(labels=False, sort=False))
-    A = [edge for edge in G.edge_iterator(labels=False) if not T.has_edge(edge)]
+    # Select the spanning tree by endpoints so labels need not be hashable.
+    tree = {frozenset((u, v)) for u, v, _ in G.min_spanning_tree()}
+    T = G.subgraph(vertices=G, edge_property=lambda e: frozenset(e[:2]) in tree)
+    treeEdges = list(T.edges(sort=False))
+    A = [e for e in G.edge_iterator() if not T.has_edge(e[0], e[1])]
 
     # Initialize a digraph with the edges of the spanning tree doubly oriented
     Dg = T.to_directed(sparse=True)
@@ -988,8 +1007,8 @@ def _strong_orientations_of_a_mixed_graph(Dg, V, E):
 
     - ``V`` -- the set of vertices
 
-    - ``E`` -- the set of undirected edges (they are oriented in both ways);
-      no labels are allowed
+    - ``E`` -- list of undirected edges, given as pairs or labeled triples.
+      Each edge occurs in both directions in ``Dg``.
 
     OUTPUT: an iterator which will produce all strong orientations of the input
     partially directed graph
@@ -1007,44 +1026,48 @@ def _strong_orientations_of_a_mixed_graph(Dg, V, E):
     i = 0
     boundEdges = []
     while i < length:
-        u, v = E[i]
+        edge = E[i]
+        u, v, *label = edge
+        reverse = (v, u, *label)
         Dg.delete_edge(u, v)
         if v not in Dg.depth_first_search(u):
             # del E[i] in constant time
             E[i] = E[-1]
             E.pop()
             length -= 1
-            Dg.add_edge(u, v)
+            Dg.add_edge(edge)
             Dg.delete_edge(v, u)
-            boundEdges.append((v, u))
+            boundEdges.append(reverse)
         else:
-            Dg.add_edge(u, v)
+            Dg.add_edge(edge)
             Dg.delete_edge(v, u)
             if u not in Dg.depth_first_search(v):
                 # del E[i] in constant time
                 E[i] = E[-1]
                 E.pop()
                 length -= 1
-                boundEdges.append((u, v))
+                boundEdges.append(edge)
                 Dg.delete_edge(u, v)
             else:
                 i += 1
-            Dg.add_edge(v, u)
+            Dg.add_edge(reverse)
 
     # if true the obtained orientation is strong
     if not E:
         yield Dg.copy()
     else:
-        u, v = E.pop()
+        edge = E.pop()
+        u, v, *label = edge
+        reverse = (v, u, *label)
         Dg.delete_edge(v, u)
         for orientation in _strong_orientations_of_a_mixed_graph(Dg, V, E):
             yield orientation
-        Dg.add_edge(v, u)
+        Dg.add_edge(reverse)
         Dg.delete_edge(u, v)
         for orientation in _strong_orientations_of_a_mixed_graph(Dg, V, E):
             yield orientation
-        Dg.add_edge(u, v)
-        E.append((u, v))
+        Dg.add_edge(edge)
+        E.append(edge)
     Dg.add_edges(boundEdges)
     E.extend(boundEdges)
 
