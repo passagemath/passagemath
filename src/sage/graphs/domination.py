@@ -1172,7 +1172,13 @@ def greedy_dominating_set(G, k=1, vertices=None, ordering=None, return_sets=Fals
         sage: greedy_dominating_set(G, k=3, ordering='degree_min', return_sets=True, closest=False)
         {0: {0, 1, 2, 3}, 4: {4}}
         sage: greedy_dominating_set(G, k=3, ordering='degree_min', return_sets=True, closest=True)
-        {0: {0, 2, 3}, 4: {1, 4}}
+        {0: {0, 1, 2}, 4: {3, 4}}
+
+    A dominator stays assigned to itself even if another one can reach it::
+
+        sage: D = DiGraph([(1, 0)])
+        sage: greedy_dominating_set(D, vertices=[0, 1], return_sets=True, closest=True)
+        {0: {0}, 1: {1}}
 
     Asking for a dominating set of a subset of vertices::
 
@@ -1282,7 +1288,7 @@ def greedy_dominating_set(G, k=1, vertices=None, ordering=None, return_sets=Fals
                     dominator[v] = (u, d)
                 else:
                     x, dx = dominator[v]
-                    if dx < d:
+                    if d < dx:
                         dom[x].discard(v)
                         dom[u].add(v)
                         dominator[v] = (u, d)
