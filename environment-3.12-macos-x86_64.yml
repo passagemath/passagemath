@@ -40,7 +40,7 @@ dependencies:
   - bzip2=1.0.8=h500dc9f_9
   - c-ares=1.34.6=hb5e19a0_0
   - c-compiler=1.11.0=h7a00415_0
-  - ca-certificates=2026.2.25=hbd8a1cb_0
+  - ca-certificates=2026.11.20=hbd8a1cb_0
   - cachecontrol=0.14.3=pyha770c72_0
   - cachecontrol-with-filecache=0.14.3=pyhd8ed1ab_0
   - cairo=1.18.4=h950ec3b_0
@@ -48,7 +48,7 @@ dependencies:
   - cctools_impl_osx-64=1030.6.3=llvm19_1_h7d82c7c_4
   - cctools_osx-64=1030.6.3=llvm19_1_h8f0d4bb_4
   - cddlib=1!0.94m=h0f52abe_0
-  - certifi=2026.2.25=pyhd8ed1ab_0
+  - certifi=2026.11.20=pyhd8ed1ab_0
   - cffi=2.0.0=py312he90777b_1
   - charset-normalizer=3.4.5=pyhd8ed1ab_0
   - clang=19.1.7=default_h1323312_8
