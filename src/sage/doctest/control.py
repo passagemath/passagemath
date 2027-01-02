@@ -1234,8 +1234,8 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: import sage.rings.all
-            sage: dirname = sage.rings.all.__file__
+            sage: import sage.doctest.marked_output
+            sage: dirname = sage.doctest.marked_output.__file__
             sage: DD = DocTestDefaults()
 
             sage: DC = DocTestController(DD, [dirname])
@@ -1249,7 +1249,7 @@ class DocTestController(SageObject):
             sage: DC.run()
             Running doctests with ID ...
             Doctesting 1 file.
-            .../rings/all.py
+            .../doctest/marked_output.py
                 [... tests, ...s wall]
             ----------------------------------------------------------------------
             All tests passed!
