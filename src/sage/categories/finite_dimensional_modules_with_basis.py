@@ -822,9 +822,12 @@ class FiniteDimensionalModulesWithBasis(CategoryWithAxiom_over_base_ring):
             with MathJax, which does not provide ``\bordermatrix``.
 
             String labels are used verbatim, so that a basis indexed by
-            ``'a'``, ``'b'``, ... is labelled ``a``, ``b``, ...; other
-            labels and the matrix entries are converted with
-            :func:`sage.misc.latex.latex`.
+            ``'a'``, ``'b'``, ... is labelled ``a``, ``b``, ..., and
+            math-style labels such as ``'x_1'`` keep working; only
+            ``&``, ``%``, ``#`` and ``$`` are escaped, as they would
+            otherwise break the ``array`` or comment out the rest of
+            the line. Other labels and the matrix entries are
+            converted with :func:`sage.misc.latex.latex`.
 
             If the matrix is too large to display with labels (see
             :meth:`_unicode_art_matrix`), the LaTeX representation of
@@ -858,6 +861,18 @@ class FiniteDimensionalModulesWithBasis(CategoryWithAxiom_over_base_ring):
                 v & 1 & 0 & 0 \\
                 w & 0 & 1 & 0
                 \end{array}
+
+            String labels containing ``&``, ``%``, ``#`` or ``$`` are
+            escaped, so that they cannot break the array::
+
+                sage: M = matrix(ZZ, [[7]], column_keys=['a&b%c'],
+                ....:            row_keys=['r#s$t'])
+                sage: print(M._latex_matrix())
+                \begin{array}{r|r}
+                 & a\&b\%c \\
+                \hline
+                r\#s\$t & 7
+                \end{array}
             """
             matrix, _, _, _, row_order, column_order = self._matrix_side_bases_orders(
                 row_order=row_order, column_order=column_order)
@@ -873,7 +888,15 @@ class FiniteDimensionalModulesWithBasis(CategoryWithAxiom_over_base_ring):
 
             def label(key):
                 if isinstance(key, str):
-                    return key
+                    # Escape the characters that would break the array
+                    # (& starts a new cell, % comments out the rest of
+                    # the line, # and $ are not valid here); leave the
+                    # rest verbatim so math-style labels such as 'x_1'
+                    # or r'\alpha' keep working.
+                    return (key.replace("&", r"\&")
+                               .replace("%", r"\%")
+                               .replace("#", r"\#")
+                               .replace("$", r"\$"))
                 return str(latex(key))
 
             align = latex.matrix_column_alignment()
