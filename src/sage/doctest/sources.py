@@ -680,7 +680,7 @@ class FileDocTestSource(DocTestSource):
 
             sage: from sage.doctest.control import DocTestDefaults
             sage: from sage.doctest.sources import FileDocTestSource
-            sage: filename = os.path.join(SAGE_SRC,'sage','rings','integer.pyx')
+            sage: import sage.rings.integer; filename = os.path.join(os.path.dirname(sage.rings.integer.__file__), 'integer.pyx')
             sage: FDS = FileDocTestSource(filename, DocTestDefaults())
             sage: FDS.basename
             'sage.rings.integer'
@@ -701,12 +701,12 @@ class FileDocTestSource(DocTestSource):
 
             sage: from sage.doctest.control import DocTestDefaults
             sage: from sage.doctest.sources import FileDocTestSource
-            sage: import os
-            sage: filename = os.path.join(SAGE_SRC, 'sage', 'rings', 'integer.pyx')
+            sage: import os, sage.rings.integer
+            sage: filename = os.path.join(os.path.dirname(sage.rings.integer.__file__), 'integer.pyx')
             sage: FDS = FileDocTestSource(filename, DocTestDefaults())
             sage: FDS.in_lib
             True
-            sage: filename = os.path.join(SAGE_SRC, 'sage', 'doctest', 'tests', 'abort.rst')
+            sage: import sage.doctest; filename = os.path.join(os.path.dirname(sage.doctest.__file__), 'tests', 'abort.rst')
             sage: FDS = FileDocTestSource(filename, DocTestDefaults())
             sage: FDS.in_lib
             False
@@ -832,7 +832,8 @@ class FileDocTestSource(DocTestSource):
             sage: from sage.doctest.control import DocTestDefaults
             sage: from sage.doctest.sources import FileDocTestSource
             sage: cwd = os.getcwd()
-            sage: os.chdir(SAGE_SRC)
+            sage: import sage
+            sage: os.chdir(os.path.dirname(sage.__path__[0]))
             sage: import itertools
             sage: for path, dirs, files in itertools.chain(os.walk('sage'), os.walk('doc')):
             ....:     path = os.path.relpath(path)

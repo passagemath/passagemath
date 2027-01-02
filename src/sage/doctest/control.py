@@ -242,9 +242,10 @@ def skipdir(dirname) -> bool:
     EXAMPLES::
 
         sage: from sage.doctest.control import skipdir
-        sage: skipdir(sage.env.SAGE_SRC)
+        sage: import sage.doctest
+        sage: skipdir(os.path.dirname(sage.doctest.__file__))
         False
-        sage: skipdir(os.path.join(sage.env.SAGE_SRC, "sage", "doctest", "tests"))
+        sage: skipdir(os.path.join(os.path.dirname(sage.doctest.__file__), "tests"))
         True
     """
     return (os.path.exists(os.path.join(dirname, "nodoctest.py")) or
@@ -882,14 +883,13 @@ class DocTestController(SageObject):
 
             sage: from sage.doctest.control import (DocTestDefaults,
             ....:                                   DocTestController)
-            sage: from sage.env import SAGE_SRC
             sage: import tempfile
             sage: with tempfile.NamedTemporaryFile() as f:
             ....:     DD = DocTestDefaults(all=True, logfile=f.name)
             ....:     DC = DocTestController(DD, [])
             ....:     DC.add_files()
             Doctesting ...
-            sage: os.path.join(SAGE_SRC, 'sage') in DC.files
+            sage: any(os.path.basename(f) == 'sage' for f in DC.files)
             True
 
         ::
@@ -998,9 +998,8 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: from sage.env import SAGE_SRC
-            sage: import os
-            sage: dirname = os.path.join(SAGE_SRC, 'sage', 'doctest')
+            sage: import os, sage.doctest
+            sage: dirname = os.path.dirname(sage.doctest.__file__)
             sage: DD = DocTestDefaults(optional='all')
             sage: DC = DocTestController(DD, [dirname])
             sage: DC.expand_files_into_sources()
@@ -1032,7 +1031,7 @@ class DocTestController(SageObject):
         but the files should still be tested when that directory is
         explicitly given (as opposed to being recursed into)::
 
-            sage: DC = DocTestController(DD, [os.path.join(SAGE_SRC, 'sage', 'doctest', 'tests')])
+            sage: DC = DocTestController(DD, [os.path.join(os.path.dirname(sage.doctest.__file__), 'tests')])
             sage: DC.expand_files_into_sources()
             sage: len(DC.sources) >= 10
             True
@@ -1068,9 +1067,8 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: from sage.env import SAGE_SRC
-            sage: import os
-            sage: dirname = os.path.join(SAGE_SRC, 'sage', 'doctest')
+            sage: import os, sage.doctest
+            sage: dirname = os.path.dirname(sage.doctest.__file__)
             sage: DD = DocTestDefaults(failed=True)
             sage: DC = DocTestController(DD, [dirname])
             sage: DC.expand_files_into_sources()
@@ -1098,9 +1096,8 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: from sage.env import SAGE_SRC
-            sage: import os
-            sage: dirname = os.path.join(SAGE_SRC, 'sage', 'doctest')
+            sage: import os, sage.doctest
+            sage: dirname = os.path.dirname(sage.doctest.__file__)
             sage: DD = DocTestDefaults(nthreads=2)
             sage: DC = DocTestController(DD, [dirname])
             sage: DC.expand_files_into_sources()
@@ -1169,9 +1166,8 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: from sage.env import SAGE_SRC
-            sage: import os
-            sage: dirname = os.path.join(SAGE_SRC, 'sage', 'rings', 'homset.py')
+            sage: import sage.rings.homset
+            sage: dirname = sage.rings.homset.__file__
             sage: DD = DocTestDefaults()
             sage: DC = DocTestController(DD, [dirname])
             sage: DC.expand_files_into_sources()
@@ -1238,9 +1234,8 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: from sage.env import SAGE_SRC
-            sage: import os
-            sage: dirname = os.path.join(SAGE_SRC, 'sage', 'rings', 'all.py')
+            sage: import sage.doctest.marked_output
+            sage: dirname = sage.doctest.marked_output.__file__
             sage: DD = DocTestDefaults()
 
             sage: DC = DocTestController(DD, [dirname])
@@ -1254,7 +1249,7 @@ class DocTestController(SageObject):
             sage: DC.run()
             Running doctests with ID ...
             Doctesting 1 file.
-            .../rings/all.py
+            .../doctest/marked_output.py
                 [... tests, ...s wall]
             ----------------------------------------------------------------------
             All tests passed!
@@ -1448,10 +1443,9 @@ class DocTestController(SageObject):
         EXAMPLES::
 
             sage: from sage.doctest.control import DocTestDefaults, DocTestController
-            sage: from sage.env import SAGE_SRC
-            sage: import os
+            sage: import sage.sets.non_negative_integers
             sage: DD = DocTestDefaults()
-            sage: filename = os.path.join(SAGE_SRC, "sage", "sets", "non_negative_integers.py")
+            sage: filename = sage.sets.non_negative_integers.__file__
             sage: DC = DocTestController(DD, [filename])
             sage: DC.run()
             Running doctests with ID ...

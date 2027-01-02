@@ -1872,8 +1872,8 @@ class DocTestDispatcher(SageObject):
             sage: from sage.doctest.reporting import DocTestReporter
             sage: from sage.doctest.util import Timer
             sage: import os
-            sage: homset = os.path.join(SAGE_SRC, 'sage', 'rings', 'homset.py')
-            sage: ideal = os.path.join(SAGE_SRC, 'sage', 'rings', 'ideal.py')
+            sage: import sage.rings.homset; homset = sage.rings.homset.__file__
+            sage: import sage.rings.ideal; ideal = sage.rings.ideal.__file__
             sage: DC = DocTestController(DocTestDefaults(), [homset, ideal])
             sage: DC.expand_files_into_sources()
             sage: DD = DocTestDispatcher(DC)
@@ -1919,8 +1919,8 @@ class DocTestDispatcher(SageObject):
             sage: from sage.doctest.reporting import DocTestReporter
             sage: from sage.doctest.util import Timer
             sage: import os
-            sage: crem = os.path.join(SAGE_SRC, 'sage', 'databases', 'cremona.py')
-            sage: bigo = os.path.join(SAGE_SRC, 'sage', 'rings', 'big_oh.py')
+            sage: import sage.databases.cremona; crem = sage.databases.cremona.__file__
+            sage: import sage.rings.big_oh; bigo = sage.rings.big_oh.__file__
             sage: DC = DocTestController(DocTestDefaults(), [crem, bigo])
             sage: DC.expand_files_into_sources()
             sage: DD = DocTestDispatcher(DC)
@@ -2254,8 +2254,8 @@ class DocTestDispatcher(SageObject):
             sage: from sage.doctest.reporting import DocTestReporter
             sage: from sage.doctest.util import Timer
             sage: import os
-            sage: freehom = os.path.join(SAGE_SRC, 'sage', 'modules', 'free_module_homspace.py')
-            sage: bigo = os.path.join(SAGE_SRC, 'sage', 'rings', 'big_oh.py')
+            sage: import sage.modules.free_module_homspace; freehom = sage.modules.free_module_homspace.__file__
+            sage: import sage.rings.big_oh; bigo = sage.rings.big_oh.__file__
             sage: DC = DocTestController(DocTestDefaults(), [freehom, bigo])
             sage: DC.expand_files_into_sources()
             sage: DD = DocTestDispatcher(DC)
@@ -2570,7 +2570,7 @@ class DocTestWorker(Process):
             sage: from sage.doctest.sources import FileDocTestSource
             sage: from sage.doctest.reporting import DocTestReporter
             sage: from sage.doctest.control import DocTestController, DocTestDefaults
-            sage: filename = os.path.join(SAGE_SRC,'sage','doctest','tests','99seconds.rst')
+            sage: import sage.doctest; filename = os.path.join(os.path.dirname(sage.doctest.__file__), 'tests', '99seconds.rst')
             sage: DD = DocTestDefaults()
             sage: FDS = FileDocTestSource(filename, DD)
 
